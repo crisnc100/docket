@@ -679,3 +679,28 @@ def test_evenly_spaced_lines_follow_the_tables_habit():
         ("Stainless hex bolt, M8 x 40 mm", "100", "0.25", "25.00"),
         ("Nylon lock nut, M8 class 8", "200", "0.10", "20.00"),
     ]
+
+
+@pytest.mark.parametrize(
+    "balance",
+    ["1 500.00USD", "1 500.00 USD", "USD 1 500.00", "$1 500.00", "1 500.00"],
+)
+def test_an_amount_grouped_with_spaces_counts_whole_against_the_total(balance):
+    elsewhere = [(360, 524, "Balance payable"), (480, 524, balance)]
+    reading = read_invoice(_invoice(*ITEM, *WRONG_TOTAL, *elsewhere), ERP)
+    assert reading.fields["total"].level == Level.READ
+    assert [found.value for found in reading.unclaimed_amounts] == ["1500.00"]
+
+
+@pytest.mark.parametrize("label_apart", [True, False], ids=["own cell", "with its label"])
+def test_a_total_grouped_with_spaces_is_placed_whole(label_apart):
+    rows = [(360, 556, "Subtotal"), (480, 556, "500.00"), (360, 540, "Tax"), (480, 540, "1 000.00")]
+    if label_apart:
+        rows += [(360, 524, "Please remit"), (480, 524, "1 500.00 USD")]
+    else:
+        rows += [(360, 524, "Please remit 1 500.00 USD")]
+    reading = read_invoice(_invoice(*ITEM, *rows), ERP)
+    total = reading.fields["total"]
+    assert (total.value, total.level) == ("1500.00", Level.CHECKED)
+    assert (total.rule or "").startswith(BY_POSITION_TOTAL), total.rule
+    assert reading.unclaimed_amounts == []

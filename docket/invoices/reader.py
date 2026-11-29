@@ -1282,15 +1282,71 @@ def _money_value(text: str) -> Decimal | None:
 
 
 def _trailing_amount(line: Line) -> _AmountRow | None:
-    """The money a line ends with: its last phrase, or its last one or two words when a
-    label shares the phrase ("Subtotal 500.00", "Amount payable 816.00 USD")."""
+    """The money a line ends with, when its last phrase ends with an amount ("Subtotal
+    500.00", "Amount payable 816.00 USD", "Please remit 1 500.00 USD")."""
     last = _phrases(line)[-1]
-    for words in (last, last[-2:], last[-1:]):
-        amount = _money_value(_text(words))
-        if amount is not None:
-            digits = [word for word in words if not _is_currency_mark(word.text)]
-            return _AmountRow(line, amount, digits)
-    return None
+    runs = _money_runs(last)
+    if not runs or runs[-1][1][-1] is not last[-1]:
+        return None
+    amount, words = runs[-1]
+    return _AmountRow(line, amount, [word for word in words if not _is_currency_mark(word.text)])
+
+
+# The most numbers one amount is printed in: "1 234 567.89" is three.
+MAX_MONEY_UNITS = 6
+_NUMBER_WORD = re.compile(rf"^(?:{CURRENCY_MARK})?[-(]?\d[\d.,']*\)?(?:{CURRENCY_MARK})?$")
+
+
+def _money_runs(words: Sequence[Word]) -> list[tuple[Decimal, list[Word]]]:
+    """The amounts a phrase prints as money, each with its words. Numbers next to each
+    other join into one amount when parse_amount reads them together, as it reads a number
+    grouped with spaces ("1 500.00"). A sign or code belongs to the number beside it, and to
+    the number after it when it sits between two ("18 € 88,50")."""
+    units: list[list[Word]] = []
+    index = 0
+    while index < len(words):
+        word = words[index]
+        after = words[index + 1] if index + 1 < len(words) else None
+        if _is_currency_mark(word.text):
+            if after is not None and _is_number_word(after.text):
+                units.append([word, after])
+                index += 2
+                continue
+            units.append([word])
+        elif _is_number_word(word.text):
+            unit = [word]
+            beyond = words[index + 2] if index + 2 < len(words) else None
+            if (
+                after is not None
+                and _is_currency_mark(after.text)
+                and (beyond is None or not _is_number_word(beyond.text))
+            ):
+                unit.append(after)
+                index += 1
+            units.append(unit)
+        else:
+            units.append([])
+        index += 1
+    runs: list[tuple[Decimal, list[Word]]] = []
+    start = 0
+    while start < len(units):
+        stop = start
+        while stop < min(len(units), start + MAX_MONEY_UNITS) and units[stop]:
+            stop += 1
+        for end in range(stop, start, -1):
+            joined = [word for unit in units[start:end] for word in unit]
+            amount = _money_value(_text(joined))
+            if amount is not None:
+                runs.append((amount, joined))
+                start = end
+                break
+        else:
+            start += 1
+    return runs
+
+
+def _is_number_word(text: str) -> bool:
+    return _NUMBER_WORD.match(text.strip(",;:").rstrip(".")) is not None
 
 
 def _totals_block(
@@ -1390,9 +1446,9 @@ def _source_line(found: Found, lines_by_page: dict[int, list[Line]]) -> Line | N
 
 
 def _unclaimed(lines_by_page: dict[int, list[Line]], fields: dict[str, Found]) -> list[Found]:
-    """Money outside the item table that no totals field took: every word that reads as
-    money, alone or with a currency sign or code beside it ("USD 550"), wherever it is
-    printed, unless it sits inside a totals field's box."""
+    """Money outside the item table that no totals field took: every amount a phrase prints
+    as money (_money_runs), wherever it is printed, unless its digits sit inside a totals
+    field's box."""
     taken = [
         (fields[name].page, fields[name].box)
         for name in TOTAL_FIELDS
@@ -1401,43 +1457,31 @@ def _unclaimed(lines_by_page: dict[int, list[Line]], fields: dict[str, Found]) -
     unclaimed = []
     for page in sorted(lines_by_page):
         for line in lines_by_page[page]:
-            words = line.words
-            for index, word in enumerate(words):
-                amount = _money_value(word.text)
-                if amount is None and index > 0 and _is_currency_mark(words[index - 1].text):
-                    amount = _money_value(f"{words[index - 1].text} {word.text}")
-                after = words[index + 1 : index + 3]
-                # A sign or code after the number is its own only when no number follows it:
-                # in "18 € 88,50" the euro sign belongs to 88,50.
-                if (
-                    amount is None
-                    and after
-                    and _is_currency_mark(after[0].text)
-                    and (
-                        len(after) == 1 or _money_value(f"{after[0].text} {after[1].text}") is None
+            for phrase in _phrases(line):
+                for amount, words in _money_runs(phrase):
+                    digits = [word for word in words if not _is_currency_mark(word.text)]
+                    if all(_inside_any(word, page, taken) for word in digits):
+                        continue
+                    unclaimed.append(
+                        Found(
+                            _money(amount),
+                            Level.READ,
+                            "money outside the item table that no totals field took",
+                            line.text,
+                            page,
+                            _box(digits),
+                        )
                     )
-                ):
-                    amount = _money_value(f"{word.text} {after[0].text}")
-                if amount is None:
-                    continue
-                middle_x, middle_y = (word.x0 + word.x1) / 2, (word.y0 + word.y1) / 2
-                if any(
-                    on == page and box[0] <= middle_x <= box[2] and box[1] <= middle_y <= box[3]
-                    for on, box in taken
-                    if box is not None
-                ):
-                    continue
-                unclaimed.append(
-                    Found(
-                        _money(amount),
-                        Level.READ,
-                        "money outside the item table that no totals field took",
-                        line.text,
-                        page,
-                        _box([word]),
-                    )
-                )
     return unclaimed
+
+
+def _inside_any(word: Word, page: int, taken: list[tuple[int | None, Box | None]]) -> bool:
+    middle_x, middle_y = (word.x0 + word.x1) / 2, (word.y0 + word.y1) / 2
+    return any(
+        on == page and box[0] <= middle_x <= box[2] and box[1] <= middle_y <= box[3]
+        for on, box in taken
+        if box is not None
+    )
 
 
 def _is_currency_mark(text: str) -> bool:

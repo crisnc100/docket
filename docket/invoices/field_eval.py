@@ -277,9 +277,7 @@ def evaluate(name: str, erp: ErpData | None = None, crops: str = "replay") -> di
         group = _group(invoice, name)
         tally = tallies.setdefault(group, _Tally())
         if invoice.get("scanned"):
-            scans["total"] += 1
-            empty = all(f.value is None for f in reading.fields.values()) and not reading.lines
-            scans["held_with_no_fields"] += int(reading.status == "no_text_layer" and empty)
+            _score_scan(reading, tally, scans)
             continue
         _score_fields(invoice, reading, tally, levels, misses, path, digest, cropper)
         _score_lines(invoice, reading, tally, levels, misses, path, digest, cropper)
@@ -351,6 +349,17 @@ def _box_right(
     if found.box is None or found.page is None:
         return False
     return _clean(cropper.text(path, digest, found.page, found.box)) == printed
+
+
+def _score_scan(reading: Reading, tally: _Tally, scans: dict[str, int]) -> None:
+    scans["total"] += 1
+    empty = all(f.value is None for f in reading.fields.values()) and not reading.lines
+    scans["held_with_no_fields"] += int(reading.status == "no_text_layer" and empty)
+    # A scan has no text layer to read, so any value on it at checked is wrong.
+    cells = [*reading.fields.values(), *(cell for line in reading.lines for cell in line.values())]
+    for cell in cells:
+        if cell.level == Level.CHECKED:
+            tally.add("wrong_at_checked", False)
 
 
 def _score_fields(invoice, reading: Reading, tally, levels, misses, path, digest, cropper) -> None:

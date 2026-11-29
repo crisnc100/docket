@@ -10,6 +10,7 @@ from docket.invoices.field_eval import (
     _box_right,
     _score_fields,
     _score_lines,
+    _score_scan,
     _Tally,
     _value_right,
 )
@@ -158,3 +159,12 @@ def test_a_sku_not_read_is_not_also_a_box_miss():
     _score_lines(invoice, reading, tally, Counter(), [], Path("x.pdf"), "0" * 64, None)
     assert tally.counts["sku"] == [0, 1]
     assert "boxes" not in tally.counts
+
+
+def test_a_value_checked_on_a_scan_is_wrong_at_checked():
+    fields = {name: Found.missing() for name in HEADER_FIELDS}
+    reading = Reading([], None, {**fields, "total": Found("540.00", Level.CHECKED, "label")})
+    tally, scans = _Tally(), {"total": 0, "held_with_no_fields": 0}
+    _score_scan(reading, tally, scans)
+    assert tally.counts["wrong_at_checked"] == [0, 1]
+    assert scans == {"total": 1, "held_with_no_fields": 0}

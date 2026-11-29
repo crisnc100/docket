@@ -11,7 +11,8 @@ COURIER = "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiE
 
 
 def _form(content: bytes, resources: str | None = None, matrix: str | None = None) -> bytes:
-    entries = "/Type /XObject /Subtype /Form /BBox [0 0 612 792]"
+    # The box holds everything a test form draws, so its clip cuts no glyph.
+    entries = "/Type /XObject /Subtype /Form /BBox [-1000 -1000 2000 2000]"
     if matrix:
         entries += f" /Matrix [{matrix}]"
     if resources is not None:

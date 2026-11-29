@@ -16,5 +16,13 @@
   "status": "deferred",
   "reason": "Fixed after the fix check: Partly clipped glyphs hold as clip_partial (9b60ce1). The fix commits are reviewed as one slice at the tip.",
   "fix": "Partly clipped glyphs hold as clip_partial (9b60ce1)"
+ },
+ "f3": {
+  "status": "fixed",
+  "response": "real"
+ },
+ "f4": {
+  "status": "fixed",
+  "response": "real"
  }
 }

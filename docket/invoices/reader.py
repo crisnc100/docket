@@ -908,6 +908,17 @@ def _title_number(lines_by_page: dict[int, list[Line]]) -> Found:
 def _remit_to(
     labels: list[_Label], lines_by_page: dict[int, list[Line]], name: list[Word] | None
 ) -> Found:
+    """An address always holds a street number or a postcode, so text with no digit (a
+    sentence, a tagline, a contact name) is not one."""
+    found = _remit_to_text(labels, lines_by_page, name)
+    if found.value is not None and not any(char.isdigit() for char in found.value):
+        return Found.missing("no digit in the remit-to text")
+    return found
+
+
+def _remit_to_text(
+    labels: list[_Label], lines_by_page: dict[int, list[Line]], name: list[Word] | None
+) -> Found:
     for label in labels:
         if label.field == "remit_to":
             candidates = _value_candidates(label, lines_by_page)

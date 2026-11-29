@@ -421,3 +421,12 @@ def test_pay_by_labels_the_due_date():
     )
     found = reading.fields["due_date"]
     assert (found.value, found.level) == ("2026-12-30", Level.READ)
+
+
+def test_remit_to_text_with_no_digit_is_not_an_address():
+    reading = _page(
+        (72, 760, "Copper Finch Safety Products Inc.", 18),
+        (72, 700, "Remit to:", 10),
+        (130, 700, "Send payment to the address at the top of this invoice.", 10),
+    )
+    assert reading.fields["remit_to"].level == Level.NOT_FOUND

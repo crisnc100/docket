@@ -333,6 +333,7 @@ without it. Seed 21 moves with seed 23 throughout.
 | **Suggested dates are boxed without their label word.** | e's "Rechnungsdatum", h's "Issued". | Blind-1: boxes 331/337 -> 337/337. Others unchanged. |
 | **Total by position:** with no total label, the last amount in the totals block equal to subtotal + tax + shipping, at `suggested` until arithmetic checks it. | b's "Invoice balance"; on each seed, the six unknown-labels invoices' "Please pay". | Blind-1: total 15 -> 18, header 259 -> 262, boxes -> 340/340, checked totals 12 -> 15. Each seed: checked totals 148 -> 154, and under the old scoring header fields fall (seed 21 2,026 -> 2,020, seed 23 1,768 -> 1,762), restored by the next row. Wild and F unchanged. |
 | **Eval scoring, not the reader:** a field whose label is outside the lists (`labelled: false`) also counts right when the reader's value equals the labelled one and reached `checked` through arithmetic. | The lead's decision: the value is right and confirmed the way PR 7's model values will be; scoring it wrong would understate the reader. The gold labels are unchanged, and those invoices still end held as `fields_missing`: their invoice number stays unread (tested). | Seed 21: header 2,020 -> 2,026 of 2,028, boxes 5,326 -> 5,332. Seed 23: 1,762 -> 1,768 of 1,768, boxes 4,053 -> 4,059. F, wild and blind-1 have no such field. One existing test changed in its own commit (01308b3). |
+| **A label's value must start its candidate, and a label below ends the search:** a labelled date is taken only when it starts the candidate; the invoice number and PO take the candidate's first token only, when it holds a digit; under a label, a phrase starting another label stops the search below instead of being skipped. | The "Pay by" probes, the advisor's fixes (the lead's decision): "Pay by \| ACH or wire" above "Order date 2026-11-02" read a due date of 2026-11-02 at `read`, as did "Due upon receipt" above it, "Due" above "Shipped 2026-11-02 via UPS", and "Pay by" above "Invoice date" above "2026-11-02"; "Invoice # \| Ref. order 4500012345" read that order number as the invoice number. Each is a test. | No change on any set: every field value, level and box, every line and every unclaimed amount is the same (5,355 values compared). |
 
 Results after the round:
 
@@ -367,24 +368,24 @@ What blind-1 still misses:
 
 Known limits the round leaves:
 
-- A date label whose neighbour is not a date takes a date from the line below, even one
-  with its own label: "Pay by | ACH or wire" above "Order date 2026-11-02" reads a due date
-  of 2026-11-02 at `read`. The older "Due" label does the same ("Due upon receipt").
+- A label word in the middle of a phrase is still a label: "Order date 2026-11-02" reads as
+  the invoice date through its "date".
 - Only amounts with cents count toward the totals guard, so "$550" without cents is not seen.
 - Any money the reader cannot place keeps the total unchecked: a late fee in a sentence, a
   stub with another amount, the rows of a table it did not read (blind-1's c, e and h).
 
 ### The reader as frozen for blind-2
 
-Frozen at commit 29785e0 (2026-11-29), for blind-2: 16 templates written by a model from a
-third vendor, 8 run against this freeze and 8 sealed until the PR 7 freeze. The results
-above are the results at that commit. File digests (SHA-256); `field_eval.py` is included
-because the scoring changed in this round:
+Frozen at commit 16ff225 (2026-11-29), for blind-2: 16 templates written by a model from a
+third vendor, 8 run against this freeze and 8 sealed until the PR 7 freeze. An earlier
+freeze at 29785e0 came before the anchor fixes logged above, which changed no result. The
+results above are the results at 16ff225, and the reports rerun there are unchanged. File
+digests (SHA-256); `field_eval.py` is included because the scoring changed in this round:
 
 | File | SHA-256 |
 | --- | --- |
 | `docket/invoices/glyphs.py` | `d43693da46265c1e29227f668073ca5ae84aca8b118c14178f1d87f00d8cc9f4` |
-| `docket/invoices/reader.py` | `856e01c2648e7b9652d06351da16f100b220d58a3d56fe1a8a17148c55527e30` |
+| `docket/invoices/reader.py` | `35bbc0356469f80386749dac0265e213916430f9dd37d56402584f755eae6bac` |
 | `docket/invoices/erp_data.py` | `a7bbb6d7572654f0bf491933419275058905db2674fe32b169f51fd0603f1e27` |
 | `docket/invoices/field_eval.py` | `e136bf2754bb9e069448833bcc1b297bf615903137a0c471f4c7ab66a702de4e` |
 

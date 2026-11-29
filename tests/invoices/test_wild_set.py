@@ -88,6 +88,7 @@ def test_labels_agree_with_the_erp_records_they_name():
             problems["bank_details_changed"].append(fields["bank_account"]["value"])
         if label["po"] is None:
             assert fields["po_number"]["printed"] is None, label["file"]
+            assert fields["po_number"]["value"] is None, label["file"]
             problems["no_po"].append(label["file"])
         else:
             order = orders[label["po"]]

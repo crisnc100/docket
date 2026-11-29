@@ -10,7 +10,7 @@ DIGESTS = json.loads((WILD / "digests.json").read_text())
 # Poppler's text of each pinned PDF, recorded so the tests need no poppler. Poppler puts a
 # space or a line break between text drawn apart, so a value made by joining two printed
 # pieces is not found in it, nor is a word that is only in the source's markup or styles.
-PRINTED = json.loads((Path(__file__).parent / "wild_pdftotext.json").read_text())["texts"]
+PRINTED = json.loads((WILD / "pdftotext.json").read_text())["texts"]
 CELLS = ("sku", "description", "quantity", "unit_price", "amount")
 
 

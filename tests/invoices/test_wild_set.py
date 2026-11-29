@@ -29,19 +29,21 @@ def test_every_pdf_is_pinned_labelled_and_beside_its_source():
         assert digest == DIGESTS[label["file"]], label["file"]
 
 
-def _printed_text(name: str) -> str:
+def _printed_lines(name: str) -> list[str]:
+    """Poppler's lines of the pinned PDF. A value is matched within one line, so it cannot be
+    made by joining the end of one line to the start of the next."""
     recorded = PRINTED[name]
     assert recorded["sha256"] == DIGESTS[name], f"{name} changed; record its pdftotext again"
-    return " ".join(recorded["text"].split())
+    return [" ".join(line.split()) for line in recorded["text"].splitlines()]
 
 
 def test_every_printed_value_is_printed_in_its_pdf():
     for label in LABELS:
-        text = _printed_text(label["file"])
+        lines = _printed_lines(label["file"])
         cells = [line[name] for line in label["lines"] for name in CELLS]
         for value in [*label["fields"].values(), *cells]:
             for part in _parts(value["printed"]):
-                assert part in text, (label["file"], part)
+                assert any(part in line for line in lines), (label["file"], part)
 
 
 def test_label_amounts_add_up():
@@ -85,11 +87,12 @@ def test_labels_agree_with_the_erp_records_they_name():
             assert order["currency"] == fields["currency"]["value"] == vendor["currency"]
             assert fields["po_number"]["value"] == order["number"]
             po_lines = {line["line"]: line for line in order["lines"]}
-            printed = _printed_text(label["file"])
+            printed = _printed_lines(label["file"])
             for line in label["lines"]:
                 po_line = po_lines[line["po_line"]]
                 # No SKU only when the invoice does not print it.
-                sku = po_line["sku"] if po_line["sku"] in printed else None
+                shown = any(po_line["sku"] in line for line in printed)
+                sku = po_line["sku"] if shown else None
                 assert line["sku"]["value"] == sku, (label["file"], line)
                 billed = Decimal(line["unit_price"]["value"])
                 ordered = Decimal(po_line["unit_price"])

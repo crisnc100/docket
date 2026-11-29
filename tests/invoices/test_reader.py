@@ -8,7 +8,15 @@ from typer.testing import CliRunner
 
 from docket.cli import app
 from docket.invoices.erp_data import load_erp
-from docket.invoices.reader import Level, parse_amount, parse_date, parse_quantity, read_invoice
+from docket.invoices.reader import (
+    BY_POSITION_TOTAL,
+    Level,
+    checked_by_arithmetic,
+    parse_amount,
+    parse_date,
+    parse_quantity,
+    read_invoice,
+)
 from tests.invoices.pdfs import build, page
 
 SEED = Path("corpus/invoices/seed-21")
@@ -134,6 +142,10 @@ def test_labels_the_reader_does_not_know_are_not_claimed(name):
     assert reading.fields["invoice_number"].level == Level.NOT_FOUND
     total = reading.fields["total"]
     assert (total.value, total.level) == (label["fields"]["total"]["value"], Level.CHECKED)
+    # Found by its place, not by a label, and checked by arithmetic, as the eval requires of
+    # a value whose label the reader does not know.
+    assert (total.rule or "").startswith(BY_POSITION_TOTAL), total.rule
+    assert checked_by_arithmetic(total)
 
 
 def test_read_command_needs_no_services_and_no_model_key(monkeypatch):

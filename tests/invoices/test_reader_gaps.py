@@ -335,8 +335,15 @@ def test_the_invoice_number_on_the_title_line_is_read_after_every_label(cells, n
         [(72, 740, "Service Invoice", 16), (72, 722, "16/5/24", 10)],
         [(72, 740, "Invoice 16/5/24", 16)],
         [(72, 740, "Questions about this invoice? Call 555-010-7731", 10)],
+        [(72, 740, "Bill to", 10), (72, 728, "C-10442", 10)],
     ],
-    ids=["street number below", "date under the title", "date on the title line", "a sentence"],
+    ids=[
+        "street number below",
+        "date under the title",
+        "date on the title line",
+        "a sentence",
+        "a label holding a title word",
+    ],
 )
 def test_no_invoice_number_is_guessed_from_a_title_without_one(cells):
     reading = _page((72, 760, "Copper Finch Safety Products Inc.", 18), *cells)

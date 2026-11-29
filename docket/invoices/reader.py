@@ -892,7 +892,8 @@ def _title_number(lines_by_page: dict[int, list[Line]]) -> Found:
     """The invoice number printed with the document title, tried after every label: an
     ID-shaped token after the title on its line ("Invoice CFS-10846", "PARTS INVOICE
     TR-9642"), or the one token directly under the title. A title is a phrase of at most
-    three words holding a title word, so a sentence that mentions the invoice is not one."""
+    three words holding a title word, with nothing after it but that token, so a sentence
+    or a label ("Bill to", "Invoice date") is not one."""
     first = lines_by_page[min(lines_by_page)] if lines_by_page else []
     for index, line in enumerate(first):
         phrases = _phrases(line)
@@ -900,10 +901,16 @@ def _title_number(lines_by_page: dict[int, list[Line]]) -> Found:
             if len(phrase) > 3 or not _is_title(phrase):
                 continue
             title_end = max(i for i, word in enumerate(phrase) if _is_title([word])) + 1
-            after = phrase[title_end:] or (phrases[at + 1] if at + 1 < len(phrases) else [])
-            found = _id_token(after)
-            if found is not None:
-                return replace(found, rule="the number on the title line")
+            rest = phrase[title_end:]
+            if rest:
+                found = _id_token(rest)
+                if found is not None:
+                    return replace(found, rule="the number on the title line")
+                continue
+            if at + 1 < len(phrases):
+                found = _id_token(phrases[at + 1])
+                if found is not None:
+                    return replace(found, rule="the number on the title line")
             if index + 1 < len(first):
                 size = phrase[0].glyphs[0].size
                 below = first[index + 1]

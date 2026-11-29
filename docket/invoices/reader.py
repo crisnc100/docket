@@ -328,32 +328,46 @@ def parse_quantity(text: str) -> Decimal | None:
 def parse_date(text: str, locale: str | None) -> tuple[date | None, bool]:
     """(date, ambiguous). A numeric date whose day and month could swap needs the vendor's
     locale; without it the date stays unresolved."""
+    value, ambiguous, _ = _find_date(text, locale)
+    return value, ambiguous
+
+
+def _find_date(text: str, locale: str | None) -> tuple[date | None, bool, tuple[int, int] | None]:
+    """parse_date, plus where in text the date was printed, or None when lowercasing
+    changed the text's length and the offsets no longer line up."""
+    lead = len(text) - len(text.lstrip())
     text = text.strip().rstrip(".,")
     lowered = text.lower()
+
+    def span(match: re.Match[str]) -> tuple[int, int] | None:
+        if len(lowered) != len(text):
+            return None
+        return lead + match.start(), lead + match.end()
+
     match = re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", lowered)
     if match:
-        return _safe_date(int(match[1]), int(match[2]), int(match[3])), False
+        return _safe_date(int(match[1]), int(match[2]), int(match[3])), False, span(match)
     match = re.search(r"\b([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})\b", lowered)
     if match and match[1] in MONTHS:
-        return _safe_date(int(match[3]), MONTHS[match[1]], int(match[2])), False
+        return _safe_date(int(match[3]), MONTHS[match[1]], int(match[2])), False, span(match)
     match = re.search(r"\b(\d{1,2})[\s\-.]+([a-z]{3,9})\.?[\s\-.,]+(\d{4})\b", lowered)
     if match and match[2] in MONTHS:
-        return _safe_date(int(match[3]), MONTHS[match[2]], int(match[1])), False
+        return _safe_date(int(match[3]), MONTHS[match[2]], int(match[1])), False, span(match)
     match = re.search(r"\b(\d{1,2})([/.\-])(\d{1,2})\2(\d{4})\b", lowered)
     if match:
         first, second, year = int(match[1]), int(match[3]), int(match[4])
         if first > 12:
-            return _safe_date(year, second, first), False
+            return _safe_date(year, second, first), False, span(match)
         if second > 12:
-            return _safe_date(year, first, second), False
+            return _safe_date(year, first, second), False, span(match)
         if first == second:
-            return _safe_date(year, first, second), False
+            return _safe_date(year, first, second), False, span(match)
         if locale is None:
-            return None, True
+            return None, True, None
         if locale == "en-US":
-            return _safe_date(year, first, second), False
-        return _safe_date(year, second, first), False
-    return None, False
+            return _safe_date(year, first, second), False, span(match)
+        return _safe_date(year, second, first), False, span(match)
+    return None, False, None
 
 
 def _safe_date(year: int, month: int, day: int) -> date | None:
@@ -1019,16 +1033,19 @@ def _unused(all_lines: list[Line], used: set[int]) -> list[Line]:
 def _suggest_date(free: list[Line], locale: str | None) -> Found:
     for line in free:
         for phrase in _phrases(line):
-            value, _ = parse_date(_text(phrase), locale)
+            text = _text(phrase)
+            value, _, where = _find_date(text, locale)
             if value:
-                text = _text(phrase)
+                # A date with no known label often shares its phrase with an unknown one
+                # ("Rechnungsdatum 03.11.2026"); the box holds only the date.
+                box = _span_box(phrase, *where) if where else _box(phrase)
                 return Found(
                     value.isoformat(),
                     Level.SUGGESTED,
                     "a date with no label",
                     text,
                     line.page,
-                    _box(phrase),
+                    box,
                 )
     return Found.missing()
 

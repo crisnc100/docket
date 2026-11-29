@@ -430,3 +430,15 @@ def test_remit_to_text_with_no_digit_is_not_an_address():
         (130, 700, "Send payment to the address at the top of this invoice.", 10),
     )
     assert reading.fields["remit_to"].level == Level.NOT_FOUND
+
+
+def test_a_suggested_date_is_boxed_without_the_unknown_label_beside_it():
+    reading = _page(
+        (72, 760, "Copper Finch Safety Products Inc.", 18),
+        (72, 720, "Rechnungsdatum 2026-11-12", 10),
+    )
+    found = reading.fields["invoice_date"]
+    assert (found.value, found.level) == ("2026-11-12", Level.SUGGESTED)
+    assert found.box is not None
+    label_end = 72 + 10 * 0.5 * len("Rechnungsdatum")
+    assert found.box[0] > label_end

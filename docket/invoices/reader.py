@@ -1,0 +1,967 @@
+"""Reads a vendor invoice's fields and line items from glyph positions, with rules only.
+
+One reader serves every layout. Header fields are found by their labels, line items by a
+table header row, and the vendor's record (when the tax id or name finds it) settles the
+number and date formats. Each value carries a level:
+
+- checked: read by a rule and confirmed by arithmetic or by the ERP's records;
+- read: found by its label or by its place in the item table;
+- suggested: found by its pattern alone, with no label;
+- not_found.
+"""
+
+import re
+from collections.abc import Iterable, Sequence
+from dataclasses import asdict, dataclass
+from dataclasses import field as dataclass_field
+from datetime import date
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from enum import StrEnum
+from pathlib import Path
+from typing import Any
+
+from docket.invoices.erp_data import ErpData, Vendor
+from docket.invoices.glyphs import Line, TextLayer, Word, lines, read_glyphs
+
+# A page with fewer visible characters than this has no text layer (plan, "Scans").
+MIN_TEXT_CHARS = 20
+# Words further apart than this many font sizes belong to different phrases (cells).
+PHRASE_GAP = 0.8
+CENT = Decimal("0.01")
+
+LABELS: dict[str, list[str]] = {
+    "invoice_number": [
+        "invoice no.",
+        "invoice no",
+        "invoice #",
+        "invoice number",
+        "invoice num",
+        "inv. number",
+        "inv. no.",
+        "inv #",
+        "bill no.",
+        "bill #",
+        "bill number",
+    ],
+    "invoice_date": ["invoice date", "date", "bill date", "date of issue", "issue date", "dated"],
+    "due_date": ["due date", "due", "payment due", "due by", "payment due date", "date due"],
+    "po_number": [
+        "po number",
+        "po #",
+        "po no.",
+        "po",
+        "p.o.",
+        "p.o. number",
+        "p.o. #",
+        "purchase order",
+        "purchase order no.",
+        "your order",
+        "your po",
+        "customer po",
+        "order no.",
+    ],
+    "tax_id": [
+        "tax id",
+        "ein",
+        "fed tax id",
+        "federal tax id",
+        "federal ein",
+        "tin",
+        "vat id",
+        "vat no.",
+        "vat number",
+        "vat reg. no.",
+    ],
+    "subtotal": ["subtotal", "sub-total", "sub total", "net amount", "net total"],
+    "tax": ["tax", "sales tax", "vat"],
+    "shipping": [
+        "shipping",
+        "freight",
+        "delivery",
+        "shipping & handling",
+        "shipping and handling",
+        "s&h",
+    ],
+    "total": [
+        "total",
+        "total due",
+        "amount due",
+        "balance due",
+        "invoice total",
+        "grand total",
+        "total amount due",
+        "please pay this amount",
+    ],
+    "bank_account": [
+        "account",
+        "account no.",
+        "account number",
+        "bank account",
+        "acct",
+        "acct.",
+        "iban",
+    ],
+    "remit_to": ["remit to", "remit payment to", "please remit to"],
+}
+
+COLUMN_TITLES: dict[str, list[str]] = {
+    "sku": [
+        "item",
+        "sku",
+        "code",
+        "item code",
+        "item #",
+        "item no.",
+        "cat. no.",
+        "catalog no.",
+        "part no.",
+        "part #",
+        "part number",
+        "product code",
+    ],
+    "description": ["description", "item description", "details", "product", "service"],
+    "quantity": ["qty", "qty.", "quantity", "units"],
+    "unit_price": ["unit price", "price", "rate", "unit cost", "price each", "each"],
+    "amount": ["amount", "total", "line total", "ext. price", "extended", "line amount"],
+}
+REQUIRED_COLUMNS = ("description", "quantity", "unit_price", "amount")
+NUMERIC_COLUMNS = ("quantity", "unit_price", "amount")
+
+# Lines whose text is only one of these are the document's title, not its vendor.
+TITLES = {"invoice", "bill", "tax invoice", "commercial invoice", "statement", "invoice / bill"}
+REMIT_STOPS = re.compile(r"@|www\.|https?:|\b(phone|tel|fax|email)\b|bill to|ship to|sold to", re.I)
+
+MONTHS = {
+    name: index
+    for index, names in enumerate(
+        [
+            ("january", "jan"),
+            ("february", "feb"),
+            ("march", "mar"),
+            ("april", "apr"),
+            ("may",),
+            ("june", "jun"),
+            ("july", "jul"),
+            ("august", "aug"),
+            ("september", "sep", "sept"),
+            ("october", "oct"),
+            ("november", "nov"),
+            ("december", "dec"),
+        ],
+        start=1,
+    )
+    for name in names
+}
+
+
+class Level(StrEnum):
+    CHECKED = "checked"
+    READ = "read"
+    SUGGESTED = "suggested"
+    NOT_FOUND = "not_found"
+
+
+Box = tuple[float, float, float, float]
+
+
+@dataclass
+class Found:
+    value: str | None
+    level: Level
+    rule: str
+    text: str | None = None
+    page: int | None = None
+    box: Box | None = None
+
+    @classmethod
+    def missing(cls, rule: str = "no label found") -> "Found":
+        return cls(None, Level.NOT_FOUND, rule)
+
+
+@dataclass
+class PageStatus:
+    page: int
+    status: str  # "text", "no_text_layer" or "unreadable_text"
+    reason: str | None = None
+
+
+@dataclass
+class Reading:
+    pages: list[PageStatus]
+    vendor_id: str | None
+    fields: dict[str, Found]
+    lines: list[dict[str, Found]] = dataclass_field(default_factory=list)
+
+    @property
+    def status(self) -> str:
+        """unreadable_text wins over no_text_layer: it names a specific trigger."""
+        statuses = {page.status for page in self.pages}
+        if not self.pages or "unreadable_text" in statuses:
+            return "unreadable_text"
+        if "no_text_layer" in statuses:
+            return "no_text_layer"
+        return "text"
+
+    def to_json(self) -> dict[str, Any]:
+        return {
+            "status": self.status,
+            "pages": [asdict(page) for page in self.pages],
+            "vendor_id": self.vendor_id,
+            "fields": {name: _found_json(found) for name, found in self.fields.items()},
+            "lines": [
+                {name: _found_json(found) for name, found in line.items()} for line in self.lines
+            ],
+        }
+
+
+def _found_json(found: Found) -> dict[str, Any]:
+    data = asdict(found)
+    data["box"] = [round(value, 2) for value in found.box] if found.box else None
+    return data
+
+
+# Phrases: the words of a line, split into cells at wide gaps.
+
+
+def _phrases(line: Line) -> list[list[Word]]:
+    phrases: list[list[Word]] = []
+    for word in line.words:
+        size = word.glyphs[0].size
+        if phrases and word.x0 - phrases[-1][-1].x1 <= PHRASE_GAP * size:
+            phrases[-1].append(word)
+        else:
+            phrases.append([word])
+    return phrases
+
+
+def _text(words: Sequence[Word]) -> str:
+    return " ".join(word.text for word in words)
+
+
+def _box(words: Iterable[Word]) -> Box:
+    words = list(words)
+    return (
+        min(w.x0 for w in words),
+        min(w.y0 for w in words),
+        max(w.x1 for w in words),
+        max(w.y1 for w in words),
+    )
+
+
+def _key(text: str) -> str:
+    return re.sub(r"\s+", " ", text.lower().strip().rstrip(":")).strip()
+
+
+# Value parsers. Each returns the value in its normal form, or None.
+
+_AMOUNT = re.compile(r"^(?:[$€£]|USD|EUR)?\s?(-?\(?)([\d.,' ]*\d)\)?\s?(?:[$€£]|USD|EUR)?$")
+
+
+def parse_amount(text: str) -> Decimal | None:
+    """The last separator is the decimal point when exactly two digits follow it, so
+    "1.234,56" and "1,234.56" both read 1234.56, whatever the locale."""
+    match = _AMOUNT.match(text.strip())
+    if not match:
+        return None
+    sign, digits = match.groups()
+    digits = digits.replace(" ", "").replace("'", "")
+    last = max(digits.rfind("."), digits.rfind(","))
+    if last >= 0 and len(digits) - last - 1 == 2:
+        whole, cents = digits[:last], digits[last + 1 :]
+    else:
+        whole, cents = digits, "00"
+    if not re.fullmatch(r"\d{1,3}([.,]\d{3})*|\d+", whole):
+        return None
+    try:
+        value = Decimal(re.sub(r"[.,]", "", whole) + "." + cents)
+    except InvalidOperation:
+        return None
+    return -value if sign else value
+
+
+def parse_quantity(text: str) -> Decimal | None:
+    """Counted goods: thousands separators allowed, and a decimal part only when it is not
+    a group of exactly three digits."""
+    text = text.strip()
+    if re.fullmatch(r"\d{1,3}([.,]\d{3})+|\d+", text):
+        return Decimal(re.sub(r"[.,]", "", text))
+    if re.fullmatch(r"\d+[.,]\d{1,2}", text):
+        return Decimal(text.replace(",", "."))
+    return None
+
+
+def parse_date(text: str, locale: str | None) -> tuple[date | None, bool]:
+    """(date, ambiguous). A numeric date whose day and month could swap needs the vendor's
+    locale; without it the date stays unresolved."""
+    text = text.strip().rstrip(".,")
+    lowered = text.lower()
+    match = re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", lowered)
+    if match:
+        return _safe_date(int(match[1]), int(match[2]), int(match[3])), False
+    match = re.search(r"\b([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})\b", lowered)
+    if match and match[1] in MONTHS:
+        return _safe_date(int(match[3]), MONTHS[match[1]], int(match[2])), False
+    match = re.search(r"\b(\d{1,2})[\s\-.]+([a-z]{3,9})\.?[\s\-.,]+(\d{4})\b", lowered)
+    if match and match[2] in MONTHS:
+        return _safe_date(int(match[3]), MONTHS[match[2]], int(match[1])), False
+    match = re.search(r"\b(\d{1,2})([/.\-])(\d{1,2})\2(\d{4})\b", lowered)
+    if match:
+        first, second, year = int(match[1]), int(match[3]), int(match[4])
+        if first > 12:
+            return _safe_date(year, second, first), False
+        if second > 12:
+            return _safe_date(year, first, second), False
+        if first == second:
+            return _safe_date(year, first, second), False
+        if locale is None:
+            return None, True
+        if locale == "en-US":
+            return _safe_date(year, first, second), False
+        return _safe_date(year, second, first), False
+    return None, False
+
+
+def _safe_date(year: int, month: int, day: int) -> date | None:
+    try:
+        return date(year, month, day)
+    except ValueError:
+        return None
+
+
+def _parse_id(text: str) -> str | None:
+    for token in text.split():
+        token = token.strip(",;:()")
+        if re.search(r"\d", token) and len(token) <= 30:
+            return token
+    return None
+
+
+def _parse_tax_id(text: str) -> str | None:
+    text = text.strip(" ,;:")
+    return text if re.search(r"\d", text) and len(text) <= 30 else None
+
+
+def _parse_account(text: str) -> str | None:
+    compact = re.sub(r"\s", "", text)
+    return compact if re.fullmatch(r"[A-Z]{0,2}[0-9A-Z]*\d{4,}", compact) else None
+
+
+# Label matching.
+
+
+@dataclass(frozen=True)
+class _Label:
+    field: str
+    line: Line
+    phrase: int  # index of the phrase holding the label
+    start: int  # first word of the label within the phrase
+    end: int  # word after the label within the phrase
+
+    def words(self) -> list[Word]:
+        return _phrases(self.line)[self.phrase][self.start : self.end]
+
+
+_LABEL_WORDS = {
+    field: sorted((tuple(_key(label).split()) for label in labels), key=len, reverse=True)
+    for field, labels in LABELS.items()
+}
+
+
+def _match_labels(line: Line) -> list[_Label]:
+    """Every label in the line, longest first, never two on the same words."""
+    found = []
+    for phrase_index, phrase in enumerate(_phrases(line)):
+        keys = [_key(word.text) for word in phrase]
+        position = 0
+        while position < len(keys):
+            best: tuple[int, str] | None = None
+            for field, options in _LABEL_WORDS.items():
+                for option in options:
+                    if tuple(keys[position : position + len(option)]) == option and (
+                        best is None or len(option) > best[0]
+                    ):
+                        best = (len(option), field)
+            if best:
+                found.append(_Label(best[1], line, phrase_index, position, position + best[0]))
+                position += best[0]
+            else:
+                position += 1
+    return found
+
+
+def _is_label_only(words: Sequence[Word]) -> bool:
+    keys = tuple(_key(word.text) for word in words)
+    return any(keys == option for options in _LABEL_WORDS.values() for option in options)
+
+
+def _is_label_start(words: Sequence[Word]) -> bool:
+    keys = tuple(_key(word.text) for word in words)
+    return any(
+        keys[: len(option)] == option for options in _LABEL_WORDS.values() for option in options
+    )
+
+
+# The item table.
+
+
+@dataclass
+class _Table:
+    columns: dict[str, tuple[float, float]]  # column -> header x0, x1
+    size: float
+
+    def ordered(self) -> list[str]:
+        return sorted(self.columns, key=lambda name: self.columns[name][0])
+
+    def cells(self, line: Line) -> dict[str, list[Word]]:
+        """Splits a row once between each pair of neighbouring columns, at the widest gap
+        that crosses the space between their titles; failing that, at the widest gap
+        between the start of the left title and the end of the right one."""
+        words = list(line.words)
+        order = self.ordered()
+        cuts: list[int] = []
+        for left, right in zip(order, order[1:], strict=False):
+            (left_x0, left_x1), (right_x0, right_x1) = self.columns[left], self.columns[right]
+            crossing: tuple[float, int] | None = None
+            within: tuple[float, int] | None = None
+            for index in range(len(words) - 1):
+                start, end = words[index].x1, words[index + 1].x0
+                gap = end - start
+                if start <= right_x0 and end >= left_x1 and (crossing is None or gap > crossing[0]):
+                    crossing = (gap, index + 1)
+                if start >= left_x0 and end <= right_x1 and (within is None or gap > within[0]):
+                    within = (gap, index + 1)
+            best = crossing or within
+            if best is None:
+                middle = (left_x1 + right_x0) / 2
+                cut = sum(1 for word in words if (word.x0 + word.x1) / 2 < middle)
+            else:
+                cut = best[1]
+            cuts.append(max(cut, cuts[-1] if cuts else 0))
+        bounds = [0, *cuts, len(words)]
+        return {name: words[bounds[i] : bounds[i + 1]] for i, name in enumerate(order)}
+
+    def inside(self, line: Line) -> Line | None:
+        """The line's words within the table's span, or None when it has none there."""
+        margin = 3 * self.size
+        left = min(x0 for x0, _ in self.columns.values()) - margin
+        right = max(x1 for _, x1 in self.columns.values()) + margin
+        words = tuple(word for word in line.words if word.x0 >= left and word.x1 <= right)
+        if not words:
+            return None
+        return line if len(words) == len(line.words) else Line(line.page, line.baseline, words)
+
+    def description_zone(self) -> tuple[float, float]:
+        order = self.ordered()
+        index = order.index("description")
+        left = self.columns["description"][0] - self.size
+        right = self.columns[order[index + 1]][0] if index + 1 < len(order) else float("inf")
+        return left, right
+
+
+def _table_header(line: Line) -> _Table | None:
+    found: dict[str, tuple[float, float]] = {}
+    options = sorted(
+        (
+            (tuple(_key(t).split()), column)
+            for column, titles in COLUMN_TITLES.items()
+            for t in titles
+        ),
+        key=lambda item: len(item[0]),
+        reverse=True,
+    )
+    # Titles never span two cells, so "Item" and "Description" side by side stay two columns.
+    for phrase in _phrases(line):
+        keys = [_key(word.text) for word in phrase]
+        position = 0
+        while position < len(keys):
+            for words, column in options:
+                if tuple(keys[position : position + len(words)]) == words and column not in found:
+                    span = phrase[position : position + len(words)]
+                    found[column] = (span[0].x0, span[-1].x1)
+                    position += len(words)
+                    break
+            else:
+                position += 1
+    if "description" not in found and "sku" in found:
+        found["description"] = found.pop("sku")
+    if not all(column in found for column in REQUIRED_COLUMNS):
+        return None
+    return _Table(found, line.words[0].glyphs[0].size)
+
+
+@dataclass
+class _Row:
+    cells: dict[str, list[Word]]
+    description: list[Word]
+
+
+def _read_table(page_lines: dict[int, list[Line]]) -> tuple[list[_Row], set[int]]:
+    """Rows of the item table across pages, and the ids of the words the table used.
+
+    Only words inside the table's span count, so a side column of invoice details next to
+    the table neither ends it nor joins its rows.
+    """
+    rows: list[_Row] = []
+    used: set[int] = set()
+    table: _Table | None = None
+    still_open = False
+    for page in sorted(page_lines):
+        found_header = False
+        previous: Line | None = None
+        for whole in page_lines[page]:
+            header = _table_header(whole)
+            if header:
+                table, found_header, still_open = header, True, True
+                line = table.inside(whole) or whole
+                used.update(id(word) for word in line.words)
+                previous = line
+                continue
+            if table is None or not still_open:
+                continue
+            line = table.inside(whole)
+            if line is None or (not found_header and not rows):
+                continue
+            row = _row(table, line)
+            if row:
+                rows.append(row)
+                used.update(id(word) for word in line.words)
+                previous = line
+                found_header = True
+                continue
+            if rows and previous is not None and _continues(table, line, previous):
+                rows[-1].description.extend(line.words)
+                used.update(id(word) for word in line.words)
+                previous = line
+                continue
+            if found_header:
+                still_open = False
+    return rows, used
+
+
+def _row(table: _Table, line: Line) -> _Row | None:
+    cells = table.cells(line)
+    if not cells["description"]:
+        return None
+    for column in NUMERIC_COLUMNS:
+        text = _text(cells[column])
+        parse = parse_quantity if column == "quantity" else parse_amount
+        if not cells[column] or parse(text) is None:
+            return None
+    return _Row(cells, list(cells["description"]))
+
+
+def _continues(table: _Table, line: Line, previous: Line) -> bool:
+    size = table.size
+    if previous.baseline - line.baseline > 2.2 * size:
+        return False
+    left, right = table.description_zone()
+    return all(word.x0 >= left and word.x1 <= right for word in line.words)
+
+
+# Header fields.
+
+
+def _value_candidates(label: _Label, lines_by_page: dict[int, list[Line]]) -> list[list[Word]]:
+    """Where a label's value may sit, in the order to try: after the label on its own line,
+    then below it. In a row of labels with nothing between them, the values sit below, and
+    whatever lies to the right belongs to another block."""
+    phrases = _phrases(label.line)
+    candidates: list[list[Word]] = []
+    rest = phrases[label.phrase][label.end :]
+    if rest:
+        candidates.append(rest)
+    right: list[list[Word]] = []
+    for phrase in phrases[label.phrase + 1 :]:
+        if _is_label_start(phrase):
+            break
+        right.append(phrase)
+    label_row = sum(1 for phrase in phrases if _is_label_only(phrase)) >= 2
+    below: list[list[Word]] = []
+    words = label.words()
+    x0, x1 = words[0].x0, words[-1].x1
+    size = words[0].glyphs[0].size
+    page_lines = lines_by_page[label.line.page]
+    index = page_lines.index(label.line)
+    for line_below in page_lines[index + 1 : index + 4]:
+        if label.line.baseline - line_below.baseline > 3.2 * size:
+            break
+        for phrase in _phrases(line_below):
+            if phrase[0].x0 < x1 + size and phrase[-1].x1 > x0 - size:
+                if not _is_label_start(phrase):
+                    below.append(phrase)
+                break
+    return candidates + (below + right if label_row else right + below)
+
+
+def _read_field(
+    field: str,
+    labels: list[_Label],
+    lines_by_page: dict[int, list[Line]],
+    parse,
+) -> Found:
+    for label in labels:
+        if label.field != field:
+            continue
+        for words in _value_candidates(label, lines_by_page):
+            text = _text(words)
+            value = parse(text)
+            if value is not None:
+                return Found(
+                    str(value),
+                    Level.READ,
+                    f"label '{_text(label.words())}'",
+                    text,
+                    label.line.page,
+                    _box(words),
+                )
+    return Found.missing()
+
+
+def _vendor_name(lines_by_page: dict[int, list[Line]]) -> tuple[Found, list[Word] | None]:
+    first = lines_by_page.get(min(lines_by_page)) if lines_by_page else None
+    if not first:
+        return Found.missing(), None
+    top = max(word.y1 for line in first for word in line.words)
+    best: tuple[float, float, list[Word]] | None = None
+    for line in first:
+        if line.baseline < top - 160:
+            break
+        for phrase in _phrases(line):
+            if _key(_text(phrase)) in TITLES or _is_label_start(phrase):
+                continue
+            if not re.search(r"[A-Za-z]{2}", _text(phrase)):
+                continue
+            size = max(glyph.size for word in phrase for glyph in word.glyphs)
+            if best is None or size > best[0] + 0.1:
+                best = (size, line.baseline, phrase)
+    if best is None:
+        return Found.missing(), None
+    phrase = best[2]
+    text = _text(phrase)
+    return Found(
+        text, Level.READ, "largest heading at the top of page 1", text, phrase[0].page, _box(phrase)
+    ), phrase
+
+
+def _remit_to(
+    labels: list[_Label], lines_by_page: dict[int, list[Line]], name: list[Word] | None
+) -> Found:
+    for label in labels:
+        if label.field == "remit_to":
+            candidates = _value_candidates(label, lines_by_page)
+            if candidates:
+                words = candidates[0]
+                return Found(
+                    _text(words),
+                    Level.READ,
+                    "label 'remit to'",
+                    _text(words),
+                    label.line.page,
+                    _box(words),
+                )
+    if not name:
+        return Found.missing()
+    page_lines = lines_by_page[name[0].page]
+    start = next(i for i, line in enumerate(page_lines) if name[0] in line.words)
+    size = name[-1].glyphs[0].size
+    left, right = name[0].x0, name[-1].x1
+    baseline = page_lines[start].baseline
+    picked: list[list[Word]] = []
+    for line in page_lines[start + 1 :]:
+        gap_limit = 2.2 * (size if not picked else picked[-1][0].glyphs[0].size)
+        if baseline - line.baseline > gap_limit:
+            break
+        aligned = [
+            p for p in _phrases(line) if abs(p[0].x0 - left) < 2 or abs(p[-1].x1 - right) < 2
+        ]
+        if not aligned:
+            # A line of another block (the invoice details) can sit between address lines.
+            continue
+        phrase = aligned[0]
+        if _is_label_start(phrase) or REMIT_STOPS.search(_text(phrase)):
+            break
+        picked.append(phrase)
+        baseline = line.baseline
+        if len(picked) == 3:
+            break
+    if not picked:
+        return Found.missing("no address under the vendor name")
+    words = [word for phrase in picked for word in phrase]
+    text = " ".join(_text(phrase) for phrase in picked)
+    return Found(text, Level.READ, "lines under the vendor name", text, name[0].page, _box(words))
+
+
+def _currency(all_lines: list[Line], vendor: Vendor | None) -> Found:
+    text = " ".join(line.text for line in all_lines)
+    euro = "€" in text or re.search(r"\bEUR\b", text)
+    dollar = "$" in text or re.search(r"\bUSD\b", text)
+    if euro and not dollar:
+        return Found("EUR", Level.READ, "euro sign or EUR printed", "€")
+    if dollar and not euro:
+        return Found("USD", Level.READ, "dollar sign or USD printed", "$")
+    if vendor and not (euro or dollar):
+        return Found(vendor.currency, Level.SUGGESTED, "vendor record; no currency printed")
+    return Found.missing(
+        "no currency printed" if not (euro or dollar) else "both currencies printed"
+    )
+
+
+def _find_vendor(erp: ErpData | None, tax_id: str | None, name: str | None) -> Vendor | None:
+    """The record that settles number and date formats. Tax id first, then the exact name
+    or an alias; a close spelling is control 3's job, not the reader's."""
+    if erp is None:
+        return None
+    if tax_id:
+        wanted = re.sub(r"[\s\-.]", "", tax_id).upper()
+        for vendor in erp.vendors:
+            if re.sub(r"[\s\-.]", "", vendor.tax_id).upper() == wanted:
+                return vendor
+    if name:
+        wanted = _name_key(name)
+        for vendor in erp.vendors:
+            if wanted in {
+                _name_key(vendor.legal_name),
+                *(_name_key(alias) for alias in vendor.aliases),
+            }:
+                return vendor
+    return None
+
+
+def _name_key(name: str) -> str:
+    return re.sub(r"[^a-z0-9&]+", " ", name.lower()).strip()
+
+
+def _unused(all_lines: list[Line], used: set[int]) -> list[Line]:
+    """The lines as they are without the table's words."""
+    free = []
+    for line in all_lines:
+        words = tuple(word for word in line.words if id(word) not in used)
+        if words:
+            free.append(
+                line if len(words) == len(line.words) else Line(line.page, line.baseline, words)
+            )
+    return free
+
+
+def _suggest_date(free: list[Line], locale: str | None) -> Found:
+    for line in free:
+        for phrase in _phrases(line):
+            value, _ = parse_date(_text(phrase), locale)
+            if value:
+                text = _text(phrase)
+                return Found(
+                    value.isoformat(),
+                    Level.SUGGESTED,
+                    "a date with no label",
+                    text,
+                    line.page,
+                    _box(phrase),
+                )
+    return Found.missing()
+
+
+def _suggest_po(free: list[Line], erp: ErpData | None, vendor: Vendor | None) -> Found:
+    if erp is None or vendor is None:
+        return Found.missing()
+    numbers = {order.number for order in erp.purchase_orders if order.vendor_id == vendor.id}
+    for line in free:
+        for word in line.words:
+            token = word.text.strip(",;:()")
+            if token in numbers:
+                return Found(
+                    token,
+                    Level.SUGGESTED,
+                    "one of the vendor's PO numbers, with no label",
+                    token,
+                    line.page,
+                    _box([word]),
+                )
+    return Found.missing()
+
+
+def _cell(words: list[Word], value: str | None, rule: str) -> Found:
+    if not words or value is None:
+        return Found.missing("empty cell")
+    return Found(value, Level.READ, rule, _text(words), words[0].page, _box(words))
+
+
+def read_invoice(source: str | Path | bytes, erp: ErpData | None = None) -> Reading:
+    layer = read_glyphs(source)
+    return read_layer(layer, erp)
+
+
+def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
+    statuses = []
+    held = {item.page: item for item in layer.unreadable}
+    chars: dict[int, int] = {}
+    for glyph in layer.glyphs:
+        if glyph.text.strip():
+            chars[glyph.page] = chars.get(glyph.page, 0) + 1
+    for page in range(1, layer.page_count + 1):
+        if page in held:
+            statuses.append(
+                PageStatus(page, "unreadable_text", f"{held[page].trigger}: {held[page].detail}")
+            )
+        elif chars.get(page, 0) < MIN_TEXT_CHARS:
+            statuses.append(PageStatus(page, "no_text_layer", f"{chars.get(page, 0)} characters"))
+        else:
+            statuses.append(PageStatus(page, "text"))
+    if None in held:
+        statuses.append(
+            PageStatus(0, "unreadable_text", f"{held[None].trigger}: {held[None].detail}")
+        )
+    readable = {status.page for status in statuses if status.status == "text"}
+    glyphs = [glyph for glyph in layer.glyphs if glyph.page in readable]
+    all_lines = lines(glyphs)
+    lines_by_page: dict[int, list[Line]] = {}
+    for line in all_lines:
+        lines_by_page.setdefault(line.page, []).append(line)
+
+    rows, used = _read_table(lines_by_page)
+    free = _unused(all_lines, used)
+    lines_by_page = {}
+    for line in free:
+        lines_by_page.setdefault(line.page, []).append(line)
+    labels = [label for line in free for label in _match_labels(line)]
+
+    fields: dict[str, Found] = {}
+    fields["vendor_name"], name_words = _vendor_name(lines_by_page)
+    fields["tax_id"] = _read_field("tax_id", labels, lines_by_page, _parse_tax_id)
+    vendor = _find_vendor(erp, fields["tax_id"].value, fields["vendor_name"].value)
+    locale = vendor.locale if vendor else None
+    fields["remit_to"] = _remit_to(labels, lines_by_page, name_words)
+    fields["invoice_number"] = _read_field("invoice_number", labels, lines_by_page, _parse_id)
+    for name in ("invoice_date", "due_date"):
+        fields[name] = _read_date(name, labels, lines_by_page, locale)
+    fields["po_number"] = _read_field("po_number", labels, lines_by_page, _parse_id)
+    fields["currency"] = _currency(all_lines, vendor)
+    for name in ("subtotal", "tax", "shipping", "total"):
+        fields[name] = _read_field(name, labels, lines_by_page, _amount_text)
+    fields["bank_account"] = _read_field("bank_account", labels, lines_by_page, _parse_account)
+    if fields["invoice_date"].level == Level.NOT_FOUND and fields["invoice_date"].text is None:
+        fields["invoice_date"] = _suggest_date(free, locale)
+    if fields["po_number"].level == Level.NOT_FOUND:
+        fields["po_number"] = _suggest_po(free, erp, vendor)
+
+    items = []
+    for row in rows:
+        quantity = parse_quantity(_text(row.cells["quantity"]))
+        price = parse_amount(_text(row.cells["unit_price"]))
+        amount = parse_amount(_text(row.cells["amount"]))
+        item = {
+            "sku": _cell(
+                row.cells.get("sku", []), _text(row.cells.get("sku", [])) or None, "sku column"
+            ),
+            "description": _cell(row.description, _text(row.description), "description column"),
+            "quantity": _cell(row.cells["quantity"], _plain(quantity), "quantity column"),
+            "unit_price": _cell(row.cells["unit_price"], _money(price), "unit price column"),
+            "amount": _cell(row.cells["amount"], _money(amount), "amount column"),
+        }
+        items.append(item)
+
+    reading = Reading(statuses, vendor.id if vendor else None, fields, items)
+    _check(reading, erp, vendor)
+    return reading
+
+
+def _amount_text(text: str) -> str | None:
+    return _money(parse_amount(text))
+
+
+def _money(value: Decimal | None) -> str | None:
+    return None if value is None else f"{value:.2f}"
+
+
+def _plain(value: Decimal | None) -> str | None:
+    if value is None:
+        return None
+    return str(int(value)) if value == value.to_integral_value() else str(value.normalize())
+
+
+def _read_date(
+    name: str, labels: list[_Label], lines_by_page: dict[int, list[Line]], locale: str | None
+) -> Found:
+    ambiguous: Found | None = None
+    for label in labels:
+        if label.field != name:
+            continue
+        for words in _value_candidates(label, lines_by_page):
+            text = _text(words)
+            value, unsure = parse_date(text, locale)
+            if value:
+                return Found(
+                    value.isoformat(),
+                    Level.READ,
+                    f"label '{_text(label.words())}'",
+                    text,
+                    label.line.page,
+                    _box(words),
+                )
+            if unsure and ambiguous is None:
+                ambiguous = Found(
+                    None,
+                    Level.NOT_FOUND,
+                    "day and month could swap, and no vendor record gives the format",
+                    text,
+                    label.line.page,
+                    _box(words),
+                )
+    return ambiguous or Found.missing()
+
+
+def _check(reading: Reading, erp: ErpData | None, vendor: Vendor | None) -> None:
+    """Raises values to checked where arithmetic or the ERP's records confirm them."""
+    fields = reading.fields
+    amounts = []
+    for item in reading.lines:
+        quantity, price, amount = (item[name].value for name in NUMERIC_COLUMNS)
+        if (
+            quantity
+            and price
+            and amount
+            and _cents(Decimal(quantity) * Decimal(price)) == Decimal(amount)
+        ):
+            for name in NUMERIC_COLUMNS:
+                _raise(item[name], "quantity x unit price = amount")
+        if amount:
+            amounts.append(Decimal(amount))
+    subtotal = fields["subtotal"].value
+    if (
+        subtotal
+        and reading.lines
+        and len(amounts) == len(reading.lines)
+        and sum(amounts) == Decimal(subtotal)
+    ):
+        _raise(fields["subtotal"], "the lines add up to the subtotal")
+    total = fields["total"].value
+    if subtotal and total:
+        extras = [fields[name] for name in ("tax", "shipping") if fields[name].value]
+        if Decimal(subtotal) + sum((Decimal(f.value or 0) for f in extras), Decimal(0)) == Decimal(
+            total
+        ):
+            for found in [fields["total"], *extras]:
+                _raise(found, "subtotal + tax + shipping = total")
+    if erp and vendor:
+        po = fields["po_number"].value
+        if po and fields["po_number"].level == Level.READ:
+            if any(
+                order.number == po and order.vendor_id == vendor.id for order in erp.purchase_orders
+            ):
+                _raise(fields["po_number"], "a PO of this vendor in the ERP")
+        tax_id = fields["tax_id"].value
+        if (
+            tax_id
+            and re.sub(r"[\s\-.]", "", tax_id).upper()
+            == re.sub(r"[\s\-.]", "", vendor.tax_id).upper()
+        ):
+            _raise(fields["tax_id"], "the tax id on the vendor's record")
+
+
+def _raise(found: Found, rule: str) -> None:
+    if found.level == Level.READ:
+        found.level = Level.CHECKED
+        found.rule = f"{found.rule}; checked: {rule}"
+
+
+def _cents(value: Decimal) -> Decimal:
+    return value.quantize(CENT, ROUND_HALF_UP)

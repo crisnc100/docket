@@ -1,0 +1,47 @@
+# Invoice corpus
+
+Vendor invoices for the accounts-payable flow, kept apart from the property corpus in
+`corpus/seed-*`.
+
+| Folder | What | Made by |
+| --- | --- | --- |
+| `seed-21/` | 160 invoices the reader is built against | `docket invoice generate --seed 21` |
+| `seed-23/` | 160 held-out invoices; 20 of its postable ones are in layout F | `docket invoice generate --seed 23` |
+| `wild/` | 12 invoices made with Chrome, Quartz and LibreOffice | by hand; see `wild/README.md` |
+
+The generated seeds are built against the demo ERP's records in `config/erp/`. Every vendor,
+PO, receipt and earlier bill an invoice relies on is there, and nothing here is a real
+company. Regenerating a seed must reproduce its `digests.json` byte for byte;
+`tests/invoices/test_invoice_corpus.py` checks that.
+
+## The mix
+
+Each seed has 80 invoices that should post and 80 that should be held, one case per row of
+the plan's table (`builds/invoices/plan.md`, "The generated corpus"). The mix is harder than
+a real accounts-payable inbox on purpose, so the share posted is not a forecast for real mail.
+
+Each invoice is built so that its expected reason is the first control, in the plan's order,
+that fails. The controls themselves arrive in PR 2; until then the test checks the generator's
+promise against the ERP records.
+
+## Labels
+
+`labels.json` holds, for every invoice:
+- `case`, `layout`, `expected` (`posted` or `held`), `reason`, `vendor_id` and `po`;
+- `fields`: each header field's `printed` text, its normalized `value`, its gold `boxes`
+  (`[page, x0, y0, x1, y1]` in PDF points), and `labelled: false` when the page uses a label
+  no reader list contains (the `unknown_labels` case);
+- `lines`: each line item's cells in the same form, with the PO line it bills.
+
+`as_of` is the date the controls judge invoice dates against.
+
+## Layouts
+
+Layouts A to E (`docket/invoices/layouts.py`) vary the label wording and where labels sit
+(left of or above their values), the header block (top or side), the table's column order,
+the font, the date style, and whether totals sit on a page of their own. Layout F is written
+after the reader is frozen and is used only in seed 23, so its results show how the reader
+does on a layout it was not built against.
+
+Scans are drawn as grey bars with no text. Half of them carry an invisible OCR layer
+(render mode 3), which the reader must not trust.

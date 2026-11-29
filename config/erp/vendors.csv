@@ -1,0 +1,13 @@
+id,legal_name,aliases,tax_id,remit_to,currency,locale,terms,bank_account
+V-1001,"Kestrel Ridge Fasteners, Inc.",Kestrel Ridge Fasteners|Kestrel Ridge,00-4182937,"1180 Quarry Lane, Suite 4, Dunmore Falls, OH 44011",USD,en-US,Net 30,330100474821
+V-1002,Tallowmere Packaging Co.,Tallowmere Packaging,00-7720416,"52 Weaver's Row, Unit B, Hollin Bay, WI 53099",USD,en-US,Net 45,7712009300937
+V-1003,Orrin & Vale Electrical Supply,Orrin and Vale Electrical Supply|Orrin & Vale,00-3359081,"908 Commerce Spur, Larkhaven, PA 19099",USD,en-US,Net 30,5050221166650
+V-1004,Bramblecote Lab Consumables LLC,Bramblecote Lab Consumables|Bramblecote Lab,00-6604127,"3 Fenwick Court, Bldg 2, Ashby Mills, NC 27099",USD,en-US,Net 30,4100387702216
+V-1005,Pellworth Industrial Gases,Pellworth Gases,00-2290458,"4410 Tannery Road, Gristfield, MN 55099",USD,en-US,Net 15,6200110045573
+V-1006,Quillon Office Interiors,Quillon Interiors,00-8815360,"77 Lantern Street, Floor 3, Merrow Point, OR 97099",USD,en-US,Net 30,2900664401189
+V-1007,Harrowgate Janitorial Supply,Harrowgate Janitorial,00-5130662,"2201 Mill Pond Road, Calderwood, IA 50099",USD,en-US,Net 30,8800215570034
+V-1008,Coldbrook Valve & Fitting Co.,Coldbrook Valve and Fitting|Coldbrook Valve,00-9047731,"15 Ironside Avenue, Penhallow, TX 75099",USD,en-US,Net 30,3120007741902
+V-1009,Maple Hollow Print & Signs,Maple Hollow Print and Signs|Maple Hollow Print,00-2718846,"640 Gable Street, Suite 12, Ostrander Hills, CO 80099",USD,en-US,Net 15,6610049902275
+V-1010,Sandpiper Fleet Services,Sandpiper Fleet,00-4469210,"9 Harbor Spit Road, Wexley Cove, FL 33099",USD,en-US,Net 30,1407733008816
+V-1011,Lindqvist Messtechnik GmbH,Lindqvist Messtechnik,DE000418293,"Hafenweg 14, 21099 Brennholt, Germany",EUR,de-DE,Net 30,DE00500100000099123044
+V-1012,Vanderhoek Labtechniek B.V.,Vanderhoek Labtechniek,NL000418829B01,"Kanaalstraat 7, 9999 ZZ Oosterwolde, Netherlands",EUR,nl-NL,Net 30,NL00DEMO0123456789

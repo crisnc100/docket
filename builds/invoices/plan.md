@@ -590,8 +590,38 @@ more is Cristian's call. The model PR and uploads stay in scope by his decisions
   holds the invoice. Today a total can reach `checked` with no lines read (libreoffice-3 at
   9a9e8a4), and controls 9 to 11, each written as "each invoice line ...", pass on zero lines.
 
-**Risks:** the corpus testing only what the rules were written for. Each control also gets one
-hand-written PDF built in its test, outside the generator.
+**The totals guard becomes structural** (the advisor's verdict, `advisor-out-guard.md`,
+2026-11-29). In PR 1 the total reaches `checked` only when every amount the reader sees as
+money outside the item table is claimed. Each review round found a money form it did not see
+(a code on the amount, a space-grouped amount, a code in its own cell), and some forms are
+still not seen: a bare "550", codes the reader does not know ("550AUD", "CHF 550") and
+"550,-" (measure.md lists them). PR 2 ends the class: page-wide, outside the item table,
+every word containing a digit blocks `checked` on the total unless that word is claimed:
+1. it lies inside the box of a value the reader read (totals, invoice number, dates, PO, tax
+   id, bank accounts, vendor name, remit-to);
+2. it equals the total;
+3. a typed parse consumed it whole: a full date, an `N%` word, or a labelled terms, page,
+   routing or phone value;
+4. it sits in a run of two or more adjacent words from the matched vendor's ERP record or the
+   buyer's own address.
+
+Never claim by line, zone or shape. Claim 4 needs a **buyer address record**: every invoice
+prints the buyer's address, and `config/erp` holds none yet, so PR 2 adds one (the advisor
+supplied each set's by hand to measure). Cost, measured by the advisor's prototype outside the
+repo on the committed sets:
+
+| Claims | seed-23 | wild | blind | blind-2 | Checked totals lost |
+| --- | --- | --- | --- | --- | --- |
+| Checked today | 154 | 13 | 15 | 6 | - |
+| 1 to 3 and the vendor record | 0 | 0 | 0 | 0 | 188 of 188 |
+| 1 to 4 | 128 | 6 | 9 | 2 | 43 of 188 (23%) |
+
+No row put a wrong value at `checked`. Most of the 43 are `Customer ID` and `Document ref`
+values (26), unlabelled phone numbers and address lines the reader did not read. On the 11
+money forms the advisor tried, this rule checks the wrong total on none. (On those 11 the
+guard before PR 1's last fix checked the wrong total on all; that fix catches a known sign or
+code in its own cell, not the forms above.) Acceptance: the rule and claims 1 to 4 are each tested at their edge, the 11 forms keep
+the wrong total below `checked`, and the measured loss is reported per set.
 
 ### PR 3: front-page playback (first visible)
 

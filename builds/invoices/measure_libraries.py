@@ -84,7 +84,7 @@ def visitor_glyphs(path: Path) -> list[Glyph]:
 
 
 LIBRARIES: dict[str, Callable[[Path], list[Glyph]]] = {
-    "pypdf": read_glyphs,
+    "pypdf": lambda pdf: list(read_glyphs(pdf).glyphs),
     "pdfminer.six": pdfminer_glyphs,
     "control": visitor_glyphs,
 }
@@ -237,6 +237,8 @@ def describe(pdf: Path) -> dict[str, Any]:
     longest = 0
     sizes: set[float] = set()
     moved_by_cm = 0
+    forms = 0
+    render_modes = 0
     font_kinds: set[str] = set()
     for page in reader.pages:
         resources: Any = page["/Resources"].get_object()
@@ -245,7 +247,9 @@ def describe(pdf: Path) -> dict[str, Any]:
         for name, ref in fonts.items():
             font = ref.get_object()
             two_byte[name] = font.get("/Subtype") == "/Type0"
-            if font.get("/Subtype") == "/Type0":
+            if font.get("/Subtype") == "/Type3":
+                font_kinds.add("Type3")
+            elif font.get("/Subtype") == "/Type0":
                 font_kinds.add("composite, /W widths")
             elif "/Widths" in font:
                 font_kinds.add("simple, /Widths")
@@ -258,6 +262,13 @@ def describe(pdf: Path) -> dict[str, Any]:
         for operands, operator in contents.operations:
             if operator == b"cm" and (float(operands[4]) or float(operands[5])):
                 moved_by_cm += 1
+            elif operator == b"Do":
+                xobject = resources.get("/XObject", {}).get(operands[0])
+                forms += int(
+                    xobject is not None and xobject.get_object().get("/Subtype") == "/Form"
+                )
+            elif operator == b"Tr":
+                render_modes += 1
             elif operator == b"Tf":
                 current = str(operands[0])
                 sizes.add(round(float(operands[1]), 2))
@@ -273,7 +284,10 @@ def describe(pdf: Path) -> dict[str, Any]:
         "longest": longest,
         "tf_sizes": sorted(sizes),
         "moved_by_cm": moved_by_cm,
+        "forms_drawn": forms,
+        "tr_operators": render_modes,
         "fonts": sorted(font_kinds),
+        "unreadable": [f"{u.page}:{u.trigger}" for u in read_glyphs(pdf).unreadable],
     }
 
 

@@ -1787,6 +1787,1578 @@
           }
         }
       ]
+    },
+    {
+      "file": "libreoffice-1.pdf",
+      "source": "libreoffice-1.fodt",
+      "producer": "libreoffice",
+      "route": "LibreOffice 25.8.7.3 headless --convert-to pdf, in the linuxserver/libreoffice container, from flat ODF text",
+      "layout": [
+        "two-column header in a borderless table",
+        "bordered line table",
+        "right-aligned totals"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-1007",
+      "po": "PO-24052",
+      "fields": {
+        "vendor_name": {
+          "printed": "Harrowgate Janitorial Supply",
+          "value": "Harrowgate Janitorial Supply"
+        },
+        "tax_id": {
+          "printed": "00-5130662",
+          "value": "00-5130662"
+        },
+        "remit_to": {
+          "printed": [
+            "2201 Mill Pond Road",
+            "Calderwood, IA 50099"
+          ],
+          "value": "2201 Mill Pond Road Calderwood, IA 50099"
+        },
+        "invoice_number": {
+          "printed": "HJS-60331",
+          "value": "HJS-60331"
+        },
+        "invoice_date": {
+          "printed": "Nov 9, 2026",
+          "value": "2026-11-09"
+        },
+        "due_date": {
+          "printed": "Dec 9, 2026",
+          "value": "2026-12-09"
+        },
+        "po_number": {
+          "printed": "PO-24052",
+          "value": "PO-24052"
+        },
+        "currency": {
+          "printed": null,
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "$2,123.40",
+          "value": "2123.40"
+        },
+        "tax": {
+          "printed": "$148.64",
+          "value": "148.64"
+        },
+        "shipping": {
+          "printed": "$35.00",
+          "value": "35.00"
+        },
+        "total": {
+          "printed": "$2,307.04",
+          "value": "2307.04"
+        },
+        "bank_account": {
+          "printed": "8800215570034",
+          "value": "8800215570034"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "HJS-TL-2P",
+            "value": "HJS-TL-2P"
+          },
+          "description": {
+            "printed": "Paper towel roll, 2-ply, case of 12",
+            "value": "Paper towel roll, 2-ply, case of 12"
+          },
+          "quantity": {
+            "printed": "20",
+            "value": "20"
+          },
+          "unit_price": {
+            "printed": "31.40",
+            "value": "31.40"
+          },
+          "amount": {
+            "printed": "628.00",
+            "value": "628.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "HJS-TT-JR",
+            "value": "HJS-TT-JR"
+          },
+          "description": {
+            "printed": "Jumbo toilet tissue, case of 12",
+            "value": "Jumbo toilet tissue, case of 12"
+          },
+          "quantity": {
+            "printed": "16",
+            "value": "16"
+          },
+          "unit_price": {
+            "printed": "44.75",
+            "value": "44.75"
+          },
+          "amount": {
+            "printed": "716.00",
+            "value": "716.00"
+          }
+        },
+        {
+          "po_line": 3,
+          "sku": {
+            "printed": "HJS-LN-4033",
+            "value": "HJS-LN-4033"
+          },
+          "description": {
+            "printed": "Can liner, 40 x 33 in, case of 250",
+            "value": "Can liner, 40 x 33 in, case of 250"
+          },
+          "quantity": {
+            "printed": "10",
+            "value": "10"
+          },
+          "unit_price": {
+            "printed": "27.90",
+            "value": "27.90"
+          },
+          "amount": {
+            "printed": "279.00",
+            "value": "279.00"
+          }
+        },
+        {
+          "po_line": 4,
+          "sku": {
+            "printed": "HJS-SP-GAL",
+            "value": "HJS-SP-GAL"
+          },
+          "description": {
+            "printed": "Hand soap refill, 1 gal",
+            "value": "Hand soap refill, 1 gal"
+          },
+          "quantity": {
+            "printed": "24",
+            "value": "24"
+          },
+          "unit_price": {
+            "printed": "12.35",
+            "value": "12.35"
+          },
+          "amount": {
+            "printed": "296.40",
+            "value": "296.40"
+          }
+        },
+        {
+          "po_line": 5,
+          "sku": {
+            "printed": "HJS-MP-24",
+            "value": "HJS-MP-24"
+          },
+          "description": {
+            "printed": "Microfiber mop pad, 24 in",
+            "value": "Microfiber mop pad, 24 in"
+          },
+          "quantity": {
+            "printed": "30",
+            "value": "30"
+          },
+          "unit_price": {
+            "printed": "6.80",
+            "value": "6.80"
+          },
+          "amount": {
+            "printed": "204.00",
+            "value": "204.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "libreoffice-2.pdf",
+      "source": "libreoffice-2.fodt",
+      "producer": "libreoffice",
+      "route": "LibreOffice 25.8.7.3 headless --convert-to pdf, in the linuxserver/libreoffice container, from flat ODF text",
+      "layout": [
+        "centred letterhead",
+        "address window",
+        "meta block on tab stops",
+        "euros, European number and date format"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-1011",
+      "po": "PO-24055",
+      "fields": {
+        "vendor_name": {
+          "printed": "Lindqvist Messtechnik GmbH",
+          "value": "Lindqvist Messtechnik GmbH"
+        },
+        "tax_id": {
+          "printed": "DE000418293",
+          "value": "DE000418293"
+        },
+        "remit_to": {
+          "printed": [
+            "Hafenweg 14",
+            "21099 Brennholt"
+          ],
+          "value": "Hafenweg 14, 21099 Brennholt, Germany"
+        },
+        "invoice_number": {
+          "printed": "LM-2026-0917",
+          "value": "LM-2026-0917"
+        },
+        "invoice_date": {
+          "printed": "12.11.2026",
+          "value": "2026-11-12"
+        },
+        "due_date": {
+          "printed": "12.12.2026",
+          "value": "2026-12-12"
+        },
+        "po_number": {
+          "printed": "PO-24055",
+          "value": "PO-24055"
+        },
+        "currency": {
+          "printed": "EUR",
+          "value": "EUR"
+        },
+        "subtotal": {
+          "printed": "3.373,80",
+          "value": "3373.80"
+        },
+        "tax": {
+          "printed": "0,00",
+          "value": "0.00"
+        },
+        "shipping": {
+          "printed": "85,00",
+          "value": "85.00"
+        },
+        "total": {
+          "printed": "3.458,80",
+          "value": "3458.80"
+        },
+        "bank_account": {
+          "printed": "DE00 5001 0000 0099 1230 44",
+          "value": "DE00500100000099123044"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "LM-DT-200",
+            "value": "LM-DT-200"
+          },
+          "description": {
+            "printed": "Digital thermometer probe, 200 mm",
+            "value": "Digital thermometer probe, 200 mm"
+          },
+          "quantity": {
+            "printed": "10",
+            "value": "10"
+          },
+          "unit_price": {
+            "printed": "48,50",
+            "value": "48.50"
+          },
+          "amount": {
+            "printed": "485,00",
+            "value": "485.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "LM-CAL-01",
+            "value": "LM-CAL-01"
+          },
+          "description": {
+            "printed": "Calibration certificate, per probe",
+            "value": "Calibration certificate, per probe"
+          },
+          "quantity": {
+            "printed": "10",
+            "value": "10"
+          },
+          "unit_price": {
+            "printed": "22,00",
+            "value": "22.00"
+          },
+          "amount": {
+            "printed": "220,00",
+            "value": "220.00"
+          }
+        },
+        {
+          "po_line": 3,
+          "sku": {
+            "printed": "LM-PH-7",
+            "value": "LM-PH-7"
+          },
+          "description": {
+            "printed": "pH buffer solution 7.00, 500 ml",
+            "value": "pH buffer solution 7.00, 500 ml"
+          },
+          "quantity": {
+            "printed": "12",
+            "value": "12"
+          },
+          "unit_price": {
+            "printed": "14,90",
+            "value": "14.90"
+          },
+          "amount": {
+            "printed": "178,80",
+            "value": "178.80"
+          }
+        },
+        {
+          "po_line": 4,
+          "sku": {
+            "printed": "LM-DL-4CH",
+            "value": "LM-DL-4CH"
+          },
+          "description": {
+            "printed": "Data logger, 4 channel",
+            "value": "Data logger, 4 channel"
+          },
+          "quantity": {
+            "printed": "2",
+            "value": "2"
+          },
+          "unit_price": {
+            "printed": "1.245,00",
+            "value": "1245.00"
+          },
+          "amount": {
+            "printed": "2.490,00",
+            "value": "2490.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "libreoffice-3.pdf",
+      "source": "libreoffice-3.fodt",
+      "producer": "libreoffice",
+      "route": "LibreOffice 25.8.7.3 headless --convert-to pdf, in the linuxserver/libreoffice container, from flat ODF text",
+      "layout": [
+        "header on tab stops",
+        "quantity column first",
+        "fully bordered table",
+        "no PO, a customer reference instead"
+      ],
+      "expected": "held",
+      "reason": "no_po",
+      "vendor_id": "V-1008",
+      "po": null,
+      "fields": {
+        "vendor_name": {
+          "printed": "Coldbrook Valve & Fitting Co.",
+          "value": "Coldbrook Valve & Fitting Co."
+        },
+        "tax_id": {
+          "printed": "00-9047731",
+          "value": "00-9047731"
+        },
+        "remit_to": {
+          "printed": [
+            "15 Ironside Avenue",
+            "Penhallow, TX 75099"
+          ],
+          "value": "15 Ironside Avenue Penhallow, TX 75099"
+        },
+        "invoice_number": {
+          "printed": "CV-118204",
+          "value": "CV-118204"
+        },
+        "invoice_date": {
+          "printed": "11/16/2026",
+          "value": "2026-11-16"
+        },
+        "due_date": {
+          "printed": "12/16/2026",
+          "value": "2026-12-16"
+        },
+        "po_number": {
+          "printed": null,
+          "value": null
+        },
+        "currency": {
+          "printed": null,
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "995.40",
+          "value": "995.40"
+        },
+        "tax": {
+          "printed": "82.12",
+          "value": "82.12"
+        },
+        "shipping": {
+          "printed": "18.00",
+          "value": "18.00"
+        },
+        "total": {
+          "printed": "$1,095.52",
+          "value": "1095.52"
+        },
+        "bank_account": {
+          "printed": "3120007741902",
+          "value": "3120007741902"
+        }
+      },
+      "lines": [
+        {
+          "po_line": null,
+          "sku": {
+            "printed": "CVF-BV-075",
+            "value": "CVF-BV-075"
+          },
+          "description": {
+            "printed": "Brass ball valve, 3/4 in NPT",
+            "value": "Brass ball valve, 3/4 in NPT"
+          },
+          "quantity": {
+            "printed": "24",
+            "value": "24"
+          },
+          "unit_price": {
+            "printed": "18.60",
+            "value": "18.60"
+          },
+          "amount": {
+            "printed": "446.40",
+            "value": "446.40"
+          }
+        },
+        {
+          "po_line": null,
+          "sku": {
+            "printed": "CVF-CK-075",
+            "value": "CVF-CK-075"
+          },
+          "description": {
+            "printed": "Swing check valve, 3/4 in",
+            "value": "Swing check valve, 3/4 in"
+          },
+          "quantity": {
+            "printed": "12",
+            "value": "12"
+          },
+          "unit_price": {
+            "printed": "27.45",
+            "value": "27.45"
+          },
+          "amount": {
+            "printed": "329.40",
+            "value": "329.40"
+          }
+        },
+        {
+          "po_line": null,
+          "sku": {
+            "printed": "CVF-UN-075",
+            "value": "CVF-UN-075"
+          },
+          "description": {
+            "printed": "Union, 3/4 in, brass",
+            "value": "Union, 3/4 in, brass"
+          },
+          "quantity": {
+            "printed": "36",
+            "value": "36"
+          },
+          "unit_price": {
+            "printed": "6.10",
+            "value": "6.10"
+          },
+          "amount": {
+            "printed": "219.60",
+            "value": "219.60"
+          }
+        }
+      ]
+    },
+    {
+      "file": "libreoffice-4.pdf",
+      "source": "libreoffice-4.fodt",
+      "producer": "libreoffice",
+      "route": "LibreOffice 25.8.7.3 headless --convert-to pdf, in the linuxserver/libreoffice container, from flat ODF text",
+      "layout": [
+        "30-line table over two pages, header row repeated",
+        "labels and values on tab stops"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-1009",
+      "po": "PO-24060",
+      "fields": {
+        "vendor_name": {
+          "printed": "Maple Hollow Print & Signs",
+          "value": "Maple Hollow Print & Signs"
+        },
+        "tax_id": {
+          "printed": "00-2718846",
+          "value": "00-2718846"
+        },
+        "remit_to": {
+          "printed": [
+            "640 Gable Street, Suite 12",
+            "Ostrander Hills, CO 80099"
+          ],
+          "value": "640 Gable Street, Suite 12 Ostrander Hills, CO 80099"
+        },
+        "invoice_number": {
+          "printed": "MH-24-4471",
+          "value": "MH-24-4471"
+        },
+        "invoice_date": {
+          "printed": "3 November 2026",
+          "value": "2026-11-03"
+        },
+        "due_date": {
+          "printed": "18 November 2026",
+          "value": "2026-11-18"
+        },
+        "po_number": {
+          "printed": "PO-24060",
+          "value": "PO-24060"
+        },
+        "currency": {
+          "printed": null,
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "9,409.05",
+          "value": "9409.05"
+        },
+        "tax": {
+          "printed": "272.86",
+          "value": "272.86"
+        },
+        "shipping": {
+          "printed": "64.00",
+          "value": "64.00"
+        },
+        "total": {
+          "printed": "9,745.91",
+          "value": "9745.91"
+        },
+        "bank_account": {
+          "printed": "6610049902275",
+          "value": "6610049902275"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "MH-BC-500",
+            "value": "MH-BC-500"
+          },
+          "description": {
+            "printed": "Business cards, 2-sided, box of 500",
+            "value": "Business cards, 2-sided, box of 500"
+          },
+          "quantity": {
+            "printed": "12",
+            "value": "12"
+          },
+          "unit_price": {
+            "printed": "38.00",
+            "value": "38.00"
+          },
+          "amount": {
+            "printed": "456.00",
+            "value": "456.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "MH-LH-500",
+            "value": "MH-LH-500"
+          },
+          "description": {
+            "printed": "Letterhead, 24 lb, ream of 500",
+            "value": "Letterhead, 24 lb, ream of 500"
+          },
+          "quantity": {
+            "printed": "8",
+            "value": "8"
+          },
+          "unit_price": {
+            "printed": "54.50",
+            "value": "54.50"
+          },
+          "amount": {
+            "printed": "436.00",
+            "value": "436.00"
+          }
+        },
+        {
+          "po_line": 3,
+          "sku": {
+            "printed": "MH-EN-10",
+            "value": "MH-EN-10"
+          },
+          "description": {
+            "printed": "No. 10 envelope, printed, box of 500",
+            "value": "No. 10 envelope, printed, box of 500"
+          },
+          "quantity": {
+            "printed": "6",
+            "value": "6"
+          },
+          "unit_price": {
+            "printed": "61.25",
+            "value": "61.25"
+          },
+          "amount": {
+            "printed": "367.50",
+            "value": "367.50"
+          }
+        },
+        {
+          "po_line": 4,
+          "sku": {
+            "printed": "MH-FL-85",
+            "value": "MH-FL-85"
+          },
+          "description": {
+            "printed": "Flyer, 8.5 x 11 in, full color, 1,000",
+            "value": "Flyer, 8.5 x 11 in, full color, 1,000"
+          },
+          "quantity": {
+            "printed": "4",
+            "value": "4"
+          },
+          "unit_price": {
+            "printed": "129.00",
+            "value": "129.00"
+          },
+          "amount": {
+            "printed": "516.00",
+            "value": "516.00"
+          }
+        },
+        {
+          "po_line": 5,
+          "sku": {
+            "printed": "MH-BR-TRI",
+            "value": "MH-BR-TRI"
+          },
+          "description": {
+            "printed": "Tri-fold brochure, 100 lb gloss, 500",
+            "value": "Tri-fold brochure, 100 lb gloss, 500"
+          },
+          "quantity": {
+            "printed": "3",
+            "value": "3"
+          },
+          "unit_price": {
+            "printed": "212.40",
+            "value": "212.40"
+          },
+          "amount": {
+            "printed": "637.20",
+            "value": "637.20"
+          }
+        },
+        {
+          "po_line": 6,
+          "sku": {
+            "printed": "MH-PC-46",
+            "value": "MH-PC-46"
+          },
+          "description": {
+            "printed": "Postcard, 4 x 6 in, 1,000",
+            "value": "Postcard, 4 x 6 in, 1,000"
+          },
+          "quantity": {
+            "printed": "5",
+            "value": "5"
+          },
+          "unit_price": {
+            "printed": "88.75",
+            "value": "88.75"
+          },
+          "amount": {
+            "printed": "443.75",
+            "value": "443.75"
+          }
+        },
+        {
+          "po_line": 7,
+          "sku": {
+            "printed": "MH-ST-3",
+            "value": "MH-ST-3"
+          },
+          "description": {
+            "printed": "Sticker, 3 in round, roll of 500",
+            "value": "Sticker, 3 in round, roll of 500"
+          },
+          "quantity": {
+            "printed": "6",
+            "value": "6"
+          },
+          "unit_price": {
+            "printed": "47.20",
+            "value": "47.20"
+          },
+          "amount": {
+            "printed": "283.20",
+            "value": "283.20"
+          }
+        },
+        {
+          "po_line": 8,
+          "sku": {
+            "printed": "MH-NP-50",
+            "value": "MH-NP-50"
+          },
+          "description": {
+            "printed": "Notepad, 50 sheets, logo, pack of 25",
+            "value": "Notepad, 50 sheets, logo, pack of 25"
+          },
+          "quantity": {
+            "printed": "4",
+            "value": "4"
+          },
+          "unit_price": {
+            "printed": "73.60",
+            "value": "73.60"
+          },
+          "amount": {
+            "printed": "294.40",
+            "value": "294.40"
+          }
+        },
+        {
+          "po_line": 9,
+          "sku": {
+            "printed": "MH-FO-PK",
+            "value": "MH-FO-PK"
+          },
+          "description": {
+            "printed": "Presentation folder with pocket, 250",
+            "value": "Presentation folder with pocket, 250"
+          },
+          "quantity": {
+            "printed": "2",
+            "value": "2"
+          },
+          "unit_price": {
+            "printed": "318.00",
+            "value": "318.00"
+          },
+          "amount": {
+            "printed": "636.00",
+            "value": "636.00"
+          }
+        },
+        {
+          "po_line": 10,
+          "sku": {
+            "printed": "MH-VB-36",
+            "value": "MH-VB-36"
+          },
+          "description": {
+            "printed": "Vinyl banner, 3 x 6 ft, hemmed",
+            "value": "Vinyl banner, 3 x 6 ft, hemmed"
+          },
+          "quantity": {
+            "printed": "4",
+            "value": "4"
+          },
+          "unit_price": {
+            "printed": "96.00",
+            "value": "96.00"
+          },
+          "amount": {
+            "printed": "384.00",
+            "value": "384.00"
+          }
+        },
+        {
+          "po_line": 11,
+          "sku": {
+            "printed": "MH-VB-48",
+            "value": "MH-VB-48"
+          },
+          "description": {
+            "printed": "Vinyl banner, 4 x 8 ft, hemmed",
+            "value": "Vinyl banner, 4 x 8 ft, hemmed"
+          },
+          "quantity": {
+            "printed": "2",
+            "value": "2"
+          },
+          "unit_price": {
+            "printed": "148.00",
+            "value": "148.00"
+          },
+          "amount": {
+            "printed": "296.00",
+            "value": "296.00"
+          }
+        },
+        {
+          "po_line": 12,
+          "sku": {
+            "printed": "MH-RU-33",
+            "value": "MH-RU-33"
+          },
+          "description": {
+            "printed": "Retractable banner stand, 33 in",
+            "value": "Retractable banner stand, 33 in"
+          },
+          "quantity": {
+            "printed": "3",
+            "value": "3"
+          },
+          "unit_price": {
+            "printed": "164.50",
+            "value": "164.50"
+          },
+          "amount": {
+            "printed": "493.50",
+            "value": "493.50"
+          }
+        },
+        {
+          "po_line": 13,
+          "sku": {
+            "printed": "MH-YS-1824",
+            "value": "MH-YS-1824"
+          },
+          "description": {
+            "printed": "Yard sign, 18 x 24 in, with stake",
+            "value": "Yard sign, 18 x 24 in, with stake"
+          },
+          "quantity": {
+            "printed": "40",
+            "value": "40"
+          },
+          "unit_price": {
+            "printed": "9.85",
+            "value": "9.85"
+          },
+          "amount": {
+            "printed": "394.00",
+            "value": "394.00"
+          }
+        },
+        {
+          "po_line": 14,
+          "sku": {
+            "printed": "MH-AF-2436",
+            "value": "MH-AF-2436"
+          },
+          "description": {
+            "printed": "A-frame sign, 24 x 36 in",
+            "value": "A-frame sign, 24 x 36 in"
+          },
+          "quantity": {
+            "printed": "2",
+            "value": "2"
+          },
+          "unit_price": {
+            "printed": "142.00",
+            "value": "142.00"
+          },
+          "amount": {
+            "printed": "284.00",
+            "value": "284.00"
+          }
+        },
+        {
+          "po_line": 15,
+          "sku": {
+            "printed": "MH-FB-2436",
+            "value": "MH-FB-2436"
+          },
+          "description": {
+            "printed": "Foam board print, 24 x 36 in",
+            "value": "Foam board print, 24 x 36 in"
+          },
+          "quantity": {
+            "printed": "10",
+            "value": "10"
+          },
+          "unit_price": {
+            "printed": "27.40",
+            "value": "27.40"
+          },
+          "amount": {
+            "printed": "274.00",
+            "value": "274.00"
+          }
+        },
+        {
+          "po_line": 16,
+          "sku": {
+            "printed": "MH-PO-1824",
+            "value": "MH-PO-1824"
+          },
+          "description": {
+            "printed": "Poster, 18 x 24 in, satin",
+            "value": "Poster, 18 x 24 in, satin"
+          },
+          "quantity": {
+            "printed": "25",
+            "value": "25"
+          },
+          "unit_price": {
+            "printed": "8.90",
+            "value": "8.90"
+          },
+          "amount": {
+            "printed": "222.50",
+            "value": "222.50"
+          }
+        },
+        {
+          "po_line": 17,
+          "sku": {
+            "printed": "MH-CA-1218",
+            "value": "MH-CA-1218"
+          },
+          "description": {
+            "printed": "Canvas print, 12 x 18 in",
+            "value": "Canvas print, 12 x 18 in"
+          },
+          "quantity": {
+            "printed": "6",
+            "value": "6"
+          },
+          "unit_price": {
+            "printed": "39.75",
+            "value": "39.75"
+          },
+          "amount": {
+            "printed": "238.50",
+            "value": "238.50"
+          }
+        },
+        {
+          "po_line": 18,
+          "sku": {
+            "printed": "MH-DE-WIN",
+            "value": "MH-DE-WIN"
+          },
+          "description": {
+            "printed": "Window decal, 24 x 12 in",
+            "value": "Window decal, 24 x 12 in"
+          },
+          "quantity": {
+            "printed": "8",
+            "value": "8"
+          },
+          "unit_price": {
+            "printed": "21.30",
+            "value": "21.30"
+          },
+          "amount": {
+            "printed": "170.40",
+            "value": "170.40"
+          }
+        },
+        {
+          "po_line": 19,
+          "sku": {
+            "printed": "MH-MG-1224",
+            "value": "MH-MG-1224"
+          },
+          "description": {
+            "printed": "Vehicle magnet, 12 x 24 in, pair",
+            "value": "Vehicle magnet, 12 x 24 in, pair"
+          },
+          "quantity": {
+            "printed": "4",
+            "value": "4"
+          },
+          "unit_price": {
+            "printed": "58.00",
+            "value": "58.00"
+          },
+          "amount": {
+            "printed": "232.00",
+            "value": "232.00"
+          }
+        },
+        {
+          "po_line": 20,
+          "sku": {
+            "printed": "MH-NB-A5",
+            "value": "MH-NB-A5"
+          },
+          "description": {
+            "printed": "Notebook, A5, logo cover",
+            "value": "Notebook, A5, logo cover"
+          },
+          "quantity": {
+            "printed": "50",
+            "value": "50"
+          },
+          "unit_price": {
+            "printed": "6.45",
+            "value": "6.45"
+          },
+          "amount": {
+            "printed": "322.50",
+            "value": "322.50"
+          }
+        },
+        {
+          "po_line": 21,
+          "sku": {
+            "printed": "MH-PE-LOGO",
+            "value": "MH-PE-LOGO"
+          },
+          "description": {
+            "printed": "Pen, logo imprint, box of 100",
+            "value": "Pen, logo imprint, box of 100"
+          },
+          "quantity": {
+            "printed": "5",
+            "value": "5"
+          },
+          "unit_price": {
+            "printed": "64.00",
+            "value": "64.00"
+          },
+          "amount": {
+            "printed": "320.00",
+            "value": "320.00"
+          }
+        },
+        {
+          "po_line": 22,
+          "sku": {
+            "printed": "MH-LN-LAN",
+            "value": "MH-LN-LAN"
+          },
+          "description": {
+            "printed": "Lanyard, printed, pack of 50",
+            "value": "Lanyard, printed, pack of 50"
+          },
+          "quantity": {
+            "printed": "4",
+            "value": "4"
+          },
+          "unit_price": {
+            "printed": "52.80",
+            "value": "52.80"
+          },
+          "amount": {
+            "printed": "211.20",
+            "value": "211.20"
+          }
+        },
+        {
+          "po_line": 23,
+          "sku": {
+            "printed": "MH-BD-PVC",
+            "value": "MH-BD-PVC"
+          },
+          "description": {
+            "printed": "Name badge, PVC, pack of 25",
+            "value": "Name badge, PVC, pack of 25"
+          },
+          "quantity": {
+            "printed": "6",
+            "value": "6"
+          },
+          "unit_price": {
+            "printed": "34.50",
+            "value": "34.50"
+          },
+          "amount": {
+            "printed": "207.00",
+            "value": "207.00"
+          }
+        },
+        {
+          "po_line": 24,
+          "sku": {
+            "printed": "MH-TC-TAB",
+            "value": "MH-TC-TAB"
+          },
+          "description": {
+            "printed": "Table tent card, pack of 50",
+            "value": "Table tent card, pack of 50"
+          },
+          "quantity": {
+            "printed": "3",
+            "value": "3"
+          },
+          "unit_price": {
+            "printed": "27.90",
+            "value": "27.90"
+          },
+          "amount": {
+            "printed": "83.70",
+            "value": "83.70"
+          }
+        },
+        {
+          "po_line": 25,
+          "sku": {
+            "printed": "MH-MN-1117",
+            "value": "MH-MN-1117"
+          },
+          "description": {
+            "printed": "Menu card, 11 x 17 in, laminated",
+            "value": "Menu card, 11 x 17 in, laminated"
+          },
+          "quantity": {
+            "printed": "30",
+            "value": "30"
+          },
+          "unit_price": {
+            "printed": "4.65",
+            "value": "4.65"
+          },
+          "amount": {
+            "printed": "139.50",
+            "value": "139.50"
+          }
+        },
+        {
+          "po_line": 26,
+          "sku": {
+            "printed": "MH-DH-DOOR",
+            "value": "MH-DH-DOOR"
+          },
+          "description": {
+            "printed": "Door hanger, pack of 500",
+            "value": "Door hanger, pack of 500"
+          },
+          "quantity": {
+            "printed": "2",
+            "value": "2"
+          },
+          "unit_price": {
+            "printed": "96.40",
+            "value": "96.40"
+          },
+          "amount": {
+            "printed": "192.80",
+            "value": "192.80"
+          }
+        },
+        {
+          "po_line": 27,
+          "sku": {
+            "printed": "MH-CL-WALL",
+            "value": "MH-CL-WALL"
+          },
+          "description": {
+            "printed": "Wall calendar, 12 month, pack of 25",
+            "value": "Wall calendar, 12 month, pack of 25"
+          },
+          "quantity": {
+            "printed": "2",
+            "value": "2"
+          },
+          "unit_price": {
+            "printed": "187.50",
+            "value": "187.50"
+          },
+          "amount": {
+            "printed": "375.00",
+            "value": "375.00"
+          }
+        },
+        {
+          "po_line": 28,
+          "sku": {
+            "printed": "MH-GC-50",
+            "value": "MH-GC-50"
+          },
+          "description": {
+            "printed": "Gift certificate, numbered, pack of 50",
+            "value": "Gift certificate, numbered, pack of 50"
+          },
+          "quantity": {
+            "printed": "3",
+            "value": "3"
+          },
+          "unit_price": {
+            "printed": "41.20",
+            "value": "41.20"
+          },
+          "amount": {
+            "printed": "123.60",
+            "value": "123.60"
+          }
+        },
+        {
+          "po_line": 29,
+          "sku": {
+            "printed": "MH-LB-SHIP",
+            "value": "MH-LB-SHIP"
+          },
+          "description": {
+            "printed": "Shipping label, logo, roll of 500",
+            "value": "Shipping label, logo, roll of 500"
+          },
+          "quantity": {
+            "printed": "4",
+            "value": "4"
+          },
+          "unit_price": {
+            "printed": "29.95",
+            "value": "29.95"
+          },
+          "amount": {
+            "printed": "119.80",
+            "value": "119.80"
+          }
+        },
+        {
+          "po_line": 30,
+          "sku": {
+            "printed": "MH-DS-DES",
+            "value": "MH-DS-DES"
+          },
+          "description": {
+            "printed": "Design and proof, per hour",
+            "value": "Design and proof, per hour"
+          },
+          "quantity": {
+            "printed": "3",
+            "value": "3"
+          },
+          "unit_price": {
+            "printed": "85.00",
+            "value": "85.00"
+          },
+          "amount": {
+            "printed": "255.00",
+            "value": "255.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "libreoffice-5.pdf",
+      "source": "libreoffice-5.docx",
+      "producer": "libreoffice",
+      "route": "LibreOffice 25.8.7.3 headless --convert-to pdf, in the linuxserver/libreoffice container, from a .docx that LibreOffice exported",
+      "layout": [
+        "labels right-aligned beside values",
+        "no SKU column",
+        "right-aligned totals",
+        "no shipping line"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-1010",
+      "po": "PO-24063",
+      "fields": {
+        "vendor_name": {
+          "printed": "Sandpiper Fleet Services",
+          "value": "Sandpiper Fleet Services"
+        },
+        "tax_id": {
+          "printed": "00-4469210",
+          "value": "00-4469210"
+        },
+        "remit_to": {
+          "printed": [
+            "9 Harbor Spit Road",
+            "Wexley Cove, FL 33099"
+          ],
+          "value": "9 Harbor Spit Road Wexley Cove, FL 33099"
+        },
+        "invoice_number": {
+          "printed": "SFS-00731",
+          "value": "SFS-00731"
+        },
+        "invoice_date": {
+          "printed": "18-Nov-2026",
+          "value": "2026-11-18"
+        },
+        "due_date": {
+          "printed": "18-Dec-2026",
+          "value": "2026-12-18"
+        },
+        "po_number": {
+          "printed": "PO-24063",
+          "value": "PO-24063"
+        },
+        "currency": {
+          "printed": null,
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "3,052.60",
+          "value": "3052.60"
+        },
+        "tax": {
+          "printed": "183.16",
+          "value": "183.16"
+        },
+        "shipping": {
+          "printed": null,
+          "value": "0.00"
+        },
+        "total": {
+          "printed": "$3,235.76",
+          "value": "3235.76"
+        },
+        "bank_account": {
+          "printed": "1407733008816",
+          "value": "1407733008816"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": null,
+            "value": null
+          },
+          "description": {
+            "printed": "Preventive maintenance, light truck",
+            "value": "Preventive maintenance, light truck"
+          },
+          "quantity": {
+            "printed": "6",
+            "value": "6"
+          },
+          "unit_price": {
+            "printed": "145.00",
+            "value": "145.00"
+          },
+          "amount": {
+            "printed": "870.00",
+            "value": "870.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": null,
+            "value": null
+          },
+          "description": {
+            "printed": "Brake pad replacement, front axle",
+            "value": "Brake pad replacement, front axle"
+          },
+          "quantity": {
+            "printed": "2",
+            "value": "2"
+          },
+          "unit_price": {
+            "printed": "310.50",
+            "value": "310.50"
+          },
+          "amount": {
+            "printed": "621.00",
+            "value": "621.00"
+          }
+        },
+        {
+          "po_line": 3,
+          "sku": {
+            "printed": null,
+            "value": null
+          },
+          "description": {
+            "printed": "Tire, LT245/75R16, installed",
+            "value": "Tire, LT245/75R16, installed"
+          },
+          "quantity": {
+            "printed": "8",
+            "value": "8"
+          },
+          "unit_price": {
+            "printed": "189.95",
+            "value": "189.95"
+          },
+          "amount": {
+            "printed": "1,519.60",
+            "value": "1519.60"
+          }
+        },
+        {
+          "po_line": 4,
+          "sku": {
+            "printed": null,
+            "value": null
+          },
+          "description": {
+            "printed": "Shop supplies",
+            "value": "Shop supplies"
+          },
+          "quantity": {
+            "printed": "1",
+            "value": "1"
+          },
+          "unit_price": {
+            "printed": "42.00",
+            "value": "42.00"
+          },
+          "amount": {
+            "printed": "42.00",
+            "value": "42.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "libreoffice-6.pdf",
+      "source": "libreoffice-6.docx",
+      "producer": "libreoffice",
+      "route": "LibreOffice 25.8.7.3 headless --convert-to pdf, in the linuxserver/libreoffice container, from a .docx that LibreOffice exported",
+      "layout": [
+        "meta in a bordered grid, labels above values",
+        "bank change notice"
+      ],
+      "expected": "held",
+      "reason": "bank_details_changed",
+      "vendor_id": "V-1003",
+      "po": "PO-24066",
+      "fields": {
+        "vendor_name": {
+          "printed": "Orrin & Vale Electrical Supply",
+          "value": "Orrin & Vale Electrical Supply"
+        },
+        "tax_id": {
+          "printed": "00-3359081",
+          "value": "00-3359081"
+        },
+        "remit_to": {
+          "printed": [
+            "908 Commerce Spur",
+            "Larkhaven, PA 19099"
+          ],
+          "value": "908 Commerce Spur Larkhaven, PA 19099"
+        },
+        "invoice_number": {
+          "printed": "OV-77219",
+          "value": "OV-77219"
+        },
+        "invoice_date": {
+          "printed": "25 Nov 2026",
+          "value": "2026-11-25"
+        },
+        "due_date": {
+          "printed": "25 Dec 2026",
+          "value": "2026-12-25"
+        },
+        "po_number": {
+          "printed": "PO-24066",
+          "value": "PO-24066"
+        },
+        "currency": {
+          "printed": null,
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "538.00",
+          "value": "538.00"
+        },
+        "tax": {
+          "printed": "32.28",
+          "value": "32.28"
+        },
+        "shipping": {
+          "printed": "14.00",
+          "value": "14.00"
+        },
+        "total": {
+          "printed": "$584.28",
+          "value": "584.28"
+        },
+        "bank_account": {
+          "printed": "9090117723346",
+          "value": "9090117723346"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "OV-LED-4FT",
+            "value": "OV-LED-4FT"
+          },
+          "description": {
+            "printed": "LED tube, 4 ft, 15 W, pack of 10",
+            "value": "LED tube, 4 ft, 15 W, pack of 10"
+          },
+          "quantity": {
+            "printed": "6",
+            "value": "6"
+          },
+          "unit_price": {
+            "printed": "58.00",
+            "value": "58.00"
+          },
+          "amount": {
+            "printed": "348.00",
+            "value": "348.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "OV-SW-SP",
+            "value": "OV-SW-SP"
+          },
+          "description": {
+            "printed": "Single pole switch, white",
+            "value": "Single pole switch, white"
+          },
+          "quantity": {
+            "printed": "50",
+            "value": "50"
+          },
+          "unit_price": {
+            "printed": "2.85",
+            "value": "2.85"
+          },
+          "amount": {
+            "printed": "142.50",
+            "value": "142.50"
+          }
+        },
+        {
+          "po_line": 3,
+          "sku": {
+            "printed": "OV-PL-DUP",
+            "value": "OV-PL-DUP"
+          },
+          "description": {
+            "printed": "Duplex receptacle plate, white",
+            "value": "Duplex receptacle plate, white"
+          },
+          "quantity": {
+            "printed": "50",
+            "value": "50"
+          },
+          "unit_price": {
+            "printed": "0.95",
+            "value": "0.95"
+          },
+          "amount": {
+            "printed": "47.50",
+            "value": "47.50"
+          }
+        }
+      ]
     }
   ]
 }

@@ -9,7 +9,7 @@
       "boxes_ok": 28,
       "words": 136,
       "words_ok": 136,
-      "millis": 8.59725009649992
+      "millis": 8.025416173040867
     },
     {
       "file": "chrome-1.pdf",
@@ -20,7 +20,7 @@
       "boxes_ok": 28,
       "words": 136,
       "words_ok": 136,
-      "millis": 15.028916066512465
+      "millis": 14.222209108993411
     },
     {
       "file": "chrome-1.pdf",
@@ -31,7 +31,7 @@
       "boxes_ok": 0,
       "words": 121,
       "words_ok": 0,
-      "millis": 9.740374982357025
+      "millis": 9.53170913271606
     },
     {
       "file": "chrome-1.pdf",
@@ -52,9 +52,12 @@
         29.33
       ],
       "moved_by_cm": 2,
+      "forms_drawn": 0,
+      "tr_operators": 0,
       "fonts": [
         "composite, /W widths"
-      ]
+      ],
+      "unreadable": []
     },
     {
       "file": "chrome-2.pdf",
@@ -65,7 +68,7 @@
       "boxes_ok": 196,
       "words": 549,
       "words_ok": 549,
-      "millis": 25.033999932929873
+      "millis": 23.365208180621266
     },
     {
       "file": "chrome-2.pdf",
@@ -76,7 +79,7 @@
       "boxes_ok": 196,
       "words": 549,
       "words_ok": 549,
-      "millis": 42.43525001220405
+      "millis": 41.06154083274305
     },
     {
       "file": "chrome-2.pdf",
@@ -87,7 +90,7 @@
       "boxes_ok": 1,
       "words": 549,
       "words_ok": 2,
-      "millis": 29.466459061950445
+      "millis": 28.63120916299522
     },
     {
       "file": "chrome-2.pdf",
@@ -109,9 +112,12 @@
         24.0
       ],
       "moved_by_cm": 4,
+      "forms_drawn": 0,
+      "tr_operators": 0,
       "fonts": [
         "composite, /W widths"
-      ]
+      ],
+      "unreadable": []
     },
     {
       "file": "chrome-3.pdf",
@@ -122,7 +128,7 @@
       "boxes_ok": 33,
       "words": 130,
       "words_ok": 130,
-      "millis": 7.450541947036982
+      "millis": 6.91074994392693
     },
     {
       "file": "chrome-3.pdf",
@@ -133,7 +139,7 @@
       "boxes_ok": 33,
       "words": 130,
       "words_ok": 130,
-      "millis": 12.644875096157193
+      "millis": 12.536624912172556
     },
     {
       "file": "chrome-3.pdf",
@@ -144,7 +150,7 @@
       "boxes_ok": 0,
       "words": 130,
       "words_ok": 0,
-      "millis": 8.303541922941804
+      "millis": 8.230084087699652
     },
     {
       "file": "chrome-3.pdf",
@@ -167,9 +173,12 @@
         34.66
       ],
       "moved_by_cm": 2,
+      "forms_drawn": 0,
+      "tr_operators": 0,
       "fonts": [
         "composite, /W widths"
-      ]
+      ],
+      "unreadable": []
     },
     {
       "file": "chrome-4.pdf",
@@ -180,7 +189,7 @@
       "boxes_ok": 54,
       "words": 185,
       "words_ok": 185,
-      "millis": 13.47345788963139
+      "millis": 13.03512486629188
     },
     {
       "file": "chrome-4.pdf",
@@ -191,7 +200,7 @@
       "boxes_ok": 54,
       "words": 185,
       "words_ok": 185,
-      "millis": 25.866375071927905
+      "millis": 24.898249888792634
     },
     {
       "file": "chrome-4.pdf",
@@ -202,7 +211,7 @@
       "boxes_ok": 0,
       "words": 185,
       "words_ok": 0,
-      "millis": 15.321291983127594
+      "millis": 15.307500027120113
     },
     {
       "file": "chrome-4.pdf",
@@ -219,9 +228,12 @@
         17.33
       ],
       "moved_by_cm": 4,
+      "forms_drawn": 0,
+      "tr_operators": 0,
       "fonts": [
         "composite, /W widths"
-      ]
+      ],
+      "unreadable": []
     },
     {
       "file": "quartz-1.pdf",
@@ -232,7 +244,7 @@
       "boxes_ok": 33,
       "words": 134,
       "words_ok": 134,
-      "millis": 9.763374924659729
+      "millis": 8.165291976183653
     },
     {
       "file": "quartz-1.pdf",
@@ -243,7 +255,7 @@
       "boxes_ok": 33,
       "words": 134,
       "words_ok": 134,
-      "millis": 11.427999939769506
+      "millis": 11.496416991576552
     },
     {
       "file": "quartz-1.pdf",
@@ -254,7 +266,7 @@
       "boxes_ok": 0,
       "words": 134,
       "words_ok": 0,
-      "millis": 5.133457947522402
+      "millis": 5.031874869018793
     },
     {
       "file": "quartz-1.pdf",
@@ -270,9 +282,12 @@
         1.0
       ],
       "moved_by_cm": 62,
+      "forms_drawn": 0,
+      "tr_operators": 0,
       "fonts": [
         "simple, /Widths"
-      ]
+      ],
+      "unreadable": []
     },
     {
       "file": "quartz-2.pdf",
@@ -283,7 +298,7 @@
       "boxes_ok": 28,
       "words": 117,
       "words_ok": 116,
-      "millis": 4.639958962798119
+      "millis": 4.353250144049525
     },
     {
       "file": "quartz-2.pdf",
@@ -294,7 +309,7 @@
       "boxes_ok": 28,
       "words": 117,
       "words_ok": 116,
-      "millis": 6.562583846971393
+      "millis": 6.430665962398052
     },
     {
       "file": "quartz-2.pdf",
@@ -305,7 +320,7 @@
       "boxes_ok": 0,
       "words": 98,
       "words_ok": 1,
-      "millis": 4.994292045012116
+      "millis": 5.027832929044962
     },
     {
       "file": "quartz-2.pdf",
@@ -321,9 +336,360 @@
         1.0
       ],
       "moved_by_cm": 84,
+      "forms_drawn": 0,
+      "tr_operators": 0,
       "fonts": [
         "simple, /Widths"
-      ]
+      ],
+      "unreadable": []
+    },
+    {
+      "file": "libreoffice-1.pdf",
+      "producer": "libreoffice",
+      "library": "pypdf",
+      "values": 38,
+      "found": 38,
+      "boxes_ok": 38,
+      "words": 132,
+      "words_ok": 132,
+      "millis": 4.646250046789646
+    },
+    {
+      "file": "libreoffice-1.pdf",
+      "producer": "libreoffice",
+      "library": "pdfminer.six",
+      "values": 38,
+      "found": 38,
+      "boxes_ok": 38,
+      "words": 132,
+      "words_ok": 132,
+      "millis": 7.129332982003689
+    },
+    {
+      "file": "libreoffice-1.pdf",
+      "producer": "libreoffice",
+      "library": "control",
+      "values": 38,
+      "found": 38,
+      "boxes_ok": 32,
+      "words": 132,
+      "words_ok": 78,
+      "millis": 5.617375019937754
+    },
+    {
+      "file": "libreoffice-1.pdf",
+      "agreement": [
+        674,
+        674,
+        674
+      ],
+      "pages": 1,
+      "shows": 61,
+      "longest": 62,
+      "tf_sizes": [
+        8.0,
+        10.0,
+        11.0,
+        15.0,
+        20.0
+      ],
+      "moved_by_cm": 0,
+      "forms_drawn": 0,
+      "tr_operators": 0,
+      "fonts": [
+        "simple, /Widths"
+      ],
+      "unreadable": []
+    },
+    {
+      "file": "libreoffice-2.pdf",
+      "producer": "libreoffice",
+      "library": "pypdf",
+      "values": 34,
+      "found": 34,
+      "boxes_ok": 34,
+      "words": 135,
+      "words_ok": 135,
+      "millis": 4.04508295468986
+    },
+    {
+      "file": "libreoffice-2.pdf",
+      "producer": "libreoffice",
+      "library": "pdfminer.six",
+      "values": 34,
+      "found": 34,
+      "boxes_ok": 34,
+      "words": 135,
+      "words_ok": 135,
+      "millis": 6.403791951015592
+    },
+    {
+      "file": "libreoffice-2.pdf",
+      "producer": "libreoffice",
+      "library": "control",
+      "values": 34,
+      "found": 34,
+      "boxes_ok": 27,
+      "words": 137,
+      "words_ok": 62,
+      "millis": 4.645167151466012
+    },
+    {
+      "file": "libreoffice-2.pdf",
+      "agreement": [
+        723,
+        723,
+        723
+      ],
+      "pages": 1,
+      "shows": 59,
+      "longest": 92,
+      "tf_sizes": [
+        8.0,
+        8.5,
+        9.0,
+        9.5,
+        10.5,
+        15.0,
+        17.0
+      ],
+      "moved_by_cm": 0,
+      "forms_drawn": 0,
+      "tr_operators": 0,
+      "fonts": [
+        "simple, /Widths"
+      ],
+      "unreadable": []
+    },
+    {
+      "file": "libreoffice-3.pdf",
+      "producer": "libreoffice",
+      "library": "pypdf",
+      "values": 27,
+      "found": 27,
+      "boxes_ok": 27,
+      "words": 109,
+      "words_ok": 109,
+      "millis": 3.7408340722322464
+    },
+    {
+      "file": "libreoffice-3.pdf",
+      "producer": "libreoffice",
+      "library": "pdfminer.six",
+      "values": 27,
+      "found": 27,
+      "boxes_ok": 27,
+      "words": 109,
+      "words_ok": 109,
+      "millis": 5.937292007729411
+    },
+    {
+      "file": "libreoffice-3.pdf",
+      "producer": "libreoffice",
+      "library": "control",
+      "values": 27,
+      "found": 27,
+      "boxes_ok": 16,
+      "words": 110,
+      "words_ok": 53,
+      "millis": 4.39183390699327
+    },
+    {
+      "file": "libreoffice-3.pdf",
+      "agreement": [
+        594,
+        594,
+        594
+      ],
+      "pages": 1,
+      "shows": 49,
+      "longest": 80,
+      "tf_sizes": [
+        8.5,
+        9.5,
+        14.0
+      ],
+      "moved_by_cm": 0,
+      "forms_drawn": 0,
+      "tr_operators": 0,
+      "fonts": [
+        "simple, /Widths"
+      ],
+      "unreadable": []
+    },
+    {
+      "file": "libreoffice-4.pdf",
+      "producer": "libreoffice",
+      "library": "pypdf",
+      "values": 163,
+      "found": 163,
+      "boxes_ok": 163,
+      "words": 399,
+      "words_ok": 399,
+      "millis": 12.16779206879437
+    },
+    {
+      "file": "libreoffice-4.pdf",
+      "producer": "libreoffice",
+      "library": "pdfminer.six",
+      "values": 163,
+      "found": 163,
+      "boxes_ok": 163,
+      "words": 399,
+      "words_ok": 399,
+      "millis": 17.953291069716215
+    },
+    {
+      "file": "libreoffice-4.pdf",
+      "producer": "libreoffice",
+      "library": "control",
+      "values": 163,
+      "found": 128,
+      "boxes_ok": 97,
+      "words": 407,
+      "words_ok": 188,
+      "millis": 14.303707983344793
+    },
+    {
+      "file": "libreoffice-4.pdf",
+      "agreement": [
+        1882,
+        1882,
+        1882
+      ],
+      "pages": 2,
+      "shows": 187,
+      "longest": 81,
+      "tf_sizes": [
+        8.0,
+        8.5,
+        9.0,
+        10.5,
+        15.0
+      ],
+      "moved_by_cm": 0,
+      "forms_drawn": 0,
+      "tr_operators": 0,
+      "fonts": [
+        "simple, /Widths"
+      ],
+      "unreadable": []
+    },
+    {
+      "file": "libreoffice-5.pdf",
+      "producer": "libreoffice",
+      "library": "pypdf",
+      "values": 28,
+      "found": 28,
+      "boxes_ok": 28,
+      "words": 98,
+      "words_ok": 98,
+      "millis": 3.6088749766349792
+    },
+    {
+      "file": "libreoffice-5.pdf",
+      "producer": "libreoffice",
+      "library": "pdfminer.six",
+      "values": 28,
+      "found": 28,
+      "boxes_ok": 28,
+      "words": 98,
+      "words_ok": 98,
+      "millis": 6.302040768787265
+    },
+    {
+      "file": "libreoffice-5.pdf",
+      "producer": "libreoffice",
+      "library": "control",
+      "values": 28,
+      "found": 28,
+      "boxes_ok": 21,
+      "words": 98,
+      "words_ok": 44,
+      "millis": 4.242249997332692
+    },
+    {
+      "file": "libreoffice-5.pdf",
+      "agreement": [
+        552,
+        552,
+        552
+      ],
+      "pages": 1,
+      "shows": 42,
+      "longest": 127,
+      "tf_sizes": [
+        8.5,
+        10.0,
+        12.0,
+        16.0,
+        22.0
+      ],
+      "moved_by_cm": 0,
+      "forms_drawn": 0,
+      "tr_operators": 0,
+      "fonts": [
+        "simple, /Widths"
+      ],
+      "unreadable": []
+    },
+    {
+      "file": "libreoffice-6.pdf",
+      "producer": "libreoffice",
+      "library": "pypdf",
+      "values": 28,
+      "found": 28,
+      "boxes_ok": 28,
+      "words": 114,
+      "words_ok": 114,
+      "millis": 3.882792079821229
+    },
+    {
+      "file": "libreoffice-6.pdf",
+      "producer": "libreoffice",
+      "library": "pdfminer.six",
+      "values": 28,
+      "found": 28,
+      "boxes_ok": 28,
+      "words": 114,
+      "words_ok": 114,
+      "millis": 7.258333032950759
+    },
+    {
+      "file": "libreoffice-6.pdf",
+      "producer": "libreoffice",
+      "library": "control",
+      "values": 28,
+      "found": 28,
+      "boxes_ok": 21,
+      "words": 114,
+      "words_ok": 48,
+      "millis": 4.422999918460846
+    },
+    {
+      "file": "libreoffice-6.pdf",
+      "agreement": [
+        565,
+        565,
+        565
+      ],
+      "pages": 1,
+      "shows": 46,
+      "longest": 76,
+      "tf_sizes": [
+        8.0,
+        9.5,
+        10.5,
+        13.0,
+        17.0
+      ],
+      "moved_by_cm": 0,
+      "forms_drawn": 0,
+      "tr_operators": 0,
+      "fonts": [
+        "simple, /Widths"
+      ],
+      "unreadable": []
     },
     {
       "file": "seed-11/doc-0001-clean.pdf",
@@ -334,7 +700,7 @@
       "boxes_ok": 0,
       "words": 29,
       "words_ok": 29,
-      "millis": 0.6260410882532597
+      "millis": 0.5655419081449509
     },
     {
       "file": "seed-11/doc-0001-clean.pdf",
@@ -345,7 +711,7 @@
       "boxes_ok": 0,
       "words": 29,
       "words_ok": 29,
-      "millis": 0.9131249971687794
+      "millis": 0.9610410779714584
     },
     {
       "file": "seed-11/doc-0001-clean.pdf",
@@ -356,7 +722,7 @@
       "boxes_ok": 0,
       "words": 29,
       "words_ok": 8,
-      "millis": 0.6193749140948057
+      "millis": 0.6096248980611563
     },
     {
       "file": "seed-11/doc-0001-clean.pdf",
@@ -373,9 +739,12 @@
         12.0
       ],
       "moved_by_cm": 0,
+      "forms_drawn": 0,
+      "tr_operators": 0,
       "fonts": [
         "standard 14, no widths"
-      ]
+      ],
+      "unreadable": []
     }
   ],
   "failures": [

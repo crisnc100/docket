@@ -6,8 +6,9 @@
       "tax_id": "00-4182937",
       "remit_to": "1180 Quarry Lane, Suite 4, Dunmore Falls, OH 44011",
       "currency": "USD",
+      "locale": "en-US",
       "terms": "Net 30",
-      "bank_account_last4": "4821"
+      "bank_account": "330100474821"
     },
     {
       "id": "V-1002",
@@ -15,8 +16,9 @@
       "tax_id": "00-7720416",
       "remit_to": "52 Weaver's Row, Unit B, Hollin Bay, WI 53099",
       "currency": "USD",
+      "locale": "en-US",
       "terms": "Net 45",
-      "bank_account_last4": "0937"
+      "bank_account": "7712009300937"
     },
     {
       "id": "V-1003",
@@ -24,8 +26,9 @@
       "tax_id": "00-3359081",
       "remit_to": "908 Commerce Spur, Larkhaven, PA 19099",
       "currency": "USD",
+      "locale": "en-US",
       "terms": "Net 30",
-      "bank_account_last4": "6650"
+      "bank_account": "5050221166650"
     },
     {
       "id": "V-1004",
@@ -33,8 +36,9 @@
       "tax_id": "00-6604127",
       "remit_to": "3 Fenwick Court, Bldg 2, Ashby Mills, NC 27099",
       "currency": "USD",
+      "locale": "en-US",
       "terms": "Net 30",
-      "bank_account_last4": "2216"
+      "bank_account": "4100387702216"
     },
     {
       "id": "V-1005",
@@ -42,8 +46,9 @@
       "tax_id": "00-2290458",
       "remit_to": "4410 Tannery Road, Gristfield, MN 55099",
       "currency": "USD",
+      "locale": "en-US",
       "terms": "Net 15",
-      "bank_account_last4": "5573"
+      "bank_account": "6200110045573"
     },
     {
       "id": "V-1006",
@@ -51,8 +56,59 @@
       "tax_id": "00-8815360",
       "remit_to": "77 Lantern Street, Floor 3, Merrow Point, OR 97099",
       "currency": "USD",
+      "locale": "en-US",
       "terms": "Net 30",
-      "bank_account_last4": "1189"
+      "bank_account": "2900664401189"
+    },
+    {
+      "id": "V-1007",
+      "legal_name": "Harrowgate Janitorial Supply",
+      "tax_id": "00-5130662",
+      "remit_to": "2201 Mill Pond Road, Calderwood, IA 50099",
+      "currency": "USD",
+      "locale": "en-US",
+      "terms": "Net 30",
+      "bank_account": "8800215570034"
+    },
+    {
+      "id": "V-1008",
+      "legal_name": "Coldbrook Valve & Fitting Co.",
+      "tax_id": "00-9047731",
+      "remit_to": "15 Ironside Avenue, Penhallow, TX 75099",
+      "currency": "USD",
+      "locale": "en-US",
+      "terms": "Net 30",
+      "bank_account": "3120007741902"
+    },
+    {
+      "id": "V-1009",
+      "legal_name": "Maple Hollow Print & Signs",
+      "tax_id": "00-2718846",
+      "remit_to": "640 Gable Street, Suite 12, Ostrander Hills, CO 80099",
+      "currency": "USD",
+      "locale": "en-US",
+      "terms": "Net 15",
+      "bank_account": "6610049902275"
+    },
+    {
+      "id": "V-1010",
+      "legal_name": "Sandpiper Fleet Services",
+      "tax_id": "00-4469210",
+      "remit_to": "9 Harbor Spit Road, Wexley Cove, FL 33099",
+      "currency": "USD",
+      "locale": "en-US",
+      "terms": "Net 30",
+      "bank_account": "1407733008816"
+    },
+    {
+      "id": "V-1011",
+      "legal_name": "Lindqvist Messtechnik GmbH",
+      "tax_id": "DE000418293",
+      "remit_to": "Hafenweg 14, 21099 Brennholt, Germany",
+      "currency": "EUR",
+      "locale": "de-DE",
+      "terms": "Net 30",
+      "bank_account": "DE00500100000099123044"
     }
   ],
   "purchase_orders": [
@@ -571,6 +627,452 @@
           "ordered": 10,
           "unit_price": "64.50",
           "received": 10
+        }
+      ]
+    },
+    {
+      "number": "PO-24052",
+      "vendor_id": "V-1007",
+      "currency": "USD",
+      "status": "open",
+      "freight": "40.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "HJS-TL-2P",
+          "description": "Paper towel roll, 2-ply, case of 12",
+          "ordered": 40,
+          "unit_price": "31.40",
+          "received": 20
+        },
+        {
+          "line": 2,
+          "sku": "HJS-TT-JR",
+          "description": "Jumbo toilet tissue, case of 12",
+          "ordered": 32,
+          "unit_price": "44.75",
+          "received": 16
+        },
+        {
+          "line": 3,
+          "sku": "HJS-LN-4033",
+          "description": "Can liner, 40 x 33 in, case of 250",
+          "ordered": 20,
+          "unit_price": "27.90",
+          "received": 10
+        },
+        {
+          "line": 4,
+          "sku": "HJS-SP-GAL",
+          "description": "Hand soap refill, 1 gal",
+          "ordered": 48,
+          "unit_price": "12.35",
+          "received": 24
+        },
+        {
+          "line": 5,
+          "sku": "HJS-MP-24",
+          "description": "Microfiber mop pad, 24 in",
+          "ordered": 60,
+          "unit_price": "6.80",
+          "received": 30
+        }
+      ]
+    },
+    {
+      "number": "PO-24055",
+      "vendor_id": "V-1011",
+      "currency": "EUR",
+      "status": "open",
+      "freight": "85.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "LM-DT-200",
+          "description": "Digital thermometer probe, 200 mm",
+          "ordered": 10,
+          "unit_price": "48.50",
+          "received": 10
+        },
+        {
+          "line": 2,
+          "sku": "LM-CAL-01",
+          "description": "Calibration certificate, per probe",
+          "ordered": 10,
+          "unit_price": "22.00",
+          "received": 10
+        },
+        {
+          "line": 3,
+          "sku": "LM-PH-7",
+          "description": "pH buffer solution 7.00, 500 ml",
+          "ordered": 12,
+          "unit_price": "14.90",
+          "received": 12
+        },
+        {
+          "line": 4,
+          "sku": "LM-DL-4CH",
+          "description": "Data logger, 4 channel",
+          "ordered": 2,
+          "unit_price": "1245.00",
+          "received": 2
+        }
+      ]
+    },
+    {
+      "number": "PO-24058",
+      "vendor_id": "V-1008",
+      "currency": "USD",
+      "status": "open",
+      "freight": "25.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "CVF-BV-075",
+          "description": "Brass ball valve, 3/4 in NPT",
+          "ordered": 48,
+          "unit_price": "18.60",
+          "received": 24
+        },
+        {
+          "line": 2,
+          "sku": "CVF-CK-075",
+          "description": "Swing check valve, 3/4 in",
+          "ordered": 24,
+          "unit_price": "27.45",
+          "received": 12
+        },
+        {
+          "line": 3,
+          "sku": "CVF-UN-075",
+          "description": "Union, 3/4 in, brass",
+          "ordered": 72,
+          "unit_price": "6.10",
+          "received": 36
+        }
+      ]
+    },
+    {
+      "number": "PO-24060",
+      "vendor_id": "V-1009",
+      "currency": "USD",
+      "status": "open",
+      "freight": "75.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "MH-BC-500",
+          "description": "Business cards, 2-sided, box of 500",
+          "ordered": 22,
+          "unit_price": "38.00",
+          "received": 16
+        },
+        {
+          "line": 2,
+          "sku": "MH-LH-500",
+          "description": "Letterhead, 24 lb, ream of 500",
+          "ordered": 18,
+          "unit_price": "54.50",
+          "received": 12
+        },
+        {
+          "line": 3,
+          "sku": "MH-EN-10",
+          "description": "No. 10 envelope, printed, box of 500",
+          "ordered": 16,
+          "unit_price": "61.25",
+          "received": 10
+        },
+        {
+          "line": 4,
+          "sku": "MH-FL-85",
+          "description": "Flyer, 8.5 x 11 in, full color, 1,000",
+          "ordered": 14,
+          "unit_price": "129.00",
+          "received": 8
+        },
+        {
+          "line": 5,
+          "sku": "MH-BR-TRI",
+          "description": "Tri-fold brochure, 100 lb gloss, 500",
+          "ordered": 13,
+          "unit_price": "212.40",
+          "received": 7
+        },
+        {
+          "line": 6,
+          "sku": "MH-PC-46",
+          "description": "Postcard, 4 x 6 in, 1,000",
+          "ordered": 15,
+          "unit_price": "88.75",
+          "received": 9
+        },
+        {
+          "line": 7,
+          "sku": "MH-ST-3",
+          "description": "Sticker, 3 in round, roll of 500",
+          "ordered": 16,
+          "unit_price": "47.20",
+          "received": 10
+        },
+        {
+          "line": 8,
+          "sku": "MH-NP-50",
+          "description": "Notepad, 50 sheets, logo, pack of 25",
+          "ordered": 14,
+          "unit_price": "73.60",
+          "received": 8
+        },
+        {
+          "line": 9,
+          "sku": "MH-FO-PK",
+          "description": "Presentation folder with pocket, 250",
+          "ordered": 12,
+          "unit_price": "318.00",
+          "received": 6
+        },
+        {
+          "line": 10,
+          "sku": "MH-VB-36",
+          "description": "Vinyl banner, 3 x 6 ft, hemmed",
+          "ordered": 14,
+          "unit_price": "96.00",
+          "received": 8
+        },
+        {
+          "line": 11,
+          "sku": "MH-VB-48",
+          "description": "Vinyl banner, 4 x 8 ft, hemmed",
+          "ordered": 12,
+          "unit_price": "148.00",
+          "received": 6
+        },
+        {
+          "line": 12,
+          "sku": "MH-RU-33",
+          "description": "Retractable banner stand, 33 in",
+          "ordered": 13,
+          "unit_price": "164.50",
+          "received": 7
+        },
+        {
+          "line": 13,
+          "sku": "MH-YS-1824",
+          "description": "Yard sign, 18 x 24 in, with stake",
+          "ordered": 50,
+          "unit_price": "9.85",
+          "received": 44
+        },
+        {
+          "line": 14,
+          "sku": "MH-AF-2436",
+          "description": "A-frame sign, 24 x 36 in",
+          "ordered": 12,
+          "unit_price": "142.00",
+          "received": 6
+        },
+        {
+          "line": 15,
+          "sku": "MH-FB-2436",
+          "description": "Foam board print, 24 x 36 in",
+          "ordered": 20,
+          "unit_price": "27.40",
+          "received": 14
+        },
+        {
+          "line": 16,
+          "sku": "MH-PO-1824",
+          "description": "Poster, 18 x 24 in, satin",
+          "ordered": 35,
+          "unit_price": "8.90",
+          "received": 29
+        },
+        {
+          "line": 17,
+          "sku": "MH-CA-1218",
+          "description": "Canvas print, 12 x 18 in",
+          "ordered": 16,
+          "unit_price": "39.75",
+          "received": 10
+        },
+        {
+          "line": 18,
+          "sku": "MH-DE-WIN",
+          "description": "Window decal, 24 x 12 in",
+          "ordered": 18,
+          "unit_price": "21.30",
+          "received": 12
+        },
+        {
+          "line": 19,
+          "sku": "MH-MG-1224",
+          "description": "Vehicle magnet, 12 x 24 in, pair",
+          "ordered": 14,
+          "unit_price": "58.00",
+          "received": 8
+        },
+        {
+          "line": 20,
+          "sku": "MH-NB-A5",
+          "description": "Notebook, A5, logo cover",
+          "ordered": 60,
+          "unit_price": "6.45",
+          "received": 54
+        },
+        {
+          "line": 21,
+          "sku": "MH-PE-LOGO",
+          "description": "Pen, logo imprint, box of 100",
+          "ordered": 15,
+          "unit_price": "64.00",
+          "received": 9
+        },
+        {
+          "line": 22,
+          "sku": "MH-LN-LAN",
+          "description": "Lanyard, printed, pack of 50",
+          "ordered": 14,
+          "unit_price": "52.80",
+          "received": 8
+        },
+        {
+          "line": 23,
+          "sku": "MH-BD-PVC",
+          "description": "Name badge, PVC, pack of 25",
+          "ordered": 16,
+          "unit_price": "34.50",
+          "received": 10
+        },
+        {
+          "line": 24,
+          "sku": "MH-TC-TAB",
+          "description": "Table tent card, pack of 50",
+          "ordered": 13,
+          "unit_price": "27.90",
+          "received": 7
+        },
+        {
+          "line": 25,
+          "sku": "MH-MN-1117",
+          "description": "Menu card, 11 x 17 in, laminated",
+          "ordered": 40,
+          "unit_price": "4.65",
+          "received": 34
+        },
+        {
+          "line": 26,
+          "sku": "MH-DH-DOOR",
+          "description": "Door hanger, pack of 500",
+          "ordered": 12,
+          "unit_price": "96.40",
+          "received": 6
+        },
+        {
+          "line": 27,
+          "sku": "MH-CL-WALL",
+          "description": "Wall calendar, 12 month, pack of 25",
+          "ordered": 12,
+          "unit_price": "187.50",
+          "received": 6
+        },
+        {
+          "line": 28,
+          "sku": "MH-GC-50",
+          "description": "Gift certificate, numbered, pack of 50",
+          "ordered": 13,
+          "unit_price": "41.20",
+          "received": 7
+        },
+        {
+          "line": 29,
+          "sku": "MH-LB-SHIP",
+          "description": "Shipping label, logo, roll of 500",
+          "ordered": 14,
+          "unit_price": "29.95",
+          "received": 8
+        },
+        {
+          "line": 30,
+          "sku": "MH-DS-DES",
+          "description": "Design and proof, per hour",
+          "ordered": 13,
+          "unit_price": "85.00",
+          "received": 7
+        }
+      ]
+    },
+    {
+      "number": "PO-24063",
+      "vendor_id": "V-1010",
+      "currency": "USD",
+      "status": "open",
+      "freight": null,
+      "lines": [
+        {
+          "line": 1,
+          "sku": "SFS-PM-LT",
+          "description": "Preventive maintenance, light truck",
+          "ordered": 12,
+          "unit_price": "145.00",
+          "received": 6
+        },
+        {
+          "line": 2,
+          "sku": "SFS-BP-FA",
+          "description": "Brake pad replacement, front axle",
+          "ordered": 4,
+          "unit_price": "310.50",
+          "received": 2
+        },
+        {
+          "line": 3,
+          "sku": "SFS-TR-LT245",
+          "description": "Tire, LT245/75R16, installed",
+          "ordered": 16,
+          "unit_price": "189.95",
+          "received": 8
+        },
+        {
+          "line": 4,
+          "sku": "SFS-SHOP",
+          "description": "Shop supplies",
+          "ordered": 2,
+          "unit_price": "42.00",
+          "received": 1
+        }
+      ]
+    },
+    {
+      "number": "PO-24066",
+      "vendor_id": "V-1003",
+      "currency": "USD",
+      "status": "open",
+      "freight": "20.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "OV-LED-4FT",
+          "description": "LED tube, 4 ft, 15 W, pack of 10",
+          "ordered": 6,
+          "unit_price": "58.00",
+          "received": 6
+        },
+        {
+          "line": 2,
+          "sku": "OV-SW-SP",
+          "description": "Single pole switch, white",
+          "ordered": 50,
+          "unit_price": "2.85",
+          "received": 50
+        },
+        {
+          "line": 3,
+          "sku": "OV-PL-DUP",
+          "description": "Duplex receptacle plate, white",
+          "ordered": 50,
+          "unit_price": "0.95",
+          "received": 50
         }
       ]
     }

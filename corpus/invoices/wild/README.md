@@ -9,9 +9,16 @@ made up, and each invoice names a vendor and PO from `erp_records.json`.
 | chrome-1.pdf to chrome-4.pdf | `.html` | Chrome headless `--print-to-pdf` |
 | quartz-1.pdf | `.txt` | `cupsfilter`, which prints plain text through Quartz |
 | quartz-2.pdf | `.rtf` | `rtf2pdf.swift`, AppKit's text system, as TextEdit prints |
+| libreoffice-1.pdf to libreoffice-4.pdf | `.fodt` (flat ODF text) | LibreOffice `soffice --headless --convert-to pdf` |
+| libreoffice-5.pdf, libreoffice-6.pdf | `.docx` | the same; each `.docx` was itself saved by LibreOffice |
 
-`make.sh <name>...` prints the named invoices again. CI never runs it: a new Chrome or macOS
-changes the bytes, so the PDFs are committed and pinned in `digests.json`.
+LibreOffice is not installed on the Mac. `make.sh` runs it from the
+`linuxserver/libreoffice` image (LibreOffice 25.8.7.3), pinned by digest, and Docker removes
+the container when the conversion ends. The two `.docx` files stand in for the plan's Word
+slots, since Word is not installed either.
+
+`make.sh <name>...` prints the named invoices again. CI never runs it: a new Chrome, macOS or
+LibreOffice changes the bytes, so the PDFs are committed and pinned in `digests.json`.
 
 ## Labels
 

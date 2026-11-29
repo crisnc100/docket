@@ -4,22 +4,28 @@ Each glyph is placed the way a viewer draws it, from the text matrix, the transf
 matrix and the font's widths. pypdf's own text visitor reports runs, and on files from
 producers other than reportlab a run can be a whole line moved by `cm`, with `Tf 1` and the
 real size in the matrix (builds/invoices/advisor-out.md, point A).
+
+The reader places every shown glyph only from what was measured on the wild set
+(builds/invoices/measure.md). Anything else makes the page unreadable, with the trigger
+named, rather than read possibly wrong (builds/invoices/advisor-out-reader.md, point B).
 """
 
 from __future__ import annotations
 
+import io
 import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
 from pypdf import PageObject, PdfReader
 from pypdf.generic import ArrayObject, ByteStringObject, DictionaryObject, TextStringObject
 
-# pypdf keeps its font parser private. It reads /Widths, /DescendantFonts /W and the
-# standard-14 metrics, which is the width handling the plan asks for. A pypdf upgrade can
-# move it, so tests/invoices/test_glyphs.py exercises each of the three paths.
+# pypdf keeps its font parser private. It reads /Widths, /DescendantFonts /W, ToUnicode and
+# the standard-14 metrics. A pypdf upgrade can move it, so tests/invoices/test_glyphs.py
+# exercises each path on a committed file.
 from pypdf.generic._font import Font
 
 Matrix = tuple[float, float, float, float, float, float]
@@ -30,6 +36,81 @@ IDENTITY: Matrix = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
 WORD_GAP = 0.15
 # Glyphs whose baselines differ by less than this share of the size share a line.
 LINE_TOLERANCE = 0.2
+
+STANDARD_14 = {
+    "Courier",
+    "Courier-Bold",
+    "Courier-BoldOblique",
+    "Courier-Oblique",
+    "Helvetica",
+    "Helvetica-Bold",
+    "Helvetica-BoldOblique",
+    "Helvetica-Oblique",
+    "Symbol",
+    "Times-Bold",
+    "Times-BoldItalic",
+    "Times-Italic",
+    "Times-Roman",
+    "ZapfDingbats",
+}
+NAMED_ENCODINGS = {"/WinAnsiEncoding", "/MacRomanEncoding", "/StandardEncoding"}
+# Render modes 3 and 7 draw nothing. A scan's OCR layer is drawn this way, and OCR text has no
+# check behind it, so it is not read (advisor-out-reader.md, question 1).
+INVISIBLE_MODES = {3, 7}
+
+
+class Trigger(StrEnum):
+    PARSE_ERROR = "parse_error"
+    MISSING_FONT = "missing_font"
+    TYPE3_FONT = "type3_font"
+    UNSUPPORTED_FONT = "unsupported_font"
+    UNSUPPORTED_CMAP = "unsupported_cmap"
+    UNMAPPED_CODE = "unmapped_code"
+    MISSING_WIDTH = "missing_width"
+    ROTATED_TEXT = "rotated_text"
+    FORM_XOBJECT = "form_xobject"
+
+
+@dataclass(frozen=True)
+class Unreadable:
+    """Why a page's text cannot be trusted. page is None when the file itself fails."""
+
+    page: int | None
+    trigger: Trigger
+    detail: str
+
+
+@dataclass(frozen=True)
+class Glyph:
+    """One shown character code. Coordinates are PDF user space, origin at bottom left."""
+
+    text: str
+    page: int
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    baseline: float
+
+    @property
+    def size(self) -> float:
+        return self.y1 - self.y0
+
+
+@dataclass(frozen=True)
+class TextLayer:
+    """The glyphs of every readable page. An unreadable page contributes none."""
+
+    page_count: int
+    glyphs: tuple[Glyph, ...]
+    unreadable: tuple[Unreadable, ...]
+
+
+class _Hold(Exception):
+    def __init__(self, trigger: Trigger, detail: str):
+        super().__init__(detail)
+        self.trigger = trigger
+        self.detail = detail
 
 
 def multiply(first: Matrix, then: Matrix) -> Matrix:
@@ -51,73 +132,126 @@ def _apply(matrix: Matrix, x: float, y: float) -> tuple[float, float]:
 
 
 @dataclass(frozen=True)
-class Glyph:
-    """One shown character code. Coordinates are PDF user space, origin at bottom left."""
-
-    text: str
-    page: int
-    x0: float
-    y0: float
-    x1: float
-    y1: float
-    baseline: float
-
-    @property
-    def size(self) -> float:
-        return self.y1 - self.y0
-
-
-@dataclass(frozen=True)
 class _FontMetrics:
+    name: str
     two_byte: bool
     widths: dict[int, float]
-    default_width: float
+    default_width: float | None
     descent: float
-    encoding: dict[int, str] | None
-    to_unicode: dict[str, str]
+    named: dict[int, str]
+    to_unicode: dict[int, str]
+    problem: tuple[Trigger, str] | None = None
 
     def text(self, code: int) -> str:
-        if self.two_byte:
-            char = chr(code)
-        elif self.encoding is not None and code in self.encoding:
-            char = self.encoding[code]
+        if code in self.to_unicode:
+            text = self.to_unicode[code]
+        elif code in self.named:
+            text = self.named[code]
         else:
-            char = bytes((code,)).decode("latin-1")
-        return self.to_unicode.get(char, char)
+            raise _Hold(Trigger.UNMAPPED_CODE, f"code {code:#06x} in font {self.name}: no text")
+        if not text or not all(char.isprintable() or char.isspace() for char in text):
+            raise _Hold(Trigger.UNMAPPED_CODE, f"code {code:#06x} in font {self.name}: {text!r}")
+        return text
+
+    def width(self, code: int) -> float:
+        if code in self.widths:
+            return self.widths[code]
+        if self.default_width is None:
+            raise _Hold(Trigger.MISSING_WIDTH, f"code {code:#06x} in font {self.name}: no width")
+        return self.default_width
 
 
-def _font_metrics(font_dict: DictionaryObject) -> _FontMetrics:
+def _unusable(name: str, trigger: Trigger, detail: str) -> _FontMetrics:
+    return _FontMetrics(name, False, {}, None, 0.0, {}, {}, problem=(trigger, detail))
+
+
+def _font_metrics(name: str, font_dict: DictionaryObject) -> _FontMetrics:
+    subtype = font_dict.get("/Subtype")
+    encoding = font_dict.get("/Encoding")
+    if subtype == "/Type3":
+        return _unusable(name, Trigger.TYPE3_FONT, f"font {name} is Type3")
+    if subtype == "/Type0" and encoding != "/Identity-H":
+        return _unusable(name, Trigger.UNSUPPORTED_CMAP, f"font {name} uses CMap {encoding}")
+    if subtype not in ("/Type0", "/Type1", "/TrueType"):
+        return _unusable(name, Trigger.UNSUPPORTED_FONT, f"font {name} is {subtype}")
     font = Font.from_font_resource(font_dict)
-    # Composite fonts are read as two-byte codes, which is Identity-H, the encoding Chrome and
-    # most subsetting producers write. Other CMaps would need their code ranges parsed.
-    two_byte = font_dict.get("/Subtype") == "/Type0"
-    widths = {
-        ord(key): float(value) for key, value in font.character_widths.items() if len(key) == 1
-    }
+    to_unicode: dict[int, str] = {}
+    # pypdf fills its character map from the embedded font program when there is no
+    # ToUnicode. That guess was not measured, so only a real ToUnicode counts.
+    if "/ToUnicode" in font_dict:
+        for key, value in font.character_map.items():
+            if isinstance(key, str) and len(key) == 1 and isinstance(value, str):
+                to_unicode[ord(key)] = value
+    descent = float(font.font_descriptor.descent) / 1000
+    if subtype == "/Type0":
+        widths = {
+            ord(key): float(value) for key, value in font.character_widths.items() if len(key) == 1
+        }
+        descendants: Any = font_dict["/DescendantFonts"]
+        descendant = descendants[0].get_object()
+        # /DW defaults to 1000 (PDF 32000-1, 9.7.4.3); pypdf would guess from the space.
+        default = float(descendant.get("/DW", 1000))
+        return _FontMetrics(name, True, widths, default, descent, {}, to_unicode)
     return _FontMetrics(
-        two_byte=two_byte,
-        widths=widths,
-        default_width=float(font.character_widths.get("default", 0)),
-        descent=float(font.font_descriptor.descent) / 1000,
-        encoding=font.encoding if isinstance(font.encoding, dict) else None,
-        to_unicode={
-            key: value
-            for key, value in font.character_map.items()
-            if isinstance(key, str) and isinstance(value, str)
-        },
+        name,
+        False,
+        _simple_widths(font, font_dict),
+        None,
+        descent,
+        _named_codes(font, encoding),
+        to_unicode,
     )
+
+
+def _simple_widths(font: Font, font_dict: DictionaryObject) -> dict[int, float]:
+    if "/Widths" in font_dict:
+        first = int(font_dict.get("/FirstChar", 0))
+        widths: Any = font_dict["/Widths"].get_object()
+        return {first + index: float(width) for index, width in enumerate(widths)}
+    base = str(font_dict.get("/BaseFont", "")).removeprefix("/")
+    if base in STANDARD_14 and "/FontDescriptor" not in font_dict:
+        return {
+            ord(key): float(value) for key, value in font.character_widths.items() if len(key) == 1
+        }
+    return {}
+
+
+def _named_codes(font: Font, encoding: Any) -> dict[int, str]:
+    """Codes whose text comes from a named encoding. /Differences entries are left out."""
+    if not isinstance(font.encoding, dict) or encoding is None:
+        return {}
+    encoding = encoding.get_object()
+    if isinstance(encoding, DictionaryObject):
+        if encoding.get("/BaseEncoding") not in NAMED_ENCODINGS:
+            return {}
+        # A /Differences array gives a starting code, then glyph names for that code and the
+        # ones after it.
+        replaced: set[int] = set()
+        code = 0
+        for item in encoding.get("/Differences", ArrayObject()):
+            if isinstance(item, int):
+                code = item
+            else:
+                replaced.add(code)
+                code += 1
+        return {code: char for code, char in font.encoding.items() if code not in replaced}
+    if encoding in NAMED_ENCODINGS:
+        return dict(font.encoding)
+    return {}
 
 
 @dataclass
 class _GraphicsState:
     ctm: Matrix = IDENTITY
     font: _FontMetrics | None = None
+    font_name: str = ""
     size: float = 0.0
     char_spacing: float = 0.0
     word_spacing: float = 0.0
     scaling: float = 1.0
     leading: float = 0.0
     rise: float = 0.0
+    render_mode: int = 0
 
     def copy(self) -> _GraphicsState:
         return _GraphicsState(**self.__dict__)
@@ -128,45 +262,46 @@ class _PageReader:
     page: PageObject
     number: int
     glyphs: list[Glyph] = field(default_factory=list)
-    fonts: dict[str, _FontMetrics] = field(default_factory=dict)
+    fonts: dict[str, _FontMetrics | None] = field(default_factory=dict)
+
+    def _resource(self, kind: str, name: str) -> Any:
+        resources = self.page.get("/Resources")
+        group = resources.get_object().get(kind) if resources is not None else None
+        found = group.get_object().get(name) if group is not None else None
+        return found.get_object() if found is not None else None
 
     def font(self, name: str) -> _FontMetrics | None:
         if name not in self.fonts:
-            resources = self.page.get("/Resources")
-            font_dicts = resources.get_object().get("/Font") if resources is not None else None
-            font_dict = font_dicts.get_object().get(name) if font_dicts is not None else None
-            if font_dict is None:
-                return None
-            self.fonts[name] = _font_metrics(font_dict.get_object())
+            font_dict = self._resource("/Font", name)
+            self.fonts[name] = None if font_dict is None else _font_metrics(name, font_dict)
         return self.fonts[name]
 
     def show(self, raw: bytes, state: _GraphicsState, tm: Matrix) -> Matrix:
         font = state.font
         if font is None:
-            return tm
+            raise _Hold(Trigger.MISSING_FONT, f"text shown in font {state.font_name or '(none)'}")
+        if font.problem is not None:
+            raise _Hold(*font.problem)
         step = 2 if font.two_byte else 1
         for start in range(0, len(raw) - step + 1, step):
             code = int.from_bytes(raw[start : start + step], "big")
-            width = font.widths.get(code, font.default_width) / 1000
+            width = font.width(code) / 1000
             to_user = multiply(tm, state.ctm)
-            advance = width * state.size * state.scaling
-            bottom = font.descent * state.size + state.rise
-            corners = [
-                _apply(to_user, x, y) for x in (0.0, advance) for y in (bottom, bottom + state.size)
-            ]
-            xs = [corner[0] for corner in corners]
-            ys = [corner[1] for corner in corners]
-            self.glyphs.append(
-                Glyph(
-                    text=font.text(code),
-                    page=self.number,
-                    x0=min(xs),
-                    y0=min(ys),
-                    x1=max(xs),
-                    y1=max(ys),
-                    baseline=_apply(to_user, 0.0, state.rise)[1],
+            a, b, c, d, _, _ = to_user
+            tolerance = 1e-6 * max(abs(a), abs(d), 1e-9)
+            if abs(b) > tolerance or abs(c) > tolerance or a <= 0 or d <= 0 or state.size <= 0:
+                raise _Hold(
+                    Trigger.ROTATED_TEXT,
+                    f"text matrix {[round(v, 3) for v in (a, b, c, d)]} at size {state.size}",
                 )
-            )
+            if state.render_mode not in INVISIBLE_MODES:
+                text = font.text(code)
+                advance = width * state.size * state.scaling
+                bottom = font.descent * state.size + state.rise
+                x0, y0 = _apply(to_user, 0.0, bottom)
+                x1, y1 = _apply(to_user, advance, bottom + state.size)
+                baseline = _apply(to_user, 0.0, state.rise)[1]
+                self.glyphs.append(Glyph(text, self.number, x0, y0, x1, y1, baseline))
             # Word spacing applies only to the single-byte code 32 (PDF 32000-1, 9.3.3).
             spacing = state.char_spacing + (state.word_spacing if step == 1 and code == 32 else 0)
             tm = multiply((1, 0, 0, 1, (width * state.size + spacing) * state.scaling, 0), tm)
@@ -191,7 +326,8 @@ class _PageReader:
                 case b"BT":
                     tm = line_matrix = IDENTITY
                 case b"Tf":
-                    state.font = self.font(str(operands[0]))
+                    state.font_name = str(operands[0])
+                    state.font = self.font(state.font_name)
                     state.size = float(operands[1])
                 case b"Tc":
                     state.char_spacing = float(operands[0])
@@ -203,6 +339,8 @@ class _PageReader:
                     state.leading = float(operands[0])
                 case b"Ts":
                     state.rise = float(operands[0])
+                case b"Tr":
+                    state.render_mode = int(operands[0])
                 case b"Td" | b"TD":
                     if operator == b"TD":
                         state.leading = -float(operands[1])
@@ -222,6 +360,12 @@ class _PageReader:
                     tm = self.show(_bytes(operands[-1]), state, tm)
                 case b"TJ":
                     tm = self.show_array(operands[0], state, tm)
+                case b"Do":
+                    xobject = self._resource("/XObject", str(operands[0]))
+                    # Forms are not read yet, so text inside one would be missed. Images
+                    # carry no text and are passed over.
+                    if xobject is not None and xobject.get("/Subtype") == "/Form":
+                        raise _Hold(Trigger.FORM_XOBJECT, f"form {operands[0]} is drawn")
                 case _:
                     pass
         return self.glyphs
@@ -249,12 +393,23 @@ def _bytes(value: object) -> bytes:
     return b""
 
 
-def read_glyphs(source: str | Path | PdfReader) -> list[Glyph]:
-    reader = source if isinstance(source, PdfReader) else PdfReader(source)
+def read_glyphs(source: str | Path | bytes) -> TextLayer:
+    """Every failure inside is caught here, once, and becomes a page the reader holds."""
+    try:
+        reader = PdfReader(io.BytesIO(source) if isinstance(source, bytes) else source)
+        pages = list(reader.pages)
+    except Exception as error:
+        return TextLayer(0, (), (Unreadable(None, Trigger.PARSE_ERROR, type(error).__name__),))
     glyphs: list[Glyph] = []
-    for number, page in enumerate(reader.pages, start=1):
-        glyphs.extend(_PageReader(page, number).read())
-    return glyphs
+    unreadable: list[Unreadable] = []
+    for number, page in enumerate(pages, start=1):
+        try:
+            glyphs.extend(_PageReader(page, number).read())
+        except _Hold as hold:
+            unreadable.append(Unreadable(number, hold.trigger, hold.detail))
+        except Exception as error:
+            unreadable.append(Unreadable(number, Trigger.PARSE_ERROR, type(error).__name__))
+    return TextLayer(len(pages), tuple(glyphs), tuple(unreadable))
 
 
 def normalize(text: str) -> str:
@@ -278,6 +433,14 @@ class Word:
     @property
     def x1(self) -> float:
         return max(glyph.x1 for glyph in self.glyphs)
+
+    @property
+    def y0(self) -> float:
+        return min(glyph.y0 for glyph in self.glyphs)
+
+    @property
+    def y1(self) -> float:
+        return max(glyph.y1 for glyph in self.glyphs)
 
 
 @dataclass(frozen=True)

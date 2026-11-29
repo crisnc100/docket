@@ -2,11 +2,12 @@
 
 One reader serves every layout. Header fields are found by their labels, line items by a
 table header row, and the vendor's record (when the tax id or name finds it) settles the
-number and date formats. Each value carries a level:
+number and date formats. Without a label, the invoice number may come from the document's
+title and the subtotal from its place among the totals. Each value carries a level:
 
 - checked: read by a rule and confirmed by arithmetic or by the ERP's records;
-- read: found by its label or by its place in the item table;
-- suggested: found by its pattern alone, with no label;
+- read: found by its label, by its place in the item table, or beside the title;
+- suggested: found by its pattern or its place among the totals alone, with no label;
 - not_found.
 """
 

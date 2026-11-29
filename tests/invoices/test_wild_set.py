@@ -85,9 +85,12 @@ def test_labels_agree_with_the_erp_records_they_name():
             assert order["currency"] == fields["currency"]["value"] == vendor["currency"]
             assert fields["po_number"]["value"] == order["number"]
             po_lines = {line["line"]: line for line in order["lines"]}
+            printed = _printed_text(label["file"])
             for line in label["lines"]:
                 po_line = po_lines[line["po_line"]]
-                assert line["sku"]["value"] in (None, po_line["sku"]), (label["file"], line)
+                # No SKU only when the invoice does not print it.
+                sku = po_line["sku"] if po_line["sku"] in printed else None
+                assert line["sku"]["value"] == sku, (label["file"], line)
                 billed = Decimal(line["unit_price"]["value"])
                 ordered = Decimal(po_line["unit_price"])
                 if abs(billed - ordered) > ordered * Decimal("0.02"):

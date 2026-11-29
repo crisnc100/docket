@@ -625,14 +625,15 @@ Results after the tip review:
 No value is wrong at `checked` on any set, seed 23's floors hold, and all 373 corpus PDFs give
 the same glyphs and no held page.
 
-Digests at the tip:
+Digests at the tip (`reader.py` and `field_eval.py` refreshed after a comment-only change in
+90db02f, with no change in behaviour):
 
 | File | SHA-256 |
 | --- | --- |
 | `docket/invoices/glyphs.py` | `bf049c06a9dc98fdf775dbefe43a4d0b0ce91d3b075c25581a9651e1ed2839c2` |
-| `docket/invoices/reader.py` | `4c4c15c2018966518a9fce93385eb1a8a26e16c7e31be877ec3f70c403e640d0` |
+| `docket/invoices/reader.py` | `c19be4e1ae95dec2b0dc4b3f1fba126256d5833224e34aaed491af7c7a37c8d0` |
 | `docket/invoices/erp_data.py` | `a7bbb6d7572654f0bf491933419275058905db2674fe32b169f51fd0603f1e27` |
-| `docket/invoices/field_eval.py` | `b72ace0fd02e984549eef80d9a64507b60d3c0e67a016fe5fc352b57317c27d3` |
+| `docket/invoices/field_eval.py` | `872d737adc0ad74e44b1a7caccf829579bb06332179192286de69c4ae289077f` |
 
 ## What the reader holds
 

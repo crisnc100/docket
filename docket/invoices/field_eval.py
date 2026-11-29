@@ -225,7 +225,6 @@ def evaluate(name: str, erp: ErpData | None = None, crops: str = "replay") -> di
     report: dict[str, Any] = {
         "schema": "docket.invoice-field-eval.v1",
         "set": name,
-        "labels_sha256": hashlib.sha256((folder / "labels.json").read_bytes()).hexdigest(),
         "invoices": len(labels["invoices"]),
         "groups": {},
         "levels": dict(sorted(levels.items())),

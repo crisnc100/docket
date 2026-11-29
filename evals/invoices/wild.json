@@ -1,7 +1,6 @@
 {
  "schema": "docket.invoice-field-eval.v1",
  "set": "wild",
- "labels_sha256": "bf96bbeb325fe3602fe3b7af97b285a392f26baecf81c1cdba13df6ce7ac01d2",
  "invoices": 12,
  "groups": {
   "wild": {

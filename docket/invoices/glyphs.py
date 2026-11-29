@@ -75,6 +75,8 @@ MAX_FORM_DEPTH = 50
 TEXT_OPERATORS = {b"Tj", b"TJ", b"'", b'"'}
 # A form field inherits its value through /Parent; a chain longer than this (a cycle) holds.
 MAX_FIELD_DEPTH = 32
+FIELD_KEYS = ("/V", "/FT", "/Ff", "/Opt")
+COMBO_FLAG = 1 << 17
 
 
 class Trigger(StrEnum):
@@ -529,33 +531,47 @@ def _viewer_text(annotation: Any, kind: str) -> bool:
     entries = _field_entries(annotation)
     if entries is None:
         return True
-    value, field_type = entries
+    value = entries.get("/V")
     if _has_text(value):
         return True
+    if entries.get("/FT") != "/Ch":
+        return False
     # A list box's selection may be an array of strings.
+    if isinstance(value, ArrayObject) and any(_has_text(item) for item in value):
+        return True
+    # A list box draws its options as text whatever is chosen; a combo box shows nothing
+    # until something is.
+    options = entries.get("/Opt")
     return (
-        field_type == "/Ch"
-        and isinstance(value, ArrayObject)
-        and any(_has_text(item) for item in value)
+        not int(entries.get("/Ff") or 0) & COMBO_FLAG
+        and isinstance(options, ArrayObject)
+        and any(_option_text(option) for option in options)
     )
 
 
-def _field_entries(annotation: Any) -> tuple[Any, Any] | None:
-    """The field's value (/V) and type (/FT), each its own or the nearest parent's; None when
+def _field_entries(annotation: Any) -> dict[str, Any] | None:
+    """The field entries a viewer draws from, each its own or the nearest parent's; None when
     the /Parent chain runs past MAX_FIELD_DEPTH."""
-    value = field_type = None
+    found: dict[str, Any] = {}
     node = annotation
     for _ in range(MAX_FIELD_DEPTH):
-        if value is None and "/V" in node:
-            value = node.get("/V")
-            value = value.get_object() if value is not None else None
-        if field_type is None and "/FT" in node:
-            field_type = node.get("/FT")
+        for key in FIELD_KEYS:
+            if key not in found and key in node:
+                entry = node.get(key)
+                found[key] = entry.get_object() if entry is not None else None
         parent = node.get("/Parent")
         if parent is None:
-            return value, field_type
+            return found
         node = parent.get_object()
     return None
+
+
+def _option_text(option: Any) -> bool:
+    """An option is its text, or a pair of export value and the text shown."""
+    option = option.get_object()
+    if isinstance(option, ArrayObject):
+        return any(_has_text(part) for part in option)
+    return _has_text(option)
 
 
 def _has_text(value: Any) -> bool:

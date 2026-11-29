@@ -306,3 +306,18 @@ def test_a_free_text_note_with_only_rich_text_holds_the_page(rich_text, held):
         assert [item.trigger for item in layer.unreadable] == [Trigger.ANNOTATION_TEXT]
     else:
         assert layer.unreadable == ()
+
+
+def test_a_list_box_with_options_and_nothing_selected_holds_the_page():
+    # The options sit on the parent field, as they do for a field with widget kids.
+    field = b"<< /FT /Ch /T (terms) /Opt [[(30) (Net 30)] [(60) (Net 60)]] >>"
+    widget = "/Subtype /Widget /Parent 5 0 R"
+    trigger, _ = _held(build([page(TOTAL, entries=_annotations(widget))], [field]))
+    assert trigger == Trigger.ANNOTATION_TEXT
+
+
+def test_a_combo_box_with_options_and_nothing_selected_passes():
+    combo = "/Subtype /Widget /FT /Ch /Ff 131072 /T (terms) /Opt [(Net 30) (Net 60)]"
+    layer = read_glyphs(build([page(TOTAL, entries=_annotations(combo))]))
+    assert layer.unreadable == ()
+    assert [line.text for line in lines(layer.glyphs)] == ["Total 42.00"]

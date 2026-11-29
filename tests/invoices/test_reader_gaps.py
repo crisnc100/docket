@@ -712,6 +712,28 @@ def test_both_codes_on_amounts_give_no_currency():
     assert reading.fields["currency"].level == Level.NOT_FOUND
 
 
+def test_evenly_spaced_lines_between_rows_join_neither_though_the_first_began_above():
+    # With every line the same distance apart, the spacing cannot tell where a row ends. The
+    # first row's description begins above its numbers, which is no sign the second's does:
+    # "Nylon lock nut," joins neither row.
+    cells = [(72, 740, "Orrin & Vale Electrical Supply"), *HEADER]
+    cells += [
+        (50, 584, "Stainless hex bolt,"),
+        (50, 572, "M8 x 40 mm"),
+        *_numbers(572, "100", "0.25", "25.00"),
+    ]
+    cells += [
+        (50, 560, "Nylon lock nut,"),
+        (50, 548, "M8 class 8"),
+        *_numbers(548, "200", "0.10", "20.00"),
+    ]
+    reading = read_invoice(_invoice(*cells), ERP)
+    assert _rows(reading) == [
+        ("Stainless hex bolt, M8 x 40 mm", "100", "0.25", "25.00"),
+        ("M8 class 8", "200", "0.10", "20.00"),
+    ]
+
+
 # Two tables the spacing cannot tell apart: a line with numbers, a line with only a
 # description, a line with numbers, each 12 pt below the last. In the first the middle line
 # ends the first item's description; in the second it begins the second item's.

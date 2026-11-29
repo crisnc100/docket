@@ -20,9 +20,9 @@
 | `shipping` | 136 | 136 | 100.00% | 97.2% to 100.0% |
 | `total` | 136 | 136 | 100.00% | 97.2% to 100.0% |
 | `bank_account` | 136 | 136 | 100.00% | 97.2% to 100.0% |
-| Line items, four columns | 558 | 558 | 100.00% | 99.3% to 100.0% |
+| Line items, four columns | 555 | 558 | 99.46% | 98.4% to 99.8% |
 | Line SKU | 558 | 558 | 100.00% | 99.3% to 100.0% |
-| Boxes | 4059 | 4059 | 100.00% | 99.9% to 100.0% |
+| Boxes | 4044 | 4044 | 100.00% | 99.9% to 100.0% |
 
 Lines read that are not on the invoice: 0.
 
@@ -64,4 +64,4 @@ Scans: 4 of 4 read as `no_text_layer` with no fields.
 
 Pages held as `unreadable_text`: none.
 
-Misses listed in the JSON report: 0.
+Misses listed in the JSON report: 3.

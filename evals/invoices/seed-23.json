@@ -133,12 +133,12 @@
     ]
    },
    "line_items": {
-    "right": 558,
+    "right": 555,
     "total": 558,
-    "rate": 1.0,
+    "rate": 0.9946,
     "wilson_95": [
-     0.9932,
-     1.0
+     0.9843,
+     0.9982
     ]
    },
    "line_items_extra": 0,
@@ -153,8 +153,8 @@
     ]
    },
    "boxes": {
-    "right": 4059,
-    "total": 4059,
+    "right": 4044,
+    "total": 4044,
     "rate": 1.0,
     "wilson_95": [
      0.9991,
@@ -331,13 +331,13 @@
   "invoice_date:read": 156,
   "invoice_number:not_found": 6,
   "invoice_number:read": 150,
-  "line.amount:checked": 718,
+  "line.amount:checked": 715,
   "line.amount:read": 5,
-  "line.description:read": 723,
-  "line.quantity:checked": 718,
+  "line.description:read": 720,
+  "line.quantity:checked": 715,
   "line.quantity:read": 5,
-  "line.sku:read": 723,
-  "line.unit_price:checked": 718,
+  "line.sku:read": 720,
+  "line.unit_price:checked": 715,
   "line.unit_price:read": 5,
   "po_number:checked": 141,
   "po_number:not_found": 8,
@@ -360,7 +360,56 @@
   "total": 4,
   "held_with_no_fields": 4
  },
- "misses": [],
+ "misses": [
+  {
+   "file": "inv-008-multi_page.pdf",
+   "line": 20,
+   "gold": {
+    "description": "Stretch film hand dispenser, batch 8812, packed in cartons of 12",
+    "quantity": "21",
+    "unit_price": "17.80",
+    "amount": "373.80"
+   },
+   "read": {
+    "description": "Stretch film hand dispenser, batch 8812, packed in",
+    "quantity": "21",
+    "unit_price": "17.80",
+    "amount": "373.80"
+   }
+  },
+  {
+   "file": "inv-136-multi_page.pdf",
+   "line": 20,
+   "gold": {
+    "description": "Notebook, A5, logo cover, batch 4478, packed in cartons of 12",
+    "quantity": "11",
+    "unit_price": "6.45",
+    "amount": "70.95"
+   },
+   "read": {
+    "description": "Notebook, A5, logo cover, batch 4478,",
+    "quantity": "11",
+    "unit_price": "6.45",
+    "amount": "70.95"
+   }
+  },
+  {
+   "file": "inv-149-multi_page.pdf",
+   "line": 18,
+   "gold": {
+    "description": "Anti-static bag, 6 x 8 in, pack of 100, batch 2824, packed in cartons of 12",
+    "quantity": "17",
+    "unit_price": "12.10",
+    "amount": "205.70"
+   },
+   "read": {
+    "description": "Anti-static bag, 6 x 8 in, pack of 100, batch 2824,",
+    "quantity": "17",
+    "unit_price": "12.10",
+    "amount": "205.70"
+   }
+  }
+ ],
  "box_judge": "overlap with the gold box of at least 0.5",
  "floors": {
   "header_fields_each_at_least_98": true,

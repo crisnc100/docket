@@ -392,12 +392,12 @@ share posted is not a forecast for real mail, and the README says so.
 ### The wild set (advisor A, Cristian's decision 3)
 
 The generated corpus cannot show that the reader works on PDFs its own generator did not
-make. So PR 1 adds 12 invoices made by other producers:
-- **4 from Chrome print:** HTML invoices printed to PDF, scriptable with Playwright's
-  `page.pdf`.
-- **4 from LibreOffice:** `.odt` invoices, converted with `soffice --headless`.
-- **2 from Quartz:** saved as PDF from TextEdit or Pages on macOS.
-- **2 from Word, if Cristian has it:** otherwise these two become LibreOffice `.docx` exports.
+make. So PR 1 adds 13 invoices made by other producers:
+- **5 from Chrome print:** HTML invoices printed to PDF. The fifth is the first printed with
+  CSS opacity, which draws its text inside a form XObject.
+- **6 from LibreOffice:** four flat ODF documents and two `.docx` files, converted with
+  `soffice --headless`. The `.docx` pair stands in for Word, which is not installed.
+- **2 from Quartz:** plain text and RTF printed through macOS's text system.
 
 **How the set is made and labelled:**
 - Each one names a demo-ERP vendor and PO, so it can post.

@@ -210,6 +210,9 @@ label wording. It tests other producers, not wording the reader has never met.
 | Gap 3: "extension" and "unit" are column titles, with the longest title in a row winning its column; the list stops growing here | Same verdict | wild: header 152/169, lines 73/110, boxes 491/493 | wild: 154/169, 106/110, 658/660. Seeds and F unchanged. |
 | Gap 2: inside an open table, a line with no letter or digit is passed over | Same verdict | wild: lines 106/110, boxes 658/660 | wild: 110/110, 678/680. Seeds and F unchanged. |
 | Gap 4: for subtotal, tax, shipping and total, the label must start its cell and the last label wins | Same verdict | every eval as after gap 2 | unchanged: gaps 1 to 3 already read the tables whose rows leaked. Its built test fails without it. |
+| A bare "unit" ranks below every other unit-price title, so beside "Price" or "Rate" it is a column of its own | The advisor's round-2 verdict (2026-11-29), adopted by the lead. A "Unit" column before "Price" took the unit-price column: 0 lines with a unit of measure, and a pack size of 100 read as the unit price | every eval as after gap 4 | unchanged on every set. Both header orders and the pack-size case read `checked` in built tests. |
+| A form field whose own or inherited value is a non-empty text string, or a free-text note with contents, holds the page as `annotation_text`, appearance stream or not | Same verdict. A viewer may draw that text itself, and such a page read as `text` with no trace | no page held on any set | no page held on any set; none has such an annotation |
+| Bank wording leaves out words in a read item row's cells; a note joined to the last row's description still counts | Same verdict. "wire" in product rows made control 4 (PR 2) hold invoices that should post | invoices with bank wording and no account read: seed 21 3, seed 23 7 (two expected to post), wild 0 | seed 21 0, seed 23 0, wild 0. Evals unchanged. |
 
 Where the six gaps stand:
 
@@ -229,12 +232,13 @@ Where the six gaps stand:
 
 ### The reader as frozen for the blind set
 
-Frozen at commit a695670 (2026-11-29). File digests (SHA-256):
+Frozen at commit bb2aa41 (2026-11-29), after the round-2 changes. The first re-freeze, at
+a695670, came before them. File digests (SHA-256):
 
 | File | SHA-256 |
 | --- | --- |
-| `docket/invoices/glyphs.py` | `83f0ddca572095a969a4d7f21a261d7ae2a65fb3f049641df306fc7e7c2845e3` |
-| `docket/invoices/reader.py` | `0fcb4e279765cb79e759213f50a73ece3310157ba735ebe86ca8c2330d96154d` |
+| `docket/invoices/glyphs.py` | `6828e4ca270110856a6686584ef3b4ce01c751cfb011632a492df121426a3e49` |
+| `docket/invoices/reader.py` | `217cb607a57b68c05e1c1e6aac3bc2a619ed28e36fc024e57c8854bf20ba8b39` |
 | `docket/invoices/erp_data.py` | `a7bbb6d7572654f0bf491933419275058905db2674fe32b169f51fd0603f1e27` |
 
 Results at that commit:
@@ -257,8 +261,9 @@ pdfminer.six handles three things the pypdf route does not (read from its source
 `PDFType3Font`, `CMapDB`, vertical `PDFCIDFont`; none is in the wild set). The reader does not
 guess at them. It places a glyph only with what was measured here, and otherwise holds the
 page as `unreadable_text`, naming the trigger. Two triggers cover text a viewer draws outside
-the page's content, which the reader does not read: annotation appearances and tiling-pattern
-cells. A link, or an annotation or pattern that draws no text, passes.
+the page's content, which the reader does not read: annotations (their appearances, form
+field values and free-text notes) and tiling-pattern cells. A link, a sticky note, or an
+annotation or pattern that draws no text, passes.
 
 | Trigger | What sets it off |
 | --- | --- |
@@ -271,7 +276,7 @@ cells. A link, or an annotation or pattern that draws no text, passes.
 | `unmapped_code` | a code with no ToUnicode entry and no named encoding |
 | `missing_width` | a code with no width in `/W`, `/Widths` or the standard-14 metrics |
 | `missing_font` | a `Tf` naming a font the page (or the form) does not have |
-| `annotation_text` | an annotation whose normal appearance shows text, such as a filled form field |
+| `annotation_text` | an annotation whose normal appearance shows text, a form field whose own or inherited value is a non-empty text string, or a free-text note with contents |
 | `pattern_text` | a tiling pattern whose cell shows text |
 | `parse_error` | anything else that fails while reading the page, caught once per page |
 

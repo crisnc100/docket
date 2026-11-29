@@ -1,0 +1,30 @@
+Lowfield Gauge Service Inc.
+Federal tax no.: 00-7814313
+
+SERVICE BILL
+Bill no.: LG-9100
+Billing date: 11/13/26
+Please pay by: 12/13/26
+Authorization PO: PO-27026
+
+Bill to:
+Beacon Ridge Purchasing LLC
+901 Commons Drive
+Columbus, OH 43215
+
+Service performed                        Units         Rate        Charge
+-------------------------------------------------------------------------
+Micrometer inspection and calibration       10        82.00        820.00
+  Workshop job card: LG-9100/1
+Dial indicator verification                  9        50.00        450.00
+  Workshop job card: LG-9100/2
+-------------------------------------------------------------------------
+                                           Service charges       1,270.00
+                                              ---------------------------
+                                            Amount payable   1,270.00 USD
+
+PAYMENT DETAILS
+Mail remittance to:
+163 Datum Place
+Rochester, NY 14606
+ACH acct: 910030133773

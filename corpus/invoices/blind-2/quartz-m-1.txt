@@ -1,0 +1,28 @@
+Lowfield Gauge Service Inc.
+Federal tax no.: 00-7814313
+
+SERVICE BILL
+Bill no.: LG-9024
+Billing date: 10/12/26
+Please pay by: 11/11/26
+Authorization PO: PO-27025
+
+Bill to:
+Beacon Ridge Purchasing LLC
+901 Commons Drive
+Columbus, OH 43215
+
+Service performed                        Units         Rate        Charge
+-------------------------------------------------------------------------
+Bench pressure gauge calibration            12        68.00        816.00
+  Workshop job card: LG-9024/1
+-------------------------------------------------------------------------
+                                           Service charges         816.00
+                                              ---------------------------
+                                            Amount payable     816.00 USD
+
+PAYMENT DETAILS
+Mail remittance to:
+163 Datum Place
+Rochester, NY 14606
+ACH acct: 910030133773

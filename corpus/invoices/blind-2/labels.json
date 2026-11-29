@@ -1,0 +1,1818 @@
+{
+  "schema": "docket.wild-labels.v1",
+  "invoices": [
+    {
+      "file": "chrome-e-1.pdf",
+      "source": "chrome-e-1.html",
+      "producer": "chrome",
+      "route": "Chrome headless --print-to-pdf",
+      "layout": [
+        "compact blue rules",
+        "document details alongside customer address",
+        "amount due next to payment instructions"
+      ],
+      "expected": "held",
+      "reason": "fields_missing",
+      "vendor_id": "V-3005",
+      "po": "PO-27009",
+      "fields": {
+        "vendor_name": {
+          "printed": "Kwelstroom Ventilatie BV",
+          "value": "Kwelstroom Ventilatie BV"
+        },
+        "tax_id": {
+          "printed": "NL000731405B01",
+          "value": "NL000731405B01"
+        },
+        "remit_to": {
+          "printed": [
+            "Waaierstraat 27",
+            "3534 AK Utrecht"
+          ],
+          "value": "Waaierstraat 27, 3534 AK Utrecht"
+        },
+        "invoice_number": {
+          "printed": "KV-260941",
+          "value": "KV-260941"
+        },
+        "invoice_date": {
+          "printed": "22-10-2026",
+          "value": "2026-10-22"
+        },
+        "due_date": {
+          "printed": "21-11-2026",
+          "value": "2026-11-21"
+        },
+        "po_number": {
+          "printed": "PO-27009",
+          "value": "PO-27009"
+        },
+        "currency": {
+          "printed": null,
+          "value": "EUR"
+        },
+        "subtotal": {
+          "printed": null,
+          "value": "1593.00"
+        },
+        "tax": {
+          "printed": null,
+          "value": "334.53"
+        },
+        "shipping": {
+          "printed": null,
+          "value": "0.00"
+        },
+        "total": {
+          "printed": null,
+          "value": "1927.53"
+        },
+        "bank_account": {
+          "printed": "NL00 TEST 0000 3014 05",
+          "value": "NL00TEST0000301405"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "KV-508",
+            "value": "KV-508"
+          },
+          "description": {
+            "printed": "Geluiddemper kanaal 160 mm",
+            "value": "Geluiddemper kanaal 160 mm"
+          },
+          "quantity": {
+            "printed": "18",
+            "value": "18"
+          },
+          "unit_price": {
+            "printed": "€ 88,50",
+            "value": "88.50"
+          },
+          "amount": {
+            "printed": "€ 1.593,00",
+            "value": "1593.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "chrome-e-2.pdf",
+      "source": "chrome-e-2.html",
+      "producer": "chrome",
+      "route": "Chrome headless --print-to-pdf",
+      "layout": [
+        "compact blue rules",
+        "document details alongside customer address",
+        "amount due next to payment instructions"
+      ],
+      "expected": "held",
+      "reason": "fields_missing",
+      "vendor_id": "V-3005",
+      "po": "PO-27010",
+      "fields": {
+        "vendor_name": {
+          "printed": "Kwelstroom Ventilatie BV",
+          "value": "Kwelstroom Ventilatie BV"
+        },
+        "tax_id": {
+          "printed": "NL000731405B01",
+          "value": "NL000731405B01"
+        },
+        "remit_to": {
+          "printed": [
+            "Waaierstraat 27",
+            "3534 AK Utrecht"
+          ],
+          "value": "Waaierstraat 27, 3534 AK Utrecht"
+        },
+        "invoice_number": {
+          "printed": "KV-261126",
+          "value": "KV-261126"
+        },
+        "invoice_date": {
+          "printed": "18-11-2026",
+          "value": "2026-11-18"
+        },
+        "due_date": {
+          "printed": "18-12-2026",
+          "value": "2026-12-18"
+        },
+        "po_number": {
+          "printed": "PO-27010",
+          "value": "PO-27010"
+        },
+        "currency": {
+          "printed": null,
+          "value": "EUR"
+        },
+        "subtotal": {
+          "printed": null,
+          "value": "634.00"
+        },
+        "tax": {
+          "printed": null,
+          "value": "133.14"
+        },
+        "shipping": {
+          "printed": null,
+          "value": "0.00"
+        },
+        "total": {
+          "printed": null,
+          "value": "767.14"
+        },
+        "bank_account": {
+          "printed": "NL00 TEST 0000 3014 05",
+          "value": "NL00TEST0000301405"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "KV-337",
+            "value": "KV-337"
+          },
+          "description": {
+            "printed": "Terugslagklep 125 mm",
+            "value": "Terugslagklep 125 mm"
+          },
+          "quantity": {
+            "printed": "20",
+            "value": "20"
+          },
+          "unit_price": {
+            "printed": "€ 23,40",
+            "value": "23.40"
+          },
+          "amount": {
+            "printed": "€ 468,00",
+            "value": "468.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "KV-201",
+            "value": "KV-201"
+          },
+          "description": {
+            "printed": "Ophangbeugel met rubber",
+            "value": "Ophangbeugel met rubber"
+          },
+          "quantity": {
+            "printed": "40",
+            "value": "40"
+          },
+          "unit_price": {
+            "printed": "€ 4,15",
+            "value": "4.15"
+          },
+          "amount": {
+            "printed": "€ 166,00",
+            "value": "166.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "chrome-f-1.pdf",
+      "source": "chrome-f-1.html",
+      "producer": "chrome",
+      "route": "Chrome headless --print-to-pdf",
+      "layout": [
+        "orange accent and oversized invoice number",
+        "remittance in bottom band",
+        "quantity before stock code"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-3006",
+      "po": "PO-27011",
+      "fields": {
+        "vendor_name": {
+          "printed": "West Mesa Safety Outfitters LLC",
+          "value": "West Mesa Safety Outfitters LLC"
+        },
+        "tax_id": {
+          "printed": "00-7814306",
+          "value": "00-7814306"
+        },
+        "remit_to": {
+          "printed": [
+            "517 Foundry Loop",
+            "Albuquerque, NM 87102"
+          ],
+          "value": "517 Foundry Loop, Albuquerque, NM 87102"
+        },
+        "invoice_number": {
+          "printed": "WM-17023",
+          "value": "WM-17023"
+        },
+        "invoice_date": {
+          "printed": "2026-10-28",
+          "value": "2026-10-28"
+        },
+        "due_date": {
+          "printed": "2026-11-27",
+          "value": "2026-11-27"
+        },
+        "po_number": {
+          "printed": "PO-27011",
+          "value": "PO-27011"
+        },
+        "currency": {
+          "printed": "USD",
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "1,384.00",
+          "value": "1384.00"
+        },
+        "tax": {
+          "printed": "0.00",
+          "value": "0.00"
+        },
+        "shipping": {
+          "printed": null,
+          "value": "0.00"
+        },
+        "total": {
+          "printed": "1,384.00",
+          "value": "1384.00"
+        },
+        "bank_account": {
+          "printed": "910030063200",
+          "value": "910030063200"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "WM-344",
+            "value": "WM-344"
+          },
+          "description": {
+            "printed": "Lockout station, 10 lock",
+            "value": "Lockout station, 10 lock"
+          },
+          "quantity": {
+            "printed": "8",
+            "value": "8"
+          },
+          "unit_price": {
+            "printed": "129.00",
+            "value": "129.00"
+          },
+          "amount": {
+            "printed": "1,032.00",
+            "value": "1032.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "WM-758",
+            "value": "WM-758"
+          },
+          "description": {
+            "printed": "Insulated padlock, red",
+            "value": "Insulated padlock, red"
+          },
+          "quantity": {
+            "printed": "32",
+            "value": "32"
+          },
+          "unit_price": {
+            "printed": "11.00",
+            "value": "11.00"
+          },
+          "amount": {
+            "printed": "352.00",
+            "value": "352.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "chrome-f-2.pdf",
+      "source": "chrome-f-2.html",
+      "producer": "chrome",
+      "route": "Chrome headless --print-to-pdf",
+      "layout": [
+        "orange accent and oversized invoice number",
+        "remittance in bottom band",
+        "quantity before stock code"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-3006",
+      "po": "PO-27012",
+      "fields": {
+        "vendor_name": {
+          "printed": "West Mesa Safety Outfitters LLC",
+          "value": "West Mesa Safety Outfitters LLC"
+        },
+        "tax_id": {
+          "printed": "00-7814306",
+          "value": "00-7814306"
+        },
+        "remit_to": {
+          "printed": [
+            "517 Foundry Loop",
+            "Albuquerque, NM 87102"
+          ],
+          "value": "517 Foundry Loop, Albuquerque, NM 87102"
+        },
+        "invoice_number": {
+          "printed": "WM-17354",
+          "value": "WM-17354"
+        },
+        "invoice_date": {
+          "printed": "2026-11-23",
+          "value": "2026-11-23"
+        },
+        "due_date": {
+          "printed": "2026-12-23",
+          "value": "2026-12-23"
+        },
+        "po_number": {
+          "printed": "PO-27012",
+          "value": "PO-27012"
+        },
+        "currency": {
+          "printed": "USD",
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "1,870.00",
+          "value": "1870.00"
+        },
+        "tax": {
+          "printed": "0.00",
+          "value": "0.00"
+        },
+        "shipping": {
+          "printed": null,
+          "value": "0.00"
+        },
+        "total": {
+          "printed": "1,870.00",
+          "value": "1870.00"
+        },
+        "bank_account": {
+          "printed": "910030063200",
+          "value": "910030063200"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "WM-201",
+            "value": "WM-201"
+          },
+          "description": {
+            "printed": "Chemical splash apron",
+            "value": "Chemical splash apron"
+          },
+          "quantity": {
+            "printed": "85",
+            "value": "85"
+          },
+          "unit_price": {
+            "printed": "22.00",
+            "value": "22.00"
+          },
+          "amount": {
+            "printed": "1,870.00",
+            "value": "1870.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "libreoffice-g-1.pdf",
+      "source": "libreoffice-g-1.fodt",
+      "producer": "libreoffice",
+      "route": "LibreOffice headless --convert-to pdf",
+      "layout": [
+        "letterhead with fine green rules",
+        "shipper references in paragraph form",
+        "amounts in a closing summary"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-3007",
+      "po": "PO-27013",
+      "fields": {
+        "vendor_name": {
+          "printed": "Harbor Kettle Workshop Ltd",
+          "value": "Harbor Kettle Workshop Ltd"
+        },
+        "tax_id": {
+          "printed": "IE0007307A",
+          "value": "IE0007307A"
+        },
+        "remit_to": {
+          "printed": [
+            "14 Slipway Park",
+            "Cork T12 X3N4",
+            "Ireland"
+          ],
+          "value": "14 Slipway Park, Cork T12 X3N4, Ireland"
+        },
+        "invoice_number": {
+          "printed": "HK-2041",
+          "value": "HK-2041"
+        },
+        "invoice_date": {
+          "printed": "6 Oct 2026",
+          "value": "2026-10-06"
+        },
+        "due_date": {
+          "printed": "5 Nov 2026",
+          "value": "2026-11-05"
+        },
+        "po_number": {
+          "printed": "PO-27013",
+          "value": "PO-27013"
+        },
+        "currency": {
+          "printed": null,
+          "value": "EUR"
+        },
+        "subtotal": {
+          "printed": "€1,242.00",
+          "value": "1242.00"
+        },
+        "tax": {
+          "printed": "€285.66",
+          "value": "285.66"
+        },
+        "shipping": {
+          "printed": "€0.00",
+          "value": "0.00"
+        },
+        "total": {
+          "printed": "€1,527.66",
+          "value": "1527.66"
+        },
+        "bank_account": {
+          "printed": "IE00 TEST 0000 0000 3014 07",
+          "value": "IE00TEST00000000301407"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "HK-100",
+            "value": "HK-100"
+          },
+          "description": {
+            "printed": [
+              "Quarter-turn",
+              "washdown valve"
+            ],
+            "value": "Quarter-turn washdown valve"
+          },
+          "quantity": {
+            "printed": "18",
+            "value": "18"
+          },
+          "unit_price": {
+            "printed": "€69.00",
+            "value": "69.00"
+          },
+          "amount": {
+            "printed": "€1,242.00",
+            "value": "1242.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "libreoffice-g-2.pdf",
+      "source": "libreoffice-g-2.fodt",
+      "producer": "libreoffice",
+      "route": "LibreOffice headless --convert-to pdf",
+      "layout": [
+        "letterhead with fine green rules",
+        "shipper references in paragraph form",
+        "amounts in a closing summary"
+      ],
+      "expected": "held",
+      "reason": "price_variance",
+      "vendor_id": "V-3007",
+      "po": "PO-27014",
+      "fields": {
+        "vendor_name": {
+          "printed": "Harbor Kettle Workshop Ltd",
+          "value": "Harbor Kettle Workshop Ltd"
+        },
+        "tax_id": {
+          "printed": "IE0007307A",
+          "value": "IE0007307A"
+        },
+        "remit_to": {
+          "printed": [
+            "14 Slipway Park",
+            "Cork T12 X3N4",
+            "Ireland"
+          ],
+          "value": "14 Slipway Park, Cork T12 X3N4, Ireland"
+        },
+        "invoice_number": {
+          "printed": "HK-2093",
+          "value": "HK-2093"
+        },
+        "invoice_date": {
+          "printed": "9 Nov 2026",
+          "value": "2026-11-09"
+        },
+        "due_date": {
+          "printed": "9 Dec 2026",
+          "value": "2026-12-09"
+        },
+        "po_number": {
+          "printed": "PO-27014",
+          "value": "PO-27014"
+        },
+        "currency": {
+          "printed": null,
+          "value": "EUR"
+        },
+        "subtotal": {
+          "printed": "€1,092.00",
+          "value": "1092.00"
+        },
+        "tax": {
+          "printed": "€251.16",
+          "value": "251.16"
+        },
+        "shipping": {
+          "printed": "€0.00",
+          "value": "0.00"
+        },
+        "total": {
+          "printed": "€1,343.16",
+          "value": "1343.16"
+        },
+        "bank_account": {
+          "printed": "IE00 TEST 0000 0000 3014 07",
+          "value": "IE00TEST00000000301407"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "HK-829",
+            "value": "HK-829"
+          },
+          "description": {
+            "printed": [
+              "Stainless nozzle, fan",
+              "spray"
+            ],
+            "value": "Stainless nozzle, fan spray"
+          },
+          "quantity": {
+            "printed": "28",
+            "value": "28"
+          },
+          "unit_price": {
+            "printed": "€39.00",
+            "value": "39.00"
+          },
+          "amount": {
+            "printed": "€1,092.00",
+            "value": "1092.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "libreoffice-h-1.pdf",
+      "source": "libreoffice-h-1.fodt",
+      "producer": "libreoffice",
+      "route": "LibreOffice headless --convert-to pdf",
+      "layout": [
+        "industrial charcoal title block",
+        "reference grids below heading",
+        "shaded alternating item rows"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-3008",
+      "po": "PO-27015",
+      "fields": {
+        "vendor_name": {
+          "printed": "Red Bluff Conveyor Spares Inc.",
+          "value": "Red Bluff Conveyor Spares Inc."
+        },
+        "tax_id": {
+          "printed": "00-7814308",
+          "value": "00-7814308"
+        },
+        "remit_to": {
+          "printed": [
+            "635 Roller Drive",
+            "Fresno, CA 93706"
+          ],
+          "value": "635 Roller Drive, Fresno, CA 93706"
+        },
+        "invoice_number": {
+          "printed": "RB-62580",
+          "value": "RB-62580"
+        },
+        "invoice_date": {
+          "printed": "10/19/26",
+          "value": "2026-10-19"
+        },
+        "due_date": {
+          "printed": "11/18/26",
+          "value": "2026-11-18"
+        },
+        "po_number": {
+          "printed": "PO-27015",
+          "value": "PO-27015"
+        },
+        "currency": {
+          "printed": null,
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "$2,013.75",
+          "value": "2013.75"
+        },
+        "tax": {
+          "printed": "$0.00",
+          "value": "0.00"
+        },
+        "shipping": {
+          "printed": "$24.00",
+          "value": "24.00"
+        },
+        "total": {
+          "printed": "$2,037.75",
+          "value": "2037.75"
+        },
+        "bank_account": {
+          "printed": "910030084714",
+          "value": "910030084714"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "RB-519",
+            "value": "RB-519"
+          },
+          "description": {
+            "printed": "Return roller, 24 in",
+            "value": "Return roller, 24 in"
+          },
+          "quantity": {
+            "printed": "25",
+            "value": "25"
+          },
+          "unit_price": {
+            "printed": "$63.75",
+            "value": "63.75"
+          },
+          "amount": {
+            "printed": "$1,593.75",
+            "value": "1593.75"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "RB-112",
+            "value": "RB-112"
+          },
+          "description": {
+            "printed": [
+              "Roller mounting",
+              "clip"
+            ],
+            "value": "Roller mounting clip"
+          },
+          "quantity": {
+            "printed": "60",
+            "value": "60"
+          },
+          "unit_price": {
+            "printed": "$7.00",
+            "value": "7.00"
+          },
+          "amount": {
+            "printed": "$420.00",
+            "value": "420.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "libreoffice-h-2.pdf",
+      "source": "libreoffice-h-2.fodt",
+      "producer": "libreoffice",
+      "route": "LibreOffice headless --convert-to pdf",
+      "layout": [
+        "industrial charcoal title block",
+        "reference grids below heading",
+        "shaded alternating item rows"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-3008",
+      "po": "PO-27016",
+      "fields": {
+        "vendor_name": {
+          "printed": "Red Bluff Conveyor Spares Inc.",
+          "value": "Red Bluff Conveyor Spares Inc."
+        },
+        "tax_id": {
+          "printed": "00-7814308",
+          "value": "00-7814308"
+        },
+        "remit_to": {
+          "printed": [
+            "635 Roller Drive",
+            "Fresno, CA 93706"
+          ],
+          "value": "635 Roller Drive, Fresno, CA 93706"
+        },
+        "invoice_number": {
+          "printed": "RB-62905",
+          "value": "RB-62905"
+        },
+        "invoice_date": {
+          "printed": "11/24/26",
+          "value": "2026-11-24"
+        },
+        "due_date": {
+          "printed": "12/24/26",
+          "value": "2026-12-24"
+        },
+        "po_number": {
+          "printed": "PO-27016",
+          "value": "PO-27016"
+        },
+        "currency": {
+          "printed": null,
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "$1,906.00",
+          "value": "1906.00"
+        },
+        "tax": {
+          "printed": "$0.00",
+          "value": "0.00"
+        },
+        "shipping": {
+          "printed": "$95.00",
+          "value": "95.00"
+        },
+        "total": {
+          "printed": "$2,001.00",
+          "value": "2001.00"
+        },
+        "bank_account": {
+          "printed": "910030084714",
+          "value": "910030084714"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "RB-908",
+            "value": "RB-908"
+          },
+          "description": {
+            "printed": [
+              "Take-up bearing,",
+              "1-1/4 in"
+            ],
+            "value": "Take-up bearing, 1-1/4 in"
+          },
+          "quantity": {
+            "printed": "16",
+            "value": "16"
+          },
+          "unit_price": {
+            "printed": "$94.00",
+            "value": "94.00"
+          },
+          "amount": {
+            "printed": "$1,504.00",
+            "value": "1504.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "RB-909",
+            "value": "RB-909"
+          },
+          "description": {
+            "printed": [
+              "Grease fitting",
+              "guard"
+            ],
+            "value": "Grease fitting guard"
+          },
+          "quantity": {
+            "printed": "30",
+            "value": "30"
+          },
+          "unit_price": {
+            "printed": "$13.40",
+            "value": "13.40"
+          },
+          "amount": {
+            "printed": "$402.00",
+            "value": "402.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "libreoffice-k-1.pdf",
+      "source": "libreoffice-k-1.fodt",
+      "producer": "libreoffice",
+      "route": "LibreOffice headless --convert-to pdf",
+      "layout": [
+        "left-aligned seller and buyer blocks",
+        "open item grid with no vertical rules",
+        "remittance after totals"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-3011",
+      "po": "PO-27021",
+      "fields": {
+        "vendor_name": {
+          "printed": "Lindenkade Werkplaatsinrichting BV",
+          "value": "Lindenkade Werkplaatsinrichting BV"
+        },
+        "tax_id": {
+          "printed": "NL000731411B01",
+          "value": "NL000731411B01"
+        },
+        "remit_to": {
+          "printed": [
+            "Bokstraat 61",
+            "3125 BJ Schiedam"
+          ],
+          "value": "Bokstraat 61, 3125 BJ Schiedam"
+        },
+        "invoice_number": {
+          "printed": "LW-61092",
+          "value": "LW-61092"
+        },
+        "invoice_date": {
+          "printed": "20-10-2026",
+          "value": "2026-10-20"
+        },
+        "due_date": {
+          "printed": "19-11-2026",
+          "value": "2026-11-19"
+        },
+        "po_number": {
+          "printed": "PO-27021",
+          "value": "PO-27021"
+        },
+        "currency": {
+          "printed": "EUR",
+          "value": "EUR"
+        },
+        "subtotal": {
+          "printed": "1.654,00",
+          "value": "1654.00"
+        },
+        "tax": {
+          "printed": "347,34",
+          "value": "347.34"
+        },
+        "shipping": {
+          "printed": null,
+          "value": "0.00"
+        },
+        "total": {
+          "printed": "2.001,34",
+          "value": "2001.34"
+        },
+        "bank_account": {
+          "printed": "NL00 TEST 0000 3014 11",
+          "value": "NL00TEST0000301411"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "LW-304",
+            "value": "LW-304"
+          },
+          "description": {
+            "printed": [
+              "Gereedschapspaneel",
+              "geperforeerd"
+            ],
+            "value": "Gereedschapspaneel geperforeerd"
+          },
+          "quantity": {
+            "printed": "16",
+            "value": "16"
+          },
+          "unit_price": {
+            "printed": "79,75",
+            "value": "79.75"
+          },
+          "amount": {
+            "printed": "1.276,00",
+            "value": "1276.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "LW-470",
+            "value": "LW-470"
+          },
+          "description": {
+            "printed": [
+              "Haakset voor",
+              "gereedschapspaneel"
+            ],
+            "value": "Haakset voor gereedschapspaneel"
+          },
+          "quantity": {
+            "printed": "18",
+            "value": "18"
+          },
+          "unit_price": {
+            "printed": "21,00",
+            "value": "21.00"
+          },
+          "amount": {
+            "printed": "378,00",
+            "value": "378.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "libreoffice-k-2.pdf",
+      "source": "libreoffice-k-2.fodt",
+      "producer": "libreoffice",
+      "route": "LibreOffice headless --convert-to pdf",
+      "layout": [
+        "left-aligned seller and buyer blocks",
+        "open item grid with no vertical rules",
+        "remittance after totals"
+      ],
+      "expected": "held",
+      "reason": "line_not_on_po",
+      "vendor_id": "V-3011",
+      "po": "PO-27022",
+      "fields": {
+        "vendor_name": {
+          "printed": "Lindenkade Werkplaatsinrichting BV",
+          "value": "Lindenkade Werkplaatsinrichting BV"
+        },
+        "tax_id": {
+          "printed": "NL000731411B01",
+          "value": "NL000731411B01"
+        },
+        "remit_to": {
+          "printed": [
+            "Bokstraat 61",
+            "3125 BJ Schiedam"
+          ],
+          "value": "Bokstraat 61, 3125 BJ Schiedam"
+        },
+        "invoice_number": {
+          "printed": "LW-61228",
+          "value": "LW-61228"
+        },
+        "invoice_date": {
+          "printed": "25-11-2026",
+          "value": "2026-11-25"
+        },
+        "due_date": {
+          "printed": "25-12-2026",
+          "value": "2026-12-25"
+        },
+        "po_number": {
+          "printed": "PO-27022",
+          "value": "PO-27022"
+        },
+        "currency": {
+          "printed": "EUR",
+          "value": "EUR"
+        },
+        "subtotal": {
+          "printed": "2.006,00",
+          "value": "2006.00"
+        },
+        "tax": {
+          "printed": "421,26",
+          "value": "421.26"
+        },
+        "shipping": {
+          "printed": null,
+          "value": "0.00"
+        },
+        "total": {
+          "printed": "2.427,26",
+          "value": "2427.26"
+        },
+        "bank_account": {
+          "printed": "NL00 TEST 0000 3014 11",
+          "value": "NL00TEST0000301411"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "LW-206",
+            "value": "LW-206"
+          },
+          "description": {
+            "printed": [
+              "Werkbanklade met",
+              "slot"
+            ],
+            "value": "Werkbanklade met slot"
+          },
+          "quantity": {
+            "printed": "20",
+            "value": "20"
+          },
+          "unit_price": {
+            "printed": "89,00",
+            "value": "89.00"
+          },
+          "amount": {
+            "printed": "1.780,00",
+            "value": "1780.00"
+          }
+        },
+        {
+          "po_line": null,
+          "sku": {
+            "printed": "LW-396",
+            "value": "LW-396"
+          },
+          "description": {
+            "printed": [
+              "Inzetbak met zes",
+              "vakken"
+            ],
+            "value": "Inzetbak met zes vakken"
+          },
+          "quantity": {
+            "printed": "20",
+            "value": "20"
+          },
+          "unit_price": {
+            "printed": "11,30",
+            "value": "11.30"
+          },
+          "amount": {
+            "printed": "226,00",
+            "value": "226.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "quartz-l-1.pdf",
+      "source": "quartz-l-1.txt",
+      "producer": "quartz",
+      "route": "Quartz via cupsfilter (plain text)",
+      "layout": [
+        "monospaced continuous-form invoice",
+        "seller and reference fields side by side",
+        "ruled line item table"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-3012",
+      "po": "PO-27023",
+      "fields": {
+        "vendor_name": {
+          "printed": "Briar Pass Label & Ribbon LLC",
+          "value": "Briar Pass Label & Ribbon LLC"
+        },
+        "tax_id": {
+          "printed": "00-7814312",
+          "value": "00-7814312"
+        },
+        "remit_to": {
+          "printed": [
+            "47 Platen Street",
+            "Appleton, WI 54911"
+          ],
+          "value": "47 Platen Street, Appleton, WI 54911"
+        },
+        "invoice_number": {
+          "printed": "BP-48083",
+          "value": "BP-48083"
+        },
+        "invoice_date": {
+          "printed": "2026-10-01",
+          "value": "2026-10-01"
+        },
+        "due_date": {
+          "printed": "2026-10-31",
+          "value": "2026-10-31"
+        },
+        "po_number": {
+          "printed": "PO-27023",
+          "value": "PO-27023"
+        },
+        "currency": {
+          "printed": null,
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "$920.00",
+          "value": "920.00"
+        },
+        "tax": {
+          "printed": "$0.00",
+          "value": "0.00"
+        },
+        "shipping": {
+          "printed": "$18.50",
+          "value": "18.50"
+        },
+        "total": {
+          "printed": "$938.50",
+          "value": "938.50"
+        },
+        "bank_account": {
+          "printed": "910030125267",
+          "value": "910030125267"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "BP-304",
+            "value": "BP-304"
+          },
+          "description": {
+            "printed": "Wax/resin ribbon 110 mm",
+            "value": "Wax/resin ribbon 110 mm"
+          },
+          "quantity": {
+            "printed": "40",
+            "value": "40"
+          },
+          "unit_price": {
+            "printed": "$14.75",
+            "value": "14.75"
+          },
+          "amount": {
+            "printed": "$590.00",
+            "value": "590.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "BP-508",
+            "value": "BP-508"
+          },
+          "description": {
+            "printed": "Polyester label 2 x 1 in",
+            "value": "Polyester label 2 x 1 in"
+          },
+          "quantity": {
+            "printed": "20",
+            "value": "20"
+          },
+          "unit_price": {
+            "printed": "$16.50",
+            "value": "16.50"
+          },
+          "amount": {
+            "printed": "$330.00",
+            "value": "330.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "quartz-l-2.pdf",
+      "source": "quartz-l-2.txt",
+      "producer": "quartz",
+      "route": "Quartz via cupsfilter (plain text)",
+      "layout": [
+        "monospaced continuous-form invoice",
+        "seller and reference fields side by side",
+        "ruled line item table"
+      ],
+      "expected": "held",
+      "reason": "unplanned_freight",
+      "vendor_id": "V-3012",
+      "po": "PO-27024",
+      "fields": {
+        "vendor_name": {
+          "printed": "Briar Pass Label & Ribbon LLC",
+          "value": "Briar Pass Label & Ribbon LLC"
+        },
+        "tax_id": {
+          "printed": "00-7814312",
+          "value": "00-7814312"
+        },
+        "remit_to": {
+          "printed": [
+            "47 Platen Street",
+            "Appleton, WI 54911"
+          ],
+          "value": "47 Platen Street, Appleton, WI 54911"
+        },
+        "invoice_number": {
+          "printed": "BP-48516",
+          "value": "BP-48516"
+        },
+        "invoice_date": {
+          "printed": "2026-11-06",
+          "value": "2026-11-06"
+        },
+        "due_date": {
+          "printed": "2026-12-06",
+          "value": "2026-12-06"
+        },
+        "po_number": {
+          "printed": "PO-27024",
+          "value": "PO-27024"
+        },
+        "currency": {
+          "printed": null,
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "$1,458.00",
+          "value": "1458.00"
+        },
+        "tax": {
+          "printed": "$0.00",
+          "value": "0.00"
+        },
+        "shipping": {
+          "printed": "$54.00",
+          "value": "54.00"
+        },
+        "total": {
+          "printed": "$1,512.00",
+          "value": "1512.00"
+        },
+        "bank_account": {
+          "printed": "910030125267",
+          "value": "910030125267"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "BP-745",
+            "value": "BP-745"
+          },
+          "description": {
+            "printed": "Carton label 4 x 6 in",
+            "value": "Carton label 4 x 6 in"
+          },
+          "quantity": {
+            "printed": "60",
+            "value": "60"
+          },
+          "unit_price": {
+            "printed": "$24.30",
+            "value": "24.30"
+          },
+          "amount": {
+            "printed": "$1,458.00",
+            "value": "1458.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "quartz-m-1.pdf",
+      "source": "quartz-m-1.txt",
+      "producer": "quartz",
+      "route": "Quartz via cupsfilter (plain text)",
+      "layout": [
+        "plain service department letterhead",
+        "one line per service entry plus detail line",
+        "separate payment footer"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-3013",
+      "po": "PO-27025",
+      "fields": {
+        "vendor_name": {
+          "printed": "Lowfield Gauge Service Inc.",
+          "value": "Lowfield Gauge Service Inc."
+        },
+        "tax_id": {
+          "printed": "00-7814313",
+          "value": "00-7814313"
+        },
+        "remit_to": {
+          "printed": [
+            "163 Datum Place",
+            "Rochester, NY 14606"
+          ],
+          "value": "163 Datum Place, Rochester, NY 14606"
+        },
+        "invoice_number": {
+          "printed": "LG-9024",
+          "value": "LG-9024"
+        },
+        "invoice_date": {
+          "printed": "10/12/26",
+          "value": "2026-10-12"
+        },
+        "due_date": {
+          "printed": "11/11/26",
+          "value": "2026-11-11"
+        },
+        "po_number": {
+          "printed": "PO-27025",
+          "value": "PO-27025"
+        },
+        "currency": {
+          "printed": "USD",
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "816.00",
+          "value": "816.00"
+        },
+        "tax": {
+          "printed": null,
+          "value": "0.00"
+        },
+        "shipping": {
+          "printed": null,
+          "value": "0.00"
+        },
+        "total": {
+          "printed": "816.00",
+          "value": "816.00"
+        },
+        "bank_account": {
+          "printed": "910030133773",
+          "value": "910030133773"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": null,
+            "value": null
+          },
+          "description": {
+            "printed": "Bench pressure gauge calibration",
+            "value": "Bench pressure gauge calibration"
+          },
+          "quantity": {
+            "printed": "12",
+            "value": "12"
+          },
+          "unit_price": {
+            "printed": "68.00",
+            "value": "68.00"
+          },
+          "amount": {
+            "printed": "816.00",
+            "value": "816.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "quartz-m-2.pdf",
+      "source": "quartz-m-2.txt",
+      "producer": "quartz",
+      "route": "Quartz via cupsfilter (plain text)",
+      "layout": [
+        "plain service department letterhead",
+        "one line per service entry plus detail line",
+        "separate payment footer"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-3013",
+      "po": "PO-27026",
+      "fields": {
+        "vendor_name": {
+          "printed": "Lowfield Gauge Service Inc.",
+          "value": "Lowfield Gauge Service Inc."
+        },
+        "tax_id": {
+          "printed": "00-7814313",
+          "value": "00-7814313"
+        },
+        "remit_to": {
+          "printed": [
+            "163 Datum Place",
+            "Rochester, NY 14606"
+          ],
+          "value": "163 Datum Place, Rochester, NY 14606"
+        },
+        "invoice_number": {
+          "printed": "LG-9100",
+          "value": "LG-9100"
+        },
+        "invoice_date": {
+          "printed": "11/13/26",
+          "value": "2026-11-13"
+        },
+        "due_date": {
+          "printed": "12/13/26",
+          "value": "2026-12-13"
+        },
+        "po_number": {
+          "printed": "PO-27026",
+          "value": "PO-27026"
+        },
+        "currency": {
+          "printed": "USD",
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "1,270.00",
+          "value": "1270.00"
+        },
+        "tax": {
+          "printed": null,
+          "value": "0.00"
+        },
+        "shipping": {
+          "printed": null,
+          "value": "0.00"
+        },
+        "total": {
+          "printed": "1,270.00",
+          "value": "1270.00"
+        },
+        "bank_account": {
+          "printed": "910030133773",
+          "value": "910030133773"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": null,
+            "value": null
+          },
+          "description": {
+            "printed": "Micrometer inspection and calibration",
+            "value": "Micrometer inspection and calibration"
+          },
+          "quantity": {
+            "printed": "10",
+            "value": "10"
+          },
+          "unit_price": {
+            "printed": "82.00",
+            "value": "82.00"
+          },
+          "amount": {
+            "printed": "820.00",
+            "value": "820.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": null,
+            "value": null
+          },
+          "description": {
+            "printed": "Dial indicator verification",
+            "value": "Dial indicator verification"
+          },
+          "quantity": {
+            "printed": "9",
+            "value": "9"
+          },
+          "unit_price": {
+            "printed": "50.00",
+            "value": "50.00"
+          },
+          "amount": {
+            "printed": "450.00",
+            "value": "450.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "quartz-p-1.pdf",
+      "source": "quartz-p-1.txt",
+      "producer": "quartz",
+      "route": "Quartz via cupsfilter (plain text)",
+      "layout": [
+        "plain export from a trade counter",
+        "item descriptions on their own rows",
+        "VAT and payable amounts at the bottom"
+      ],
+      "expected": "held",
+      "reason": "bank_details_changed",
+      "vendor_id": "V-3016",
+      "po": "PO-27031",
+      "fields": {
+        "vendor_name": {
+          "printed": "Stone Quay Marine Equipment Ltd",
+          "value": "Stone Quay Marine Equipment Ltd"
+        },
+        "tax_id": {
+          "printed": "IE0007316A",
+          "value": "IE0007316A"
+        },
+        "remit_to": {
+          "printed": [
+            "6 Boatyard Lane",
+            "Waterford X91 W7C4",
+            "Ireland"
+          ],
+          "value": "6 Boatyard Lane, Waterford X91 W7C4, Ireland"
+        },
+        "invoice_number": {
+          "printed": "SQ-31226",
+          "value": "SQ-31226"
+        },
+        "invoice_date": {
+          "printed": "29 Oct 2026",
+          "value": "2026-10-29"
+        },
+        "due_date": {
+          "printed": "28 Nov 2026",
+          "value": "2026-11-28"
+        },
+        "po_number": {
+          "printed": "PO-27031",
+          "value": "PO-27031"
+        },
+        "currency": {
+          "printed": "EUR",
+          "value": "EUR"
+        },
+        "subtotal": {
+          "printed": "1,317.00",
+          "value": "1317.00"
+        },
+        "tax": {
+          "printed": "302.91",
+          "value": "302.91"
+        },
+        "shipping": {
+          "printed": null,
+          "value": "0.00"
+        },
+        "total": {
+          "printed": "1,619.91",
+          "value": "1619.91"
+        },
+        "bank_account": {
+          "printed": "IE00 TEST 0000 0000 3018 36",
+          "value": "IE00TEST00000000301836"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "SQ-815",
+            "value": "SQ-815"
+          },
+          "description": {
+            "printed": "Stainless bow shackle, 16 mm",
+            "value": "Stainless bow shackle, 16 mm"
+          },
+          "quantity": {
+            "printed": "60",
+            "value": "60"
+          },
+          "unit_price": {
+            "printed": "15.45",
+            "value": "15.45"
+          },
+          "amount": {
+            "printed": "927.00",
+            "value": "927.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "SQ-099",
+            "value": "SQ-099"
+          },
+          "description": {
+            "printed": "Mooring thimble, 24 mm",
+            "value": "Mooring thimble, 24 mm"
+          },
+          "quantity": {
+            "printed": "30",
+            "value": "30"
+          },
+          "unit_price": {
+            "printed": "13.00",
+            "value": "13.00"
+          },
+          "amount": {
+            "printed": "390.00",
+            "value": "390.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "quartz-p-2.pdf",
+      "source": "quartz-p-2.txt",
+      "producer": "quartz",
+      "route": "Quartz via cupsfilter (plain text)",
+      "layout": [
+        "plain export from a trade counter",
+        "item descriptions on their own rows",
+        "VAT and payable amounts at the bottom"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-3016",
+      "po": "PO-27032",
+      "fields": {
+        "vendor_name": {
+          "printed": "Stone Quay Marine Equipment Ltd",
+          "value": "Stone Quay Marine Equipment Ltd"
+        },
+        "tax_id": {
+          "printed": "IE0007316A",
+          "value": "IE0007316A"
+        },
+        "remit_to": {
+          "printed": [
+            "6 Boatyard Lane",
+            "Waterford X91 W7C4",
+            "Ireland"
+          ],
+          "value": "6 Boatyard Lane, Waterford X91 W7C4, Ireland"
+        },
+        "invoice_number": {
+          "printed": "SQ-31509",
+          "value": "SQ-31509"
+        },
+        "invoice_date": {
+          "printed": "27 Nov 2026",
+          "value": "2026-11-27"
+        },
+        "due_date": {
+          "printed": "27 Dec 2026",
+          "value": "2026-12-27"
+        },
+        "po_number": {
+          "printed": "PO-27032",
+          "value": "PO-27032"
+        },
+        "currency": {
+          "printed": "EUR",
+          "value": "EUR"
+        },
+        "subtotal": {
+          "printed": "2,608.00",
+          "value": "2608.00"
+        },
+        "tax": {
+          "printed": "599.84",
+          "value": "599.84"
+        },
+        "shipping": {
+          "printed": null,
+          "value": "0.00"
+        },
+        "total": {
+          "printed": "3,207.84",
+          "value": "3207.84"
+        },
+        "bank_account": {
+          "printed": "IE00 TEST 0000 0000 3014 16",
+          "value": "IE00TEST00000000301416"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "SQ-142",
+            "value": "SQ-142"
+          },
+          "description": {
+            "printed": "Braided dock line, 12 m",
+            "value": "Braided dock line, 12 m"
+          },
+          "quantity": {
+            "printed": "40",
+            "value": "40"
+          },
+          "unit_price": {
+            "printed": "46.00",
+            "value": "46.00"
+          },
+          "amount": {
+            "printed": "1,840.00",
+            "value": "1840.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "SQ-365",
+            "value": "SQ-365"
+          },
+          "description": {
+            "printed": "Pontoon cleat, 250 mm",
+            "value": "Pontoon cleat, 250 mm"
+          },
+          "quantity": {
+            "printed": "24",
+            "value": "24"
+          },
+          "unit_price": {
+            "printed": "32.00",
+            "value": "32.00"
+          },
+          "amount": {
+            "printed": "768.00",
+            "value": "768.00"
+          }
+        }
+      ]
+    }
+  ]
+}

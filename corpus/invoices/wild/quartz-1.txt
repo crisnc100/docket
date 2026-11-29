@@ -1,0 +1,28 @@
+PELLWORTH INDUSTRIAL GASES                                  INVOICE
+4410 Tannery Road                                 Invoice No:   PIG-551203
+Gristfield, MN 55099                              Invoice Date: Nov 20 2026
+Phone (555) 010-2268                              Due Date:     Dec 05 2026
+Fed Tax ID 00-2290458                             Customer PO:  PO-24040
+                                                  Terms:        Net 15
+
+SOLD TO:                                SHIP TO:
+Docket Demo Co.                         Docket Demo Co. Receiving
+Attn: Accounts Payable                  Dock 3, 600 Yard Road
+41 Sample Street                        Brookmere, CA 94099
+Brookmere, CA 94099
+
+--------------------------------------------------------------------------------
+ITEM         DESCRIPTION                       QTY    UNIT PRICE        AMOUNT
+--------------------------------------------------------------------------------
+PIG-AR-300   Argon, size 300 cylinder           12         46.50        558.00
+PIG-N2-300   Nitrogen, size 300 cylinder         8         28.75        230.00
+PIG-CO2-50   CO2, 50 lb cylinder                 6         39.00        234.00
+PIG-RENT     Cylinder rental, monthly           26          4.25        110.50
+--------------------------------------------------------------------------------
+                                                  SUBTOTAL            1,132.50
+                                                  SALES TAX 6.875%       77.86
+                                                  DELIVERY               15.00
+                                                  TOTAL DUE           1,225.36
+
+REMIT TO: Pellworth Industrial Gases, 4410 Tannery Road, Gristfield, MN 55099
+ACH: First Demo Bank  Routing 000000050  Account 6200110045573

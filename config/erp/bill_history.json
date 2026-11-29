@@ -1,0 +1,734 @@
+[
+  {
+    "vendor_id": "V-1001",
+    "invoice_number": "KRF-8281",
+    "invoice_date": "2026-10-24",
+    "po": "PO-25001",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 6,
+        "quantity": 250,
+        "unit_price": "0.88",
+        "amount": "220.00"
+      }
+    ],
+    "subtotal": "220.00",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "220.00"
+  },
+  {
+    "vendor_id": "V-1001",
+    "invoice_number": "KRF-6435",
+    "invoice_date": "2026-09-15",
+    "po": "PO-25002",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 2,
+        "quantity": 200,
+        "unit_price": "0.21",
+        "amount": "42.00"
+      },
+      {
+        "po_line": 5,
+        "quantity": 150,
+        "unit_price": "0.38",
+        "amount": "57.00"
+      }
+    ],
+    "subtotal": "99.00",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "99.00"
+  },
+  {
+    "vendor_id": "V-1002",
+    "invoice_number": "TPC-005808",
+    "invoice_date": "2026-09-18",
+    "po": "PO-25004",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 36,
+        "quantity": 30,
+        "unit_price": "9.65",
+        "amount": "289.50"
+      }
+    ],
+    "subtotal": "289.50",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "289.50"
+  },
+  {
+    "vendor_id": "V-1002",
+    "invoice_number": "TPC-006393",
+    "invoice_date": "2026-10-16",
+    "po": "PO-25005",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 15,
+        "quantity": 10,
+        "unit_price": "18.60",
+        "amount": "186.00"
+      },
+      {
+        "po_line": 21,
+        "quantity": 30,
+        "unit_price": "6.20",
+        "amount": "186.00"
+      },
+      {
+        "po_line": 13,
+        "quantity": 4,
+        "unit_price": "38.75",
+        "amount": "155.00"
+      }
+    ],
+    "subtotal": "527.00",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "527.00"
+  },
+  {
+    "vendor_id": "V-1003",
+    "invoice_number": "OV-9952",
+    "invoice_date": "2026-10-25",
+    "po": "PO-25006",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 7,
+        "quantity": 80,
+        "unit_price": "0.95",
+        "amount": "76.00"
+      },
+      {
+        "po_line": 6,
+        "quantity": 10,
+        "unit_price": "2.85",
+        "amount": "28.50"
+      },
+      {
+        "po_line": 2,
+        "quantity": 8,
+        "unit_price": "3.85",
+        "amount": "30.80"
+      }
+    ],
+    "subtotal": "135.30",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "135.30"
+  },
+  {
+    "vendor_id": "V-1003",
+    "invoice_number": "OV-7549",
+    "invoice_date": "2026-10-30",
+    "po": "PO-25007",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 2,
+        "quantity": 12,
+        "unit_price": "8.45",
+        "amount": "101.40"
+      },
+      {
+        "po_line": 4,
+        "quantity": 3,
+        "unit_price": "96.00",
+        "amount": "288.00"
+      },
+      {
+        "po_line": 3,
+        "quantity": 12,
+        "unit_price": "24.80",
+        "amount": "297.60"
+      }
+    ],
+    "subtotal": "687.00",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "687.00"
+  },
+  {
+    "vendor_id": "V-1004",
+    "invoice_number": "BLC-6472",
+    "invoice_date": "2026-09-09",
+    "po": "PO-25008",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 3,
+        "quantity": 8,
+        "unit_price": "14.60",
+        "amount": "116.80"
+      },
+      {
+        "po_line": 1,
+        "quantity": 1,
+        "unit_price": "118.00",
+        "amount": "118.00"
+      },
+      {
+        "po_line": 8,
+        "quantity": 3,
+        "unit_price": "22.80",
+        "amount": "68.40"
+      }
+    ],
+    "subtotal": "303.20",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "303.20"
+  },
+  {
+    "vendor_id": "V-1004",
+    "invoice_number": "BLC-4602",
+    "invoice_date": "2026-09-03",
+    "po": "PO-25009",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 5,
+        "quantity": 15,
+        "unit_price": "8.75",
+        "amount": "131.25"
+      },
+      {
+        "po_line": 4,
+        "quantity": 1,
+        "unit_price": "118.00",
+        "amount": "118.00"
+      },
+      {
+        "po_line": 2,
+        "quantity": 12,
+        "unit_price": "22.80",
+        "amount": "273.60"
+      }
+    ],
+    "subtotal": "522.85",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "522.85"
+  },
+  {
+    "vendor_id": "V-1005",
+    "invoice_number": "PIG-8489",
+    "invoice_date": "2026-10-21",
+    "po": "PO-25011",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 2,
+        "quantity": 4,
+        "unit_price": "28.75",
+        "amount": "115.00"
+      },
+      {
+        "po_line": 6,
+        "quantity": 2,
+        "unit_price": "118.00",
+        "amount": "236.00"
+      },
+      {
+        "po_line": 3,
+        "quantity": 12,
+        "unit_price": "39.00",
+        "amount": "468.00"
+      }
+    ],
+    "subtotal": "819.00",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "819.00"
+  },
+  {
+    "vendor_id": "V-1005",
+    "invoice_number": "PIG-1186",
+    "invoice_date": "2026-10-05",
+    "po": "PO-25012",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 3,
+        "quantity": 4,
+        "unit_price": "31.25",
+        "amount": "125.00"
+      },
+      {
+        "po_line": 5,
+        "quantity": 2,
+        "unit_price": "46.50",
+        "amount": "93.00"
+      },
+      {
+        "po_line": 1,
+        "quantity": 2,
+        "unit_price": "118.00",
+        "amount": "236.00"
+      }
+    ],
+    "subtotal": "454.00",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "454.00"
+  },
+  {
+    "vendor_id": "V-1006",
+    "invoice_number": "QOI-8593",
+    "invoice_date": "2026-09-15",
+    "po": "PO-25013",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 3,
+        "quantity": 3,
+        "unit_price": "64.50",
+        "amount": "193.50"
+      }
+    ],
+    "subtotal": "193.50",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "193.50"
+  },
+  {
+    "vendor_id": "V-1006",
+    "invoice_number": "QOI-6069",
+    "invoice_date": "2026-09-11",
+    "po": "PO-25014",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 5,
+        "quantity": 3,
+        "unit_price": "64.50",
+        "amount": "193.50"
+      }
+    ],
+    "subtotal": "193.50",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "193.50"
+  },
+  {
+    "vendor_id": "V-1007",
+    "invoice_number": "HJS-3183",
+    "invoice_date": "2026-10-04",
+    "po": "PO-25015",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 7,
+        "quantity": 8,
+        "unit_price": "6.95",
+        "amount": "55.60"
+      }
+    ],
+    "subtotal": "55.60",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "55.60"
+  },
+  {
+    "vendor_id": "V-1007",
+    "invoice_number": "HJS-1728",
+    "invoice_date": "2026-09-27",
+    "po": "PO-25016",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 1,
+        "quantity": 4,
+        "unit_price": "64.50",
+        "amount": "258.00"
+      }
+    ],
+    "subtotal": "258.00",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "258.00"
+  },
+  {
+    "vendor_id": "V-1008",
+    "invoice_number": "CV-6591",
+    "invoice_date": "2026-10-13",
+    "po": "PO-25018",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 4,
+        "quantity": 6,
+        "unit_price": "41.80",
+        "amount": "250.80"
+      }
+    ],
+    "subtotal": "250.80",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "250.80"
+  },
+  {
+    "vendor_id": "V-1008",
+    "invoice_number": "CV-9000",
+    "invoice_date": "2026-09-17",
+    "po": "PO-25019",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 3,
+        "quantity": 3,
+        "unit_price": "41.80",
+        "amount": "125.40"
+      },
+      {
+        "po_line": 5,
+        "quantity": 3,
+        "unit_price": "27.45",
+        "amount": "82.35"
+      }
+    ],
+    "subtotal": "207.75",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "207.75"
+  },
+  {
+    "vendor_id": "V-1009",
+    "invoice_number": "MH-3182",
+    "invoice_date": "2026-10-02",
+    "po": "PO-25020",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 27,
+        "quantity": 3,
+        "unit_price": "187.50",
+        "amount": "562.50"
+      },
+      {
+        "po_line": 9,
+        "quantity": 1,
+        "unit_price": "318.00",
+        "amount": "318.00"
+      }
+    ],
+    "subtotal": "880.50",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "880.50"
+  },
+  {
+    "vendor_id": "V-1009",
+    "invoice_number": "MH-8636",
+    "invoice_date": "2026-09-17",
+    "po": "PO-25021",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 16,
+        "quantity": 10,
+        "unit_price": "6.45",
+        "amount": "64.50"
+      }
+    ],
+    "subtotal": "64.50",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "64.50"
+  },
+  {
+    "vendor_id": "V-1010",
+    "invoice_number": "SFS-7552",
+    "invoice_date": "2026-10-03",
+    "po": "PO-25022",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 3,
+        "quantity": 1,
+        "unit_price": "189.95",
+        "amount": "189.95"
+      }
+    ],
+    "subtotal": "189.95",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "189.95"
+  },
+  {
+    "vendor_id": "V-1010",
+    "invoice_number": "SFS-2057",
+    "invoice_date": "2026-10-26",
+    "po": "PO-25023",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 2,
+        "quantity": 30,
+        "unit_price": "14.50",
+        "amount": "435.00"
+      },
+      {
+        "po_line": 3,
+        "quantity": 1,
+        "unit_price": "189.95",
+        "amount": "189.95"
+      }
+    ],
+    "subtotal": "624.95",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "624.95"
+  },
+  {
+    "vendor_id": "V-1011",
+    "invoice_number": "LM-2026-6326",
+    "invoice_date": "2026-10-09",
+    "po": "PO-25025",
+    "currency": "EUR",
+    "lines": [
+      {
+        "po_line": 5,
+        "quantity": 12,
+        "unit_price": "41.00",
+        "amount": "492.00"
+      },
+      {
+        "po_line": 4,
+        "quantity": 1,
+        "unit_price": "1245.00",
+        "amount": "1245.00"
+      },
+      {
+        "po_line": 8,
+        "quantity": 12,
+        "unit_price": "18.20",
+        "amount": "218.40"
+      }
+    ],
+    "subtotal": "1955.40",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "1955.40"
+  },
+  {
+    "vendor_id": "V-1011",
+    "invoice_number": "LM-2026-3856",
+    "invoice_date": "2026-09-05",
+    "po": "PO-25026",
+    "currency": "EUR",
+    "lines": [
+      {
+        "po_line": 3,
+        "quantity": 15,
+        "unit_price": "14.90",
+        "amount": "223.50"
+      },
+      {
+        "po_line": 5,
+        "quantity": 50,
+        "unit_price": "14.90",
+        "amount": "745.00"
+      }
+    ],
+    "subtotal": "968.50",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "968.50"
+  },
+  {
+    "vendor_id": "V-1012",
+    "invoice_number": "VH-1473",
+    "invoice_date": "2026-09-14",
+    "po": "PO-25027",
+    "currency": "EUR",
+    "lines": [
+      {
+        "po_line": 7,
+        "quantity": 20,
+        "unit_price": "3.40",
+        "amount": "68.00"
+      },
+      {
+        "po_line": 6,
+        "quantity": 12,
+        "unit_price": "5.75",
+        "amount": "69.00"
+      }
+    ],
+    "subtotal": "137.00",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "137.00"
+  },
+  {
+    "vendor_id": "V-1012",
+    "invoice_number": "VH-9627",
+    "invoice_date": "2026-10-25",
+    "po": "PO-25028",
+    "currency": "EUR",
+    "lines": [
+      {
+        "po_line": 2,
+        "quantity": 25,
+        "unit_price": "3.40",
+        "amount": "85.00"
+      },
+      {
+        "po_line": 5,
+        "quantity": 12,
+        "unit_price": "11.90",
+        "amount": "142.80"
+      }
+    ],
+    "subtotal": "227.80",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "227.80"
+  },
+  {
+    "vendor_id": "V-1001",
+    "invoice_number": "KRF-5434",
+    "invoice_date": "2026-10-21",
+    "po": "PO-25001",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 9,
+        "quantity": 500,
+        "unit_price": "0.33",
+        "amount": "165.00"
+      }
+    ],
+    "subtotal": "165.00",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "165.00"
+  },
+  {
+    "vendor_id": "V-1001",
+    "invoice_number": "KRF-9832",
+    "invoice_date": "2026-10-05",
+    "po": "PO-25002",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 4,
+        "quantity": 150,
+        "unit_price": "0.06",
+        "amount": "9.00"
+      },
+      {
+        "po_line": 2,
+        "quantity": 200,
+        "unit_price": "0.21",
+        "amount": "42.00"
+      },
+      {
+        "po_line": 3,
+        "quantity": 100,
+        "unit_price": "0.33",
+        "amount": "33.00"
+      }
+    ],
+    "subtotal": "84.00",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "84.00"
+  },
+  {
+    "vendor_id": "V-1002",
+    "invoice_number": "TPC-003508",
+    "invoice_date": "2026-10-06",
+    "po": "PO-25004",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 10,
+        "quantity": 4,
+        "unit_price": "27.60",
+        "amount": "110.40"
+      }
+    ],
+    "subtotal": "110.40",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "110.40"
+  },
+  {
+    "vendor_id": "V-1002",
+    "invoice_number": "TPC-005904",
+    "invoice_date": "2026-09-18",
+    "po": "PO-25005",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 5,
+        "quantity": 6,
+        "unit_price": "28.40",
+        "amount": "170.40"
+      },
+      {
+        "po_line": 22,
+        "quantity": 8,
+        "unit_price": "15.75",
+        "amount": "126.00"
+      },
+      {
+        "po_line": 19,
+        "quantity": 500,
+        "unit_price": "0.79",
+        "amount": "395.00"
+      }
+    ],
+    "subtotal": "691.40",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "691.40"
+  },
+  {
+    "vendor_id": "V-1003",
+    "invoice_number": "OV-6843",
+    "invoice_date": "2026-10-05",
+    "po": "PO-25006",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 3,
+        "quantity": 25,
+        "unit_price": "12.50",
+        "amount": "312.50"
+      }
+    ],
+    "subtotal": "312.50",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "312.50"
+  },
+  {
+    "vendor_id": "V-1003",
+    "invoice_number": "OV-1878",
+    "invoice_date": "2026-09-12",
+    "po": "PO-25007",
+    "currency": "USD",
+    "lines": [
+      {
+        "po_line": 4,
+        "quantity": 6,
+        "unit_price": "96.00",
+        "amount": "576.00"
+      }
+    ],
+    "subtotal": "576.00",
+    "tax": "0.00",
+    "shipping": "0.00",
+    "total": "576.00"
+  }
+]

@@ -1,5 +1,7 @@
 import typer
 
+from docket.invoice_cli import app as invoice_app
+
 app = typer.Typer(no_args_is_help=True)
 
 
@@ -37,6 +39,7 @@ def spike_models() -> None:
 
 corpus_app = typer.Typer(no_args_is_help=True)
 app.add_typer(corpus_app, name="corpus")
+app.add_typer(invoice_app, name="invoice")
 
 
 @corpus_app.command("generate")

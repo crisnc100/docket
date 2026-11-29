@@ -1,0 +1,343 @@
+{
+ "schema": "docket.invoice-field-eval.v1",
+ "set": "wild",
+ "invoices": 13,
+ "groups": {
+  "wild": {
+   "header_fields": {
+    "vendor_name": {
+     "right": 12,
+     "total": 13,
+     "rate": 0.9231,
+     "wilson_95": [
+      0.6669,
+      0.9863
+     ]
+    },
+    "remit_to": {
+     "right": 1,
+     "total": 13,
+     "rate": 0.0769,
+     "wilson_95": [
+      0.0137,
+      0.3331
+     ]
+    },
+    "tax_id": {
+     "right": 13,
+     "total": 13,
+     "rate": 1.0,
+     "wilson_95": [
+      0.7719,
+      1.0
+     ]
+    },
+    "invoice_number": {
+     "right": 13,
+     "total": 13,
+     "rate": 1.0,
+     "wilson_95": [
+      0.7719,
+      1.0
+     ]
+    },
+    "invoice_date": {
+     "right": 13,
+     "total": 13,
+     "rate": 1.0,
+     "wilson_95": [
+      0.7719,
+      1.0
+     ]
+    },
+    "due_date": {
+     "right": 13,
+     "total": 13,
+     "rate": 1.0,
+     "wilson_95": [
+      0.7719,
+      1.0
+     ]
+    },
+    "po_number": {
+     "right": 13,
+     "total": 13,
+     "rate": 1.0,
+     "wilson_95": [
+      0.7719,
+      1.0
+     ]
+    },
+    "currency": {
+     "right": 13,
+     "total": 13,
+     "rate": 1.0,
+     "wilson_95": [
+      0.7719,
+      1.0
+     ]
+    },
+    "subtotal": {
+     "right": 13,
+     "total": 13,
+     "rate": 1.0,
+     "wilson_95": [
+      0.7719,
+      1.0
+     ]
+    },
+    "tax": {
+     "right": 13,
+     "total": 13,
+     "rate": 1.0,
+     "wilson_95": [
+      0.7719,
+      1.0
+     ]
+    },
+    "shipping": {
+     "right": 13,
+     "total": 13,
+     "rate": 1.0,
+     "wilson_95": [
+      0.7719,
+      1.0
+     ]
+    },
+    "total": {
+     "right": 13,
+     "total": 13,
+     "rate": 1.0,
+     "wilson_95": [
+      0.7719,
+      1.0
+     ]
+    },
+    "bank_account": {
+     "right": 13,
+     "total": 13,
+     "rate": 1.0,
+     "wilson_95": [
+      0.7719,
+      1.0
+     ]
+    }
+   },
+   "header_fields_all": {
+    "right": 156,
+    "total": 169,
+    "rate": 0.9231,
+    "wilson_95": [
+     0.8729,
+     0.9545
+    ]
+   },
+   "line_items": {
+    "right": 110,
+    "total": 110,
+    "rate": 1.0,
+    "wilson_95": [
+     0.9663,
+     1.0
+    ]
+   },
+   "line_items_extra": 0,
+   "wrong_at_checked": 0,
+   "line_sku": {
+    "right": 102,
+    "total": 106,
+    "rate": 0.9623,
+    "wilson_95": [
+     0.907,
+     0.9852
+    ]
+   },
+   "boxes": {
+    "right": 680,
+    "total": 686,
+    "rate": 0.9913,
+    "wilson_95": [
+     0.9811,
+     0.996
+    ]
+   }
+  }
+ },
+ "levels": {
+  "bank_account:read": 13,
+  "currency:read": 11,
+  "currency:suggested": 2,
+  "due_date:read": 13,
+  "invoice_date:read": 13,
+  "invoice_number:read": 13,
+  "line.amount:checked": 110,
+  "line.description:read": 110,
+  "line.quantity:checked": 110,
+  "line.sku:not_found": 4,
+  "line.sku:read": 102,
+  "line.unit_price:checked": 110,
+  "po_number:checked": 12,
+  "po_number:not_found": 1,
+  "remit_to:not_found": 6,
+  "remit_to:read": 7,
+  "shipping:checked": 11,
+  "shipping:not_found": 2,
+  "subtotal:checked": 13,
+  "tax:checked": 13,
+  "tax_id:checked": 13,
+  "total:checked": 13,
+  "vendor_name:read": 13
+ },
+ "unreadable_triggers": {},
+ "scans": {
+  "total": 0,
+  "held_with_no_fields": 0
+ },
+ "misses": [
+  {
+   "file": "chrome-1.pdf",
+   "field": "remit_to",
+   "gold": "1180 Quarry Lane, Suite 4 Dunmore Falls, OH 44011",
+   "read": null,
+   "level": "not_found",
+   "rule": "no digit in the remit-to text"
+  },
+  {
+   "file": "chrome-2.pdf",
+   "field": "remit_to",
+   "gold": "52 Weaver's Row, Unit B Hollin Bay, WI 53099",
+   "read": null,
+   "level": "not_found",
+   "rule": "no digit in the remit-to text"
+  },
+  {
+   "file": "chrome-2.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "chrome-3.pdf",
+   "field": "vendor_name",
+   "gold": "Orrin & Vale Electrical Supply",
+   "read": "Orrin & Vale",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "chrome-3.pdf",
+   "field": "remit_to",
+   "gold": "908 Commerce Spur Larkhaven, PA 19099",
+   "read": "Orrin & Vale Electrical Supply, 908 Commerce Spur, Larkhaven, PA 19099.",
+   "level": "read",
+   "rule": "label 'remit to'"
+  },
+  {
+   "file": "chrome-4.pdf",
+   "field": "remit_to",
+   "gold": "3 Fenwick Court, Bldg 2 Ashby Mills, NC 27099",
+   "read": null,
+   "level": "not_found",
+   "rule": "no digit in the remit-to text"
+  },
+  {
+   "file": "chrome-4.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "chrome-5.pdf",
+   "field": "remit_to",
+   "gold": "1180 Quarry Lane, Suite 4 Dunmore Falls, OH 44011",
+   "read": null,
+   "level": "not_found",
+   "rule": "no digit in the remit-to text"
+  },
+  {
+   "file": "quartz-1.pdf",
+   "field": "remit_to",
+   "gold": "4410 Tannery Road Gristfield, MN 55099",
+   "read": "Pellworth Industrial Gases, 4410 Tannery Road, Gristfield, MN 55099",
+   "level": "read",
+   "rule": "label 'remit to'"
+  },
+  {
+   "file": "quartz-2.pdf",
+   "field": "vendor_name",
+   "box": [
+    54.0,
+    719.32,
+    227.34974999999997,
+    735.32
+   ]
+  },
+  {
+   "file": "quartz-2.pdf",
+   "field": "remit_to",
+   "gold": "77 Lantern Street, Floor 3 Merrow Point, OR 97099",
+   "read": "Quillon Office Interiors, 77 Lantern Street, Floor 3, Merrow Point, OR 97099",
+   "level": "read",
+   "rule": "label 'remit to'"
+  },
+  {
+   "file": "quartz-2.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "quartz-2.pdf",
+   "field": "total",
+   "box": [
+    495.1826,
+    448.7,
+    558.0006,
+    458.7
+   ]
+  },
+  {
+   "file": "libreoffice-1.pdf",
+   "field": "remit_to",
+   "gold": "2201 Mill Pond Road Calderwood, IA 50099",
+   "read": null,
+   "level": "not_found",
+   "rule": "no digit in the remit-to text"
+  },
+  {
+   "file": "libreoffice-2.pdf",
+   "field": "remit_to",
+   "gold": "Hafenweg 14, 21099 Brennholt, Germany",
+   "read": null,
+   "level": "not_found",
+   "rule": "no address under the vendor name"
+  },
+  {
+   "file": "libreoffice-2.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "libreoffice-3.pdf",
+   "field": "remit_to",
+   "gold": "15 Ironside Avenue Penhallow, TX 75099",
+   "read": "Coldbrook Valve & Fitting Co., 15 Ironside Avenue, Penhallow, TX 75099.",
+   "level": "read",
+   "rule": "label 'remit to'"
+  },
+  {
+   "file": "libreoffice-5.pdf",
+   "field": "remit_to",
+   "gold": "9 Harbor Spit Road Wexley Cove, FL 33099",
+   "read": "Sandpiper Fleet Services, 9 Harbor Spit Road, Wexley Cove, FL 33099. ACH: First Demo Bank, routing 000000107, account",
+   "level": "read",
+   "rule": "label 'remit to'"
+  },
+  {
+   "file": "libreoffice-6.pdf",
+   "field": "remit_to",
+   "gold": "908 Commerce Spur Larkhaven, PA 19099",
+   "read": "908 Commerce Spur, Larkhaven, PA 19099 · (555) 010-7731 · Tax ID: 00-3359081",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  }
+ ],
+ "box_judge": "text inside the box, by pdftotext version 26.04.0"
+}

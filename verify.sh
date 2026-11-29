@@ -22,6 +22,7 @@ web() {
 
 eval_replay() {
   uv run python scripts/reproduce_eval.py
+  uv run python scripts/reproduce_invoice_eval.py
 }
 
 secret_scan() {
@@ -31,7 +32,8 @@ secret_scan() {
     exit 1
   fi
   mkdir -p .cache
-  uv run detect-secrets scan --all-files --exclude-files '(^\.env$|\.lock$|package-lock\.json$|node_modules/|web/dist/|web/test-results/|corpus/|\.pytest_cache/|\.ruff_cache/|\.cache/|\.venv/|\.git/|builds/.*\.(jsonl|err|log)$)' > .cache/secrets.json
+  # The invoice eval's JSON reports are generated from the public corpus, so they skip it too.
+  uv run detect-secrets scan --all-files --exclude-files '(^\.env$|\.lock$|package-lock\.json$|node_modules/|web/dist/|web/test-results/|corpus/|evals/invoices/.*\.json$|\.pytest_cache/|\.ruff_cache/|\.cache/|\.venv/|\.git/|builds/.*\.(jsonl|err|log)$)' > .cache/secrets.json
   uv run python scripts/check_secrets.py .cache/secrets.json
 }
 

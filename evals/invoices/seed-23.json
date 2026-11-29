@@ -1,0 +1,419 @@
+{
+ "schema": "docket.invoice-field-eval.v1",
+ "set": "seed-23",
+ "invoices": 160,
+ "groups": {
+  "A-E": {
+   "header_fields": {
+    "vendor_name": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "remit_to": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "tax_id": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "invoice_number": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "invoice_date": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "due_date": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "po_number": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "currency": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "subtotal": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "tax": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "shipping": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "total": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "bank_account": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    }
+   },
+   "header_fields_all": {
+    "right": 1768,
+    "total": 1768,
+    "rate": 1.0,
+    "wilson_95": [
+     0.9978,
+     1.0
+    ]
+   },
+   "line_items": {
+    "right": 555,
+    "total": 558,
+    "rate": 0.9946,
+    "wilson_95": [
+     0.9843,
+     0.9982
+    ]
+   },
+   "line_items_extra": 0,
+   "wrong_at_checked": 0,
+   "line_sku": {
+    "right": 558,
+    "total": 558,
+    "rate": 1.0,
+    "wilson_95": [
+     0.9932,
+     1.0
+    ]
+   },
+   "boxes": {
+    "right": 4044,
+    "total": 4044,
+    "rate": 1.0,
+    "wilson_95": [
+     0.9991,
+     1.0
+    ]
+   }
+  },
+  "F": {
+   "header_fields": {
+    "vendor_name": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "remit_to": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "tax_id": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "invoice_number": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "invoice_date": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "due_date": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "po_number": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "currency": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "subtotal": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "tax": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "shipping": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "total": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "bank_account": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    }
+   },
+   "header_fields_all": {
+    "right": 260,
+    "total": 260,
+    "rate": 1.0,
+    "wilson_95": [
+     0.9854,
+     1.0
+    ]
+   },
+   "line_items": {
+    "right": 165,
+    "total": 165,
+    "rate": 1.0,
+    "wilson_95": [
+     0.9772,
+     1.0
+    ]
+   },
+   "line_items_extra": 0,
+   "wrong_at_checked": 0,
+   "line_sku": {
+    "right": 165,
+    "total": 165,
+    "rate": 1.0,
+    "wilson_95": [
+     0.9772,
+     1.0
+    ]
+   },
+   "boxes": {
+    "right": 1011,
+    "total": 1011,
+    "rate": 1.0,
+    "wilson_95": [
+     0.9962,
+     1.0
+    ]
+   }
+  }
+ },
+ "levels": {
+  "bank_account:not_found": 82,
+  "bank_account:read": 74,
+  "currency:read": 156,
+  "due_date:not_found": 19,
+  "due_date:read": 137,
+  "invoice_date:read": 156,
+  "invoice_number:not_found": 6,
+  "invoice_number:read": 150,
+  "line.amount:checked": 715,
+  "line.amount:read": 5,
+  "line.description:read": 720,
+  "line.quantity:checked": 715,
+  "line.quantity:read": 5,
+  "line.sku:read": 720,
+  "line.unit_price:checked": 715,
+  "line.unit_price:read": 5,
+  "po_number:checked": 141,
+  "po_number:not_found": 8,
+  "po_number:read": 7,
+  "remit_to:read": 156,
+  "shipping:checked": 46,
+  "shipping:not_found": 110,
+  "subtotal:checked": 156,
+  "tax:checked": 8,
+  "tax:not_found": 148,
+  "tax_id:checked": 107,
+  "tax_id:not_found": 44,
+  "tax_id:read": 5,
+  "total:checked": 154,
+  "total:read": 2,
+  "vendor_name:read": 156
+ },
+ "unreadable_triggers": {},
+ "scans": {
+  "total": 4,
+  "held_with_no_fields": 4
+ },
+ "misses": [
+  {
+   "file": "inv-008-multi_page.pdf",
+   "line": 20,
+   "gold": {
+    "description": "Stretch film hand dispenser, batch 8812, packed in cartons of 12",
+    "quantity": "21",
+    "unit_price": "17.80",
+    "amount": "373.80"
+   },
+   "read": {
+    "description": "Stretch film hand dispenser, batch 8812, packed in",
+    "quantity": "21",
+    "unit_price": "17.80",
+    "amount": "373.80"
+   }
+  },
+  {
+   "file": "inv-136-multi_page.pdf",
+   "line": 20,
+   "gold": {
+    "description": "Notebook, A5, logo cover, batch 4478, packed in cartons of 12",
+    "quantity": "11",
+    "unit_price": "6.45",
+    "amount": "70.95"
+   },
+   "read": {
+    "description": "Notebook, A5, logo cover, batch 4478,",
+    "quantity": "11",
+    "unit_price": "6.45",
+    "amount": "70.95"
+   }
+  },
+  {
+   "file": "inv-149-multi_page.pdf",
+   "line": 18,
+   "gold": {
+    "description": "Anti-static bag, 6 x 8 in, pack of 100, batch 2824, packed in cartons of 12",
+    "quantity": "17",
+    "unit_price": "12.10",
+    "amount": "205.70"
+   },
+   "read": {
+    "description": "Anti-static bag, 6 x 8 in, pack of 100, batch 2824,",
+    "quantity": "17",
+    "unit_price": "12.10",
+    "amount": "205.70"
+   }
+  }
+ ],
+ "box_judge": "overlap with the gold box of at least 0.5",
+ "floors": {
+  "header_fields_each_at_least_98": true,
+  "line_items_at_least_97": true,
+  "boxes_at_least_95": true
+ }
+}

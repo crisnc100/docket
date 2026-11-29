@@ -1,0 +1,15 @@
+{
+ "f1": {
+  "status": "fixed",
+  "response": "real"
+ },
+ "f2": {
+  "status": "fixed",
+  "response": "real"
+ },
+ "x1": {
+  "status": "deferred",
+  "reason": "A footer line such as \"Page 1 of 2\" under a page-break wrap flushes pending description lines to the previous item before the carry runs. Descriptions only ever reach read; quantities, prices, amounts and totals stay checked, so no wrong value reaches checked. Logged as a known limit in measure.md.",
+  "fix": "Carry pending lines past footer lines (page numbers) at a page end before deciding."
+ }
+}

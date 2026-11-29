@@ -1,0 +1,1085 @@
+{
+ "schema": "docket.invoice-field-eval.v1",
+ "set": "blind-2",
+ "invoices": 16,
+ "groups": {
+  "blind-2": {
+   "header_fields": {
+    "vendor_name": {
+     "right": 12,
+     "total": 16,
+     "rate": 0.75,
+     "wilson_95": [
+      0.505,
+      0.8982
+     ]
+    },
+    "remit_to": {
+     "right": 2,
+     "total": 16,
+     "rate": 0.125,
+     "wilson_95": [
+      0.035,
+      0.3602
+     ]
+    },
+    "tax_id": {
+     "right": 6,
+     "total": 16,
+     "rate": 0.375,
+     "wilson_95": [
+      0.1848,
+      0.6136
+     ]
+    },
+    "invoice_number": {
+     "right": 6,
+     "total": 16,
+     "rate": 0.375,
+     "wilson_95": [
+      0.1848,
+      0.6136
+     ]
+    },
+    "invoice_date": {
+     "right": 12,
+     "total": 16,
+     "rate": 0.75,
+     "wilson_95": [
+      0.505,
+      0.8982
+     ]
+    },
+    "due_date": {
+     "right": 4,
+     "total": 16,
+     "rate": 0.25,
+     "wilson_95": [
+      0.1018,
+      0.495
+     ]
+    },
+    "po_number": {
+     "right": 14,
+     "total": 16,
+     "rate": 0.875,
+     "wilson_95": [
+      0.6398,
+      0.965
+     ]
+    },
+    "currency": {
+     "right": 16,
+     "total": 16,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8064,
+      1.0
+     ]
+    },
+    "subtotal": {
+     "right": 13,
+     "total": 16,
+     "rate": 0.8125,
+     "wilson_95": [
+      0.5699,
+      0.9341
+     ]
+    },
+    "tax": {
+     "right": 14,
+     "total": 16,
+     "rate": 0.875,
+     "wilson_95": [
+      0.6398,
+      0.965
+     ]
+    },
+    "shipping": {
+     "right": 10,
+     "total": 16,
+     "rate": 0.625,
+     "wilson_95": [
+      0.3864,
+      0.8152
+     ]
+    },
+    "total": {
+     "right": 12,
+     "total": 16,
+     "rate": 0.75,
+     "wilson_95": [
+      0.505,
+      0.8982
+     ]
+    },
+    "bank_account": {
+     "right": 14,
+     "total": 16,
+     "rate": 0.875,
+     "wilson_95": [
+      0.6398,
+      0.965
+     ]
+    }
+   },
+   "header_fields_all": {
+    "right": 135,
+    "total": 208,
+    "rate": 0.649,
+    "wilson_95": [
+     0.582,
+     0.7107
+    ]
+   },
+   "line_items": {
+    "right": 9,
+    "total": 26,
+    "rate": 0.3462,
+    "wilson_95": [
+     0.1941,
+     0.5378
+    ]
+   },
+   "line_items_extra": 0,
+   "wrong_at_checked": 0,
+   "line_sku": {
+    "right": 8,
+    "total": 15,
+    "rate": 0.5333,
+    "wilson_95": [
+     0.3012,
+     0.7519
+    ]
+   },
+   "boxes": {
+    "right": 143,
+    "total": 153,
+    "rate": 0.9346,
+    "wilson_95": [
+     0.8839,
+     0.9641
+    ]
+   }
+  }
+ },
+ "levels": {
+  "bank_account:not_found": 2,
+  "bank_account:read": 14,
+  "currency:read": 16,
+  "due_date:not_found": 12,
+  "due_date:read": 4,
+  "invoice_date:not_found": 4,
+  "invoice_date:read": 6,
+  "invoice_date:suggested": 6,
+  "invoice_number:not_found": 10,
+  "invoice_number:read": 6,
+  "line.amount:checked": 9,
+  "line.description:read": 9,
+  "line.quantity:checked": 9,
+  "line.sku:read": 8,
+  "line.unit_price:checked": 9,
+  "po_number:checked": 8,
+  "po_number:not_found": 2,
+  "po_number:suggested": 6,
+  "remit_to:not_found": 4,
+  "remit_to:read": 12,
+  "shipping:not_found": 16,
+  "subtotal:checked": 11,
+  "subtotal:not_found": 5,
+  "tax:checked": 4,
+  "tax:not_found": 6,
+  "tax:read": 6,
+  "tax_id:checked": 6,
+  "tax_id:not_found": 10,
+  "total:checked": 6,
+  "total:not_found": 6,
+  "total:read": 2,
+  "total:suggested": 2,
+  "vendor_name:read": 16
+ },
+ "unreadable_triggers": {},
+ "scans": {
+  "total": 0,
+  "held_with_no_fields": 0
+ },
+ "misses": [
+  {
+   "file": "chrome-e-1.pdf",
+   "field": "remit_to",
+   "gold": "Waaierstraat 27, 3534 AK Utrecht",
+   "read": "Btw-identificatienummer NL000731405B01",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  },
+  {
+   "file": "chrome-e-1.pdf",
+   "field": "tax_id",
+   "gold": "NL000731405B01",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-e-1.pdf",
+   "field": "invoice_number",
+   "gold": "KV-260941",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-e-1.pdf",
+   "field": "due_date",
+   "gold": "2026-11-21",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-e-1.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Geluiddemper kanaal 160 mm",
+    "quantity": "18",
+    "unit_price": "88.50",
+    "amount": "1593.00"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-e-2.pdf",
+   "field": "remit_to",
+   "gold": "Waaierstraat 27, 3534 AK Utrecht",
+   "read": "Btw-identificatienummer NL000731405B01",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  },
+  {
+   "file": "chrome-e-2.pdf",
+   "field": "tax_id",
+   "gold": "NL000731405B01",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-e-2.pdf",
+   "field": "invoice_number",
+   "gold": "KV-261126",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-e-2.pdf",
+   "field": "due_date",
+   "gold": "2026-12-18",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-e-2.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Terugslagklep 125 mm",
+    "quantity": "20",
+    "unit_price": "23.40",
+    "amount": "468.00"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-e-2.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Ophangbeugel met rubber",
+    "quantity": "40",
+    "unit_price": "4.15",
+    "amount": "166.00"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-f-1.pdf",
+   "field": "vendor_name",
+   "gold": "West Mesa Safety Outfitters LLC",
+   "read": "WM-17023",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "chrome-f-1.pdf",
+   "field": "remit_to",
+   "gold": "517 Foundry Loop, Albuquerque, NM 87102",
+   "read": null,
+   "level": "not_found",
+   "rule": "no address under the vendor name"
+  },
+  {
+   "file": "chrome-f-1.pdf",
+   "field": "invoice_number",
+   "gold": "WM-17023",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-f-1.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "chrome-f-1.pdf",
+   "field": "total",
+   "box": [
+    498.3281042363281,
+    433.68510160270375,
+    566.9956262828321,
+    443.68260111114125
+   ]
+  },
+  {
+   "file": "chrome-f-2.pdf",
+   "field": "vendor_name",
+   "gold": "West Mesa Safety Outfitters LLC",
+   "read": "WM-17354",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "chrome-f-2.pdf",
+   "field": "remit_to",
+   "gold": "517 Foundry Loop, Albuquerque, NM 87102",
+   "read": null,
+   "level": "not_found",
+   "rule": "no address under the vendor name"
+  },
+  {
+   "file": "chrome-f-2.pdf",
+   "field": "invoice_number",
+   "gold": "WM-17354",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-f-2.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "chrome-f-2.pdf",
+   "field": "total",
+   "box": [
+    498.3281042363281,
+    456.93510063395377,
+    566.9956262828321,
+    466.93260014239127
+   ]
+  },
+  {
+   "file": "libreoffice-g-1.pdf",
+   "field": "remit_to",
+   "gold": "14 Slipway Park, Cork T12 X3N4, Ireland",
+   "read": null,
+   "level": "not_found",
+   "rule": "no address under the vendor name"
+  },
+  {
+   "file": "libreoffice-g-1.pdf",
+   "field": "tax_id",
+   "gold": "IE0007307A",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-g-1.pdf",
+   "field": "invoice_number",
+   "gold": "HK-2041",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-g-1.pdf",
+   "field": "due_date",
+   "gold": "2026-11-05",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-g-1.pdf",
+   "field": "shipping",
+   "gold": "0.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-g-2.pdf",
+   "field": "remit_to",
+   "gold": "14 Slipway Park, Cork T12 X3N4, Ireland",
+   "read": null,
+   "level": "not_found",
+   "rule": "no address under the vendor name"
+  },
+  {
+   "file": "libreoffice-g-2.pdf",
+   "field": "tax_id",
+   "gold": "IE0007307A",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-g-2.pdf",
+   "field": "invoice_number",
+   "gold": "HK-2093",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-g-2.pdf",
+   "field": "due_date",
+   "gold": "2026-12-09",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-g-2.pdf",
+   "field": "shipping",
+   "gold": "0.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-1.pdf",
+   "field": "remit_to",
+   "gold": "635 Roller Drive, Fresno, CA 93706",
+   "read": "Employer ID: 00-7814308",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  },
+  {
+   "file": "libreoffice-h-1.pdf",
+   "field": "tax_id",
+   "gold": "00-7814308",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-1.pdf",
+   "field": "invoice_number",
+   "gold": "RB-62580",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-1.pdf",
+   "field": "invoice_date",
+   "gold": "2026-10-19",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-1.pdf",
+   "field": "due_date",
+   "gold": "2026-11-18",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-1.pdf",
+   "field": "shipping",
+   "gold": "24.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-1.pdf",
+   "field": "total",
+   "gold": "2037.75",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-1.pdf",
+   "field": "bank_account",
+   "gold": "910030084714",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-1.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Return roller, 24 in",
+    "quantity": "25",
+    "unit_price": "63.75",
+    "amount": "1593.75"
+   },
+   "read": {
+    "description": "1RB-519",
+    "quantity": "25",
+    "unit_price": "63.75",
+    "amount": "1593.75"
+   }
+  },
+  {
+   "file": "libreoffice-h-1.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Roller mounting clip",
+    "quantity": "60",
+    "unit_price": "7.00",
+    "amount": "420.00"
+   },
+   "read": {
+    "description": "2RB-112",
+    "quantity": "60",
+    "unit_price": "7.00",
+    "amount": "420.00"
+   }
+  },
+  {
+   "file": "libreoffice-h-2.pdf",
+   "field": "remit_to",
+   "gold": "635 Roller Drive, Fresno, CA 93706",
+   "read": "Employer ID: 00-7814308",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  },
+  {
+   "file": "libreoffice-h-2.pdf",
+   "field": "tax_id",
+   "gold": "00-7814308",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-2.pdf",
+   "field": "invoice_number",
+   "gold": "RB-62905",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-2.pdf",
+   "field": "invoice_date",
+   "gold": "2026-11-24",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-2.pdf",
+   "field": "due_date",
+   "gold": "2026-12-24",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-2.pdf",
+   "field": "subtotal",
+   "gold": "1906.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-2.pdf",
+   "field": "shipping",
+   "gold": "95.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-2.pdf",
+   "field": "total",
+   "gold": "2001.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-2.pdf",
+   "field": "bank_account",
+   "gold": "910030084714",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-h-2.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Take-up bearing, 1-1/4 in",
+    "quantity": "16",
+    "unit_price": "94.00",
+    "amount": "1504.00"
+   },
+   "read": {
+    "description": "1RB-908",
+    "quantity": "16",
+    "unit_price": "94.00",
+    "amount": "1504.00"
+   }
+  },
+  {
+   "file": "libreoffice-h-2.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Grease fitting guard",
+    "quantity": "30",
+    "unit_price": "13.40",
+    "amount": "402.00"
+   },
+   "read": null
+  },
+  {
+   "file": "libreoffice-k-1.pdf",
+   "field": "vendor_name",
+   "gold": "Lindenkade Werkplaatsinrichting BV",
+   "read": "Verkoopfactuur",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "libreoffice-k-1.pdf",
+   "field": "remit_to",
+   "gold": "Bokstraat 61, 3125 BJ Schiedam",
+   "read": "Factuur: LW-61092 Datum: 20-10-2026 Uiterste betaaldatum: 19-11-2026",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  },
+  {
+   "file": "libreoffice-k-1.pdf",
+   "field": "tax_id",
+   "gold": "NL000731411B01",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-k-1.pdf",
+   "field": "due_date",
+   "gold": "2026-11-19",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-k-1.pdf",
+   "field": "po_number",
+   "gold": "PO-27021",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-k-1.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "libreoffice-k-1.pdf",
+   "field": "subtotal",
+   "gold": "1654.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-k-1.pdf",
+   "field": "tax",
+   "gold": "347.34",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-k-1.pdf",
+   "field": "total",
+   "gold": "2001.34",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-k-1.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Gereedschapspaneel geperforeerd",
+    "quantity": "16",
+    "unit_price": "79.75",
+    "amount": "1276.00"
+   },
+   "read": null
+  },
+  {
+   "file": "libreoffice-k-1.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Haakset voor gereedschapspaneel",
+    "quantity": "18",
+    "unit_price": "21.00",
+    "amount": "378.00"
+   },
+   "read": null
+  },
+  {
+   "file": "libreoffice-k-2.pdf",
+   "field": "vendor_name",
+   "gold": "Lindenkade Werkplaatsinrichting BV",
+   "read": "Verkoopfactuur",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "libreoffice-k-2.pdf",
+   "field": "remit_to",
+   "gold": "Bokstraat 61, 3125 BJ Schiedam",
+   "read": "Factuur: LW-61228 Datum: 25-11-2026 Uiterste betaaldatum: 25-12-2026",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  },
+  {
+   "file": "libreoffice-k-2.pdf",
+   "field": "tax_id",
+   "gold": "NL000731411B01",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-k-2.pdf",
+   "field": "due_date",
+   "gold": "2026-12-25",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-k-2.pdf",
+   "field": "po_number",
+   "gold": "PO-27022",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-k-2.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "libreoffice-k-2.pdf",
+   "field": "subtotal",
+   "gold": "2006.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-k-2.pdf",
+   "field": "tax",
+   "gold": "421.26",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-k-2.pdf",
+   "field": "total",
+   "gold": "2427.26",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-k-2.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Werkbanklade met slot",
+    "quantity": "20",
+    "unit_price": "89.00",
+    "amount": "1780.00"
+   },
+   "read": null
+  },
+  {
+   "file": "libreoffice-k-2.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Inzetbak met zes vakken",
+    "quantity": "20",
+    "unit_price": "11.30",
+    "amount": "226.00"
+   },
+   "read": null
+  },
+  {
+   "file": "quartz-l-1.pdf",
+   "field": "remit_to",
+   "gold": "47 Platen Street, Appleton, WI 54911",
+   "read": "47 Platen Street",
+   "level": "read",
+   "rule": "label 'remit to'"
+  },
+  {
+   "file": "quartz-l-1.pdf",
+   "field": "shipping",
+   "gold": "18.50",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-l-2.pdf",
+   "field": "remit_to",
+   "gold": "47 Platen Street, Appleton, WI 54911",
+   "read": "47 Platen Street",
+   "level": "read",
+   "rule": "label 'remit to'"
+  },
+  {
+   "file": "quartz-l-2.pdf",
+   "field": "shipping",
+   "gold": "54.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-m-1.pdf",
+   "field": "remit_to",
+   "gold": "163 Datum Place, Rochester, NY 14606",
+   "read": "Federal tax no.: 00-7814313 SERVICE BILL",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  },
+  {
+   "file": "quartz-m-1.pdf",
+   "field": "tax_id",
+   "gold": "00-7814313",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-m-1.pdf",
+   "field": "invoice_date",
+   "gold": "2026-10-12",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-m-1.pdf",
+   "field": "due_date",
+   "gold": "2026-11-11",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-m-1.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "quartz-m-1.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Bench pressure gauge calibration",
+    "quantity": "12",
+    "unit_price": "68.00",
+    "amount": "816.00"
+   },
+   "read": {
+    "description": "Bench pressure gauge calibration Workshop job card: LG-9024/1",
+    "quantity": "12",
+    "unit_price": "68.00",
+    "amount": "816.00"
+   }
+  },
+  {
+   "file": "quartz-m-2.pdf",
+   "field": "remit_to",
+   "gold": "163 Datum Place, Rochester, NY 14606",
+   "read": "Federal tax no.: 00-7814313 SERVICE BILL",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  },
+  {
+   "file": "quartz-m-2.pdf",
+   "field": "tax_id",
+   "gold": "00-7814313",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-m-2.pdf",
+   "field": "invoice_date",
+   "gold": "2026-11-13",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-m-2.pdf",
+   "field": "due_date",
+   "gold": "2026-12-13",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-m-2.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "quartz-m-2.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Dial indicator verification",
+    "quantity": "9",
+    "unit_price": "50.00",
+    "amount": "450.00"
+   },
+   "read": {
+    "description": "Dial indicator verification Workshop job card: LG-9100/2",
+    "quantity": "9",
+    "unit_price": "50.00",
+    "amount": "450.00"
+   }
+  },
+  {
+   "file": "quartz-p-1.pdf",
+   "field": "invoice_number",
+   "gold": "SQ-31226",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-p-1.pdf",
+   "field": "due_date",
+   "gold": "2026-11-28",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-p-1.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "quartz-p-1.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Stainless bow shackle, 16 mm",
+    "quantity": "60",
+    "unit_price": "15.45",
+    "amount": "927.00"
+   },
+   "read": {
+    "description": "Stainless bow shackle, 16 mm SQ-815",
+    "quantity": "60",
+    "unit_price": "15.45",
+    "amount": "927.00"
+   }
+  },
+  {
+   "file": "quartz-p-1.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Mooring thimble, 24 mm",
+    "quantity": "30",
+    "unit_price": "13.00",
+    "amount": "390.00"
+   },
+   "read": {
+    "description": "SQ-099",
+    "quantity": "30",
+    "unit_price": "13.00",
+    "amount": "390.00"
+   }
+  },
+  {
+   "file": "quartz-p-2.pdf",
+   "field": "invoice_number",
+   "gold": "SQ-31509",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-p-2.pdf",
+   "field": "due_date",
+   "gold": "2026-12-27",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-p-2.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "quartz-p-2.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Braided dock line, 12 m",
+    "quantity": "40",
+    "unit_price": "46.00",
+    "amount": "1840.00"
+   },
+   "read": {
+    "description": "Braided dock line, 12 m SQ-142",
+    "quantity": "40",
+    "unit_price": "46.00",
+    "amount": "1840.00"
+   }
+  },
+  {
+   "file": "quartz-p-2.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Pontoon cleat, 250 mm",
+    "quantity": "24",
+    "unit_price": "32.00",
+    "amount": "768.00"
+   },
+   "read": {
+    "description": "SQ-365",
+    "quantity": "24",
+    "unit_price": "32.00",
+    "amount": "768.00"
+   }
+  }
+ ],
+ "box_judge": "text inside the box, by pdftotext version 26.04.0"
+}

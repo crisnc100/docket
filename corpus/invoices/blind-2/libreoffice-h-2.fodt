@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+ xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+ xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+ xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+ xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+ office:version="1.2" office:mimetype="application/vnd.oasis.opendocument.text">
+ <office:styles><style:style style:name="Normal" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="10pt" fo:font-weight="normal" fo:color="#242424"/></style:style>
+<style:style style:name="Right" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="end" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="10pt" fo:font-weight="normal" fo:color="#242424"/></style:style>
+<style:style style:name="Reference" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="10pt" fo:font-weight="normal" fo:color="#242424"/></style:style>
+<style:style style:name="Space" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="2mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="4pt" fo:font-weight="normal" fo:color="#242424"/></style:style>
+<style:style style:name="Caption" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="9pt" fo:font-weight="bold" fo:color="#33393d"/></style:style>
+<style:style style:name="Seller" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="2mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="16pt" fo:font-weight="bold" fo:color="#33393d"/></style:style>
+<style:style style:name="Title" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="3mm" fo:text-align="start" fo:background-color="#33393d" fo:padding="3mm"/><style:text-properties fo:font-family="Liberation Sans" fo:font-size="30pt" fo:font-weight="bold" fo:color="#ffffff"/></style:style>
+<style:style style:name="Heading" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="9pt" fo:font-weight="bold" fo:color="#33393d"/></style:style>
+<style:style style:name="HeadingRight" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="end" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="9pt" fo:font-weight="bold" fo:color="#33393d"/></style:style>
+<style:style style:name="Strong" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="10pt" fo:font-weight="bold" fo:color="#242424"/></style:style>
+<style:style style:name="StrongRight" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="end" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="11pt" fo:font-weight="bold" fo:color="#33393d"/></style:style>
+<style:style style:name="Items" style:family="table"><style:table-properties style:width="173mm" table:align="left"/></style:style>
+<style:style style:name="Items0" style:family="table-column"><style:table-column-properties style:column-width="24mm"/></style:style>
+<style:style style:name="Items1" style:family="table-column"><style:table-column-properties style:column-width="20mm"/></style:style>
+<style:style style:name="Items2" style:family="table-column"><style:table-column-properties style:column-width="66mm"/></style:style>
+<style:style style:name="Items3" style:family="table-column"><style:table-column-properties style:column-width="14mm"/></style:style>
+<style:style style:name="Items4" style:family="table-column"><style:table-column-properties style:column-width="22mm"/></style:style>
+<style:style style:name="Items5" style:family="table-column"><style:table-column-properties style:column-width="27mm"/></style:style>
+<style:style style:name="Amounts" style:family="table"><style:table-properties style:width="173mm" table:align="left"/></style:style>
+<style:style style:name="Amounts0" style:family="table-column"><style:table-column-properties style:column-width="83mm"/></style:style>
+<style:style style:name="Amounts1" style:family="table-column"><style:table-column-properties style:column-width="51mm"/></style:style>
+<style:style style:name="Amounts2" style:family="table-column"><style:table-column-properties style:column-width="39mm"/></style:style>
+<style:style style:name="Card" style:family="table"><style:table-properties style:width="173mm" table:align="left"/></style:style>
+<style:style style:name="Card0" style:family="table-column"><style:table-column-properties style:column-width="89mm"/></style:style>
+<style:style style:name="Card1" style:family="table-column"><style:table-column-properties style:column-width="84mm"/></style:style>
+<style:style style:name="Head" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="#e3e5e6" fo:border-bottom="0.5pt solid #33393d"/></style:style>
+<style:style style:name="Open" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="transparent" fo:border-bottom="0.3pt solid #c5c9cb"/></style:style>
+<style:style style:name="Alt" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="#f3f4f4" fo:border-bottom="0.3pt solid #c5c9cb"/></style:style>
+<style:style style:name="Total" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="transparent" fo:border-top="0.65pt solid #33393d"/></style:style>
+<style:style style:name="Blank" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="transparent" fo:border-bottom="none"/></style:style>
+</office:styles>
+ <office:automatic-styles><style:page-layout style:name="Page">
+  <style:page-layout-properties fo:page-width="216mm" fo:page-height="279mm"
+   style:print-orientation="portrait" fo:margin="17mm"/>
+ </style:page-layout></office:automatic-styles>
+ <office:master-styles><style:master-page style:name="Standard" style:page-layout-name="Page"/></office:master-styles>
+ <office:body><office:text>
+ <text:p text:style-name="Title">INVOICE</text:p>
+<text:p text:style-name="Seller">Red Bluff Conveyor Spares Inc.</text:p>
+<text:p text:style-name="Reference">Employer ID: 00-7814308</text:p>
+<text:p text:style-name="Space"></text:p>
+<table:table table:name="Card" table:style-name="Card"><table:table-column table:style-name="Card0"/><table:table-column table:style-name="Card1"/><table:table-row><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Caption">Bill to</text:p>
+<text:p text:style-name="Normal">Beacon Ridge Purchasing LLC</text:p>
+<text:p text:style-name="Normal">901 Commons Drive</text:p>
+<text:p text:style-name="Normal">Columbus, OH 43215</text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Reference">Invoice ID: RB-62905</text:p>
+<text:p text:style-name="Reference">Sent: 11/24/26</text:p>
+<text:p text:style-name="Reference">Due: 12/24/26</text:p>
+<text:p text:style-name="Reference">P.O. number: PO-27016</text:p>
+</table:table-cell></table:table-row></table:table><text:p text:style-name="Space"></text:p>
+<table:table table:name="Items" table:style-name="Items"><table:table-column table:style-name="Items0"/><table:table-column table:style-name="Items1"/><table:table-column table:style-name="Items2"/><table:table-column table:style-name="Items3"/><table:table-column table:style-name="Items4"/><table:table-column table:style-name="Items5"/><table:table-row><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="HeadingRight">Order line</text:p>
+</table:table-cell><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="Heading">Material</text:p>
+</table:table-cell><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="Heading">Item detail</text:p>
+</table:table-cell><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="HeadingRight">Qty</text:p>
+</table:table-cell><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="HeadingRight">Each</text:p>
+</table:table-cell><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="HeadingRight">Net</text:p>
+</table:table-cell></table:table-row><table:table-row><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Right">1</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Normal">RB-908</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Normal">Take-up bearing, 1-1/4 in</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Right">16</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Right">$94.00</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Right">$1,504.00</text:p>
+</table:table-cell></table:table-row><table:table-row><table:table-cell table:style-name="Alt" office:value-type="string"><text:p text:style-name="Right">2</text:p>
+</table:table-cell><table:table-cell table:style-name="Alt" office:value-type="string"><text:p text:style-name="Normal">RB-909</text:p>
+</table:table-cell><table:table-cell table:style-name="Alt" office:value-type="string"><text:p text:style-name="Normal">Grease fitting guard</text:p>
+</table:table-cell><table:table-cell table:style-name="Alt" office:value-type="string"><text:p text:style-name="Right">30</text:p>
+</table:table-cell><table:table-cell table:style-name="Alt" office:value-type="string"><text:p text:style-name="Right">$13.40</text:p>
+</table:table-cell><table:table-cell table:style-name="Alt" office:value-type="string"><text:p text:style-name="Right">$402.00</text:p>
+</table:table-cell></table:table-row></table:table><text:p text:style-name="Space"></text:p>
+<table:table table:name="Amounts" table:style-name="Amounts"><table:table-column table:style-name="Amounts0"/><table:table-column table:style-name="Amounts1"/><table:table-column table:style-name="Amounts2"/><table:table-row><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal"></text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal">Parts</text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Right">$1,906.00</text:p>
+</table:table-cell></table:table-row><table:table-row><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal"></text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal">Tax</text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Right">$0.00</text:p>
+</table:table-cell></table:table-row><table:table-row><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal"></text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal">Transportation</text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Right">$95.00</text:p>
+</table:table-cell></table:table-row><table:table-row><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal"></text:p>
+</table:table-cell><table:table-cell table:style-name="Total" office:value-type="string"><text:p text:style-name="Strong">Net due</text:p>
+</table:table-cell><table:table-cell table:style-name="Total" office:value-type="string"><text:p text:style-name="StrongRight">$2,001.00</text:p>
+</table:table-cell></table:table-row></table:table><text:p text:style-name="Space"></text:p>
+<text:p text:style-name="Caption">Remittance office</text:p>
+<text:p text:style-name="Normal">635 Roller Drive</text:p>
+<text:p text:style-name="Normal">Fresno, CA 93706</text:p>
+<text:p text:style-name="Reference">A/C for deposits: 910030084714</text:p>
+
+ </office:text></office:body>
+</office:document>

@@ -710,3 +710,81 @@ def test_both_codes_on_amounts_give_no_currency():
     ]
     reading = read_invoice(_invoice(*ITEM, *totals), ERP)
     assert reading.fields["currency"].level == Level.NOT_FOUND
+
+
+# Two tables the spacing cannot tell apart: a line with numbers, a line with only a
+# description, a line with numbers, each 12 pt below the last. In the first the middle line
+# ends the first item's description; in the second it begins the second item's.
+WRAPPED_BELOW = [
+    (50, 582, "Stainless hex bolt,"),
+    *_numbers(582, "100", "0.25", "25.00"),
+    (50, 570, "M8 x 40 mm"),
+    (50, 558, "Nylon lock nut"),
+    *_numbers(558, "200", "0.10", "20.00"),
+]
+BEGUN_ABOVE = [
+    (50, 582, "Bolt"),
+    *_numbers(582, "100", "0.25", "25.00"),
+    (50, 570, "Nylon lock nut,"),
+    (50, 558, "M8 class 8"),
+    *_numbers(558, "200", "0.10", "20.00"),
+]
+
+
+@pytest.mark.parametrize(
+    ("table", "descriptions"),
+    [
+        (WRAPPED_BELOW, ["Stainless hex bolt,", "Nylon lock nut"]),
+        (BEGUN_ABOVE, ["Bolt", "M8 class 8"]),
+    ],
+    ids=["wrapped below", "begun above"],
+)
+def test_a_description_line_the_spacing_cannot_place_joins_neither_row(table, descriptions):
+    cells = [(72, 740, "Orrin & Vale Electrical Supply"), *HEADER, *table]
+    reading = read_invoice(_invoice(*cells), ERP)
+    assert [line["description"].value for line in reading.lines] == descriptions
+    assert [line["amount"].value for line in reading.lines] == ["25.00", "20.00"]
+    assert all(line["amount"].level == Level.CHECKED for line in reading.lines)
+
+
+def test_description_lines_under_a_repeated_header_join_neither_row():
+    # Page 2 repeats the header; the line under it may end page 1's last item or begin the
+    # next, and nothing shows which.
+    first = [(72, 740, "Orrin & Vale Electrical Supply"), *HEADER]
+    first += [(50, 582, "Stainless hex bolt,"), *_numbers(582, "100", "0.25", "25.00")]
+    second = [*HEADER, (50, 588, "M8 x 40 mm"), (50, 576, "Nylon lock nut")]
+    second += _numbers(576, "200", "0.10", "20.00")
+
+    def content(cells):
+        return " ".join(
+            f"BT /F1 10 Tf {x} {y} Td ({_escape(text)}) Tj ET" for x, y, text in cells
+        ).encode("latin-1")
+
+    reading = read_invoice(build([page(content(first)), page(content(second))]), ERP)
+    descriptions = [line["description"].value for line in reading.lines]
+    assert descriptions == ["Stainless hex bolt,", "Nylon lock nut"]
+
+
+def test_a_gap_a_point_wider_marks_where_rows_meet():
+    # The seed invoices: lines inside a row 14.5 pt apart, rows 16 pt apart.
+    cells = [(72, 740, "Orrin & Vale Electrical Supply"), *HEADER]
+    cells += [(50, 582, "Stainless hex bolt,"), *_numbers(582, "100", "0.25", "25.00")]
+    cells += [(50, 567.5, "M8 x 40 mm")]
+    cells += [(50, 551.5, "Nylon lock nut"), *_numbers(551.5, "200", "0.10", "20.00")]
+    reading = read_invoice(_invoice(*cells), ERP)
+    assert [line["description"].value for line in reading.lines] == [
+        "Stainless hex bolt, M8 x 40 mm",
+        "Nylon lock nut",
+    ]
+
+
+def test_two_gaps_equally_wide_mark_no_border():
+    cells = [(72, 740, "Orrin & Vale Electrical Supply"), *HEADER]
+    cells += [(50, 582, "Stainless hex bolt,"), *_numbers(582, "100", "0.25", "25.00")]
+    cells += [(50, 566, "M8 x 40 mm"), (50, 551.5, "Nylon lock nut,")]
+    cells += [(50, 535.5, "M8 class 8"), *_numbers(535.5, "200", "0.10", "20.00")]
+    reading = read_invoice(_invoice(*cells), ERP)
+    assert [line["description"].value for line in reading.lines] == [
+        "Stainless hex bolt,",
+        "M8 class 8",
+    ]

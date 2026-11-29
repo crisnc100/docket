@@ -631,15 +631,13 @@ def _read_table(
 
     Only words inside the table's span count, so a side column of invoice details next to
     the table neither ends it nor joins its rows. A line with only a description is held
-    until the next row is known, then given to the row it sits with (_settle).
+    until the next row is known, then given to the row the spacing puts it with, or to
+    neither (_settle).
     """
     rows: list[_Row] = []
     used: set[int] = set()
     table: _Table | None = None
     still_open = False
-    # Whether the first row's description began above its numbers; when the spacing cannot
-    # tell, later description lines between two rows follow the same habit.
-    begins_above = False
     for page in sorted(page_lines):
         found_header = False
         previous: Line | None = None
@@ -669,12 +667,12 @@ def _read_table(
                 continue
             row = _row(table, line)
             if row:
-                if not rows and pending:
-                    begins_above = True
-                above = _settle(anchor, pending, line, begins_above)
-                _give(rows, pending[: len(pending) - len(above)], used, hang, table.size)
+                before, above = _settle(anchor, pending, line, table.size, first=not rows)
+                _give(rows, before, used, hang, table.size)
                 row.description[:0] = [word for held in above for word in held.words]
-                used.update(id(word) for held in above for word in held.words)
+                # Held lines sit between rows, so they are the table's even when they join
+                # neither row.
+                used.update(id(word) for held in pending for word in held.words)
                 rows.append(row)
                 used.update(id(word) for word in line.words)
                 pending, previous, hang, anchor = [], line, line, line
@@ -693,25 +691,35 @@ def _read_table(
     return rows, used
 
 
-def _settle(anchor: Line | None, pending: list[Line], line: Line, begins_above: bool) -> list[Line]:
-    """Of the description lines held between the previous row's numbers (anchor) and this
-    row's numbers (line), the ones that belong to this row. Rows are usually set further
-    apart than the lines inside one, so the widest gap in that run is the border between the
-    rows. When the gaps are even, the table's own habit decides: descriptions that begin
-    above their numbers go down to the next row, wrapped ones stay with the row above."""
+# How much wider (in font sizes) the gap between two rows must be than the gaps between
+# the lines inside one before it counts as the border. The seed invoices set lines inside a
+# row 14.5 pt apart and rows 16 pt apart, at 10 pt.
+ROW_GAP_MARGIN = 0.05
+
+
+def _settle(
+    anchor: Line | None, pending: list[Line], line: Line, size: float, first: bool
+) -> tuple[list[Line], list[Line]]:
+    """The description lines held between the previous row's numbers (anchor) and this
+    row's numbers (line), split into those that end the previous row and those that begin
+    this one. Rows are set further apart than the lines inside one, even if only by a point,
+    so a gap wider than every other one is the border between the two rows. When no gap
+    stands out, or no row comes before on this page, nothing shows where one row ends, so the
+    lines join neither: a row then misses part of its description rather than taking another
+    item's. Lines before the table's first row can only begin it."""
     if not pending:
-        return []
+        return [], []
+    if first:
+        return [], pending
     if anchor is None:
-        # No row above on this page: the lines open the table's first row, or, on a later
-        # page, they may finish the last row of the page before.
-        return pending if begins_above else []
+        return [], []
     run = [anchor, *pending, line]
     gaps = [upper.baseline - lower.baseline for upper, lower in zip(run[:-1], run[1:], strict=True)]
-    widest = max(gaps)
-    if widest > 1.2 * min(gaps):
-        border = gaps.index(widest)
-        return pending[border:]
-    return pending if begins_above else []
+    border = gaps.index(max(gaps))
+    others = gaps[:border] + gaps[border + 1 :]
+    if gaps[border] - max(others) > ROW_GAP_MARGIN * size:
+        return pending[:border], pending[border:]
+    return [], []
 
 
 def _give(

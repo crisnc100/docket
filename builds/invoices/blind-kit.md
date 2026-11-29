@@ -4,7 +4,7 @@ You are making 24 test invoices the way real vendors make them: with a browser, 
 processor or a text editor, not with Docket. Each one comes with hand-written labels (what it
 says and whether it should post) and the ERP records it relies on.
 
-Use only this kit, `config/erp/`, and your own folder, `corpus/invoices/blind/`. Don't use
+Use only this kit and your own folder, `corpus/invoices/blind/`. Don't use
 Docket's own invoice generator (`docket invoice generate`, built on reportlab) or any other
 code under `docket/`. Don't run any Docket command on your invoices; the set is run once, by
 someone else, after you hand it back.
@@ -151,62 +151,16 @@ Notes per producer:
 
 ## ERP records
 
-The invoices name vendors and POs that must exist in the demo ERP. You add yours in two
-places: the demo ERP's seed, `config/erp/`, and your set's own record, `erp_records.json`.
-
-### The demo ERP's seed: `config/erp/`
-
-Append only. Never edit or remove an existing row, and don't add bills.
-
-**`vendors.csv`**, one row per vendor:
-
-| Column | What it holds |
-| --- | --- |
-| `id` | `V-` and four digits; yours start at `V-2001` |
-| `legal_name` | the vendor's legal name |
-| `aliases` | other names it trades under, separated by `\|`; may be empty |
-| `tax_id` | its tax id, as the vendor writes it |
-| `remit_to` | its payment address, on one line, parts separated by commas |
-| `currency` | `USD` or `EUR` |
-| `locale` | how it writes dates and numbers: `en-US`, `de-DE`, `nl-NL`, and so on |
-| `terms` | payment terms, such as `Net 30` |
-| `bank_account` | the account it is paid to: digits, or an IBAN without spaces |
-
-**`purchase_orders.json`**, a list of orders:
-
-```json
-{
-  "number": "PO-26001",
-  "vendor_id": "V-2001",
-  "currency": "USD",
-  "status": "open",
-  "freight": "20.00",
-  "lines": [
-    {"line": 1, "sku": "LH-HF-0812", "description": "Hose fitting, 1/2 in NPT, steel",
-     "unit_price": "15.50", "quantity": 200}
-  ]
-}
-```
-
-- `number` is `PO-` and five digits; yours start at `PO-26001`.
-- `status` is `open` or `closed`.
-- `freight` is the most the order allows for shipping, or `null` when it has no freight line.
-- Amounts are strings with two decimal places; quantities are whole numbers.
-
-**`receipts.csv`**, one row per delivery: `po,line,quantity,date` (date as `YYYY-MM-DD`). A PO
-line's received quantity is the sum of its rows. **`bill_history.json`** lists bills already
-paid; what is open to bill on a line is received minus billed.
-
-### Your set's record: `corpus/invoices/blind/erp_records.json`
-
-Every vendor and PO your labels name, copied from what you added to `config/erp/`:
+Every vendor and PO your labels name lives in your set's own record,
+`corpus/invoices/blind/erp_records.json`. Don't change anything under `config/erp/`: your
+records are added to the demo ERP's only when your set is run.
 
 ```json
 {
   "vendors": [
-    {"id": "V-2001", "legal_name": "Larkspur Hydraulic Supply LLC", "tax_id": "00-5550123",
-     "remit_to": "410 Millrace Road, Fenwick Hollow, PA 19099", "currency": "USD",
-     "locale": "en-US", "terms": "Net 30", "bank_account": "5520018840193"}
+    {"id": "V-2001", "legal_name": "Larkspur Hydraulic Supply LLC", "aliases": [],
+     "tax_id": "00-5550123", "remit_to": "410 Millrace Road, Fenwick Hollow, PA 19099",
+     "currency": "USD", "locale": "en-US", "terms": "Net 30", "bank_account": "5520018840193"}
   ],
   "purchase_orders": [
     {"number": "PO-26001", "vendor_id": "V-2001", "currency": "USD", "status": "open",
@@ -217,15 +171,40 @@ Every vendor and PO your labels name, copied from what you added to `config/erp/
 }
 ```
 
-`ordered` is the PO line's quantity; `received` is what is open to bill on it.
+A vendor:
 
-### Adding a vendor and its POs
+| Key | What it holds |
+| --- | --- |
+| `id` | `V-` and four digits, from `V-2001` up |
+| `legal_name` | the vendor's legal name |
+| `aliases` | other names it trades under; may be left out or empty |
+| `tax_id` | its tax id, as the vendor writes it |
+| `remit_to` | its payment address, on one line, parts separated by commas |
+| `currency` | `USD` or `EUR` |
+| `locale` | how it writes dates and numbers: `en-US`, `de-DE`, `nl-NL`, and so on |
+| `terms` | payment terms, such as `Net 30` |
+| `bank_account` | the account it is paid to: digits, or an IBAN without spaces |
 
-1. Append the vendor to `vendors.csv` with the next free `V-2xxx` id.
-2. Append each PO to `purchase_orders.json` with the next free `PO-26xxx` number.
-3. Append receipt rows to `receipts.csv` for what was delivered on each PO line.
-4. Copy the vendor and POs into `erp_records.json`.
-5. Run `uv run pytest tests/invoices`; it must still pass.
+A purchase order:
+
+| Key | What it holds |
+| --- | --- |
+| `number` | `PO-` and five digits, from `PO-26001` up |
+| `vendor_id` | the vendor it was placed with |
+| `currency` | `USD` or `EUR` |
+| `status` | `open` or `closed` |
+| `freight` | the most the order allows for shipping, or `null` when it has no freight line |
+| `lines` | its lines: `line` (1, 2, ...), `sku`, `description`, `ordered` (a whole number), `unit_price`, and `received`, how many have been delivered and not yet billed |
+
+Amounts are strings with two decimal places.
+
+To add a vendor, give it the next free `V-2xxx` id; to add a PO, the next free `PO-26xxx`
+number. Then check that the file loads on top of the demo ERP; an id the ERP already has, or
+one used twice, stops it with an error naming the id:
+
+```bash
+uv run python -c "from pathlib import Path; from docket.invoices.erp_data import load_erp; from docket.invoices.field_eval import with_records; with_records(load_erp(), Path('corpus/invoices/blind/erp_records.json')); print('ok')"
+```
 
 ## Fields
 
@@ -343,8 +322,7 @@ price, quantity, shipping, dates, approval. Dates are judged as of 2026-11-30.
   or an alias, in any capitals); the remit-to address.
 - Any account printed equals the vendor's `bank_account`. If the invoice mentions paying by
   account, ACH, wire, IBAN, routing, acct or A/C, it prints that account.
-- Its invoice number is new for the vendor: not in `bill_history.json` and not used twice in
-  the set. No two invoices from one vendor have the same total with dates within 14 days.
+- Its invoice number is not used twice in the set for the same vendor. No two invoices from one vendor have the same total with dates within 14 days.
 - It prints a PO that belongs to the vendor, is open, and has the invoice's currency.
 - Each line is on the PO, by SKU or by description, at the PO's unit price.
 - Across the set, the quantities posted against one PO line add up to no more than what is
@@ -377,7 +355,7 @@ Not used in this set:
 - `fields_missing`: whether a field is found depends on how the page is read, which is what
   the set measures.
 - `duplicate` and `possible_duplicate`: they depend on bill history and on the order invoices
-  arrive in, and this set adds no bills.
+  arrive in, and your vendors have no bills.
 
 ## Before you hand it back
 
@@ -390,5 +368,6 @@ Not used in this set:
   line's `sku` value is `null` or its PO line's SKU.
 - 16 posted and 8 held, at least 2 of them `bank_details_changed`; each held invoice breaks
   only its own rule, and each posted one breaks none.
-- `uv run pytest tests/invoices` passes.
+- `erp_records.json` loads with the command under "ERP records", and nothing under
+  `config/erp/` has changed.
 - Commit on your branch; don't push.

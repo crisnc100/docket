@@ -423,12 +423,17 @@ reader is frozen again, and it is run once against that frozen commit, recorded 
 files arrive. The result is published whatever it shows; what may follow a poor result is
 Cristian's call.
 
-- **8 templates, 3 invoices each** (24), made wild-style: sources, `labels.json` and ERP
-  records, rendered by `corpus/invoices/wild/make.sh`.
+- **8 templates, 3 invoices each** (24), made wild-style in `corpus/invoices/blind/`:
+  sources printed by Chrome, LibreOffice and Quartz, `labels.json`, and the set's own
+  `erp_records.json`.
 - **The mix:** 16 to post and 8 to hold, with at least 2 bank changes.
-- **What its builder sees:** the label format, the ERP records and the field list. Not
+- **What its builder sees:** `builds/invoices/blind-kit.md` and nothing else of Docket's: not
   `reader.py`, `layouts.py`, `measure.md`, the wild set, the reports or the gap list. The
   builder chooses the wording; no particular column is asked for.
+- **Its ERP records** stay beside its PDFs, with vendors from `V-2001` and POs from
+  `PO-26001`. Only its eval adds them to `config/erp`'s (`with_records` in
+  `docket/invoices/field_eval.py`), so the demo ERP, the generator and seeds 21 and 23 never
+  see them; an id clash fails loudly.
 - **Reported:** the field rates, "lines fully read on k of 8 templates", and wrong postings as
   a count (0 of 24 has a 95% upper bound of about 14%).
 

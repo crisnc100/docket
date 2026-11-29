@@ -67,6 +67,8 @@ NAMED_ENCODINGS = {"/WinAnsiEncoding", "/MacRomanEncoding", "/StandardEncoding"}
 # Render modes 3 and 7 draw nothing. A scan's OCR layer is drawn this way, and OCR text has no
 # check behind it, so it is not read (advisor-out-reader.md, question 1).
 INVISIBLE_MODES = {3, 7}
+# Render modes 4 to 7 also add each glyph to the clip, which takes effect at ET.
+CLIP_MODES = {4, 5, 6, 7}
 # Forms nest, and a few forms wide and deep multiply into millions of draws, so a depth limit
 # alone does not bound the work. pypdf's own text extractor stops at 5,000 form draws; past
 # that the page is held (advisor-out-reader.md, D). The depth limit keeps a long chain of
@@ -300,6 +302,8 @@ class _PageReader:
     open_forms: list[Any] = field(default_factory=list)
     form_draws: int = 0
     shows_text_cache: dict[Any, bool] = field(default_factory=dict)
+    # Corners of the glyphs shown in a clipping render mode in the current text object.
+    text_clip: list[tuple[float, float]] = field(default_factory=list)
 
     def page_resources(self) -> Any:
         resources = self.page.get("/Resources")
@@ -357,15 +361,17 @@ class _PageReader:
                     Trigger.ROTATED_TEXT,
                     f"text matrix {[round(v, 3) for v in (a, b, c, d)]} at size {state.size}",
                 )
-            if state.render_mode not in INVISIBLE_MODES:
-                text = font.text(code)
-                advance = width * state.size * state.scaling
-                bottom = font.descent * state.size + state.rise
-                x0, y0 = _apply(to_user, 0.0, bottom)
-                x1, y1 = _apply(to_user, advance, bottom + state.size)
+            advance = width * state.size * state.scaling
+            bottom = font.descent * state.size + state.rise
+            x0, y0 = _apply(to_user, 0.0, bottom)
+            x1, y1 = _apply(to_user, advance, bottom + state.size)
+            if state.render_mode in CLIP_MODES:
+                self.text_clip += [(x0, y0), (x1, y1)]
+            if state.render_mode not in INVISIBLE_MODES and _inside(
+                state.clip, (x0 + x1) / 2, (y0 + y1) / 2
+            ):
                 baseline = _apply(to_user, 0.0, state.rise)[1]
-                if _inside(state.clip, (x0 + x1) / 2, (y0 + y1) / 2):
-                    self.glyphs.append(Glyph(text, self.number, x0, y0, x1, y1, baseline))
+                self.glyphs.append(Glyph(font.text(code), self.number, x0, y0, x1, y1, baseline))
             # Word spacing applies only to the single-byte code 32 (PDF 32000-1, 9.3.3).
             spacing = state.char_spacing + (state.word_spacing if step == 1 and code == 32 else 0)
             tm = multiply((1, 0, 0, 1, (width * state.size + spacing) * state.scaling, 0), tm)
@@ -463,6 +469,11 @@ class _PageReader:
                     state.ctm = multiply(_matrix(operands), state.ctm)
                 case b"BT":
                     tm = line_matrix = IDENTITY
+                    self.text_clip = []
+                case b"ET":
+                    if self.text_clip:
+                        state.clip = _intersect(state.clip, _bounds(self.text_clip))
+                    self.text_clip = []
                 case b"Tf":
                     state.font_name = str(operands[0])
                     state.font = self.font(state.font_name, resources)

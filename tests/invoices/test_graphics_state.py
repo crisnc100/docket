@@ -72,3 +72,15 @@ def test_a_type3_font_set_through_an_extgstate_holds_the_page():
     assert layer.glyphs == ()
     [unreadable] = layer.unreadable
     assert unreadable.trigger == Trigger.TYPE3_FONT
+
+
+@pytest.mark.parametrize(
+    ("after", "expected"),
+    [(b"72 600 Td (Hidden)", "Shown"), (b"72 700 Td (Inside)", "InsideShown")],
+    ids=["outside the clip text", "on the clip text"],
+)
+def test_text_shown_in_a_clipping_mode_clips_what_follows(after, expected):
+    # Mode 7 draws nothing and makes its glyphs the clip at ET, until Q.
+    content = b"q BT /F1 12 Tf 7 Tr 72 700 Td (Clipping text) Tj ET BT 0 Tr /F1 12 Tf " + after
+    content += b" Tj ET Q BT /F1 12 Tf 72 500 Td (Shown) Tj ET"
+    assert _text(build([page(content)])) == expected

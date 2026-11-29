@@ -122,9 +122,9 @@ def test_a_table_runs_across_pages_and_every_line_checks():
     # page 1 prints beside its numbers. Every other row reads its whole description.
     cut = max(index for index, line in enumerate(reading.lines) if line["amount"].page == 1)
     assert read[:cut] + read[cut + 1 :] == gold[:cut] + gold[cut + 1 :]
-    assert gold[cut] != read[cut] and gold[cut].startswith(f"{read[cut]} ")
-    tail = gold[cut].removeprefix(f"{read[cut]} ")
-    assert not any(description.startswith(tail) for description in read[cut + 1 :])
+    assert gold[cut] == "Kraft paper roll, 30 in x 1200 ft, 50 lb"
+    assert read[cut] == "Kraft paper roll, 30 in x 1200 ft, 50"
+    assert not any(description.startswith("lb") for description in read[cut + 1 :])
     assert reading.fields["subtotal"].level == Level.CHECKED
 
 

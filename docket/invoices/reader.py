@@ -1075,8 +1075,7 @@ def _currency(all_lines: list[Line], vendor: Vendor | None) -> Found:
     codes = {
         code
         for line in all_lines
-        for phrase in _phrases(line)
-        for _, words in _money_runs(phrase)
+        for _, words in _money_runs(line)
         for code in re.findall(r"USD|EUR", _text(words))
     }
     euro = "€" in text or re.search(r"\bEUR\b", text) or "EUR" in codes
@@ -1299,11 +1298,10 @@ def _money_value(text: str) -> Decimal | None:
 
 
 def _trailing_amount(line: Line) -> _AmountRow | None:
-    """The money a line ends with, when its last phrase ends with an amount ("Subtotal
-    500.00", "Amount payable 816.00 USD", "Please remit 1 500.00 USD")."""
-    last = _phrases(line)[-1]
-    runs = _money_runs(last)
-    if not runs or runs[-1][1][-1] is not last[-1]:
+    """The money a line ends with ("Subtotal 500.00", "Amount payable 816.00 USD", "Please
+    remit 1 500.00 USD", "Balance payable | USD | 550")."""
+    runs = _money_runs(line)
+    if not runs or runs[-1][1][-1] is not line.words[-1]:
         return None
     amount, words = runs[-1]
     return _AmountRow(line, amount, [word for word in words if not _is_currency_mark(word.text)])
@@ -1314,11 +1312,14 @@ MAX_MONEY_UNITS = 6
 _NUMBER_WORD = re.compile(rf"^(?:{CURRENCY_MARK})?[-(]?\d[\d.,']*\)?(?:{CURRENCY_MARK})?$")
 
 
-def _money_runs(words: Sequence[Word]) -> list[tuple[Decimal, list[Word]]]:
-    """The amounts a phrase prints as money, each with its words. Numbers next to each
-    other join into one amount when parse_amount reads them together, as it reads a number
-    grouped with spaces ("1 500.00"). A sign or code belongs to the number beside it, and to
-    the number after it when it sits between two ("18 € 88,50")."""
+def _money_runs(line: Line) -> list[tuple[Decimal, list[Word]]]:
+    """The amounts a line prints as money, each with its words. Numbers next to each other
+    in one phrase join into one amount when parse_amount reads them together, as it reads a
+    number grouped with spaces ("1 500.00"); numbers in different cells stay apart. A sign or
+    code belongs to the number beside it, in its own cell or not ("USD | 550"), and to the
+    number after it when it sits between two ("18 € 88,50")."""
+    words = line.words
+    phrase_of = {id(word): index for index, phrase in enumerate(_phrases(line)) for word in phrase}
     units: list[list[Word]] = []
     index = 0
     while index < len(words):
@@ -1348,7 +1349,13 @@ def _money_runs(words: Sequence[Word]) -> list[tuple[Decimal, list[Word]]]:
     start = 0
     while start < len(units):
         stop = start
-        while stop < min(len(units), start + MAX_MONEY_UNITS) and units[stop]:
+        while (
+            stop < min(len(units), start + MAX_MONEY_UNITS)
+            and units[stop]
+            and (
+                stop == start or phrase_of[id(units[stop - 1][-1])] == phrase_of[id(units[stop][0])]
+            )
+        ):
             stop += 1
         for end in range(stop, start, -1):
             joined = [word for unit in units[start:end] for word in unit]
@@ -1463,8 +1470,8 @@ def _source_line(found: Found, lines_by_page: dict[int, list[Line]]) -> Line | N
 
 
 def _unclaimed(lines_by_page: dict[int, list[Line]], fields: dict[str, Found]) -> list[Found]:
-    """Money outside the item table that no totals field took: every amount a phrase prints
-    as money (_money_runs), wherever it is printed, unless its digits sit inside a totals
+    """Money outside the item table that no totals field took: every amount a line prints as
+    money (_money_runs), wherever it is printed, unless its digits sit inside a totals
     field's box."""
     taken = [
         (fields[name].page, fields[name].box)
@@ -1474,21 +1481,20 @@ def _unclaimed(lines_by_page: dict[int, list[Line]], fields: dict[str, Found]) -
     unclaimed = []
     for page in sorted(lines_by_page):
         for line in lines_by_page[page]:
-            for phrase in _phrases(line):
-                for amount, words in _money_runs(phrase):
-                    digits = [word for word in words if not _is_currency_mark(word.text)]
-                    if all(_inside_any(word, page, taken) for word in digits):
-                        continue
-                    unclaimed.append(
-                        Found(
-                            _money(amount),
-                            Level.READ,
-                            "money outside the item table that no totals field took",
-                            line.text,
-                            page,
-                            _box(digits),
-                        )
+            for amount, words in _money_runs(line):
+                digits = [word for word in words if not _is_currency_mark(word.text)]
+                if all(_inside_any(word, page, taken) for word in digits):
+                    continue
+                unclaimed.append(
+                    Found(
+                        _money(amount),
+                        Level.READ,
+                        "money outside the item table that no totals field took",
+                        line.text,
+                        page,
+                        _box(digits),
                     )
+                )
     return unclaimed
 
 

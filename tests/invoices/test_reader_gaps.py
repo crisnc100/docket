@@ -810,3 +810,32 @@ def test_two_gaps_equally_wide_mark_no_border():
         "Stainless hex bolt,",
         "M8 class 8",
     ]
+
+
+@pytest.mark.parametrize(
+    ("cells", "listed"),
+    [
+        ([(420, 524, "USD"), (480, 524, "550")], "550.00"),
+        ([(420, 524, "550"), (480, 524, "USD")], "550.00"),
+        ([(440, 524, "$"), (480, 524, "550")], "550.00"),
+        ([(420, 524, "EUR"), (480, 524, "550")], "550.00"),
+        ([(420, 524, "550"), (480, 524, "EUR")], "550.00"),
+        ([(420, 524, "USD"), (480, 524, "1 500.00")], "1500.00"),
+    ],
+    ids=["USD | 550", "550 | USD", "$ | 550", "EUR | 550", "550 | EUR", "USD | 1 500.00"],
+)
+def test_a_sign_or_code_in_its_own_cell_makes_the_number_beside_it_money(cells, listed):
+    balance = [(300, 524, "Balance payable"), *cells]
+    reading = read_invoice(_invoice(*ITEM, *WRONG_TOTAL, *balance), ERP)
+    assert reading.fields["total"].level == Level.READ
+    assert [found.value for found in reading.unclaimed_amounts] == [listed]
+
+
+def test_a_total_with_its_code_in_its_own_cell_is_placed_by_position():
+    rows = [(300, 556, "Subtotal"), (480, 556, "500.00"), (300, 540, "Tax"), (480, 540, "40.00")]
+    rows += [(300, 524, "Please remit"), (420, 524, "USD"), (480, 524, "540")]
+    reading = read_invoice(_invoice(*ITEM, *rows), ERP)
+    total = reading.fields["total"]
+    assert (total.value, total.level) == ("540.00", Level.CHECKED)
+    assert (total.rule or "").startswith(BY_POSITION_TOTAL), total.rule
+    assert reading.unclaimed_amounts == []

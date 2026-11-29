@@ -213,6 +213,7 @@ label wording. It tests other producers, not wording the reader has never met.
 | A bare "unit" ranks below every other unit-price title, so beside "Price" or "Rate" it is a column of its own | The advisor's round-2 verdict (2026-11-29), adopted by the lead. A "Unit" column before "Price" took the unit-price column: 0 lines with a unit of measure, and a pack size of 100 read as the unit price | every eval as after gap 4 | unchanged on every set. Both header orders and the pack-size case read `checked` in built tests. |
 | A form field whose own or inherited value is a non-empty text string, or a free-text note with contents, holds the page as `annotation_text`, appearance stream or not | Same verdict. A viewer may draw that text itself, and such a page read as `text` with no trace | no page held on any set | no page held on any set; none has such an annotation |
 | A choice field (list or combo box) whose own or inherited value is an array holding a non-empty text string, or a free-text note with non-empty rich text (`/RC`) and empty contents, holds the page as `annotation_text` | The lead's decision: siblings of the row above that still failed open | no page held on any set | no page held on any set; none has such an annotation |
+| A list box (a choice field without the combo flag) whose options hold text holds the page as `annotation_text`, whatever is selected; a combo box with nothing selected passes | The lead's decision: a viewer draws a list box's options as text, the sibling of the row above | no page held on any set | no page held on any set; none has such an annotation |
 | Bank wording leaves out words in a read item row's cells; a note joined to the last row's description still counts | Same verdict. "wire" in product rows made control 4 (PR 2) hold invoices that should post | invoices with bank wording and no account read: seed 21 3, seed 23 7 (two expected to post), wild 0 | seed 21 0, seed 23 0, wild 0. Evals unchanged. |
 
 Where the six gaps stand:
@@ -233,13 +234,13 @@ Where the six gaps stand:
 
 ### The reader as frozen for the blind set
 
-Frozen at commit fbcc0c3 (2026-11-29). This is the final freeze for the blind set. Earlier
-freezes, at a695670 and bb2aa41, came before the round-2 changes and before the last two
-annotation holds. File digests (SHA-256):
+Frozen at commit 77e67a4 (2026-11-29). This is the final freeze for the blind set. Earlier
+freezes, at a695670, bb2aa41 and fbcc0c3, each came before a later annotation or reader
+change logged above. File digests (SHA-256):
 
 | File | SHA-256 |
 | --- | --- |
-| `docket/invoices/glyphs.py` | `d29f7b7dc7572c28b4180bfbb1c1f2c7c415d8f3e637ed25069e0bbb93e2a25b` |
+| `docket/invoices/glyphs.py` | `d43693da46265c1e29227f668073ca5ae84aca8b118c14178f1d87f00d8cc9f4` |
 | `docket/invoices/reader.py` | `217cb607a57b68c05e1c1e6aac3bc2a619ed28e36fc024e57c8854bf20ba8b39` |
 | `docket/invoices/erp_data.py` | `a7bbb6d7572654f0bf491933419275058905db2674fe32b169f51fd0603f1e27` |
 
@@ -278,7 +279,7 @@ annotation or pattern that draws no text, passes.
 | `unmapped_code` | a code with no ToUnicode entry and no named encoding |
 | `missing_width` | a code with no width in `/W`, `/Widths` or the standard-14 metrics |
 | `missing_font` | a `Tf` naming a font the page (or the form) does not have |
-| `annotation_text` | an annotation whose normal appearance shows text; a form field whose own or inherited value is a non-empty text string, or a list or combo box whose value is an array holding one; a free-text note with contents or rich text |
+| `annotation_text` | an annotation whose normal appearance shows text; a form field whose own or inherited value is a non-empty text string, or a list or combo box whose value is an array holding one; a list box whose options hold text; a free-text note with contents or rich text |
 | `pattern_text` | a tiling pattern whose cell shows text |
 | `parse_error` | anything else that fails while reading the page, caught once per page |
 

@@ -373,7 +373,8 @@ Known limits the round leaves:
 - The tax id takes the whole text after its label when it holds a digit: "Tax ID | see our
   VAT no. DE918560652 on file" reads "DE918560652 on file" at `read`. It fails closed, since
   `checked` needs an exact match with the vendor's tax id in the ERP.
-- Only amounts with cents count toward the totals guard, so "$550" without cents is not seen.
+- Only amounts with cents counted toward the totals guard, so "$550" without cents was not
+  seen. The review round below counts every money form.
 - Any money the reader cannot place keeps the total unchecked: a late fee in a sentence, a
   stub with another amount, the rows of a table it did not read (blind-1's c, e and h).
 
@@ -424,7 +425,8 @@ id, not a tax amount.
 
 **The run:** `docket invoice eval --set blind-2 --crops poppler`, once, at 93375fd, with
 `glyphs.py`, `reader.py` and `erp_data.py` identical to 16ff225. `field_eval.py` differs from
-the frozen file only by registering the set. Report: `evals/invoices/blind-2.md`.
+the frozen file only by registering the set. Report: `evals/invoices/blind-2-first-run.md`,
+kept as published (`blind-2.md` is now the rerun after the review round below).
 
 **All lines are read on 3 of 8 templates:** 3 of the 6 English (chrome-f, libreoffice-g,
 quartz-l) and 0 of the 2 Dutch.
@@ -472,6 +474,71 @@ there and not found at 16ff225 (4), and g's invoice dates, read there and sugges
 
 One test expectation changed in phase 1: the quartz-1 column positions include the page's
 `0.0001 Tc`, which adds 0.0012 pt per glyph at 12 pt.
+
+### The review round, after blind-2
+
+The PR 1 code review (slice 2510f2 on `reader.py`, slice 2ef187 on `glyphs.py`, the eval and
+the replay) found six MEDIUM defects, and four test changes it judged weakened. Each defect
+is fixed with a test that fails without it; each repaired test is its own tests-only commit.
+The reader changed after blind-2, so from here **blind-2 is a dev set too.** Its first run
+above stays as published (`evals/invoices/blind-2-first-run.md`: header fields 62.0%, line
+items 30.8%, all lines read on 3 of 8 templates), and `evals/invoices/blind-2.md` is the
+rerun after this round. The 8 sealed templates stay unseen.
+
+| Change | Finding | Before -> after |
+| --- | --- | --- |
+| **Every money form counts against the total** (2510f2 f1, dea36d2). Money is any amount `parse_amount` reads that has cents or a currency sign or code, with or without a space ("50.00USD", "550.00 USD", "USD 550", "$550"). A bare number counts with a sign or code beside it, and a sign between two numbers belongs to the one after it ("18 € 88,50"). An amount placed by position is boxed without its code. | "Balance payable 550.00USD" under "Total before tax 500.00" let 500.00 reach `checked`, since only words ending in cents counted. | Seeds, F, wild and blind-1 unchanged (every value compared). Blind-2: quartz-m's "Amount payable 816.00 USD" totals are now placed by position and checked, right; header 129 -> 131, boxes 133/135 -> 135/137. chrome-e's cut totals ("€ 1.927,") are now listed as unclaimed. |
+| **A wrapped description goes to the row it sits with** (2510f2 f2, 5573ed2). Lines with only a description are held until the next row is read, then split between the two rows at the widest gap from the previous row's numbers to the next row's, since rows are set further apart than the lines inside one. Even gaps follow the table's first row: if its description began above its numbers, later ones do too; if not, they stay with the row above, as before. A held line may sit up to 3.2 sizes below the line above it; only lines within 2.2 sizes join the row above. | A description printed from one line above its numbers went to the item above, and on the first item the table closed before its numbers. | Seeds, F, wild and blind-1 unchanged (every value compared). Blind-2: quartz-p's table is now read by elimination. Its numbers, subtotal and total are checked and right; its descriptions carry the stock code ("Stainless bow shackle, 16 mm SQ-815"), wrong at `read`. Header 131 -> 135, boxes 135/137 -> 139/141, line SKU 8/11 -> 8/15 (its four rows now count; the code is not read as a SKU). |
+| **Clipped text is not read** (2ef187 f1, 4a5c5a4, 65517a5). A clip path is kept as the box around its points, intersected with the clip before it; a form's `/BBox`, and the glyphs of a text object shown in render modes 4 to 7 (at its ET), clip the same way. A glyph whose centre is outside the clip is not read. | Text that a clip or a form's box hides was read and could reach `checked`. | All 373 corpus PDFs (seeds 21 and 23, wild, blind-1, blind-2) give the same glyphs at the same places, and the same held pages: no new hold. |
+| **`gs` sets the font** (2ef187 f2, 4a5c5a4). An `/ExtGState` `/Font` sets the font and size as `Tf` does, through the same checks, so a Type3 font set there holds the page. | It was ignored: wrong widths and boxes, and a Type3 font there was read. | As above. |
+| **Values wrong at `checked` are counted, and the replay fails on any** (2ef187 f3, eaf6bdb, c784ea4): a header field or line cell at `checked` that is not right, any cell at `checked` in a row not on the invoice, and any value at `checked` on a scan, for seed 23, wild, blind-1 and blind-2. | The replay checked only that each report reproduced and seed 23's floors. | 0 on every set. |
+| **A missing box, or one on the wrong page, is a miss** (2ef187 f4, eaf6bdb). A SKU's box is judged only when the SKU is right, as for header fields. | Both left the box count instead. | Seeds and F unchanged. Wild 680/682 -> 680/686, blind-1 340/340 -> 340/349, blind-2 139/141 -> 139/149. Each new miss is a currency read from a sign or code printed anywhere on the page, which the reader gives no box (wild 4, blind-1 9, blind-2 8). |
+
+Tests repaired, each in its own commit: an invoice with no PO also has no PO number value
+(2d6181e); printed values are checked against poppler's text of the pinned PDF, recorded with
+each PDF's digest in `corpus/invoices/wild/pdftotext.json`, instead of the source with its tags
+stripped, which joined separate elements and kept the style sheet (187198c); a SKU may be
+missing only where the PDF does not print it (4e2f759); an unknown label's total must come by
+position and be checked by arithmetic (ab575f1), and three placement tests in
+`test_reader_gaps.py` must carry the positional rule too (014fa28). One test's PDF changed so
+that its last line stays visible once text clipping applies, its assertions unchanged
+(d048f93).
+
+Known limit: the clip is the box around its path or its clipping glyphs, so text inside that
+box but outside a curved or rotated clip path, or between the glyphs of a text clip, is still
+read. Holding such text would be a new hold rule, put to the lead rather than built.
+
+Results after the round:
+
+| Set | Header fields | Line items | Boxes |
+| --- | --- | --- | --- |
+| Seed 21, A to E | 2,026/2,028 | 780/780 | 5,332/5,332 |
+| Seed 23, A to E | 1,768/1,768 | 558/558 | 4,059/4,059 |
+| Layout F (dev set) | 260/260 | 165/165 | 1,011/1,011 |
+| Wild set, 13 files (dev set) | 156/169 | 110/110 | 680/686 |
+| Blind-1, 24 files (dev set) | 262/312 | 27/54 | 340/349 |
+| Blind-2, 16 files (dev set) | 135/208 | 8/26 | 139/149 |
+
+Blind-2, first run -> after the round, a post-review change:
+
+| Group | Header fields | Line items | Boxes |
+| --- | --- | --- | --- |
+| English, 6 templates | 101/156 -> 107/156 (68.6%, 60.9% to 75.4%) | 8/19 -> 8/19 | 119/121 -> 125/133 |
+| Dutch, 2 templates | 28/52 -> 28/52 | 0/7 -> 0/7 | 14/14 -> 14/16 |
+| All 16 invoices | 129/208 -> 135/208 (64.9%, 58.2% to 71.1%) | 8/26 -> 8/26 | 133/135 -> 139/149 |
+
+English subtotal 9 -> 11 and total 6 -> 10 of 12; every other field unchanged. All lines are
+still read on 3 of 8 templates. No value is wrong at `checked`. Wrong values at `read`: header
+fields unchanged (14), line descriptions 6 -> 10 (quartz-p's four).
+
+Digests at this round's tip:
+
+| File | SHA-256 |
+| --- | --- |
+| `docket/invoices/glyphs.py` | `777b764b7d7e3513c5d8cdf9c59636c1af66291c1123a3fab685efb74ba262cf` |
+| `docket/invoices/reader.py` | `f3c488deff3185acefd1f41e74a1162a764eec38b81c7c53e6c5e15de3825099` |
+| `docket/invoices/erp_data.py` | `a7bbb6d7572654f0bf491933419275058905db2674fe32b169f51fd0603f1e27` |
+| `docket/invoices/field_eval.py` | `b72ace0fd02e984549eef80d9a64507b60d3c0e67a016fe5fc352b57317c27d3` |
 
 ## What the reader holds
 
@@ -532,4 +599,6 @@ uv run docket invoice eval --set blind-2 --crops poppler
 
 `--crops poppler` asks poppler for the text in each box and records the answers in
 `evals/invoices/<set>-crops.json`. CI replays that recording (`--crops replay`, the default),
-so it needs no poppler; a box the recording does not hold fails the replay.
+so it needs no poppler; a box the recording does not hold fails the replay. The wild-set label
+test reads poppler's text of each PDF from `corpus/invoices/wild/pdftotext.json`, recorded
+with `pdftotext <file> -`; it fails when a PDF no longer matches the digest recorded there.

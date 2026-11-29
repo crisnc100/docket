@@ -1,0 +1,1792 @@
+{
+  "schema": "docket.wild-labels.v1",
+  "invoices": [
+    {
+      "file": "chrome-1.pdf",
+      "source": "chrome-1.html",
+      "producer": "chrome",
+      "route": "Chrome 158 headless --print-to-pdf (Skia/PDF m158)",
+      "layout": [
+        "two-column header",
+        "right-aligned totals"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-1001",
+      "po": "PO-24017",
+      "fields": {
+        "vendor_name": {
+          "printed": "Kestrel Ridge Fasteners, Inc.",
+          "value": "Kestrel Ridge Fasteners, Inc."
+        },
+        "tax_id": {
+          "printed": "00-4182937",
+          "value": "00-4182937"
+        },
+        "remit_to": {
+          "printed": [
+            "1180 Quarry Lane, Suite 4",
+            "Dunmore Falls, OH 44011"
+          ],
+          "value": "1180 Quarry Lane, Suite 4 Dunmore Falls, OH 44011"
+        },
+        "invoice_number": {
+          "printed": "KRF-20817",
+          "value": "KRF-20817"
+        },
+        "invoice_date": {
+          "printed": "November 3, 2026",
+          "value": "2026-11-03"
+        },
+        "due_date": {
+          "printed": "December 3, 2026",
+          "value": "2026-12-03"
+        },
+        "po_number": {
+          "printed": "PO-24017",
+          "value": "PO-24017"
+        },
+        "currency": {
+          "printed": null,
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "$284.00",
+          "value": "284.00"
+        },
+        "tax": {
+          "printed": "$20.59",
+          "value": "20.59"
+        },
+        "shipping": {
+          "printed": "$12.50",
+          "value": "12.50"
+        },
+        "total": {
+          "printed": "$317.09",
+          "value": "317.09"
+        },
+        "bank_account": {
+          "printed": "330100474821",
+          "value": "330100474821"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "KRF-HX-0516",
+            "value": "KRF-HX-0516"
+          },
+          "description": {
+            "printed": "Hex bolt 5/16-18 x 2 in, zinc",
+            "value": "Hex bolt 5/16-18 x 2 in, zinc"
+          },
+          "quantity": {
+            "printed": "400",
+            "value": "400"
+          },
+          "unit_price": {
+            "printed": "$0.38",
+            "value": "0.38"
+          },
+          "amount": {
+            "printed": "$152.00",
+            "value": "152.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "KRF-NY-0516",
+            "value": "KRF-NY-0516"
+          },
+          "description": {
+            "printed": "Nylon lock nut 5/16-18",
+            "value": "Nylon lock nut 5/16-18"
+          },
+          "quantity": {
+            "printed": "400",
+            "value": "400"
+          },
+          "unit_price": {
+            "printed": "$0.21",
+            "value": "0.21"
+          },
+          "amount": {
+            "printed": "$84.00",
+            "value": "84.00"
+          }
+        },
+        {
+          "po_line": 3,
+          "sku": {
+            "printed": "KRF-WS-0516",
+            "value": "KRF-WS-0516"
+          },
+          "description": {
+            "printed": "Flat washer 5/16, SAE",
+            "value": "Flat washer 5/16, SAE"
+          },
+          "quantity": {
+            "printed": "800",
+            "value": "800"
+          },
+          "unit_price": {
+            "printed": "$0.06",
+            "value": "0.06"
+          },
+          "amount": {
+            "printed": "$48.00",
+            "value": "48.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "chrome-2.pdf",
+      "source": "chrome-2.html",
+      "producer": "chrome",
+      "route": "Chrome 158 headless --print-to-pdf (Skia/PDF m158)",
+      "layout": [
+        "long table",
+        "page break inside the table, header row repeated",
+        "labels above values"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-1002",
+      "po": "PO-24022",
+      "fields": {
+        "vendor_name": {
+          "printed": "Tallowmere Packaging Co.",
+          "value": "Tallowmere Packaging Co."
+        },
+        "tax_id": {
+          "printed": "00-7720416",
+          "value": "00-7720416"
+        },
+        "remit_to": {
+          "printed": [
+            "52 Weaver's Row, Unit B",
+            "Hollin Bay, WI 53099"
+          ],
+          "value": "52 Weaver's Row, Unit B Hollin Bay, WI 53099"
+        },
+        "invoice_number": {
+          "printed": "TPC-0049312",
+          "value": "TPC-0049312"
+        },
+        "invoice_date": {
+          "printed": "11/10/2026",
+          "value": "2026-11-10"
+        },
+        "due_date": {
+          "printed": "12/25/2026",
+          "value": "2026-12-25"
+        },
+        "po_number": {
+          "printed": "PO-24022",
+          "value": "PO-24022"
+        },
+        "currency": {
+          "printed": "USD",
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "6,136.80",
+          "value": "6136.80"
+        },
+        "tax": {
+          "printed": "337.52",
+          "value": "337.52"
+        },
+        "shipping": {
+          "printed": "78.40",
+          "value": "78.40"
+        },
+        "total": {
+          "printed": "6,552.72",
+          "value": "6552.72"
+        },
+        "bank_account": {
+          "printed": "7712009300937",
+          "value": "7712009300937"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "TPC-1201",
+            "value": "TPC-1201"
+          },
+          "description": {
+            "printed": "Corrugated carton, 12 x 9 x 6 in, single wall",
+            "value": "Corrugated carton, 12 x 9 x 6 in, single wall"
+          },
+          "quantity": {
+            "printed": "250",
+            "value": "250"
+          },
+          "unit_price": {
+            "printed": "0.62",
+            "value": "0.62"
+          },
+          "amount": {
+            "printed": "155.00",
+            "value": "155.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "TPC-1202",
+            "value": "TPC-1202"
+          },
+          "description": {
+            "printed": "Corrugated carton, 14 x 10 x 8 in, single wall",
+            "value": "Corrugated carton, 14 x 10 x 8 in, single wall"
+          },
+          "quantity": {
+            "printed": "250",
+            "value": "250"
+          },
+          "unit_price": {
+            "printed": "0.81",
+            "value": "0.81"
+          },
+          "amount": {
+            "printed": "202.50",
+            "value": "202.50"
+          }
+        },
+        {
+          "po_line": 3,
+          "sku": {
+            "printed": "TPC-1203",
+            "value": "TPC-1203"
+          },
+          "description": {
+            "printed": "Corrugated carton, 18 x 12 x 10 in, double wall",
+            "value": "Corrugated carton, 18 x 12 x 10 in, double wall"
+          },
+          "quantity": {
+            "printed": "150",
+            "value": "150"
+          },
+          "unit_price": {
+            "printed": "1.94",
+            "value": "1.94"
+          },
+          "amount": {
+            "printed": "291.00",
+            "value": "291.00"
+          }
+        },
+        {
+          "po_line": 4,
+          "sku": {
+            "printed": "TPC-1204",
+            "value": "TPC-1204"
+          },
+          "description": {
+            "printed": "Corrugated carton, 24 x 18 x 12 in, double wall",
+            "value": "Corrugated carton, 24 x 18 x 12 in, double wall"
+          },
+          "quantity": {
+            "printed": "80",
+            "value": "80"
+          },
+          "unit_price": {
+            "printed": "3.37",
+            "value": "3.37"
+          },
+          "amount": {
+            "printed": "269.60",
+            "value": "269.60"
+          }
+        },
+        {
+          "po_line": 5,
+          "sku": {
+            "printed": "TPC-1310",
+            "value": "TPC-1310"
+          },
+          "description": {
+            "printed": "Mailer box, white, 9 x 6 x 3 in",
+            "value": "Mailer box, white, 9 x 6 x 3 in"
+          },
+          "quantity": {
+            "printed": "400",
+            "value": "400"
+          },
+          "unit_price": {
+            "printed": "0.58",
+            "value": "0.58"
+          },
+          "amount": {
+            "printed": "232.00",
+            "value": "232.00"
+          }
+        },
+        {
+          "po_line": 6,
+          "sku": {
+            "printed": "TPC-1311",
+            "value": "TPC-1311"
+          },
+          "description": {
+            "printed": "Mailer box, white, 12 x 9 x 4 in",
+            "value": "Mailer box, white, 12 x 9 x 4 in"
+          },
+          "quantity": {
+            "printed": "300",
+            "value": "300"
+          },
+          "unit_price": {
+            "printed": "0.79",
+            "value": "0.79"
+          },
+          "amount": {
+            "printed": "237.00",
+            "value": "237.00"
+          }
+        },
+        {
+          "po_line": 7,
+          "sku": {
+            "printed": "TPC-1420",
+            "value": "TPC-1420"
+          },
+          "description": {
+            "printed": "Poly mailer, 10 x 13 in, pack of 100",
+            "value": "Poly mailer, 10 x 13 in, pack of 100"
+          },
+          "quantity": {
+            "printed": "20",
+            "value": "20"
+          },
+          "unit_price": {
+            "printed": "9.40",
+            "value": "9.40"
+          },
+          "amount": {
+            "printed": "188.00",
+            "value": "188.00"
+          }
+        },
+        {
+          "po_line": 8,
+          "sku": {
+            "printed": "TPC-1421",
+            "value": "TPC-1421"
+          },
+          "description": {
+            "printed": "Poly mailer, 14.5 x 19 in, pack of 100",
+            "value": "Poly mailer, 14.5 x 19 in, pack of 100"
+          },
+          "quantity": {
+            "printed": "12",
+            "value": "12"
+          },
+          "unit_price": {
+            "printed": "14.25",
+            "value": "14.25"
+          },
+          "amount": {
+            "printed": "171.00",
+            "value": "171.00"
+          }
+        },
+        {
+          "po_line": 9,
+          "sku": {
+            "printed": "TPC-1530",
+            "value": "TPC-1530"
+          },
+          "description": {
+            "printed": [
+              "Bubble wrap roll, 3/16 in x 12 in x 175 ft,",
+              "perforated every 12 in"
+            ],
+            "value": "Bubble wrap roll, 3/16 in x 12 in x 175 ft, perforated every 12 in"
+          },
+          "quantity": {
+            "printed": "18",
+            "value": "18"
+          },
+          "unit_price": {
+            "printed": "16.90",
+            "value": "16.90"
+          },
+          "amount": {
+            "printed": "304.20",
+            "value": "304.20"
+          }
+        },
+        {
+          "po_line": 10,
+          "sku": {
+            "printed": "TPC-1531",
+            "value": "TPC-1531"
+          },
+          "description": {
+            "printed": "Bubble wrap roll, 1/2 in x 24 in x 125 ft",
+            "value": "Bubble wrap roll, 1/2 in x 24 in x 125 ft"
+          },
+          "quantity": {
+            "printed": "10",
+            "value": "10"
+          },
+          "unit_price": {
+            "printed": "27.60",
+            "value": "27.60"
+          },
+          "amount": {
+            "printed": "276.00",
+            "value": "276.00"
+          }
+        },
+        {
+          "po_line": 11,
+          "sku": {
+            "printed": "TPC-1640",
+            "value": "TPC-1640"
+          },
+          "description": {
+            "printed": [
+              "Packing tape, clear, 2 in x 110 yd,",
+              "case of 36"
+            ],
+            "value": "Packing tape, clear, 2 in x 110 yd, case of 36"
+          },
+          "quantity": {
+            "printed": "6",
+            "value": "6"
+          },
+          "unit_price": {
+            "printed": "48.50",
+            "value": "48.50"
+          },
+          "amount": {
+            "printed": "291.00",
+            "value": "291.00"
+          }
+        },
+        {
+          "po_line": 12,
+          "sku": {
+            "printed": "TPC-1641",
+            "value": "TPC-1641"
+          },
+          "description": {
+            "printed": "Packing tape, tan, 3 in x 110 yd, case of 24",
+            "value": "Packing tape, tan, 3 in x 110 yd, case of 24"
+          },
+          "quantity": {
+            "printed": "4",
+            "value": "4"
+          },
+          "unit_price": {
+            "printed": "55.80",
+            "value": "55.80"
+          },
+          "amount": {
+            "printed": "223.20",
+            "value": "223.20"
+          }
+        },
+        {
+          "po_line": 13,
+          "sku": {
+            "printed": "TPC-1650",
+            "value": "TPC-1650"
+          },
+          "description": {
+            "printed": "Tape dispenser, handheld, 2 in",
+            "value": "Tape dispenser, handheld, 2 in"
+          },
+          "quantity": {
+            "printed": "10",
+            "value": "10"
+          },
+          "unit_price": {
+            "printed": "8.95",
+            "value": "8.95"
+          },
+          "amount": {
+            "printed": "89.50",
+            "value": "89.50"
+          }
+        },
+        {
+          "po_line": 14,
+          "sku": {
+            "printed": "TPC-1760",
+            "value": "TPC-1760"
+          },
+          "description": {
+            "printed": "Kraft paper roll, 30 in x 1200 ft, 50 lb",
+            "value": "Kraft paper roll, 30 in x 1200 ft, 50 lb"
+          },
+          "quantity": {
+            "printed": "5",
+            "value": "5"
+          },
+          "unit_price": {
+            "printed": "62.40",
+            "value": "62.40"
+          },
+          "amount": {
+            "printed": "312.00",
+            "value": "312.00"
+          }
+        },
+        {
+          "po_line": 15,
+          "sku": {
+            "printed": "TPC-1770",
+            "value": "TPC-1770"
+          },
+          "description": {
+            "printed": "Void fill paper, fanfold, 15 in, 1,000 sheets",
+            "value": "Void fill paper, fanfold, 15 in, 1,000 sheets"
+          },
+          "quantity": {
+            "printed": "8",
+            "value": "8"
+          },
+          "unit_price": {
+            "printed": "38.75",
+            "value": "38.75"
+          },
+          "amount": {
+            "printed": "310.00",
+            "value": "310.00"
+          }
+        },
+        {
+          "po_line": 16,
+          "sku": {
+            "printed": "TPC-1880",
+            "value": "TPC-1880"
+          },
+          "description": {
+            "printed": "Shipping label, 4 x 6 in, roll of 250",
+            "value": "Shipping label, 4 x 6 in, roll of 250"
+          },
+          "quantity": {
+            "printed": "40",
+            "value": "40"
+          },
+          "unit_price": {
+            "printed": "6.20",
+            "value": "6.20"
+          },
+          "amount": {
+            "printed": "248.00",
+            "value": "248.00"
+          }
+        },
+        {
+          "po_line": 17,
+          "sku": {
+            "printed": "TPC-1881",
+            "value": "TPC-1881"
+          },
+          "description": {
+            "printed": "Packing list envelope, 5.5 x 10 in, box of 1,000",
+            "value": "Packing list envelope, 5.5 x 10 in, box of 1,000"
+          },
+          "quantity": {
+            "printed": "3",
+            "value": "3"
+          },
+          "unit_price": {
+            "printed": "29.90",
+            "value": "29.90"
+          },
+          "amount": {
+            "printed": "89.70",
+            "value": "89.70"
+          }
+        },
+        {
+          "po_line": 18,
+          "sku": {
+            "printed": "TPC-1890",
+            "value": "TPC-1890"
+          },
+          "description": {
+            "printed": "Fragile label, red, 3 x 5 in, roll of 500",
+            "value": "Fragile label, red, 3 x 5 in, roll of 500"
+          },
+          "quantity": {
+            "printed": "6",
+            "value": "6"
+          },
+          "unit_price": {
+            "printed": "11.30",
+            "value": "11.30"
+          },
+          "amount": {
+            "printed": "67.80",
+            "value": "67.80"
+          }
+        },
+        {
+          "po_line": 19,
+          "sku": {
+            "printed": "TPC-1990",
+            "value": "TPC-1990"
+          },
+          "description": {
+            "printed": "Stretch film, 18 in x 1500 ft, 80 gauge",
+            "value": "Stretch film, 18 in x 1500 ft, 80 gauge"
+          },
+          "quantity": {
+            "printed": "12",
+            "value": "12"
+          },
+          "unit_price": {
+            "printed": "21.45",
+            "value": "21.45"
+          },
+          "amount": {
+            "printed": "257.40",
+            "value": "257.40"
+          }
+        },
+        {
+          "po_line": 20,
+          "sku": {
+            "printed": "TPC-1991",
+            "value": "TPC-1991"
+          },
+          "description": {
+            "printed": "Stretch film hand dispenser",
+            "value": "Stretch film hand dispenser"
+          },
+          "quantity": {
+            "printed": "4",
+            "value": "4"
+          },
+          "unit_price": {
+            "printed": "17.80",
+            "value": "17.80"
+          },
+          "amount": {
+            "printed": "71.20",
+            "value": "71.20"
+          }
+        },
+        {
+          "po_line": 21,
+          "sku": {
+            "printed": "TPC-2010",
+            "value": "TPC-2010"
+          },
+          "description": {
+            "printed": "Corner board, 2 x 2 x 36 in, bundle of 50",
+            "value": "Corner board, 2 x 2 x 36 in, bundle of 50"
+          },
+          "quantity": {
+            "printed": "6",
+            "value": "6"
+          },
+          "unit_price": {
+            "printed": "24.60",
+            "value": "24.60"
+          },
+          "amount": {
+            "printed": "147.60",
+            "value": "147.60"
+          }
+        },
+        {
+          "po_line": 22,
+          "sku": {
+            "printed": "TPC-2011",
+            "value": "TPC-2011"
+          },
+          "description": {
+            "printed": "Edge protector, 3 x 3 x 48 in, bundle of 25",
+            "value": "Edge protector, 3 x 3 x 48 in, bundle of 25"
+          },
+          "quantity": {
+            "printed": "4",
+            "value": "4"
+          },
+          "unit_price": {
+            "printed": "31.25",
+            "value": "31.25"
+          },
+          "amount": {
+            "printed": "125.00",
+            "value": "125.00"
+          }
+        },
+        {
+          "po_line": 23,
+          "sku": {
+            "printed": "TPC-2120",
+            "value": "TPC-2120"
+          },
+          "description": {
+            "printed": "Strapping, polypropylene, 1/2 in x 7200 ft",
+            "value": "Strapping, polypropylene, 1/2 in x 7200 ft"
+          },
+          "quantity": {
+            "printed": "3",
+            "value": "3"
+          },
+          "unit_price": {
+            "printed": "44.90",
+            "value": "44.90"
+          },
+          "amount": {
+            "printed": "134.70",
+            "value": "134.70"
+          }
+        },
+        {
+          "po_line": 24,
+          "sku": {
+            "printed": "TPC-2121",
+            "value": "TPC-2121"
+          },
+          "description": {
+            "printed": "Strapping seals, 1/2 in, box of 1,000",
+            "value": "Strapping seals, 1/2 in, box of 1,000"
+          },
+          "quantity": {
+            "printed": "3",
+            "value": "3"
+          },
+          "unit_price": {
+            "printed": "18.60",
+            "value": "18.60"
+          },
+          "amount": {
+            "printed": "55.80",
+            "value": "55.80"
+          }
+        },
+        {
+          "po_line": 25,
+          "sku": {
+            "printed": "TPC-2122",
+            "value": "TPC-2122"
+          },
+          "description": {
+            "printed": "Strapping tensioner, manual",
+            "value": "Strapping tensioner, manual"
+          },
+          "quantity": {
+            "printed": "1",
+            "value": "1"
+          },
+          "unit_price": {
+            "printed": "86.00",
+            "value": "86.00"
+          },
+          "amount": {
+            "printed": "86.00",
+            "value": "86.00"
+          }
+        },
+        {
+          "po_line": 26,
+          "sku": {
+            "printed": "TPC-2230",
+            "value": "TPC-2230"
+          },
+          "description": {
+            "printed": "Foam sheet, 1/8 in, 12 x 12 in, pack of 200",
+            "value": "Foam sheet, 1/8 in, 12 x 12 in, pack of 200"
+          },
+          "quantity": {
+            "printed": "5",
+            "value": "5"
+          },
+          "unit_price": {
+            "printed": "23.40",
+            "value": "23.40"
+          },
+          "amount": {
+            "printed": "117.00",
+            "value": "117.00"
+          }
+        },
+        {
+          "po_line": 27,
+          "sku": {
+            "printed": "TPC-2231",
+            "value": "TPC-2231"
+          },
+          "description": {
+            "printed": "Foam corner block, 2 in, bag of 100",
+            "value": "Foam corner block, 2 in, bag of 100"
+          },
+          "quantity": {
+            "printed": "6",
+            "value": "6"
+          },
+          "unit_price": {
+            "printed": "15.75",
+            "value": "15.75"
+          },
+          "amount": {
+            "printed": "94.50",
+            "value": "94.50"
+          }
+        },
+        {
+          "po_line": 28,
+          "sku": {
+            "printed": "TPC-2340",
+            "value": "TPC-2340"
+          },
+          "description": {
+            "printed": "Anti-static bag, 6 x 8 in, pack of 100",
+            "value": "Anti-static bag, 6 x 8 in, pack of 100"
+          },
+          "quantity": {
+            "printed": "10",
+            "value": "10"
+          },
+          "unit_price": {
+            "printed": "12.10",
+            "value": "12.10"
+          },
+          "amount": {
+            "printed": "121.00",
+            "value": "121.00"
+          }
+        },
+        {
+          "po_line": 29,
+          "sku": {
+            "printed": "TPC-2341",
+            "value": "TPC-2341"
+          },
+          "description": {
+            "printed": "Anti-static bag, 10 x 12 in, pack of 100",
+            "value": "Anti-static bag, 10 x 12 in, pack of 100"
+          },
+          "quantity": {
+            "printed": "8",
+            "value": "8"
+          },
+          "unit_price": {
+            "printed": "18.40",
+            "value": "18.40"
+          },
+          "amount": {
+            "printed": "147.20",
+            "value": "147.20"
+          }
+        },
+        {
+          "po_line": 30,
+          "sku": {
+            "printed": "TPC-2450",
+            "value": "TPC-2450"
+          },
+          "description": {
+            "printed": "Desiccant pack, 10 g, box of 300",
+            "value": "Desiccant pack, 10 g, box of 300"
+          },
+          "quantity": {
+            "printed": "4",
+            "value": "4"
+          },
+          "unit_price": {
+            "printed": "26.50",
+            "value": "26.50"
+          },
+          "amount": {
+            "printed": "106.00",
+            "value": "106.00"
+          }
+        },
+        {
+          "po_line": 31,
+          "sku": {
+            "printed": "TPC-2560",
+            "value": "TPC-2560"
+          },
+          "description": {
+            "printed": "Box cutter, retractable",
+            "value": "Box cutter, retractable"
+          },
+          "quantity": {
+            "printed": "24",
+            "value": "24"
+          },
+          "unit_price": {
+            "printed": "3.15",
+            "value": "3.15"
+          },
+          "amount": {
+            "printed": "75.60",
+            "value": "75.60"
+          }
+        },
+        {
+          "po_line": 32,
+          "sku": {
+            "printed": "TPC-2561",
+            "value": "TPC-2561"
+          },
+          "description": {
+            "printed": "Box cutter blades, pack of 100",
+            "value": "Box cutter blades, pack of 100"
+          },
+          "quantity": {
+            "printed": "3",
+            "value": "3"
+          },
+          "unit_price": {
+            "printed": "9.80",
+            "value": "9.80"
+          },
+          "amount": {
+            "printed": "29.40",
+            "value": "29.40"
+          }
+        },
+        {
+          "po_line": 33,
+          "sku": {
+            "printed": "TPC-2670",
+            "value": "TPC-2670"
+          },
+          "description": {
+            "printed": "Pallet, heat treated, 48 x 40 in",
+            "value": "Pallet, heat treated, 48 x 40 in"
+          },
+          "quantity": {
+            "printed": "20",
+            "value": "20"
+          },
+          "unit_price": {
+            "printed": "14.90",
+            "value": "14.90"
+          },
+          "amount": {
+            "printed": "298.00",
+            "value": "298.00"
+          }
+        },
+        {
+          "po_line": 34,
+          "sku": {
+            "printed": "TPC-2671",
+            "value": "TPC-2671"
+          },
+          "description": {
+            "printed": "Pallet top sheet, 48 x 40 in, pack of 100",
+            "value": "Pallet top sheet, 48 x 40 in, pack of 100"
+          },
+          "quantity": {
+            "printed": "2",
+            "value": "2"
+          },
+          "unit_price": {
+            "printed": "42.30",
+            "value": "42.30"
+          },
+          "amount": {
+            "printed": "84.60",
+            "value": "84.60"
+          }
+        },
+        {
+          "po_line": 35,
+          "sku": {
+            "printed": "TPC-2780",
+            "value": "TPC-2780"
+          },
+          "description": {
+            "printed": "Gaylord box, 48 x 40 x 36 in, octagonal",
+            "value": "Gaylord box, 48 x 40 x 36 in, octagonal"
+          },
+          "quantity": {
+            "printed": "6",
+            "value": "6"
+          },
+          "unit_price": {
+            "printed": "28.40",
+            "value": "28.40"
+          },
+          "amount": {
+            "printed": "170.40",
+            "value": "170.40"
+          }
+        },
+        {
+          "po_line": 36,
+          "sku": {
+            "printed": "TPC-2781",
+            "value": "TPC-2781"
+          },
+          "description": {
+            "printed": "Gaylord lid, 48 x 40 in",
+            "value": "Gaylord lid, 48 x 40 in"
+          },
+          "quantity": {
+            "printed": "6",
+            "value": "6"
+          },
+          "unit_price": {
+            "printed": "9.65",
+            "value": "9.65"
+          },
+          "amount": {
+            "printed": "57.90",
+            "value": "57.90"
+          }
+        }
+      ]
+    },
+    {
+      "file": "chrome-3.pdf",
+      "source": "chrome-3.html",
+      "producer": "chrome",
+      "route": "Chrome 158 headless --print-to-pdf (Skia/PDF m158)",
+      "layout": [
+        "header in a side column",
+        "labels Bill No., Your order, Payment due",
+        "quantity column first",
+        "right-aligned totals"
+      ],
+      "expected": "held",
+      "reason": "price_variance",
+      "vendor_id": "V-1003",
+      "po": "PO-24031",
+      "fields": {
+        "vendor_name": {
+          "printed": [
+            "Orrin & Vale",
+            "Electrical Supply"
+          ],
+          "value": "Orrin & Vale Electrical Supply"
+        },
+        "tax_id": {
+          "printed": "00-3359081",
+          "value": "00-3359081"
+        },
+        "remit_to": {
+          "printed": [
+            "908 Commerce Spur",
+            "Larkhaven, PA 19099"
+          ],
+          "value": "908 Commerce Spur Larkhaven, PA 19099"
+        },
+        "invoice_number": {
+          "printed": "OV-77104",
+          "value": "OV-77104"
+        },
+        "invoice_date": {
+          "printed": "18 Nov 2026",
+          "value": "2026-11-18"
+        },
+        "due_date": {
+          "printed": "18 Dec 2026",
+          "value": "2026-12-18"
+        },
+        "po_number": {
+          "printed": "PO-24031",
+          "value": "PO-24031"
+        },
+        "currency": {
+          "printed": null,
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "$1,852.00",
+          "value": "1852.00"
+        },
+        "tax": {
+          "printed": "$111.12",
+          "value": "111.12"
+        },
+        "shipping": {
+          "printed": null,
+          "value": "0.00"
+        },
+        "total": {
+          "printed": "$1,963.12",
+          "value": "1963.12"
+        },
+        "bank_account": {
+          "printed": "5050221166650",
+          "value": "5050221166650"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "OV-THHN-12",
+            "value": "OV-THHN-12"
+          },
+          "description": {
+            "printed": "THHN wire 12 AWG, 500 ft spool",
+            "value": "THHN wire 12 AWG, 500 ft spool"
+          },
+          "quantity": {
+            "printed": "10",
+            "value": "10"
+          },
+          "unit_price": {
+            "printed": "64.00",
+            "value": "64.00"
+          },
+          "amount": {
+            "printed": "640.00",
+            "value": "640.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "OV-BX-4SQ",
+            "value": "OV-BX-4SQ"
+          },
+          "description": {
+            "printed": "4 in square box, 2-1/8 in deep",
+            "value": "4 in square box, 2-1/8 in deep"
+          },
+          "quantity": {
+            "printed": "120",
+            "value": "120"
+          },
+          "unit_price": {
+            "printed": "3.85",
+            "value": "3.85"
+          },
+          "amount": {
+            "printed": "462.00",
+            "value": "462.00"
+          }
+        },
+        {
+          "po_line": 3,
+          "sku": {
+            "printed": "OV-BRK-20",
+            "value": "OV-BRK-20"
+          },
+          "description": {
+            "printed": "Breaker, 20 A single pole",
+            "value": "Breaker, 20 A single pole"
+          },
+          "quantity": {
+            "printed": "40",
+            "value": "40"
+          },
+          "unit_price": {
+            "printed": "13.00",
+            "value": "13.00"
+          },
+          "amount": {
+            "printed": "520.00",
+            "value": "520.00"
+          }
+        },
+        {
+          "po_line": 4,
+          "sku": {
+            "printed": "OV-WN-YEL",
+            "value": "OV-WN-YEL"
+          },
+          "description": {
+            "printed": "Wire nut, yellow, bag of 100",
+            "value": "Wire nut, yellow, bag of 100"
+          },
+          "quantity": {
+            "printed": "25",
+            "value": "25"
+          },
+          "unit_price": {
+            "printed": "9.20",
+            "value": "9.20"
+          },
+          "amount": {
+            "printed": "230.00",
+            "value": "230.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "chrome-4.pdf",
+      "source": "chrome-4.html",
+      "producer": "chrome",
+      "route": "Chrome 158 headless --print-to-pdf (Skia/PDF m158)",
+      "layout": [
+        "monospace",
+        "forced page break: lines on page 1, totals and bank details on page 2"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-1004",
+      "po": "PO-24036",
+      "fields": {
+        "vendor_name": {
+          "printed": "BRAMBLECOTE LAB CONSUMABLES LLC",
+          "value": "Bramblecote Lab Consumables LLC"
+        },
+        "tax_id": {
+          "printed": "00-6604127",
+          "value": "00-6604127"
+        },
+        "remit_to": {
+          "printed": [
+            "3 Fenwick Court, Bldg 2",
+            "Ashby Mills, NC 27099"
+          ],
+          "value": "3 Fenwick Court, Bldg 2 Ashby Mills, NC 27099"
+        },
+        "invoice_number": {
+          "printed": "BLC/INV/2026/0388",
+          "value": "BLC/INV/2026/0388"
+        },
+        "invoice_date": {
+          "printed": "2026-11-05",
+          "value": "2026-11-05"
+        },
+        "due_date": {
+          "printed": "2026-12-05",
+          "value": "2026-12-05"
+        },
+        "po_number": {
+          "printed": "PO-24036",
+          "value": "PO-24036"
+        },
+        "currency": {
+          "printed": "USD",
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "2,568.75",
+          "value": "2568.75"
+        },
+        "tax": {
+          "printed": "0.00",
+          "value": "0.00"
+        },
+        "shipping": {
+          "printed": "18.00",
+          "value": "18.00"
+        },
+        "total": {
+          "printed": "2,586.75",
+          "value": "2586.75"
+        },
+        "bank_account": {
+          "printed": "4100387702216",
+          "value": "4100387702216"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "BLC-PT-1000",
+            "value": "BLC-PT-1000"
+          },
+          "description": {
+            "printed": "Pipette tips, 1000 µL, case of 960",
+            "value": "Pipette tips, 1000 µL, case of 960"
+          },
+          "quantity": {
+            "printed": "6",
+            "value": "6"
+          },
+          "unit_price": {
+            "printed": "118.00",
+            "value": "118.00"
+          },
+          "amount": {
+            "printed": "708.00",
+            "value": "708.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "BLC-NG-M",
+            "value": "BLC-NG-M"
+          },
+          "description": {
+            "printed": "Nitrile gloves, medium, box of 100",
+            "value": "Nitrile gloves, medium, box of 100"
+          },
+          "quantity": {
+            "printed": "40",
+            "value": "40"
+          },
+          "unit_price": {
+            "printed": "8.75",
+            "value": "8.75"
+          },
+          "amount": {
+            "printed": "350.00",
+            "value": "350.00"
+          }
+        },
+        {
+          "po_line": 3,
+          "sku": {
+            "printed": "BLC-CT-50",
+            "value": "BLC-CT-50"
+          },
+          "description": {
+            "printed": "Centrifuge tubes, 50 mL, sleeve of 25",
+            "value": "Centrifuge tubes, 50 mL, sleeve of 25"
+          },
+          "quantity": {
+            "printed": "30",
+            "value": "30"
+          },
+          "unit_price": {
+            "printed": "14.60",
+            "value": "14.60"
+          },
+          "amount": {
+            "printed": "438.00",
+            "value": "438.00"
+          }
+        },
+        {
+          "po_line": 4,
+          "sku": {
+            "printed": "BLC-SF-4125",
+            "value": "BLC-SF-4125"
+          },
+          "description": {
+            "printed": "Sealing film roll, 4 in x 125 ft",
+            "value": "Sealing film roll, 4 in x 125 ft"
+          },
+          "quantity": {
+            "printed": "12",
+            "value": "12"
+          },
+          "unit_price": {
+            "printed": "31.90",
+            "value": "31.90"
+          },
+          "amount": {
+            "printed": "382.80",
+            "value": "382.80"
+          }
+        },
+        {
+          "po_line": 5,
+          "sku": {
+            "printed": "BLC-LW-280",
+            "value": "BLC-LW-280"
+          },
+          "description": {
+            "printed": "Lint-free wipes, 280 per box",
+            "value": "Lint-free wipes, 280 per box"
+          },
+          "quantity": {
+            "printed": "24",
+            "value": "24"
+          },
+          "unit_price": {
+            "printed": "5.40",
+            "value": "5.40"
+          },
+          "amount": {
+            "printed": "129.60",
+            "value": "129.60"
+          }
+        },
+        {
+          "po_line": 6,
+          "sku": {
+            "printed": "BLC-SB-1L",
+            "value": "BLC-SB-1L"
+          },
+          "description": {
+            "printed": "Sample bottle, HDPE, 1 L, case of 48",
+            "value": "Sample bottle, HDPE, 1 L, case of 48"
+          },
+          "quantity": {
+            "printed": "5",
+            "value": "5"
+          },
+          "unit_price": {
+            "printed": "52.25",
+            "value": "52.25"
+          },
+          "amount": {
+            "printed": "261.25",
+            "value": "261.25"
+          }
+        },
+        {
+          "po_line": 7,
+          "sku": {
+            "printed": "BLC-WB-500",
+            "value": "BLC-WB-500"
+          },
+          "description": {
+            "printed": "Wash bottle, LDPE, 500 mL",
+            "value": "Wash bottle, LDPE, 500 mL"
+          },
+          "quantity": {
+            "printed": "18",
+            "value": "18"
+          },
+          "unit_price": {
+            "printed": "3.95",
+            "value": "3.95"
+          },
+          "amount": {
+            "printed": "71.10",
+            "value": "71.10"
+          }
+        },
+        {
+          "po_line": 8,
+          "sku": {
+            "printed": "BLC-LB-CRY",
+            "value": "BLC-LB-CRY"
+          },
+          "description": {
+            "printed": "Cryo label, 1 x 0.5 in, roll of 1,000",
+            "value": "Cryo label, 1 x 0.5 in, roll of 1,000"
+          },
+          "quantity": {
+            "printed": "10",
+            "value": "10"
+          },
+          "unit_price": {
+            "printed": "22.80",
+            "value": "22.80"
+          },
+          "amount": {
+            "printed": "228.00",
+            "value": "228.00"
+          }
+        }
+      ]
+    },
+    {
+      "file": "quartz-1.pdf",
+      "source": "quartz-1.txt",
+      "producer": "quartz",
+      "route": "cupsfilter text/plain through cgtexttopdf (macOS 27.0.1 Quartz PDFContext)",
+      "layout": [
+        "plain text, monospace",
+        "two-column header",
+        "columns by spaces",
+        "right-aligned totals"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-1005",
+      "po": "PO-24040",
+      "fields": {
+        "vendor_name": {
+          "printed": "PELLWORTH INDUSTRIAL GASES",
+          "value": "Pellworth Industrial Gases"
+        },
+        "tax_id": {
+          "printed": "00-2290458",
+          "value": "00-2290458"
+        },
+        "remit_to": {
+          "printed": [
+            "4410 Tannery Road",
+            "Gristfield, MN 55099"
+          ],
+          "value": "4410 Tannery Road Gristfield, MN 55099"
+        },
+        "invoice_number": {
+          "printed": "PIG-551203",
+          "value": "PIG-551203"
+        },
+        "invoice_date": {
+          "printed": "Nov 20 2026",
+          "value": "2026-11-20"
+        },
+        "due_date": {
+          "printed": "Dec 05 2026",
+          "value": "2026-12-05"
+        },
+        "po_number": {
+          "printed": "PO-24040",
+          "value": "PO-24040"
+        },
+        "currency": {
+          "printed": null,
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "1,132.50",
+          "value": "1132.50"
+        },
+        "tax": {
+          "printed": "77.86",
+          "value": "77.86"
+        },
+        "shipping": {
+          "printed": "15.00",
+          "value": "15.00"
+        },
+        "total": {
+          "printed": "1,225.36",
+          "value": "1225.36"
+        },
+        "bank_account": {
+          "printed": "6200110045573",
+          "value": "6200110045573"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "PIG-AR-300",
+            "value": "PIG-AR-300"
+          },
+          "description": {
+            "printed": "Argon, size 300 cylinder",
+            "value": "Argon, size 300 cylinder"
+          },
+          "quantity": {
+            "printed": "12",
+            "value": "12"
+          },
+          "unit_price": {
+            "printed": "46.50",
+            "value": "46.50"
+          },
+          "amount": {
+            "printed": "558.00",
+            "value": "558.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "PIG-N2-300",
+            "value": "PIG-N2-300"
+          },
+          "description": {
+            "printed": "Nitrogen, size 300 cylinder",
+            "value": "Nitrogen, size 300 cylinder"
+          },
+          "quantity": {
+            "printed": "8",
+            "value": "8"
+          },
+          "unit_price": {
+            "printed": "28.75",
+            "value": "28.75"
+          },
+          "amount": {
+            "printed": "230.00",
+            "value": "230.00"
+          }
+        },
+        {
+          "po_line": 3,
+          "sku": {
+            "printed": "PIG-CO2-50",
+            "value": "PIG-CO2-50"
+          },
+          "description": {
+            "printed": "CO2, 50 lb cylinder",
+            "value": "CO2, 50 lb cylinder"
+          },
+          "quantity": {
+            "printed": "6",
+            "value": "6"
+          },
+          "unit_price": {
+            "printed": "39.00",
+            "value": "39.00"
+          },
+          "amount": {
+            "printed": "234.00",
+            "value": "234.00"
+          }
+        },
+        {
+          "po_line": 4,
+          "sku": {
+            "printed": "PIG-RENT",
+            "value": "PIG-RENT"
+          },
+          "description": {
+            "printed": "Cylinder rental, monthly",
+            "value": "Cylinder rental, monthly"
+          },
+          "quantity": {
+            "printed": "26",
+            "value": "26"
+          },
+          "unit_price": {
+            "printed": "4.25",
+            "value": "4.25"
+          },
+          "amount": {
+            "printed": "110.50",
+            "value": "110.50"
+          }
+        }
+      ]
+    },
+    {
+      "file": "quartz-2.pdf",
+      "source": "quartz-2.rtf",
+      "producer": "quartz",
+      "route": "AppKit text system print, as TextEdit exports (rtf2pdf.swift; macOS 27.0.1 Quartz PDFContext)",
+      "layout": [
+        "two-column header by tab stops",
+        "right tab stops for numbers",
+        "right-aligned totals"
+      ],
+      "expected": "held",
+      "reason": "qty_exceeds_received",
+      "vendor_id": "V-1006",
+      "po": "PO-24044",
+      "fields": {
+        "vendor_name": {
+          "printed": "Quillon Office Interiors",
+          "value": "Quillon Office Interiors"
+        },
+        "tax_id": {
+          "printed": "00-8815360",
+          "value": "00-8815360"
+        },
+        "remit_to": {
+          "printed": [
+            "77 Lantern Street, Floor 3",
+            "Merrow Point, OR 97099"
+          ],
+          "value": "77 Lantern Street, Floor 3 Merrow Point, OR 97099"
+        },
+        "invoice_number": {
+          "printed": "QOI-3317",
+          "value": "QOI-3317"
+        },
+        "invoice_date": {
+          "printed": "November 12, 2026",
+          "value": "2026-11-12"
+        },
+        "due_date": {
+          "printed": "December 12, 2026",
+          "value": "2026-12-12"
+        },
+        "po_number": {
+          "printed": "PO-24044",
+          "value": "PO-24044"
+        },
+        "currency": {
+          "printed": "USD",
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "7,845.00",
+          "value": "7845.00"
+        },
+        "tax": {
+          "printed": "509.93",
+          "value": "509.93"
+        },
+        "shipping": {
+          "printed": "150.00",
+          "value": "150.00"
+        },
+        "total": {
+          "printed": "8,504.93",
+          "value": "8504.93"
+        },
+        "bank_account": {
+          "printed": "2900664401189",
+          "value": "2900664401189"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "QOI-CH-220",
+            "value": "QOI-CH-220"
+          },
+          "description": {
+            "printed": "Task chair, mesh back, black",
+            "value": "Task chair, mesh back, black"
+          },
+          "quantity": {
+            "printed": "20",
+            "value": "20"
+          },
+          "unit_price": {
+            "printed": "189.00",
+            "value": "189.00"
+          },
+          "amount": {
+            "printed": "3,780.00",
+            "value": "3780.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "QOI-DK-6030",
+            "value": "QOI-DK-6030"
+          },
+          "description": {
+            "printed": "Desk, 60 x 30 in, laminate",
+            "value": "Desk, 60 x 30 in, laminate"
+          },
+          "quantity": {
+            "printed": "10",
+            "value": "10"
+          },
+          "unit_price": {
+            "printed": "342.00",
+            "value": "342.00"
+          },
+          "amount": {
+            "printed": "3,420.00",
+            "value": "3420.00"
+          }
+        },
+        {
+          "po_line": 3,
+          "sku": {
+            "printed": "QOI-PD-48",
+            "value": "QOI-PD-48"
+          },
+          "description": {
+            "printed": "Desk privacy panel, 48 in",
+            "value": "Desk privacy panel, 48 in"
+          },
+          "quantity": {
+            "printed": "10",
+            "value": "10"
+          },
+          "unit_price": {
+            "printed": "64.50",
+            "value": "64.50"
+          },
+          "amount": {
+            "printed": "645.00",
+            "value": "645.00"
+          }
+        }
+      ]
+    }
+  ]
+}

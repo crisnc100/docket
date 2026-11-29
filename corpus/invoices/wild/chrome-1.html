@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invoice KRF-20817</title>
+<style>
+  @page { size: letter; margin: 0.6in; }
+  body { font-family: "Helvetica Neue", Helvetica, sans-serif; font-size: 10pt; color: #1d2430; margin: 0; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .vendor h1 { font-size: 16pt; margin: 0 0 4pt; }
+  .vendor p { margin: 0; line-height: 1.35; }
+  .title { text-align: right; }
+  .title h2 { font-size: 22pt; letter-spacing: 1pt; margin: 0 0 8pt; color: #2f5d8a; }
+  .meta { border-collapse: collapse; margin-left: auto; }
+  .meta td { padding: 2pt 0 2pt 14pt; }
+  .meta td:first-child { color: #5a6472; }
+  .meta td:last-child { text-align: right; font-weight: 600; }
+  .parties { display: flex; gap: 40pt; margin: 26pt 0 18pt; }
+  .parties h3 { font-size: 8pt; text-transform: none; color: #5a6472; margin: 0 0 3pt; font-weight: 600; }
+  .parties p { margin: 0; line-height: 1.35; }
+  table.lines { width: 100%; border-collapse: collapse; }
+  table.lines th { text-align: left; font-size: 9pt; color: #ffffff; background: #2f5d8a; padding: 5pt 6pt; }
+  table.lines td { padding: 6pt; border-bottom: 1px solid #d8dde4; }
+  table.lines .num { text-align: right; }
+  .totals { width: 220pt; margin: 14pt 0 0 auto; border-collapse: collapse; }
+  .totals td { padding: 3pt 6pt; }
+  .totals td:last-child { text-align: right; }
+  .totals tr.grand td { border-top: 1.5pt solid #1d2430; font-weight: 700; font-size: 11pt; padding-top: 6pt; }
+  .foot { margin-top: 34pt; display: flex; gap: 40pt; font-size: 9pt; color: #3b4452; }
+  .foot h3 { font-size: 8pt; margin: 0 0 3pt; color: #5a6472; }
+  .foot p { margin: 0; line-height: 1.4; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="vendor">
+      <h1>Kestrel Ridge Fasteners, Inc.</h1>
+      <p>1180 Quarry Lane, Suite 4</p>
+      <p>Dunmore Falls, OH 44011</p>
+      <p>(555) 010-4417 · billing@kestrelridge.example</p>
+      <p>EIN 00-4182937</p>
+    </div>
+    <div class="title">
+      <h2>INVOICE</h2>
+      <table class="meta">
+        <tr><td>Invoice No.</td><td>KRF-20817</td></tr>
+        <tr><td>Invoice date</td><td>November 3, 2026</td></tr>
+        <tr><td>Due date</td><td>December 3, 2026</td></tr>
+        <tr><td>Terms</td><td>Net 30</td></tr>
+        <tr><td>PO Number</td><td>PO-24017</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="parties">
+    <div>
+      <h3>Bill to</h3>
+      <p>Docket Demo Co.</p>
+      <p>Attn: Accounts Payable</p>
+      <p>41 Sample Street</p>
+      <p>Brookmere, CA 94099</p>
+    </div>
+    <div>
+      <h3>Ship to</h3>
+      <p>Docket Demo Co. Receiving</p>
+      <p>Dock 3, 600 Yard Road</p>
+      <p>Brookmere, CA 94099</p>
+    </div>
+  </div>
+
+  <table class="lines">
+    <thead>
+      <tr><th>Item</th><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>KRF-HX-0516</td><td>Hex bolt 5/16-18 x 2 in, zinc</td><td class="num">400</td><td class="num">$0.38</td><td class="num">$152.00</td></tr>
+      <tr><td>KRF-NY-0516</td><td>Nylon lock nut 5/16-18</td><td class="num">400</td><td class="num">$0.21</td><td class="num">$84.00</td></tr>
+      <tr><td>KRF-WS-0516</td><td>Flat washer 5/16, SAE</td><td class="num">800</td><td class="num">$0.06</td><td class="num">$48.00</td></tr>
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr><td>Subtotal</td><td>$284.00</td></tr>
+    <tr><td>Sales tax (7.25%)</td><td>$20.59</td></tr>
+    <tr><td>Shipping</td><td>$12.50</td></tr>
+    <tr class="grand"><td>Total due</td><td>$317.09</td></tr>
+  </table>
+
+  <div class="foot">
+    <div>
+      <h3>Remit payment to</h3>
+      <p>Kestrel Ridge Fasteners, Inc.</p>
+      <p>1180 Quarry Lane, Suite 4</p>
+      <p>Dunmore Falls, OH 44011</p>
+    </div>
+    <div>
+      <h3>ACH details</h3>
+      <p>First Demo Bank</p>
+      <p>Routing 000000018</p>
+      <p>Account 330100474821</p>
+    </div>
+  </div>
+</body>
+</html>

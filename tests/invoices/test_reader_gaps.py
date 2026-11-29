@@ -152,14 +152,15 @@ def test_a_rule_made_of_characters_does_not_end_the_table():
 
 
 def test_amount_labels_inside_an_unread_table_are_passed_over():
-    # The table's titles are not ones the reader knows, so its rows stay free text: the
-    # "Total" title and "delivery" in a description must not read as totals.
+    # Only "Total" is a title the reader knows, too few for any table to be read, so the rows
+    # stay free text: the "Total" title and "delivery" in a description must not read as
+    # totals.
     reading = read_invoice(
         _invoice(
             (72, 740, "Pellworth Industrial Gases"),
             (50, 600, "Article"),
             (300, 600, "Count"),
-            (380, 600, "Each"),
+            (380, 600, "Cost"),
             (480, 600, "Total"),
             (50, 584, "Hazmat delivery fee"),
             (300, 584, "1"),

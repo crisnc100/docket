@@ -411,3 +411,13 @@ def test_no_table_is_read_by_elimination_without_arithmetic_to_prove_it(titles, 
     xs = [50, 130, 330, 400, 480][: len(titles)]
     reading = _table(list(zip(xs, titles, strict=True)), [row])
     assert reading.lines == []
+
+
+def test_pay_by_labels_the_due_date():
+    reading = _page(
+        (72, 760, "Copper Finch Safety Products Inc.", 18),
+        (72, 720, "Pay by", 10),
+        (150, 720, "December 30, 2026", 10),
+    )
+    found = reading.fields["due_date"]
+    assert (found.value, found.level) == ("2026-12-30", Level.READ)

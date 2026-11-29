@@ -45,7 +45,15 @@ LABELS: dict[str, list[str]] = {
         "bill number",
     ],
     "invoice_date": ["invoice date", "date", "bill date", "date of issue", "issue date", "dated"],
-    "due_date": ["due date", "due", "payment due", "due by", "payment due date", "date due"],
+    "due_date": [
+        "due date",
+        "due",
+        "payment due",
+        "due by",
+        "payment due date",
+        "date due",
+        "pay by",
+    ],
     "po_number": [
         "po number",
         "po #",

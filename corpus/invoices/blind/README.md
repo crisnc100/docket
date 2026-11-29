@@ -37,5 +37,5 @@ Printed on 2026-11-29 on this Mac with `make.sh`, the blind kit's script, and pi
 - LibreOffice 25.8.7.3, from `linuxserver/libreoffice` pinned by digest in `make.sh`;
 - macOS 27.0.1 (26A434) Quartz PDFContext, through `cupsfilter` and AppKit (Swift 6.4).
 
-Every PDF is one page. The image was deleted after rendering, so re-printing a LibreOffice
-invoice pulls it again by digest; any other renderer version changes the bytes.
+Every PDF is one page. Re-printing a LibreOffice invoice pulls the image by digest when it is
+not already on the machine; any other renderer version changes the bytes.

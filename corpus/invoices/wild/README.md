@@ -34,4 +34,5 @@ for.
 `erp_records.json` holds the vendors and purchase orders the labels assume. The demo ERP's
 seed data must include them.
 
-A value's box passes when the text inside it equals `printed`.
+A value's box passes when the text poppler finds inside it, with spaces collapsed, equals
+`printed`.

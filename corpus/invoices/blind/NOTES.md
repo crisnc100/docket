@@ -27,6 +27,6 @@
 | quartz-h-2.pdf | h | Fallow Brook Equipment Services LLC | PO-26023 | posted |
 | quartz-h-3.pdf | h | Fallow Brook Equipment Services LLC | PO-26024 | held (needs_approval) |
 
-The kit asks for renderer versions in each route. The labels record the planned commands and leave version verification for the rendering pass. PDF digests and PDF text checks follow rendering. The kit's ERP loading command imports Docket, so the handoff checks only the accompanying JSON records in isolation.
+Renderer versions are in `README.md`, and each PDF's digest is in `digests.json`.
 
 The kit says to match printed text exactly and allows a normalized value for non-printed currency shown by a symbol. The dollar-denominated forms use that convention where they print dollar symbols only.

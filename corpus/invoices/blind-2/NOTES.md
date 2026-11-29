@@ -21,7 +21,7 @@
 
 ## Kit interpretation
 
-- The brief specifies a source-only handoff. The labels reserve the future PDF filenames and list the intended print commands without tool versions. PDF rendering, text extraction, and digests remain pending.
+- The writer handed over sources only. The PDFs, their renderer versions and their digests were added afterwards (see `README.md` and `digests.json`).
 - Amounts that carry a currency symbol use a null printed currency and the normalized ISO currency code. Sources with a separate currency code print it alongside the total.
 - For the line-match hold, the unmatched invoice line has a null PO line and retains the SKU printed by the vendor.
-- The vendor and PO records were checked against the invoice labels in this folder. The kit's demo ERP load command requires the Docket repository and remains pending.
+- The vendor and PO records in `erp_records.json` were checked against the invoice labels in this folder.

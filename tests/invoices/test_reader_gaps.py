@@ -704,3 +704,30 @@ def test_a_total_grouped_with_spaces_is_placed_whole(label_apart):
     assert (total.value, total.level) == ("1500.00", Level.CHECKED)
     assert (total.rule or "").startswith(BY_POSITION_TOTAL), total.rule
     assert reading.unclaimed_amounts == []
+
+
+@pytest.mark.parametrize(
+    ("printed", "currency"),
+    [("500.00EUR", "EUR"), ("EUR500.00", "EUR"), ("500.00USD", "USD"), ("500.00 EUR", "EUR")],
+)
+def test_a_currency_code_on_an_amount_gives_the_currency(printed, currency):
+    totals = [
+        (360, 556, "Subtotal"),
+        (480, 556, "500.00"),
+        (360, 540, "Total"),
+        (480, 540, printed),
+    ]
+    reading = read_invoice(_invoice(*ITEM, *totals), ERP)
+    found = reading.fields["currency"]
+    assert (found.value, found.level) == (currency, Level.READ)
+
+
+def test_both_codes_on_amounts_give_no_currency():
+    totals = [
+        (360, 556, "Subtotal"),
+        (480, 556, "500.00EUR"),
+        (360, 540, "Total"),
+        (480, 540, "540.00USD"),
+    ]
+    reading = read_invoice(_invoice(*ITEM, *totals), ERP)
+    assert reading.fields["currency"].level == Level.NOT_FOUND

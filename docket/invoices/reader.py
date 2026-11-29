@@ -1061,9 +1061,18 @@ def _remit_to_text(
 
 
 def _currency(all_lines: list[Line], vendor: Vendor | None) -> Found:
+    """The currency printed: a sign anywhere, a code as a word of its own, or a code on an
+    amount in any of the forms the totals guard reads as money ("500.00EUR", "USD550")."""
     text = " ".join(line.text for line in all_lines)
-    euro = "€" in text or re.search(r"\bEUR\b", text)
-    dollar = "$" in text or re.search(r"\bUSD\b", text)
+    codes = {
+        code
+        for line in all_lines
+        for phrase in _phrases(line)
+        for _, words in _money_runs(phrase)
+        for code in re.findall(r"USD|EUR", _text(words))
+    }
+    euro = "€" in text or re.search(r"\bEUR\b", text) or "EUR" in codes
+    dollar = "$" in text or re.search(r"\bUSD\b", text) or "USD" in codes
     if euro and not dollar:
         return Found("EUR", Level.READ, "euro sign or EUR printed", "€")
     if dollar and not euro:

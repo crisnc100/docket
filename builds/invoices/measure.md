@@ -255,6 +255,60 @@ Results at that commit:
 
 Any change after this commit is logged here with its before and after.
 
+### The blind set, run once
+
+A builder from another vendor wrote 24 invoices in 8 templates from `blind-kit.md` alone
+(its commit 3b002d2). They were copied unchanged into `corpus/invoices/blind/`, printed
+with the kit's `make.sh` (Chrome 158.0.8127.38, LibreOffice 25.8.7.3 from the pinned image,
+macOS 27.0.1 Quartz) and pinned in `digests.json`.
+
+**Labels checked before scoring, with poppler, not the reader.** Every `printed` part was
+looked for on one line of `pdftotext` and `pdftotext -layout` output: 0 disagreements. A
+second check, for multi-line labels printed on one line, flagged chrome-c-1 to 3's remit-to;
+each part is on its own line, and the flag came from "Nederland" also appearing in the
+buyer's name beside it. Fields labelled as not printed (currency shown only as `$`, no
+shipping or tax line) were confirmed absent; quartz-g's "Tax ID" is not a tax amount.
+
+Label corrections: none.
+
+**The run:** `docket invoice eval --set blind --crops poppler`, once, at 6dd1fdf, with the
+reader files identical to the frozen commit 77e67a4. Report: `evals/invoices/blind.md`.
+
+| Measure | Right | Of | Rate | 95% Wilson |
+| --- | --- | --- | --- | --- |
+| Header fields | 204 | 312 | 65.4% | 60.0% to 70.5% |
+| Line items, four columns | 13 | 54 | 24.1% | 14.6% to 37.0% |
+| Boxes | 207 | 212 | 97.6% | 94.6% to 99.0% |
+| Line SKU | 13 | 27 | 48.1% | 30.7% to 66.0% |
+
+**Lines fully read on 2 of 8 templates** (chrome-b and libreoffice-f). No line was read that
+is not on an invoice, and no page was held. Per field, of 24: vendor name 12, remit-to 6,
+tax id 18, invoice number 6, invoice date 21, due date 15, PO 18, currency 24, subtotal 3,
+tax 18, shipping 24, total 15, bank account 24.
+
+No wrong value reached `checked`. Wrong values were read for the vendor name (12, at `read`),
+remit-to (9, at `read`) and the invoice date (2, at `suggested`); the rest of the misses are
+values not found. Wrong postings are counted by PR 2's outcome eval.
+
+**Each miss and its cause**, by template (header misses out of 39 per template, then lines):
+
+| Template | Misses | Cause |
+| --- | --- | --- |
+| chrome-a | 9 header; lines 0/7 | The invoice number sits under a bare "Invoice" title; the due date is labelled "Pay by" and the subtotal "Merchandise", neither in the label lists. The quantity column is titled "Shipped", so the table is not found. |
+| chrome-b | 6 header; lines 7/7 | The vendor's name is centred and its address lines right-aligned, so no address line starts under the name (remit-to). The total is labelled "Invoice balance". |
+| chrome-c | 29 header; lines 0/7 | Dutch labels and column titles, none in the lists: Btw-id, Factuurnummer, Vervaldatum, Uw inkooporder, Excl. btw, Btw 21%, Totaal te betalen, Artikel/Omschrijving/Aantal/Stukprijs/Bedrag. The title "Factuur" is the largest heading, so it is read as the vendor name; remit-to then finds no address and no vendor is matched. With no labelled date, the invoice date is suggested from the first unlabelled date, the due date: wrong on 2 of 3. |
+| libreoffice-d | 6 header; lines 0/7 | "Remit to" is followed by a sentence pointing at the top of the page, read as the address. The subtotal is labelled "Goods total". The description column is titled "Material", not in the list, so the part-number column is taken as the description and "Material" becomes an ignored column: every description is read as the part number. |
+| libreoffice-e | 28 header, 2 boxes; lines 0/7 | German labels and column titles, none in the lists: USt-IdNr., Rechnungsnummer, Bestellnummer, Zahlbar bis, Nettobetrag, Umsatzsteuer, Rechnungsbetrag, Pos./Bezeichnung/Art.-Nr./Menge/Einzelpreis/Betrag. "Rechnung" is read as the vendor name, so no vendor and no locale: 02.11.2026 stays ambiguous (e-2). The suggested dates on e-1 and e-3 are right but boxed with their label word "Rechnungsdatum". |
+| libreoffice-f | 12 header; lines 6/6 | The top line "Invoice CFS-10846" is the largest heading, read as the vendor name; remit-to then takes the real name with the address. The invoice number is in that heading. The subtotal is labelled "Product total". |
+| quartz-g | 6 header; lines 0/7 | The invoice number is in the heading "PARTS INVOICE TR-9642". The subtotal label "Parts subtotal" does not start its cell (gap 4's rule). In the monospaced text the titles "Stock no." and "Part description" print as one phrase, so the description column starts at the word "description" and each description's first word falls outside the table. |
+| quartz-h | 12 header, 3 boxes; lines 0/6 | "Service Invoice" is read as the vendor name, so remit-to takes the lines under it. The invoice number follows a bare "Invoice". "Service subtotal" does not start its cell. The amount column is titled "Charge", not in the list, so the table is not found. The suggested invoice dates are right but boxed with "Issued". |
+
+Grouped: labels or titles outside the lists (English, Dutch, German) account for most misses;
+a document title taken as the vendor name for 4 templates; the gap-4 start-of-cell rule
+costs 6 subtotals; suggested dates are boxed with their label word (5 boxes). No reader
+change follows from this run; any fix waits for a decision and is logged as one round, with
+its before and after.
+
 One test expectation changed in phase 1: the quartz-1 column positions include the page's
 `0.0001 Tc`, which adds 0.0012 pt per glyph at 12 pt.
 

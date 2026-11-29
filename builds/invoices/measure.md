@@ -370,14 +370,17 @@ Known limits the round leaves:
 
 - A label word in the middle of a phrase is still a label: "Order date 2026-11-02" reads as
   the invoice date through its "date".
+- The tax id takes the whole text after its label when it holds a digit: "Tax ID | see our
+  VAT no. DE918560652 on file" reads "DE918560652 on file" at `read`. It fails closed, since
+  `checked` needs an exact match with the vendor's tax id in the ERP.
 - Only amounts with cents count toward the totals guard, so "$550" without cents is not seen.
 - Any money the reader cannot place keeps the total unchecked: a late fee in a sentence, a
   stub with another amount, the rows of a table it did not read (blind-1's c, e and h).
 
 ### The reader as frozen for blind-2
 
-Frozen at commit 16ff225 (2026-11-29), for blind-2: 16 templates written by a model from a
-third vendor, 8 run against this freeze and 8 sealed until the PR 7 freeze. An earlier
+Frozen at commit 16ff225 (2026-11-29), for blind-2: 16 templates by blind-1's writer, 8 run
+against this freeze and 8 sealed until the PR 7 freeze. An earlier
 freeze at 29785e0 came before the anchor fixes logged above, which changed no result. The
 results above are the results at 16ff225, and the reports rerun there are unchanged. File
 digests (SHA-256); `field_eval.py` is included because the scoring changed in this round:
@@ -390,6 +393,82 @@ digests (SHA-256); `field_eval.py` is included because the scoring changed in th
 | `docket/invoices/field_eval.py` | `e136bf2754bb9e069448833bcc1b297bf615903137a0c471f4c7ab66a702de4e` |
 
 Any change after this commit is logged here with its before and after.
+
+### Blind-2, run once
+
+The builder that wrote blind-1 wrote 16 new templates, two invoices each, from
+`blind-kit.md` alone (its commit cdbaf80). Eight, picked at random before any was rendered,
+run now; the other eight stay sealed until the PR 7 freeze, their source digests in
+`corpus/invoices/blind-2/sealed.json`. Before the run, two of the eight were registered as
+Dutch (chrome-e, libreoffice-k) and six as English. They were printed with the kit's
+`make.sh` on the same renderers as blind-1 and pinned in `digests.json`.
+
+**Not independent of blind-1.** The same writer and the same kit made both sets, and the
+fix round was fitted to blind-1, so blind-2 measures how the reader does on more of that
+writer's invoices, not on invoices in general.
+
+**Labels checked before scoring,** with poppler, as for blind-1: 14 disagreements, each
+corrected before the run.
+
+- chrome-e-1 and chrome-e-2: Chrome prints the subtotal, tax and total without their cents
+  ("€ 1.927,"), so those fields' printed text is now null, with the values kept. Reading
+  nothing is right there, and so is the true value. e-1's subtotal was corrected too: its
+  own row is cut the same way, but the check passed it because its one line's amount prints
+  the same digits in full. Both invoices are now expected to hold as `fields_missing` (they
+  were labelled posted, and held as `po_closed`).
+- Nine descriptions that LibreOffice wraps onto two lines (libreoffice-g, -h and -k) are now
+  two printed parts. The eval joins parts with a space, so their scoring is unchanged.
+
+Fields labelled as not printed were confirmed absent; quartz-m's "Federal tax no." is a tax
+id, not a tax amount.
+
+**The run:** `docket invoice eval --set blind-2 --crops poppler`, once, at 93375fd, with
+`glyphs.py`, `reader.py` and `erp_data.py` identical to 16ff225. `field_eval.py` differs from
+the frozen file only by registering the set. Report: `evals/invoices/blind-2.md`.
+
+**All lines are read on 3 of 8 templates:** 3 of the 6 English (chrome-f, libreoffice-g,
+quartz-l) and 0 of the 2 Dutch.
+
+| Group | Header fields | Line items | Boxes |
+| --- | --- | --- | --- |
+| English, 6 templates | 101/156 (64.7%, 57.0% to 71.8%) | 8/19 (42.1%, 23.1% to 63.7%) | 119/121 |
+| Dutch, 2 templates | 28/52 (53.8%, 40.5% to 66.7%) | 0/7 (0.0% to 35.4%) | 14/14 |
+| All 16 invoices | 129/208 (62.0%, 55.3% to 68.3%) | 8/26 (30.8%, 16.5% to 50.0%) | 133/135 |
+
+Intervals are 95% Wilson; the real sample is 8 templates. Per field, of 12 English and 4
+Dutch invoices: vendor name 10 and 2, remit-to 2 and 0, tax id 6 and 0, invoice number 4
+and 2, invoice date 8 and 4, due date 4 and 0, PO 12 and 2, currency 12 and 4, subtotal 9
+and 2, tax 12 and 2, shipping 6 and 4, total 6 and 2, bank account 10 and 4. The Dutch
+subtotal, tax and total are chrome-e's, right because nothing can be read.
+
+**No wrong value reached `checked`,** in header fields or line cells. Wrong values at `read`:
+14 header fields, remit-to 10 and vendor name 4, and 6 line descriptions whose numbers are
+right and checked. No line was read that is not on an invoice, and no page was held.
+
+**Each miss and its cause**, by template (header misses of 26 per template, then lines):
+
+| Template | Misses | Cause |
+| --- | --- | --- |
+| chrome-e (Dutch) | 8 header; lines 0/3 | Dutch labels and column titles, outside the lists (PR 7). Remit-to takes "Btw-identificatienummer …", the line under the vendor name. |
+| chrome-f | 6 header, 2 boxes; lines 3/3 | The oversized invoice number "WM-17023" is the largest heading, so it is read as the vendor name. It sits two lines under "Invoice", past "Reference", so the title rule does not take it as the number either. "Remittance address" is not a remit-to label, and no address sits under the name. The total's box holds "1,384.00 USD", the currency code with it. |
+| libreoffice-g | 10 header; lines 2/2 | "VAT registration", "Invoice reference", "Carriage" and "Remittance address" are outside the lists. In "Due for payment: 5 Nov 2026" the date does not start the text after the label "Due", so the anchor rule (16ff225) passes it over; the invoice date, in "Date of invoice: 6 Oct 2026", is suggested instead, and right. |
+| libreoffice-h | 17 header; lines 0/4 | Two-digit years ("Sent: 10/19/26", "Due: 11/18/26") are not dates to the reader. "Invoice ID", "Employer ID", "Transportation", "Net due" and "A/C for deposits" are outside the lists, and remit-to takes "Employer ID: 00-7814308". The title "Item detail" matches "item", a SKU title, so the real description column is taken as the SKU, and elimination gives the description to "Order lineMaterial" (line number and material code run together): the arithmetic proves the numbers, not the description. 3 lines are read with that wrong description; h-2's second row is not read, after the first row's wrapped description. |
+| libreoffice-k (Dutch) | 16 header; lines 0/4 | Dutch labels and column titles. The heading "Verkoopfactuur" ("sales invoice") is read as the vendor name, because title words are matched as whole words. Remit-to takes the reference line under it. |
+| quartz-l | 4 header; lines 3/3 | "Ship charge" is not a shipping label, so the total is read but not checked. Remit-to takes only "47 Platen Street", the first line after "Remit to:". |
+| quartz-m | 10 header; lines 0/3 | Two-digit years. "Federal tax no." and "Mail remittance to" are outside the lists, and remit-to takes the tax-number line under the name. In "Amount payable 816.00 USD" the currency code after the amount keeps it out of the totals block, so no total is placed by position. Each line's detail row ("Workshop job card: …") joins its description. |
+| quartz-p | 8 header; lines 0/4 | "Invoice reference", "Net value" and "Invoice value" are outside the lists. "Due for payment: 28 Nov 2026" is passed over by the anchor rule, as on g. Each description sits on its own row above its numbers, and the header has no description title and an unknown amount title ("Line value"), so no table is read. |
+
+Grouped: labels outside the lists, in English and Dutch, cause most misses; remit-to taken
+from the wrong lines gives 10 of the 14 wrong values at `read`; two-digit years cost 8
+dates; and three table shapes (descriptions on their own rows, a detail row under each
+line, a SKU title matched inside "Item detail") cost 11 lines.
+
+**What the anchor fixes cost here, a diagnostic, not a result.** After the run, the reader
+as frozen at 29785e0, before the anchor fixes, was run on the same 16 invoices for
+comparison. It differs on 6 fields: the due dates of libreoffice-g and quartz-p, right
+there and not found at 16ff225 (4), and g's invoice dates, read there and suggested at
+16ff225 (right both times). With it the header fields would be 133/208. None of the values
+29785e0 read wrong is right at 16ff225. The reader is not changed.
 
 One test expectation changed in phase 1: the quartz-1 column positions include the page's
 `0.0001 Tc`, which adds 0.0012 pt per glyph at 12 pt.
@@ -448,6 +527,7 @@ The field eval:
 uv run docket invoice eval --set seed-23
 uv run docket invoice eval --set wild --crops poppler
 uv run docket invoice eval --set blind --crops poppler
+uv run docket invoice eval --set blind-2 --crops poppler
 ```
 
 `--crops poppler` asks poppler for the text in each box and records the answers in

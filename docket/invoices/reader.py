@@ -290,7 +290,8 @@ def _key(text: str) -> str:
 
 # Value parsers. Each returns the value in its normal form, or None.
 
-_AMOUNT = re.compile(r"^(?:[$€£]|USD|EUR)?\s?(-?\(?)([\d.,' ]*\d)\)?\s?(?:[$€£]|USD|EUR)?$")
+CURRENCY_MARK = r"[$€£]|USD|EUR"
+_AMOUNT = re.compile(rf"^(?:{CURRENCY_MARK})?\s?(-?\(?)([\d.,' ]*\d)\)?\s?(?:{CURRENCY_MARK})?$")
 
 
 def parse_amount(text: str) -> Decimal | None:
@@ -1208,16 +1209,28 @@ class _AmountRow:
     words: list[Word]
 
 
+def _money_value(text: str) -> Decimal | None:
+    """An amount printed as money: one parse_amount reads that has cents or a currency sign
+    or code ("50.00", "$550", "550.00 USD", "EUR 920,00"). A bare whole number, such as an
+    account number, a postcode or a page number, is not money."""
+    text = text.strip(",;:").rstrip(".")
+    match = _AMOUNT.match(text.strip())
+    amount = parse_amount(text)
+    if match is None or amount is None:
+        return None
+    cents = re.search(r"[.,]\d{2}$", match[2])
+    return amount if cents or re.search(CURRENCY_MARK, text) else None
+
+
 def _trailing_amount(line: Line) -> _AmountRow | None:
-    """The amount a line ends with: its last phrase, or its last word when a label shares
-    the phrase ("Subtotal 500.00"). Only money with cents counts, so an account number, a
-    postcode or a page number does not."""
+    """The money a line ends with: its last phrase, or its last one or two words when a
+    label shares the phrase ("Subtotal 500.00", "Amount payable 816.00 USD")."""
     last = _phrases(line)[-1]
-    for words in (last, last[-1:]):
-        text = _text(words)
-        amount = parse_amount(text)
-        if amount is not None and re.search(r"\d[.,]\d{2}\)?$", text):
-            return _AmountRow(line, amount, list(words))
+    for words in (last, last[-2:], last[-1:]):
+        amount = _money_value(_text(words))
+        if amount is not None:
+            digits = [word for word in words if not _is_currency_mark(word.text)]
+            return _AmountRow(line, amount, digits)
     return None
 
 
@@ -1318,8 +1331,9 @@ def _source_line(found: Found, lines_by_page: dict[int, list[Line]]) -> Line | N
 
 
 def _unclaimed(lines_by_page: dict[int, list[Line]], fields: dict[str, Found]) -> list[Found]:
-    """Money outside the item table that no totals field took: every word that reads as an
-    amount with cents, wherever it is printed, unless it sits inside a totals field's box."""
+    """Money outside the item table that no totals field took: every word that reads as
+    money, alone or with a currency sign or code beside it ("USD 550"), wherever it is
+    printed, unless it sits inside a totals field's box."""
     taken = [
         (fields[name].page, fields[name].box)
         for name in TOTAL_FIELDS
@@ -1328,10 +1342,24 @@ def _unclaimed(lines_by_page: dict[int, list[Line]], fields: dict[str, Found]) -
     unclaimed = []
     for page in sorted(lines_by_page):
         for line in lines_by_page[page]:
-            for word in line.words:
-                text = word.text.strip(",;:").rstrip(".")
-                amount = parse_amount(text)
-                if amount is None or not re.search(r"\d[.,]\d{2}\)?$", text):
+            words = line.words
+            for index, word in enumerate(words):
+                amount = _money_value(word.text)
+                if amount is None and index > 0 and _is_currency_mark(words[index - 1].text):
+                    amount = _money_value(f"{words[index - 1].text} {word.text}")
+                after = words[index + 1 : index + 3]
+                # A sign or code after the number is its own only when no number follows it:
+                # in "18 € 88,50" the euro sign belongs to 88,50.
+                if (
+                    amount is None
+                    and after
+                    and _is_currency_mark(after[0].text)
+                    and (
+                        len(after) == 1 or _money_value(f"{after[0].text} {after[1].text}") is None
+                    )
+                ):
+                    amount = _money_value(f"{word.text} {after[0].text}")
+                if amount is None:
                     continue
                 middle_x, middle_y = (word.x0 + word.x1) / 2, (word.y0 + word.y1) / 2
                 if any(
@@ -1351,6 +1379,10 @@ def _unclaimed(lines_by_page: dict[int, list[Line]], fields: dict[str, Found]) -
                     )
                 )
     return unclaimed
+
+
+def _is_currency_mark(text: str) -> bool:
+    return re.fullmatch(CURRENCY_MARK, text.strip(",;:.")) is not None
 
 
 def _amount_text(text: str) -> str | None:

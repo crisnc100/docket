@@ -562,3 +562,49 @@ def test_a_label_under_a_label_ends_the_search_below_it():
 def test_an_id_that_does_not_start_its_candidate_is_not_the_labels_value():
     reading = _page(VENDOR, (72, 700, "Invoice #", 10), (160, 700, "Ref. order 4500012345", 10))
     assert reading.fields["invoice_number"].level == Level.NOT_FOUND
+
+
+@pytest.mark.parametrize(
+    "elsewhere",
+    [
+        [
+            (360, 524, "GST"),
+            (480, 524, "50.00USD"),
+            (360, 508, "Balance payable"),
+            (480, 508, "550.00USD"),
+        ],
+        [(360, 524, "Balance payable"), (480, 524, "550.00 USD")],
+        [(400, 700, "Balance payable USD 550")],
+        [(72, 400, "Pay $550 by 30 December 2026.")],
+    ],
+    ids=["code after, no space", "code after a space", "code before, no cents", "sign, no cents"],
+)
+def test_money_with_a_currency_code_or_sign_counts_against_the_total(elsewhere):
+    reading = read_invoice(_invoice(*ITEM, *WRONG_TOTAL, *elsewhere), ERP)
+    assert reading.fields["total"].value == "500.00"
+    assert reading.fields["total"].level == Level.READ
+    assert "550.00" in [found.value for found in reading.unclaimed_amounts]
+
+
+def test_a_sign_between_two_numbers_belongs_to_the_one_after_it():
+    totals = [
+        (360, 556, "Subtotal"),
+        (480, 556, "500.00"),
+        (360, 540, "Total"),
+        (480, 540, "500.00"),
+    ]
+    reading = read_invoice(_invoice(*ITEM, *totals, (72, 400, "Spare fuses 18 $ 88.50")), ERP)
+    assert [found.value for found in reading.unclaimed_amounts] == ["88.50"]
+
+
+def test_a_total_with_a_currency_code_after_it_is_placed_by_position():
+    reading = _totals_invoice(
+        ("Subtotal", "500.00"), ("Tax", "40.00"), ("Please remit", "540.00 USD")
+    )
+    total = reading.fields["total"]
+    assert (total.value, total.level, total.text) == (
+        "540.00",
+        Level.CHECKED,
+        "Please remit 540.00 USD",
+    )
+    assert reading.unclaimed_amounts == []

@@ -12,7 +12,7 @@ number and date formats. Each value carries a level:
 
 import re
 from collections.abc import Iterable, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from dataclasses import field as dataclass_field
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
@@ -788,6 +788,54 @@ def _is_title(phrase: Sequence[Word]) -> bool:
     return any(word.text.lower().strip(".,:;()") in TITLE_WORDS for word in phrase)
 
 
+_ID_SHAPED = re.compile(r"(?=.*\d)[A-Za-z0-9][A-Za-z0-9\-/._]{3,29}")
+_DATE_SHAPED = re.compile(r"\d{1,4}[/.\-]\d{1,2}([/.\-]\d{1,4})?")
+
+
+def _id_token(words: Sequence[Word]) -> Found | None:
+    """A lone token that looks like a document number: four or more characters with a
+    digit, and not a date or an amount."""
+    if len(words) != 1:
+        return None
+    token = words[0].text.strip(",;:()").lstrip("#")
+    if not _ID_SHAPED.fullmatch(token) or _DATE_SHAPED.fullmatch(token):
+        return None
+    if re.fullmatch(r"[\d.,]+", token) and re.search(r"[.,]\d{2}$", token):
+        return None
+    return Found(token, Level.READ, "", token, words[0].page, _box(words))
+
+
+def _title_number(lines_by_page: dict[int, list[Line]]) -> Found:
+    """The invoice number printed with the document title, tried after every label: an
+    ID-shaped token after the title on its line ("Invoice CFS-10846", "PARTS INVOICE
+    TR-9642"), or the one token directly under the title. A title is a phrase of at most
+    three words holding a title word, so a sentence that mentions the invoice is not one."""
+    first = lines_by_page[min(lines_by_page)] if lines_by_page else []
+    for index, line in enumerate(first):
+        phrases = _phrases(line)
+        for at, phrase in enumerate(phrases):
+            if len(phrase) > 3 or not _is_title(phrase):
+                continue
+            title_end = max(i for i, word in enumerate(phrase) if _is_title([word])) + 1
+            after = phrase[title_end:] or (phrases[at + 1] if at + 1 < len(phrases) else [])
+            found = _id_token(after)
+            if found is not None:
+                return replace(found, rule="the number on the title line")
+            if index + 1 < len(first):
+                size = phrase[0].glyphs[0].size
+                below = first[index + 1]
+                if line.baseline - below.baseline <= 2.2 * size:
+                    under = [
+                        p
+                        for p in _phrases(below)
+                        if p[0].x0 < phrase[-1].x1 + size and p[-1].x1 > phrase[0].x0 - size
+                    ]
+                    found = _id_token(under[0]) if len(under) == 1 else None
+                    if found is not None:
+                        return replace(found, rule="the number under the title")
+    return Found.missing()
+
+
 def _remit_to(
     labels: list[_Label], lines_by_page: dict[int, list[Line]], name: list[Word] | None
 ) -> Found:
@@ -976,6 +1024,8 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
     locale = vendor.locale if vendor else None
     fields["remit_to"] = _remit_to(labels, lines_by_page, name_words)
     fields["invoice_number"] = _read_field("invoice_number", labels, lines_by_page, _parse_id)
+    if fields["invoice_number"].level == Level.NOT_FOUND:
+        fields["invoice_number"] = _title_number(lines_by_page)
     for name in ("invoice_date", "due_date"):
         fields[name] = _read_date(name, labels, lines_by_page, locale)
     fields["po_number"] = _read_field("po_number", labels, lines_by_page, _parse_id)

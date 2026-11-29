@@ -298,3 +298,45 @@ def test_a_document_title_is_never_the_vendor_name():
     assert reading.fields["vendor_name"].value == "Fallow Brook Equipment Services LLC"
     only_titles = _page((72, 740, "Invoice CFS-10846", 20), (72, 712, "Factuur", 14))
     assert only_titles.fields["vendor_name"].level == Level.NOT_FOUND
+
+
+@pytest.mark.parametrize(
+    ("cells", "number"),
+    [
+        ([(72, 740, "Invoice CFS-10846", 16)], "CFS-10846"),
+        ([(72, 740, "PARTS INVOICE", 12), (300, 740, "TR-9642", 12)], "TR-9642"),
+        (
+            [
+                (400, 740, "Invoice", 16),
+                (72, 724, "48 Pattern Shop Road", 10),
+                (400, 724, "AR-48026", 10),
+            ],
+            "AR-48026",
+        ),
+    ],
+    ids=["after the title", "next phrase on the title line", "the one token under the title"],
+)
+def test_the_invoice_number_on_the_title_line_is_read_after_every_label(cells, number):
+    reading = _page((72, 760, "Copper Finch Safety Products Inc.", 18), *cells)
+    found = reading.fields["invoice_number"]
+    assert (found.value, found.level) == (number, Level.READ)
+
+
+@pytest.mark.parametrize(
+    "cells",
+    [
+        [
+            (72, 740, "Invoice", 16),
+            (72, 720, "Bill to", 10),
+            (72, 708, "Northline Works Inc.", 10),
+            (72, 696, "91 Foundry Park Drive", 10),
+        ],
+        [(72, 740, "Service Invoice", 16), (72, 722, "16/5/24", 10)],
+        [(72, 740, "Invoice 16/5/24", 16)],
+        [(72, 740, "Questions about this invoice? Call 555-010-7731", 10)],
+    ],
+    ids=["street number below", "date under the title", "date on the title line", "a sentence"],
+)
+def test_no_invoice_number_is_guessed_from_a_title_without_one(cells):
+    reading = _page((72, 760, "Copper Finch Safety Products Inc.", 18), *cells)
+    assert reading.fields["invoice_number"].level == Level.NOT_FOUND

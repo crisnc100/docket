@@ -1,7 +1,7 @@
 # Docket blind invoice sources, set 2
 
-A builder from a third vendor wrote sixteen vendor designs from the blind kit alone, two
-invoices each, as HTML, flat OpenDocument Text and plain text. Eight designs, picked at
+The builder that wrote the first blind set wrote sixteen vendor designs from the blind kit
+alone, two invoices each, as HTML, flat OpenDocument Text and plain text. Eight designs, picked at
 random before any was rendered, are here and run against the reader frozen at 16ff225. The
 other eight stay sealed until the PR 7 freeze: they are not in this repository, and
 `sealed.json` records their names and source digests. Two of the eight here, chrome-e and

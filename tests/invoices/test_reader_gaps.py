@@ -524,3 +524,41 @@ def test_no_total_is_placed_when_no_amount_equals_subtotal_tax_and_shipping():
     reading = _totals_invoice(("Subtotal", "500.00"), ("Tax", "40.00"), ("Please remit", "550.00"))
     assert reading.fields["total"].level == Level.NOT_FOUND
     assert [found.value for found in reading.unclaimed_amounts] == ["550.00"]
+
+
+VENDOR = (72, 760, "Copper Finch Safety Products Inc.", 18)
+
+
+@pytest.mark.parametrize(
+    "cells",
+    [
+        [
+            (72, 700, "Pay by", 10),
+            (120, 700, "ACH or wire", 10),
+            (72, 686, "Order date 2026-11-02", 10),
+        ],
+        [(72, 700, "Due upon receipt", 10), (72, 686, "Order date 2026-11-02", 10)],
+        [(72, 700, "Due", 10), (72, 686, "Shipped 2026-11-02 via UPS", 10)],
+    ],
+    ids=["another date's label beside it", "under a due note", "inside a shipping note"],
+)
+def test_a_date_that_does_not_start_its_candidate_is_not_the_labels_value(cells):
+    reading = _page(VENDOR, *cells)
+    assert reading.fields["due_date"].level == Level.NOT_FOUND
+
+
+def test_a_label_under_a_label_ends_the_search_below_it():
+    reading = _page(
+        VENDOR,
+        (72, 700, "Pay by", 10),
+        (72, 686, "Invoice date", 10),
+        (72, 672, "2026-11-02", 10),
+    )
+    assert reading.fields["due_date"].level == Level.NOT_FOUND
+    found = reading.fields["invoice_date"]
+    assert (found.value, found.level) == ("2026-11-02", Level.READ)
+
+
+def test_an_id_that_does_not_start_its_candidate_is_not_the_labels_value():
+    reading = _page(VENDOR, (72, 700, "Invoice #", 10), (160, 700, "Ref. order 4500012345", 10))
+    assert reading.fields["invoice_number"].level == Level.NOT_FOUND

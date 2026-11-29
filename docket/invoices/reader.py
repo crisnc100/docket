@@ -334,27 +334,25 @@ def parse_date(text: str, locale: str | None) -> tuple[date | None, bool]:
 
 
 def _find_date(text: str, locale: str | None) -> tuple[date | None, bool, tuple[int, int] | None]:
-    """parse_date, plus where in text the date was printed, or None when lowercasing
-    changed the text's length and the offsets no longer line up."""
+    """parse_date, plus where in text the date was printed."""
     lead = len(text) - len(text.lstrip())
     text = text.strip().rstrip(".,")
-    lowered = text.lower()
 
-    def span(match: re.Match[str]) -> tuple[int, int] | None:
-        if len(lowered) != len(text):
-            return None
+    def span(match: re.Match[str]) -> tuple[int, int]:
         return lead + match.start(), lead + match.end()
 
-    match = re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", lowered)
+    match = re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", text)
     if match:
         return _safe_date(int(match[1]), int(match[2]), int(match[3])), False, span(match)
-    match = re.search(r"\b([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})\b", lowered)
-    if match and match[1] in MONTHS:
-        return _safe_date(int(match[3]), MONTHS[match[1]], int(match[2])), False, span(match)
-    match = re.search(r"\b(\d{1,2})[\s\-.]+([a-z]{3,9})\.?[\s\-.,]+(\d{4})\b", lowered)
-    if match and match[2] in MONTHS:
-        return _safe_date(int(match[3]), MONTHS[match[2]], int(match[1])), False, span(match)
-    match = re.search(r"\b(\d{1,2})([/.\-])(\d{1,2})\2(\d{4})\b", lowered)
+    match = re.search(r"\b([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})\b", text, re.I)
+    if match and match[1].lower() in MONTHS:
+        month = MONTHS[match[1].lower()]
+        return _safe_date(int(match[3]), month, int(match[2])), False, span(match)
+    match = re.search(r"\b(\d{1,2})[\s\-.]+([a-z]{3,9})\.?[\s\-.,]+(\d{4})\b", text, re.I)
+    if match and match[2].lower() in MONTHS:
+        month = MONTHS[match[2].lower()]
+        return _safe_date(int(match[3]), month, int(match[1])), False, span(match)
+    match = re.search(r"\b(\d{1,2})([/.\-])(\d{1,2})\2(\d{4})\b", text)
     if match:
         first, second, year = int(match[1]), int(match[3]), int(match[4])
         if first > 12:
@@ -364,7 +362,7 @@ def _find_date(text: str, locale: str | None) -> tuple[date | None, bool, tuple[
         if first == second:
             return _safe_date(year, first, second), False, span(match)
         if locale is None:
-            return None, True, None
+            return None, True, span(match)
         if locale == "en-US":
             return _safe_date(year, first, second), False, span(match)
         return _safe_date(year, second, first), False, span(match)
@@ -379,11 +377,20 @@ def _safe_date(year: int, month: int, day: int) -> date | None:
 
 
 def _parse_id(text: str) -> str | None:
+    """The first token, when it holds a digit: an ID that does not start the candidate
+    ("Ref. order 4500012345") belongs to some other label."""
     for token in text.split():
         token = token.strip(",;:()")
+        if not _has_content(token):
+            continue
         if re.search(r"\d", token) and len(token) <= 30:
             return token
+        return None
     return None
+
+
+def _has_content(text: str) -> bool:
+    return any(char.isalnum() for char in text)
 
 
 def _parse_tax_id(text: str) -> str | None:
@@ -755,11 +762,14 @@ def _value_candidates(label: _Label, lines_by_page: dict[int, list[Line]]) -> li
     for line_below in page_lines[index + 1 : index + 4]:
         if label.line.baseline - line_below.baseline > 3.2 * size:
             break
-        for phrase in _phrases(line_below):
-            if phrase[0].x0 < x1 + size and phrase[-1].x1 > x0 - size:
-                if not _is_label_start(phrase):
-                    below.append(phrase)
-                break
+        under = [p for p in _phrases(line_below) if p[0].x0 < x1 + size and p[-1].x1 > x0 - size]
+        if not under:
+            continue
+        # Another label under this one starts a field of its own, and what lies below it is
+        # that field's value, not this one's.
+        if _is_label_start(under[0]):
+            break
+        below.append(under[0])
     return candidates + (below + right if label_row else right + below)
 
 
@@ -1047,10 +1057,10 @@ def _suggest_date(free: list[Line], locale: str | None) -> Found:
         for phrase in _phrases(line):
             text = _text(phrase)
             value, _, where = _find_date(text, locale)
-            if value:
+            if value and where:
                 # A date with no known label often shares its phrase with an unknown one
                 # ("Rechnungsdatum 03.11.2026"); the box holds only the date.
-                box = _span_box(phrase, *where) if where else _box(phrase)
+                box = _span_box(phrase, *where)
                 return Found(
                     value.isoformat(),
                     Level.SUGGESTED,
@@ -1366,7 +1376,11 @@ def _read_date(
             continue
         for words in _value_candidates(label, lines_by_page):
             text = _text(words)
-            value, unsure = parse_date(text, locale)
+            value, unsure, where = _find_date(text, locale)
+            # The date must start the candidate, so "Order date 2026-11-02" or "Shipped
+            # 2026-11-02 via UPS" beside or under another date's label is not its value.
+            if where is None or _has_content(text[: where[0]]):
+                continue
             if value:
                 return Found(
                     value.isoformat(),

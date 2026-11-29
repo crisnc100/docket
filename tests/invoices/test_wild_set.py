@@ -2,6 +2,7 @@ import hashlib
 import html
 import json
 import re
+import zipfile
 from decimal import Decimal
 from pathlib import Path
 
@@ -19,11 +20,20 @@ def _parts(printed: str | list[str] | None) -> list[str]:
 
 
 def _source_text(name: str) -> str:
-    raw = (WILD / name).read_text()
-    if name.endswith(".html"):
-        raw = html.unescape(re.sub(r"<[^>]+>", " ", raw))
-    elif name.endswith(".rtf"):
+    path = WILD / name
+    if name.endswith(".docx"):
+        with zipfile.ZipFile(path) as archive:
+            raw = archive.read("word/document.xml").decode()
+    else:
+        raw = path.read_text()
+    if name.endswith(".rtf"):
         raw = re.sub(r"\\[a-z]+-?\d* ?|[{}]", " ", raw)
+    else:
+        # Word and ODF split one word over several runs, so only tags that end a paragraph,
+        # cell or tab become a space; the rest close up.
+        raw = re.sub(r"<(?:text:tab|w:tab|w:br|text:line-break)\b[^>]*>", " ", raw)
+        raw = re.sub(r"</(?:text:p|w:p|td|th|tr|div|p|h1|h2|h3|dd|dt)>|<br>", " ", raw)
+        raw = html.unescape(re.sub(r"<[^>]+>", "", raw))
     return " ".join(raw.split())
 
 
@@ -58,28 +68,47 @@ def test_label_amounts_add_up():
         assert subtotal + charges == Decimal(fields["total"]["value"]), label["file"]
 
 
+def _digits(account: str) -> str:
+    return "".join(account.split())
+
+
 def test_labels_agree_with_the_erp_records_they_name():
     vendors = {vendor["id"]: vendor for vendor in ERP["vendors"]}
     orders = {order["number"]: order for order in ERP["purchase_orders"]}
     for label in LABELS:
-        vendor, order, fields = vendors[label["vendor_id"]], orders[label["po"]], label["fields"]
-        assert order["vendor_id"] == vendor["id"]
-        assert fields["po_number"]["value"] == order["number"]
+        vendor, fields = vendors[label["vendor_id"]], label["fields"]
         assert fields["tax_id"]["value"] == vendor["tax_id"]
-        assert fields["bank_account"]["value"][-4:] == vendor["bank_account_last4"]
-        po_lines = {line["line"]: line for line in order["lines"]}
-        problems: dict[str, list[str]] = {"price_variance": [], "qty_exceeds_received": []}
-        for line in label["lines"]:
-            po_line = po_lines[line["po_line"]]
-            assert line["sku"]["value"] == po_line["sku"]
-            billed, ordered = Decimal(line["unit_price"]["value"]), Decimal(po_line["unit_price"])
-            if abs(billed - ordered) > ordered * Decimal("0.02"):
-                problems["price_variance"].append(po_line["sku"])
-            if int(line["quantity"]["value"]) > po_line["received"]:
-                problems["qty_exceeds_received"].append(po_line["sku"])
-        if label["expected"] == "posted":
-            assert not any(problems.values()), (label["file"], problems)
+        problems: dict[str, list[str]] = {
+            "no_po": [],
+            "price_variance": [],
+            "qty_exceeds_received": [],
+            "bank_details_changed": [],
+        }
+        if _digits(fields["bank_account"]["value"]) != vendor["bank_account"]:
+            problems["bank_details_changed"].append(fields["bank_account"]["value"])
+        if label["po"] is None:
+            assert fields["po_number"]["printed"] is None, label["file"]
+            problems["no_po"].append(label["file"])
+        else:
+            order = orders[label["po"]]
+            assert order["vendor_id"] == vendor["id"]
+            assert order["currency"] == fields["currency"]["value"] == vendor["currency"]
+            assert fields["po_number"]["value"] == order["number"]
+            po_lines = {line["line"]: line for line in order["lines"]}
+            for line in label["lines"]:
+                po_line = po_lines[line["po_line"]]
+                assert line["sku"]["value"] in (None, po_line["sku"]), (label["file"], line)
+                billed = Decimal(line["unit_price"]["value"])
+                ordered = Decimal(po_line["unit_price"])
+                if abs(billed - ordered) > ordered * Decimal("0.02"):
+                    problems["price_variance"].append(po_line["sku"])
+                if int(line["quantity"]["value"]) > po_line["received"]:
+                    problems["qty_exceeds_received"].append(po_line["sku"])
             freight = Decimal(order["freight"] or "25.00")
             assert Decimal(fields["shipping"]["value"]) <= freight, label["file"]
+        if label["expected"] == "posted":
+            assert not any(problems.values()), (label["file"], problems)
         else:
-            assert problems[label["reason"]], (label["file"], label["reason"])
+            # The held reason is the only problem, so the invoice tests that one rule.
+            found = {reason for reason, items in problems.items() if items}
+            assert found == {label["reason"]}, (label["file"], problems)

@@ -10,7 +10,7 @@ WILD = Path(__file__).resolve().parents[2] / "corpus" / "invoices" / "wild"
 
 
 def _line(file: str, containing: str) -> Line:
-    found = [line for line in lines(read_glyphs(WILD / file)) if containing in line.text]
+    found = [line for line in lines(read_glyphs(WILD / file).glyphs) if containing in line.text]
     assert len(found) == 1, [line.text for line in found]
     return found[0]
 
@@ -37,7 +37,7 @@ def test_quartz_whole_line_run_splits_into_table_columns():
 
 def test_quartz_offset_in_cm_and_size_in_matrix():
     # The page moves each line with `1 0 0 1 16.6 0 cm`, sets Tf to 1 and puts 12 in Tm.
-    glyphs = read_glyphs(WILD / "quartz-1.pdf")
+    glyphs = read_glyphs(WILD / "quartz-1.pdf").glyphs
     assert min(glyph.x0 for glyph in glyphs) == pytest.approx(16.6, abs=0.001)
     assert {round(glyph.size, 3) for glyph in glyphs} == {12.0}
 
@@ -66,20 +66,24 @@ def test_ligature_glyph_reads_as_its_letters():
     ],
 )
 def test_subset_font_widths_come_from_descendant_w(text, x0, x1):
-    words = [word for line in lines(read_glyphs(WILD / "chrome-1.pdf")) for word in line.words]
+    words = [
+        word for line in lines(read_glyphs(WILD / "chrome-1.pdf").glyphs) for word in line.words
+    ]
     word = next(word for word in words if word.text == text)
     assert (word.x0, word.x1) == (pytest.approx(x0, abs=0.05), pytest.approx(x1, abs=0.05))
 
 
 def test_hex_string_codes_are_read_without_a_byte_order_mark():
-    assert not [glyph for glyph in read_glyphs(WILD / "chrome-1.pdf") if "﻿" in glyph.text]
+    assert not [
+        glyph for glyph in read_glyphs(WILD / "chrome-1.pdf").glyphs if "\ufeff" in glyph.text
+    ]
 
 
 def test_standard_14_widths_match_reportlab_metrics(tmp_path):
     # docket.corpus.pdf draws Helvetica 10 at x 40 without embedding it or writing /Widths.
     path = tmp_path / "standard.pdf"
     path.write_bytes(pdf(["Invoice total 1,234.50"]))
-    line = lines(read_glyphs(path))[0]
+    line = lines(read_glyphs(path).glyphs)[0]
     amount = _word(line, "1,234.50")
     assert amount.x0 == pytest.approx(40 + stringWidth("Invoice total ", "Helvetica", 10), abs=0.01)
     assert amount.x1 == pytest.approx(
@@ -90,4 +94,4 @@ def test_standard_14_widths_match_reportlab_metrics(tmp_path):
 def test_page_without_text_has_no_glyphs(tmp_path):
     path = tmp_path / "empty.pdf"
     path.write_bytes(pdf([], empty=True))
-    assert read_glyphs(path) == []
+    assert read_glyphs(path).glyphs == ()

@@ -278,9 +278,13 @@ def test_annotations_with_no_viewer_drawn_text_pass(annotation, objects):
             [b"<< /FT /Ch /T (terms) /V [(Net 30) (Net 60)] >>"],
             True,
         ),
-        ("/Subtype /Widget /FT /Ch /T (terms) /Opt [(Net 30) (Net 60)] /V []", [], False),
+        (
+            "/Subtype /Widget /FT /Ch /Ff 131072 /T (terms) /Opt [(Net 30) (Net 60)] /V []",
+            [],
+            False,
+        ),
     ],
-    ids=["own selection", "inherited selection", "nothing selected"],
+    ids=["own selection", "inherited selection", "nothing selected in a combo box"],
 )
 def test_a_list_box_selection_holds_the_page(annotation, objects, held):
     layer = read_glyphs(build([page(TOTAL, entries=_annotations(annotation))], objects))

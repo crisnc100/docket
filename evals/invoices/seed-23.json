@@ -152,8 +152,8 @@
     ]
    },
    "boxes": {
-    "right": 4053,
-    "total": 4053,
+    "right": 4059,
+    "total": 4059,
     "rate": 1.0,
     "wilson_95": [
      0.9991,
@@ -349,8 +349,7 @@
   "tax_id:checked": 107,
   "tax_id:not_found": 44,
   "tax_id:read": 5,
-  "total:checked": 148,
-  "total:not_found": 6,
+  "total:checked": 154,
   "total:read": 2,
   "vendor_name:read": 156
  },

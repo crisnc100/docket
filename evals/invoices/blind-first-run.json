@@ -1,0 +1,1641 @@
+{
+ "schema": "docket.invoice-field-eval.v1",
+ "set": "blind",
+ "invoices": 24,
+ "groups": {
+  "blind": {
+   "header_fields": {
+    "vendor_name": {
+     "right": 12,
+     "total": 24,
+     "rate": 0.5,
+     "wilson_95": [
+      0.3143,
+      0.6857
+     ]
+    },
+    "remit_to": {
+     "right": 6,
+     "total": 24,
+     "rate": 0.25,
+     "wilson_95": [
+      0.12,
+      0.449
+     ]
+    },
+    "tax_id": {
+     "right": 18,
+     "total": 24,
+     "rate": 0.75,
+     "wilson_95": [
+      0.551,
+      0.88
+     ]
+    },
+    "invoice_number": {
+     "right": 6,
+     "total": 24,
+     "rate": 0.25,
+     "wilson_95": [
+      0.12,
+      0.449
+     ]
+    },
+    "invoice_date": {
+     "right": 21,
+     "total": 24,
+     "rate": 0.875,
+     "wilson_95": [
+      0.69,
+      0.9566
+     ]
+    },
+    "due_date": {
+     "right": 15,
+     "total": 24,
+     "rate": 0.625,
+     "wilson_95": [
+      0.4271,
+      0.7884
+     ]
+    },
+    "po_number": {
+     "right": 18,
+     "total": 24,
+     "rate": 0.75,
+     "wilson_95": [
+      0.551,
+      0.88
+     ]
+    },
+    "currency": {
+     "right": 24,
+     "total": 24,
+     "rate": 1.0,
+     "wilson_95": [
+      0.862,
+      1.0
+     ]
+    },
+    "subtotal": {
+     "right": 3,
+     "total": 24,
+     "rate": 0.125,
+     "wilson_95": [
+      0.0434,
+      0.31
+     ]
+    },
+    "tax": {
+     "right": 18,
+     "total": 24,
+     "rate": 0.75,
+     "wilson_95": [
+      0.551,
+      0.88
+     ]
+    },
+    "shipping": {
+     "right": 24,
+     "total": 24,
+     "rate": 1.0,
+     "wilson_95": [
+      0.862,
+      1.0
+     ]
+    },
+    "total": {
+     "right": 15,
+     "total": 24,
+     "rate": 0.625,
+     "wilson_95": [
+      0.4271,
+      0.7884
+     ]
+    },
+    "bank_account": {
+     "right": 24,
+     "total": 24,
+     "rate": 1.0,
+     "wilson_95": [
+      0.862,
+      1.0
+     ]
+    }
+   },
+   "header_fields_all": {
+    "right": 204,
+    "total": 312,
+    "rate": 0.6538,
+    "wilson_95": [
+     0.5995,
+     0.7045
+    ]
+   },
+   "line_items": {
+    "right": 13,
+    "total": 54,
+    "rate": 0.2407,
+    "wilson_95": [
+     0.1464,
+     0.3695
+    ]
+   },
+   "line_items_extra": 0,
+   "line_sku": {
+    "right": 13,
+    "total": 27,
+    "rate": 0.4815,
+    "wilson_95": [
+     0.3074,
+     0.6601
+    ]
+   },
+   "boxes": {
+    "right": 207,
+    "total": 212,
+    "rate": 0.9764,
+    "wilson_95": [
+     0.946,
+     0.9899
+    ]
+   }
+  }
+ },
+ "levels": {
+  "bank_account:not_found": 12,
+  "bank_account:read": 12,
+  "currency:read": 24,
+  "due_date:not_found": 9,
+  "due_date:read": 15,
+  "invoice_date:not_found": 1,
+  "invoice_date:read": 9,
+  "invoice_date:suggested": 14,
+  "invoice_number:not_found": 18,
+  "invoice_number:read": 6,
+  "line.amount:checked": 13,
+  "line.description:read": 13,
+  "line.quantity:checked": 13,
+  "line.sku:read": 13,
+  "line.unit_price:checked": 13,
+  "po_number:checked": 15,
+  "po_number:not_found": 6,
+  "po_number:suggested": 3,
+  "remit_to:not_found": 9,
+  "remit_to:read": 15,
+  "shipping:not_found": 12,
+  "shipping:read": 12,
+  "subtotal:checked": 3,
+  "subtotal:not_found": 21,
+  "tax:not_found": 15,
+  "tax:read": 9,
+  "tax_id:checked": 18,
+  "tax_id:not_found": 6,
+  "total:not_found": 9,
+  "total:read": 15,
+  "vendor_name:read": 24
+ },
+ "unreadable_triggers": {},
+ "scans": {
+  "total": 0,
+  "held_with_no_fields": 0
+ },
+ "misses": [
+  {
+   "file": "chrome-a-1.pdf",
+   "field": "invoice_number",
+   "gold": "AR-48026",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-a-1.pdf",
+   "field": "due_date",
+   "gold": "2026-11-05",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-a-1.pdf",
+   "field": "subtotal",
+   "gold": "1173.60",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-a-1.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Cushioned pipe clamp, 2 in",
+    "quantity": "48",
+    "unit_price": "18.75",
+    "amount": "900.00"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-a-1.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Graphite flange gasket, 1-1/2 in",
+    "quantity": "24",
+    "unit_price": "11.40",
+    "amount": "273.60"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-a-2.pdf",
+   "field": "invoice_number",
+   "gold": "AR-48193",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-a-2.pdf",
+   "field": "due_date",
+   "gold": "2026-11-28",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-a-2.pdf",
+   "field": "subtotal",
+   "gold": "1829.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-a-2.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Bronze check valve, 1 in NPT",
+    "quantity": "36",
+    "unit_price": "42.50",
+    "amount": "1530.00"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-a-2.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Steel hex bushing, 1 x 3/4 in",
+    "quantity": "12",
+    "unit_price": "8.75",
+    "amount": "105.00"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-a-2.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Y-strainer screen, 20 mesh",
+    "quantity": "8",
+    "unit_price": "24.25",
+    "amount": "194.00"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-a-3.pdf",
+   "field": "invoice_number",
+   "gold": "AR-48361",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-a-3.pdf",
+   "field": "due_date",
+   "gold": "2026-12-18",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-a-3.pdf",
+   "field": "subtotal",
+   "gold": "1708.20",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-a-3.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Straight hose adapter, 3/8 in",
+    "quantity": "72",
+    "unit_price": "14.60",
+    "amount": "1051.20"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-a-3.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Quick disconnect, 1/2 in body",
+    "quantity": "18",
+    "unit_price": "36.50",
+    "amount": "657.00"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-b-1.pdf",
+   "field": "remit_to",
+   "gold": "205 Taper Mill Lane, Fort Wayne, IN 46803",
+   "read": null,
+   "level": "not_found",
+   "rule": "no address under the vendor name"
+  },
+  {
+   "file": "chrome-b-1.pdf",
+   "field": "total",
+   "gold": "622.74",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-b-2.pdf",
+   "field": "remit_to",
+   "gold": "205 Taper Mill Lane, Fort Wayne, IN 46803",
+   "read": null,
+   "level": "not_found",
+   "rule": "no address under the vendor name"
+  },
+  {
+   "file": "chrome-b-2.pdf",
+   "field": "total",
+   "gold": "858.14",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-b-3.pdf",
+   "field": "remit_to",
+   "gold": "205 Taper Mill Lane, Fort Wayne, IN 46803",
+   "read": null,
+   "level": "not_found",
+   "rule": "no address under the vendor name"
+  },
+  {
+   "file": "chrome-b-3.pdf",
+   "field": "total",
+   "gold": "813.20",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-1.pdf",
+   "field": "vendor_name",
+   "gold": "Kadeveer Bevestiging B.V.",
+   "read": "Factuur",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "chrome-c-1.pdf",
+   "field": "remit_to",
+   "gold": "Gieterijstraat 41, 3044 AX Rotterdam, Nederland",
+   "read": null,
+   "level": "not_found",
+   "rule": "no address under the vendor name"
+  },
+  {
+   "file": "chrome-c-1.pdf",
+   "field": "tax_id",
+   "gold": "NL862401785B01",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-1.pdf",
+   "field": "invoice_number",
+   "gold": "KV-26-1088",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-1.pdf",
+   "field": "invoice_date",
+   "gold": "2026-10-09",
+   "read": "2026-11-08",
+   "level": "suggested",
+   "rule": "a date with no label"
+  },
+  {
+   "file": "chrome-c-1.pdf",
+   "field": "due_date",
+   "gold": "2026-11-08",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-1.pdf",
+   "field": "po_number",
+   "gold": "PO-26007",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-1.pdf",
+   "field": "subtotal",
+   "gold": "1800.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-1.pdf",
+   "field": "tax",
+   "gold": "378.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-1.pdf",
+   "field": "total",
+   "gold": "2178.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-1.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Slotbout M10 x 60, verzinkt",
+    "quantity": "120",
+    "unit_price": "8.40",
+    "amount": "1008.00"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-c-1.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Klemplaat 50 x 40 mm, RVS",
+    "quantity": "32",
+    "unit_price": "24.75",
+    "amount": "792.00"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-c-2.pdf",
+   "field": "vendor_name",
+   "gold": "Kadeveer Bevestiging B.V.",
+   "read": "Factuur",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "chrome-c-2.pdf",
+   "field": "remit_to",
+   "gold": "Gieterijstraat 41, 3044 AX Rotterdam, Nederland",
+   "read": null,
+   "level": "not_found",
+   "rule": "no address under the vendor name"
+  },
+  {
+   "file": "chrome-c-2.pdf",
+   "field": "tax_id",
+   "gold": "NL862401785B01",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-2.pdf",
+   "field": "invoice_number",
+   "gold": "KV-26-1146",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-2.pdf",
+   "field": "invoice_date",
+   "gold": "2026-10-30",
+   "read": "2026-11-29",
+   "level": "suggested",
+   "rule": "a date with no label"
+  },
+  {
+   "file": "chrome-c-2.pdf",
+   "field": "due_date",
+   "gold": "2026-11-29",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-2.pdf",
+   "field": "po_number",
+   "gold": "PO-26008",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-2.pdf",
+   "field": "subtotal",
+   "gold": "1820.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-2.pdf",
+   "field": "tax",
+   "gold": "382.20",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-2.pdf",
+   "field": "total",
+   "gold": "2202.20",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-2.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Montagevoet M16, RVS",
+    "quantity": "24",
+    "unit_price": "42.50",
+    "amount": "1020.00"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-c-2.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Stelplaat 120 x 90 mm",
+    "quantity": "8",
+    "unit_price": "65.00",
+    "amount": "520.00"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-c-2.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Borgmoer M16, klasse 10",
+    "quantity": "50",
+    "unit_price": "5.60",
+    "amount": "280.00"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-c-3.pdf",
+   "field": "vendor_name",
+   "gold": "Kadeveer Bevestiging B.V.",
+   "read": "Factuur",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "chrome-c-3.pdf",
+   "field": "remit_to",
+   "gold": "Gieterijstraat 41, 3044 AX Rotterdam, Nederland",
+   "read": null,
+   "level": "not_found",
+   "rule": "no address under the vendor name"
+  },
+  {
+   "file": "chrome-c-3.pdf",
+   "field": "tax_id",
+   "gold": "NL862401785B01",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-3.pdf",
+   "field": "invoice_number",
+   "gold": "KV-26-1201",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-3.pdf",
+   "field": "due_date",
+   "gold": "2026-12-20",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-3.pdf",
+   "field": "po_number",
+   "gold": "PO-26009",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-3.pdf",
+   "field": "subtotal",
+   "gold": "1660.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-3.pdf",
+   "field": "tax",
+   "gold": "348.60",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-3.pdf",
+   "field": "total",
+   "gold": "2008.80",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-3.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Ankerbout M12 x 140, RVS",
+    "quantity": "100",
+    "unit_price": "12.80",
+    "amount": "1280.00"
+   },
+   "read": null
+  },
+  {
+   "file": "chrome-c-3.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Afstandsbus M12 x 25 mm",
+    "quantity": "40",
+    "unit_price": "9.50",
+    "amount": "380.00"
+   },
+   "read": null
+  },
+  {
+   "file": "libreoffice-d-1.pdf",
+   "field": "remit_to",
+   "gold": "611 Copperfield Avenue, Muncie, IN 47304",
+   "read": "Send payment to the address at the top of this invoice.",
+   "level": "read",
+   "rule": "label 'remit to'"
+  },
+  {
+   "file": "libreoffice-d-1.pdf",
+   "field": "subtotal",
+   "gold": "1153.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-d-1.pdf",
+   "line": 1,
+   "gold": {
+    "description": "DIN rail power supply, 24 V",
+    "quantity": "12",
+    "unit_price": "84.00",
+    "amount": "1008.00"
+   },
+   "read": {
+    "description": "ME-629",
+    "quantity": "12",
+    "unit_price": "84.00",
+    "amount": "1008.00"
+   }
+  },
+  {
+   "file": "libreoffice-d-1.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Shielded sensor cordset, 5 m",
+    "quantity": "4",
+    "unit_price": "36.25",
+    "amount": "145.00"
+   },
+   "read": {
+    "description": "ME-135",
+    "quantity": "4",
+    "unit_price": "36.25",
+    "amount": "145.00"
+   }
+  },
+  {
+   "file": "libreoffice-d-2.pdf",
+   "field": "remit_to",
+   "gold": "611 Copperfield Avenue, Muncie, IN 47304",
+   "read": "Send payment to the address at the top of this invoice.",
+   "level": "read",
+   "rule": "label 'remit to'"
+  },
+  {
+   "file": "libreoffice-d-2.pdf",
+   "field": "subtotal",
+   "gold": "1495.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-d-2.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Enclosure heater, 100 W",
+    "quantity": "6",
+    "unit_price": "145.00",
+    "amount": "870.00"
+   },
+   "read": {
+    "description": "ME-817",
+    "quantity": "6",
+    "unit_price": "145.00",
+    "amount": "870.00"
+   }
+  },
+  {
+   "file": "libreoffice-d-2.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Fan filter assembly, 120 mm",
+    "quantity": "16",
+    "unit_price": "27.50",
+    "amount": "440.00"
+   },
+   "read": {
+    "description": "ME-251",
+    "quantity": "16",
+    "unit_price": "27.50",
+    "amount": "440.00"
+   }
+  },
+  {
+   "file": "libreoffice-d-2.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Brass cable gland, M20",
+    "quantity": "25",
+    "unit_price": "7.40",
+    "amount": "185.00"
+   },
+   "read": {
+    "description": "ME-479",
+    "quantity": "25",
+    "unit_price": "7.40",
+    "amount": "185.00"
+   }
+  },
+  {
+   "file": "libreoffice-d-3.pdf",
+   "field": "remit_to",
+   "gold": "611 Copperfield Avenue, Muncie, IN 47304",
+   "read": "Send payment to the address at the top of this invoice.",
+   "level": "read",
+   "rule": "label 'remit to'"
+  },
+  {
+   "file": "libreoffice-d-3.pdf",
+   "field": "subtotal",
+   "gold": "1602.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-d-3.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Safety relay, 24 VDC",
+    "quantity": "10",
+    "unit_price": "132.00",
+    "amount": "1320.00"
+   },
+   "read": {
+    "description": "ME-310",
+    "quantity": "10",
+    "unit_price": "132.00",
+    "amount": "1320.00"
+   }
+  },
+  {
+   "file": "libreoffice-d-3.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Relay socket with clip",
+    "quantity": "12",
+    "unit_price": "23.50",
+    "amount": "282.00"
+   },
+   "read": {
+    "description": "ME-232",
+    "quantity": "12",
+    "unit_price": "23.50",
+    "amount": "282.00"
+   }
+  },
+  {
+   "file": "libreoffice-e-1.pdf",
+   "field": "vendor_name",
+   "gold": "Winkelried Messtechnik GmbH",
+   "read": "Rechnung",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "libreoffice-e-1.pdf",
+   "field": "remit_to",
+   "gold": "Kornmühlenweg 18, 86165 Augsburg, Deutschland",
+   "read": null,
+   "level": "not_found",
+   "rule": "no address under the vendor name"
+  },
+  {
+   "file": "libreoffice-e-1.pdf",
+   "field": "tax_id",
+   "gold": "DE918560652",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-1.pdf",
+   "field": "invoice_number",
+   "gold": "RE-260981",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-1.pdf",
+   "field": "invoice_date",
+   "box": [
+    325.5,
+    627.579,
+    456.6,
+    637.579
+   ]
+  },
+  {
+   "file": "libreoffice-e-1.pdf",
+   "field": "due_date",
+   "gold": "2026-11-12",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-1.pdf",
+   "field": "po_number",
+   "gold": "PO-26013",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-1.pdf",
+   "field": "subtotal",
+   "gold": "920.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-1.pdf",
+   "field": "tax",
+   "gold": "174.80",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-1.pdf",
+   "field": "total",
+   "gold": "1094.80",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-1.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Messuhrhalter mit Gelenkarm",
+    "quantity": "24",
+    "unit_price": "28.50",
+    "amount": "684.00"
+   },
+   "read": null
+  },
+  {
+   "file": "libreoffice-e-1.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Tastspitze M2, Hartmetall",
+    "quantity": "16",
+    "unit_price": "14.75",
+    "amount": "236.00"
+   },
+   "read": null
+  },
+  {
+   "file": "libreoffice-e-2.pdf",
+   "field": "vendor_name",
+   "gold": "Winkelried Messtechnik GmbH",
+   "read": "Rechnung",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "libreoffice-e-2.pdf",
+   "field": "remit_to",
+   "gold": "Kornmühlenweg 18, 86165 Augsburg, Deutschland",
+   "read": null,
+   "level": "not_found",
+   "rule": "no address under the vendor name"
+  },
+  {
+   "file": "libreoffice-e-2.pdf",
+   "field": "tax_id",
+   "gold": "DE918560652",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-2.pdf",
+   "field": "invoice_number",
+   "gold": "RE-261046",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-2.pdf",
+   "field": "invoice_date",
+   "gold": "2026-11-02",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-2.pdf",
+   "field": "due_date",
+   "gold": "2026-12-02",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-2.pdf",
+   "field": "po_number",
+   "gold": "PO-26014",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-2.pdf",
+   "field": "subtotal",
+   "gold": "2140.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-2.pdf",
+   "field": "tax",
+   "gold": "406.60",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-2.pdf",
+   "field": "total",
+   "gold": "2546.60",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-2.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Prüfdorn 10 mm, Toleranz h6",
+    "quantity": "40",
+    "unit_price": "36.50",
+    "amount": "1460.00"
+   },
+   "read": null
+  },
+  {
+   "file": "libreoffice-e-2.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Einstellring 25 mm",
+    "quantity": "12",
+    "unit_price": "48.75",
+    "amount": "585.00"
+   },
+   "read": null
+  },
+  {
+   "file": "libreoffice-e-2.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Schutzhülse für Prüfdorn",
+    "quantity": "10",
+    "unit_price": "9.50",
+    "amount": "95.00"
+   },
+   "read": null
+  },
+  {
+   "file": "libreoffice-e-3.pdf",
+   "field": "vendor_name",
+   "gold": "Winkelried Messtechnik GmbH",
+   "read": "Rechnung",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "libreoffice-e-3.pdf",
+   "field": "remit_to",
+   "gold": "Kornmühlenweg 18, 86165 Augsburg, Deutschland",
+   "read": null,
+   "level": "not_found",
+   "rule": "no address under the vendor name"
+  },
+  {
+   "file": "libreoffice-e-3.pdf",
+   "field": "tax_id",
+   "gold": "DE918560652",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-3.pdf",
+   "field": "invoice_number",
+   "gold": "RE-261124",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-3.pdf",
+   "field": "invoice_date",
+   "box": [
+    325.5,
+    627.579,
+    455.89,
+    637.579
+   ]
+  },
+  {
+   "file": "libreoffice-e-3.pdf",
+   "field": "due_date",
+   "gold": "2026-12-23",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-3.pdf",
+   "field": "po_number",
+   "gold": "PO-26015",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-3.pdf",
+   "field": "subtotal",
+   "gold": "1152.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-3.pdf",
+   "field": "tax",
+   "gold": "218.88",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-3.pdf",
+   "field": "total",
+   "gold": "1370.88",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-3.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Messstativ mit Magnetfuß",
+    "quantity": "35",
+    "unit_price": "24.60",
+    "amount": "861.00"
+   },
+   "read": null
+  },
+  {
+   "file": "libreoffice-e-3.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Messuhradapter, 8 mm",
+    "quantity": "15",
+    "unit_price": "19.40",
+    "amount": "291.00"
+   },
+   "read": null
+  },
+  {
+   "file": "libreoffice-f-1.pdf",
+   "field": "vendor_name",
+   "gold": "Copper Finch Safety Products Inc.",
+   "read": "Invoice CFS-10846",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "libreoffice-f-1.pdf",
+   "field": "remit_to",
+   "gold": "320 Kiln Spur, Winona, MN 55987",
+   "read": "Copper Finch Safety Products Inc. 320 Kiln Spur Winona, MN 55987",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  },
+  {
+   "file": "libreoffice-f-1.pdf",
+   "field": "invoice_number",
+   "gold": "CFS-10846",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-f-1.pdf",
+   "field": "subtotal",
+   "gold": "1143.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-f-2.pdf",
+   "field": "vendor_name",
+   "gold": "Copper Finch Safety Products Inc.",
+   "read": "Invoice CFS-11003",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "libreoffice-f-2.pdf",
+   "field": "remit_to",
+   "gold": "320 Kiln Spur, Winona, MN 55987",
+   "read": "Copper Finch Safety Products Inc. 320 Kiln Spur Winona, MN 55987",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  },
+  {
+   "file": "libreoffice-f-2.pdf",
+   "field": "invoice_number",
+   "gold": "CFS-11003",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-f-2.pdf",
+   "field": "subtotal",
+   "gold": "1474.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-f-3.pdf",
+   "field": "vendor_name",
+   "gold": "Copper Finch Safety Products Inc.",
+   "read": "Invoice CFS-11158",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "libreoffice-f-3.pdf",
+   "field": "remit_to",
+   "gold": "320 Kiln Spur, Winona, MN 55987",
+   "read": "Copper Finch Safety Products Inc. 320 Kiln Spur Winona, MN 55987",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  },
+  {
+   "file": "libreoffice-f-3.pdf",
+   "field": "invoice_number",
+   "gold": "CFS-11158",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-f-3.pdf",
+   "field": "subtotal",
+   "gold": "950.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-g-1.pdf",
+   "field": "invoice_number",
+   "gold": "TR-9642",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-g-1.pdf",
+   "field": "subtotal",
+   "gold": "545.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-g-1.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Pillow block bearing, 3/4 in",
+    "quantity": "10",
+    "unit_price": "27.50",
+    "amount": "275.00"
+   },
+   "read": {
+    "description": "block bearing, 3/4 in",
+    "quantity": "10",
+    "unit_price": "27.50",
+    "amount": "275.00"
+   }
+  },
+  {
+   "file": "quartz-g-1.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Split shaft collar, 3/4 in",
+    "quantity": "40",
+    "unit_price": "6.75",
+    "amount": "270.00"
+   },
+   "read": {
+    "description": "shaft collar, 3/4 in",
+    "quantity": "40",
+    "unit_price": "6.75",
+    "amount": "270.00"
+   }
+  },
+  {
+   "file": "quartz-g-2.pdf",
+   "field": "invoice_number",
+   "gold": "TR-9728",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-g-2.pdf",
+   "field": "subtotal",
+   "gold": "1052.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-g-2.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Tapered roller bearing set",
+    "quantity": "8",
+    "unit_price": "92.50",
+    "amount": "740.00"
+   },
+   "read": {
+    "description": "roller bearing set",
+    "quantity": "8",
+    "unit_price": "92.50",
+    "amount": "740.00"
+   }
+  },
+  {
+   "file": "quartz-g-2.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Double-lip oil seal, 42 mm",
+    "quantity": "12",
+    "unit_price": "18.50",
+    "amount": "222.00"
+   },
+   "read": {
+    "description": "oil seal, 42 mm",
+    "quantity": "12",
+    "unit_price": "18.50",
+    "amount": "222.00"
+   }
+  },
+  {
+   "file": "quartz-g-2.pdf",
+   "line": 3,
+   "gold": {
+    "description": "External snap ring, 35 mm",
+    "quantity": "24",
+    "unit_price": "3.75",
+    "amount": "90.00"
+   },
+   "read": {
+    "description": "snap ring, 35 mm",
+    "quantity": "24",
+    "unit_price": "3.75",
+    "amount": "90.00"
+   }
+  },
+  {
+   "file": "quartz-g-3.pdf",
+   "field": "invoice_number",
+   "gold": "TR-9790",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-g-3.pdf",
+   "field": "subtotal",
+   "gold": "535.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-g-3.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Flanged bronze bushing, 1 in",
+    "quantity": "16",
+    "unit_price": "22.50",
+    "amount": "360.00"
+   },
+   "read": {
+    "description": "bronze bushing, 1 in",
+    "quantity": "16",
+    "unit_price": "22.50",
+    "amount": "360.00"
+   }
+  },
+  {
+   "file": "quartz-g-3.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Wave washer, 25 mm",
+    "quantity": "20",
+    "unit_price": "8.75",
+    "amount": "175.00"
+   },
+   "read": {
+    "description": "washer, 25 mm",
+    "quantity": "20",
+    "unit_price": "8.75",
+    "amount": "175.00"
+   }
+  },
+  {
+   "file": "quartz-h-1.pdf",
+   "field": "vendor_name",
+   "gold": "Fallow Brook Equipment Services LLC",
+   "read": "Service Invoice",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "quartz-h-1.pdf",
+   "field": "remit_to",
+   "gold": "1600 Hoist Way, Lansing, MI 48906",
+   "read": "Invoice FB-6114 Issued October 16, 2026",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  },
+  {
+   "file": "quartz-h-1.pdf",
+   "field": "invoice_number",
+   "gold": "FB-6114",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-h-1.pdf",
+   "field": "invoice_date",
+   "box": [
+    54.0,
+    595.47,
+    174.46980000000005,
+    606.47
+   ]
+  },
+  {
+   "file": "quartz-h-1.pdf",
+   "field": "subtotal",
+   "gold": "1890.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-h-1.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Hoist brake inspection",
+    "quantity": "4",
+    "unit_price": "285.00",
+    "amount": "1140.00"
+   },
+   "read": null
+  },
+  {
+   "file": "quartz-h-1.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Load test, up to 2 tons",
+    "quantity": "2",
+    "unit_price": "375.00",
+    "amount": "750.00"
+   },
+   "read": null
+  },
+  {
+   "file": "quartz-h-2.pdf",
+   "field": "vendor_name",
+   "gold": "Fallow Brook Equipment Services LLC",
+   "read": "Service Invoice",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "quartz-h-2.pdf",
+   "field": "remit_to",
+   "gold": "1600 Hoist Way, Lansing, MI 48906",
+   "read": "Invoice FB-6187 Issued November 5, 2026",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  },
+  {
+   "file": "quartz-h-2.pdf",
+   "field": "invoice_number",
+   "gold": "FB-6187",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-h-2.pdf",
+   "field": "invoice_date",
+   "box": [
+    54.0,
+    595.47,
+    179.96540000000005,
+    606.47
+   ]
+  },
+  {
+   "file": "quartz-h-2.pdf",
+   "field": "subtotal",
+   "gold": "3820.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-h-2.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Chain hoist preventive service",
+    "quantity": "6",
+    "unit_price": "420.00",
+    "amount": "2520.00"
+   },
+   "read": null
+  },
+  {
+   "file": "quartz-h-2.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Overhead crane travel alignment",
+    "quantity": "2",
+    "unit_price": "650.00",
+    "amount": "1300.00"
+   },
+   "read": null
+  },
+  {
+   "file": "quartz-h-3.pdf",
+   "field": "vendor_name",
+   "gold": "Fallow Brook Equipment Services LLC",
+   "read": "Service Invoice",
+   "level": "read",
+   "rule": "largest heading at the top of page 1"
+  },
+  {
+   "file": "quartz-h-3.pdf",
+   "field": "remit_to",
+   "gold": "1600 Hoist Way, Lansing, MI 48906",
+   "read": "Invoice FB-6259 Issued November 24, 2026",
+   "level": "read",
+   "rule": "lines under the vendor name"
+  },
+  {
+   "file": "quartz-h-3.pdf",
+   "field": "invoice_number",
+   "gold": "FB-6259",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-h-3.pdf",
+   "field": "invoice_date",
+   "box": [
+    54.0,
+    595.47,
+    186.08360000000005,
+    606.47
+   ]
+  },
+  {
+   "file": "quartz-h-3.pdf",
+   "field": "subtotal",
+   "gold": "10540.00",
+   "read": null,
+   "level": "not_found",
+   "rule": "no label found"
+  },
+  {
+   "file": "quartz-h-3.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Bridge crane quarterly service",
+    "quantity": "12",
+    "unit_price": "720.00",
+    "amount": "8640.00"
+   },
+   "read": null
+  },
+  {
+   "file": "quartz-h-3.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Underhook attachment load test",
+    "quantity": "4",
+    "unit_price": "475.00",
+    "amount": "1900.00"
+   },
+   "read": null
+  }
+ ],
+ "box_judge": "text inside the box, by pdftotext version 26.04.0"
+}

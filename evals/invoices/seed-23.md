@@ -22,7 +22,7 @@
 | `bank_account` | 136 | 136 | 100.00% | 97.2% to 100.0% |
 | Line items, four columns | 558 | 558 | 100.00% | 99.3% to 100.0% |
 | Line SKU | 558 | 558 | 100.00% | 99.3% to 100.0% |
-| Boxes | 4053 | 4053 | 100.00% | 99.9% to 100.0% |
+| Boxes | 4059 | 4059 | 100.00% | 99.9% to 100.0% |
 
 Lines read that are not on the invoice: 0.
 

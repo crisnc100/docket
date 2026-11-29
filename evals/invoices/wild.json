@@ -33,12 +33,12 @@
      ]
     },
     "invoice_number": {
-     "right": 12,
+     "right": 13,
      "total": 13,
-     "rate": 0.9231,
+     "rate": 1.0,
      "wilson_95": [
-      0.6669,
-      0.9863
+      0.7719,
+      1.0
      ]
     },
     "invoice_date": {
@@ -78,12 +78,12 @@
      ]
     },
     "subtotal": {
-     "right": 12,
+     "right": 13,
      "total": 13,
-     "rate": 0.9231,
+     "rate": 1.0,
      "wilson_95": [
-      0.6669,
-      0.9863
+      0.7719,
+      1.0
      ]
     },
     "tax": {
@@ -124,12 +124,12 @@
     }
    },
    "header_fields_all": {
-    "right": 154,
+    "right": 156,
     "total": 169,
-    "rate": 0.9112,
+    "rate": 0.9231,
     "wilson_95": [
-     0.8587,
-     0.9455
+     0.8729,
+     0.9545
     ]
    },
    "line_items": {
@@ -152,11 +152,11 @@
     ]
    },
    "boxes": {
-    "right": 678,
-    "total": 680,
+    "right": 680,
+    "total": 682,
     "rate": 0.9971,
     "wilson_95": [
-     0.9893,
+     0.9894,
      0.9992
     ]
    }
@@ -168,8 +168,7 @@
   "currency:suggested": 2,
   "due_date:read": 13,
   "invoice_date:read": 13,
-  "invoice_number:not_found": 1,
-  "invoice_number:read": 12,
+  "invoice_number:read": 13,
   "line.amount:checked": 110,
   "line.description:read": 110,
   "line.quantity:checked": 110,
@@ -178,17 +177,14 @@
   "line.unit_price:checked": 110,
   "po_number:checked": 12,
   "po_number:not_found": 1,
-  "remit_to:not_found": 1,
-  "remit_to:read": 12,
+  "remit_to:not_found": 6,
+  "remit_to:read": 7,
   "shipping:checked": 11,
   "shipping:not_found": 2,
-  "subtotal:checked": 12,
-  "subtotal:not_found": 1,
-  "tax:checked": 12,
-  "tax:read": 1,
+  "subtotal:checked": 13,
+  "tax:checked": 13,
   "tax_id:checked": 13,
-  "total:checked": 12,
-  "total:read": 1,
+  "total:checked": 13,
   "vendor_name:read": 13
  },
  "unreadable_triggers": {},
@@ -201,17 +197,17 @@
    "file": "chrome-1.pdf",
    "field": "remit_to",
    "gold": "1180 Quarry Lane, Suite 4 Dunmore Falls, OH 44011",
-   "read": "ACH details",
-   "level": "read",
-   "rule": "label 'remit to'"
+   "read": null,
+   "level": "not_found",
+   "rule": "no digit in the remit-to text"
   },
   {
    "file": "chrome-2.pdf",
    "field": "remit_to",
    "gold": "52 Weaver's Row, Unit B Hollin Bay, WI 53099",
-   "read": "Tallowmere Packaging Co.",
-   "level": "read",
-   "rule": "label 'remit to'"
+   "read": null,
+   "level": "not_found",
+   "rule": "no digit in the remit-to text"
   },
   {
    "file": "chrome-3.pdf",
@@ -230,28 +226,20 @@
    "rule": "label 'remit to'"
   },
   {
-   "file": "chrome-3.pdf",
-   "field": "subtotal",
-   "gold": "1852.00",
-   "read": null,
-   "level": "not_found",
-   "rule": "no label found"
-  },
-  {
    "file": "chrome-4.pdf",
    "field": "remit_to",
    "gold": "3 Fenwick Court, Bldg 2 Ashby Mills, NC 27099",
-   "read": "Bramblecote Lab Consumables LLC",
-   "level": "read",
-   "rule": "label 'remit to'"
+   "read": null,
+   "level": "not_found",
+   "rule": "no digit in the remit-to text"
   },
   {
    "file": "chrome-5.pdf",
    "field": "remit_to",
    "gold": "1180 Quarry Lane, Suite 4 Dunmore Falls, OH 44011",
-   "read": "ACH details",
-   "level": "read",
-   "rule": "label 'remit to'"
+   "read": null,
+   "level": "not_found",
+   "rule": "no digit in the remit-to text"
   },
   {
    "file": "quartz-1.pdf",
@@ -293,9 +281,9 @@
    "file": "libreoffice-1.pdf",
    "field": "remit_to",
    "gold": "2201 Mill Pond Road Calderwood, IA 50099",
-   "read": "Harrowgate Janitorial Supply",
-   "level": "read",
-   "rule": "label 'remit to'"
+   "read": null,
+   "level": "not_found",
+   "rule": "no digit in the remit-to text"
   },
   {
    "file": "libreoffice-2.pdf",
@@ -312,14 +300,6 @@
    "read": "Coldbrook Valve & Fitting Co., 15 Ironside Avenue, Penhallow, TX 75099.",
    "level": "read",
    "rule": "label 'remit to'"
-  },
-  {
-   "file": "libreoffice-3.pdf",
-   "field": "invoice_number",
-   "gold": "CV-118204",
-   "read": null,
-   "level": "not_found",
-   "rule": "no label found"
   },
   {
    "file": "libreoffice-5.pdf",

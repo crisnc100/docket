@@ -17,6 +17,7 @@ from dataclasses import field as dataclass_field
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from enum import StrEnum
+from itertools import permutations
 from pathlib import Path
 from typing import Any
 
@@ -509,7 +510,11 @@ class _Table:
         return left, right
 
 
-def _table_header(line: Line) -> _Table | None:
+def _header_titles(
+    line: Line,
+) -> tuple[dict[str, tuple[float, float]], list[tuple[str, tuple[float, float]]], list]:
+    """The known columns a header line names, its unknown phrases (key, span), and the spans
+    of titles that lost their column to a better one."""
     options = sorted(
         (
             (tuple(_key(t).split()), column)
@@ -520,7 +525,7 @@ def _table_header(line: Line) -> _Table | None:
         reverse=True,
     )
     matches: list[tuple[str, int, tuple[float, float]]] = []
-    unknown: list[tuple[float, float]] = []
+    unknown: list[tuple[str, tuple[float, float]]] = []
     # Titles never span two cells, so "Item" and "Description" side by side stay two columns.
     for phrase in _phrases(line):
         keys = [_key(word.text) for word in phrase]
@@ -538,7 +543,7 @@ def _table_header(line: Line) -> _Table | None:
             else:
                 position += 1
         if not matched:
-            unknown.append((phrase[0].x0, phrase[-1].x1))
+            unknown.append((_key(_text(phrase)), (phrase[0].x0, phrase[-1].x1)))
     # The highest-ranked title for a column (the longest, with bare "unit" last) wins it; a
     # lower one is a column of its own. On a tie the first wins.
     found: dict[str, tuple[int, tuple[float, float]]] = {}
@@ -551,9 +556,19 @@ def _table_header(line: Line) -> _Table | None:
             found[column] = (length, span)
         else:
             beaten.append(span)
-    columns = {column: span for column, (_, span) in found.items()}
-    if "description" not in columns and "sku" in columns:
-        columns["description"] = columns.pop("sku")
+    return {column: span for column, (_, span) in found.items()}, unknown, beaten
+
+
+def _table_header(line: Line, assignment: dict[str, str] | None = None) -> _Table | None:
+    """The table a header line describes. An assignment gives missing columns to unknown
+    titles by their text, as worked out by _by_elimination."""
+    columns, unknown, beaten = _header_titles(line)
+    for column, title in (assignment or {}).items():
+        spans = [span for key, span in unknown if key == title]
+        if not spans:
+            return None
+        columns[column] = spans[0]
+        unknown = [(key, span) for key, span in unknown if span != spans[0]]
     if not all(column in columns for column in REQUIRED_COLUMNS):
         return None
     # A title the reader does not know, between known ones, is a column whose cells are
@@ -561,7 +576,8 @@ def _table_header(line: Line) -> _Table | None:
     # it is left alone, as before.
     first = min(x0 for x0, _ in columns.values())
     last = max(x1 for _, x1 in columns.values())
-    inner = sorted(span for span in unknown + beaten if span[0] > first and span[1] < last)
+    spans = [span for _, span in unknown] + beaten
+    inner = sorted(span for span in spans if span[0] > first and span[1] < last)
     for index, span in enumerate(inner, start=1):
         columns[f"unnamed_{index}"] = span
     return _Table(columns, line.words[0].glyphs[0].size)
@@ -573,7 +589,9 @@ class _Row:
     description: list[Word]
 
 
-def _read_table(page_lines: dict[int, list[Line]]) -> tuple[list[_Row], set[int]]:
+def _read_table(
+    page_lines: dict[int, list[Line]], assignment: dict[str, str] | None = None
+) -> tuple[list[_Row], set[int]]:
     """Rows of the item table across pages, and the ids of the words the table used.
 
     Only words inside the table's span count, so a side column of invoice details next to
@@ -587,7 +605,7 @@ def _read_table(page_lines: dict[int, list[Line]]) -> tuple[list[_Row], set[int]
         found_header = False
         previous: Line | None = None
         for whole in page_lines[page]:
-            header = _table_header(whole)
+            header = _table_header(whole, assignment)
             if header:
                 table, found_header, still_open = header, True, True
                 line = table.inside(whole) or whole
@@ -618,6 +636,49 @@ def _read_table(page_lines: dict[int, list[Line]]) -> tuple[list[_Row], set[int]
             if found_header:
                 still_open = False
     return rows, used
+
+
+def _find_table(page_lines: dict[int, list[Line]]) -> tuple[list[_Row], set[int]]:
+    """The item table: by its known titles, or else by elimination."""
+    rows, used = _read_table(page_lines)
+    if rows:
+        return rows, used
+    for page in sorted(page_lines):
+        for line in page_lines[page]:
+            found = _by_elimination(line, page_lines)
+            if found is not None:
+                return found
+    return [], set()
+
+
+def _by_elimination(
+    line: Line, page_lines: dict[int, list[Line]]
+) -> tuple[list[_Row], set[int]] | None:
+    """A header missing one or two of the four columns, read by giving the missing ones to
+    the line's unknown titles. An assignment is kept only when it reads rows and quantity x
+    unit price = amount on every one, and only when exactly one assignment does; with both
+    quantity and unit price unknown, the arithmetic cannot tell them apart, so none is
+    tried."""
+    columns, unknown, _ = _header_titles(line)
+    missing = [column for column in REQUIRED_COLUMNS if column not in columns]
+    if not missing or len(missing) > 2 or {"quantity", "unit_price"} <= set(missing):
+        return None
+    titles = list(dict.fromkeys(key for key, _ in unknown))
+    passing = []
+    for chosen in permutations(titles, len(missing)):
+        rows, used = _read_table(page_lines, dict(zip(missing, chosen, strict=True)))
+        if rows and all(_adds_up(row) for row in rows):
+            passing.append((rows, used))
+    return passing[0] if len(passing) == 1 else None
+
+
+def _adds_up(row: _Row) -> bool:
+    quantity = parse_quantity(_text(row.cells["quantity"]))
+    price = parse_amount(_text(row.cells["unit_price"]))
+    amount = parse_amount(_text(row.cells["amount"]))
+    if quantity is None or price is None or amount is None:
+        return False
+    return _cents(quantity * price) == amount
 
 
 def _row(table: _Table, line: Line) -> _Row | None:
@@ -1010,7 +1071,7 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
     for line in all_lines:
         lines_by_page.setdefault(line.page, []).append(line)
 
-    rows, used = _read_table(lines_by_page)
+    rows, used = _find_table(lines_by_page)
     free = _unused(all_lines, used)
     lines_by_page = {}
     for line in free:

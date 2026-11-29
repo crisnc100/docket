@@ -356,3 +356,58 @@ def test_no_subtotal_is_placed_when_no_amount_equals_the_lines_sum():
     assert reading.fields["subtotal"].level == Level.NOT_FOUND
     assert [found.value for found in reading.unclaimed_amounts] == ["450.00"]
     assert reading.fields["total"].level == Level.READ
+
+
+def test_an_unknown_title_fills_a_missing_quantity_column_when_the_arithmetic_holds():
+    reading = _table(
+        [
+            (50, "Part no."),
+            (130, "Description"),
+            (330, "Shipped"),
+            (400, "Unit price"),
+            (480, "Ext. price"),
+        ],
+        [
+            ["AR-CL48", "Cushioned pipe clamp, 2 in", "48", "18.75", "900.00"],
+            ["AR-GS15", "Graphite flange gasket", "24", "11.40", "273.60"],
+        ],
+    )
+    assert _rows(reading) == [
+        ("Cushioned pipe clamp, 2 in", "48", "18.75", "900.00"),
+        ("Graphite flange gasket", "24", "11.40", "273.60"),
+    ]
+
+
+def test_an_unknown_title_fills_the_description_instead_of_the_part_number():
+    reading = _table(
+        [
+            (50, "Part number"),
+            (130, "Material"),
+            (330, "Qty."),
+            (400, "Unit price"),
+            (480, "Extended"),
+        ],
+        [["ME-629", "DIN rail power supply, 24 V", "12", "84.00", "1008.00"]],
+    )
+    assert _rows(reading) == [("DIN rail power supply, 24 V", "12", "84.00", "1008.00")]
+    assert reading.lines[0]["sku"].value == "ME-629"
+
+
+@pytest.mark.parametrize(
+    ("titles", "row"),
+    [
+        (
+            ["Description", "Count", "Cost", "Amount"],
+            ["Wire nut, yellow", "25", "9.20", "230.00"],
+        ),
+        (
+            ["Part no.", "Description", "Shipped", "Unit price", "Ext. price"],
+            ["AR-CL48", "Cushioned pipe clamp", "48", "18.75", "899.00"],
+        ),
+    ],
+    ids=["quantity and price both unknown", "a row that does not add up"],
+)
+def test_no_table_is_read_by_elimination_without_arithmetic_to_prove_it(titles, row):
+    xs = [50, 130, 330, 400, 480][: len(titles)]
+    reading = _table(list(zip(xs, titles, strict=True)), [row])
+    assert reading.lines == []

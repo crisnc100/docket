@@ -8,6 +8,7 @@ Vendor invoices for the accounts-payable flow, kept apart from the property corp
 | `seed-21/` | 160 invoices the reader is built against | `docket invoice generate --seed 21` |
 | `seed-23/` | 160 held-out invoices; 20 of its postable ones are in layout F | `docket invoice generate --seed 23` |
 | `wild/` | 13 invoices made with Chrome, Quartz and LibreOffice | by hand; see `wild/README.md` |
+| `blind/` | 24 invoices in 8 templates, written from `builds/invoices/blind-kit.md` alone by a builder from another vendor, and run once against the frozen reader | by hand; see `blind/README.md` |
 
 The generated seeds are built against the demo ERP's records in `config/erp/`. Every vendor,
 PO, receipt and earlier bill an invoice relies on is there, and nothing here is a real

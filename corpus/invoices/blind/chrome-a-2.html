@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AR-48193</title>
+<style>
+
+* {box-sizing:border-box}
+body {margin:0;color:#222;font-size:11pt;line-height:1.45}
+h1,h2,p {margin:0}
+table {border-collapse:collapse;width:100%;margin-top:26px}
+th,td {padding:8px 9px;text-align:left;vertical-align:top}
+th {font-size:9pt}
+.totals {display:grid;grid-template-columns:1fr auto;gap:4px 18px;width:270px;margin:24px 0 0 auto}
+.totals dd {margin:0;text-align:right}
+.totals :nth-last-child(-n+2) {border-top:1px solid;padding-top:8px;margin-top:3px;font-weight:bold}
+footer {margin-top:36px;font-size:10pt}
+ table :is(th,td):nth-child(3){text-align:right;white-space:nowrap} table :is(th,td):nth-child(4){text-align:right;white-space:nowrap} table :is(th,td):nth-child(5){text-align:right;white-space:nowrap}
+@page {size:letter;margin:0.68in}
+body {font-family:Arial,sans-serif}
+header {display:flex;justify-content:space-between;background:#1a3046;color:white;padding:20px;align-items:flex-start;print-color-adjust:exact}
+header h2 {font-size:16pt;margin-bottom:5px}
+header h1 {font-size:19pt}
+header section:last-child {text-align:right}
+.details {display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin-top:25px}
+.refs {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.details span,footer b {font-weight:bold;color:#274966;font-size:9pt}
+th {background:#e9eef3;print-color-adjust:exact}
+td {border-bottom:1px solid #d5dee6}
+footer {border-top:1px solid #b8c6d2;padding-top:12px}
+
+</style>
+</head>
+<body>
+<header>
+<section><h2>Alder Reach Industrial Supply LLC</h2>48 Pattern Shop Road<br>
+Kittanning, PA 16201<br>Tax ID 26-7104823</section>
+<section><h1>Invoice</h1>AR-48193</section>
+</header>
+<div class="details">
+<div><span>Bill to</span><br>Northline Works Inc.<br>
+91 Foundry Park Drive<br>
+Riverton, OH 44218</div>
+<div class="refs"><div><span>Issued</span><br>Oct 29, 2026</div><div><span>Pay by</span><br>Nov 28, 2026</div><div><span>Customer PO</span><br>PO-26002</div><div><span>Terms</span><br>Net 30</div></div>
+</div>
+<table><thead><tr><th scope="col">Part no.</th><th scope="col">Description</th><th scope="col">Shipped</th><th scope="col">Unit price</th><th scope="col">Ext. price</th></tr></thead><tbody>
+<tr><td>AR-CV40</td><td>Bronze check valve, 1 in NPT</td><td>36</td><td>$42.50</td><td>$1,530.00</td></tr>
+<tr><td>AR-BN10</td><td>Steel hex bushing, 1 x 3/4 in</td><td>12</td><td>$8.75</td><td>$105.00</td></tr>
+<tr><td>AR-ST20</td><td>Y-strainer screen, 20 mesh</td><td>8</td><td>$24.25</td><td>$194.00</td></tr>
+</tbody></table>
+<dl class="totals"><dt>Merchandise</dt><dd>$1,829.00</dd><dt>Freight</dt><dd>$36.00</dd><dt>Sales tax</dt><dd>$0.00</dd><dt>Total due</dt><dd>$1,865.00</dd></dl>
+<footer><b>Remittance</b><br>Make checks payable to Alder Reach Industrial Supply LLC at the address above.<br>For ACH, use account 731004289517 and include AR-48193 in the payment reference.</footer>
+</body>
+</html>

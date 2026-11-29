@@ -1,0 +1,742 @@
+{
+  "vendors": [
+    {
+      "id": "V-2001",
+      "legal_name": "Alder Reach Industrial Supply LLC",
+      "aliases": [],
+      "tax_id": "26-7104823",
+      "remit_to": "48 Pattern Shop Road, Kittanning, PA 16201",
+      "currency": "USD",
+      "locale": "en-US",
+      "terms": "Net 30",
+      "bank_account": "731004289517"
+    },
+    {
+      "id": "V-2002",
+      "legal_name": "Juniper Bench Packaging Inc.",
+      "aliases": [],
+      "tax_id": "31-8164052",
+      "remit_to": "205 Taper Mill Lane, Fort Wayne, IN 46803",
+      "currency": "USD",
+      "locale": "en-US",
+      "terms": "Net 30",
+      "bank_account": "782046501297"
+    },
+    {
+      "id": "V-2003",
+      "legal_name": "Kadeveer Bevestiging B.V.",
+      "aliases": [],
+      "tax_id": "NL862401785B01",
+      "remit_to": "Gieterijstraat 41, 3044 AX Rotterdam, Nederland",
+      "currency": "EUR",
+      "locale": "nl-NL",
+      "terms": "Net 30",
+      "bank_account": "NL94RABO0317426983"
+    },
+    {
+      "id": "V-2004",
+      "legal_name": "Millpath Electrical Supply LLC",
+      "aliases": [],
+      "tax_id": "35-7205118",
+      "remit_to": "611 Copperfield Avenue, Muncie, IN 47304",
+      "currency": "USD",
+      "locale": "en-US",
+      "terms": "Net 30",
+      "bank_account": "681054209731"
+    },
+    {
+      "id": "V-2005",
+      "legal_name": "Winkelried Messtechnik GmbH",
+      "aliases": [],
+      "tax_id": "DE918560652",
+      "remit_to": "Kornmühlenweg 18, 86165 Augsburg, Deutschland",
+      "currency": "EUR",
+      "locale": "de-DE",
+      "terms": "Net 30",
+      "bank_account": "DE85720700242731548609"
+    },
+    {
+      "id": "V-2006",
+      "legal_name": "Copper Finch Safety Products Inc.",
+      "aliases": [],
+      "tax_id": "41-9283156",
+      "remit_to": "320 Kiln Spur, Winona, MN 55987",
+      "currency": "USD",
+      "locale": "en-US",
+      "terms": "Net 45",
+      "bank_account": "461080257913"
+    },
+    {
+      "id": "V-2007",
+      "legal_name": "Tern Ridge Bearing Service LLC",
+      "aliases": [],
+      "tax_id": "39-6405178",
+      "remit_to": "722 West Switch Street, Sheboygan, WI 53081",
+      "currency": "USD",
+      "locale": "en-US",
+      "terms": "Net 30",
+      "bank_account": "923104684075"
+    },
+    {
+      "id": "V-2008",
+      "legal_name": "Fallow Brook Equipment Services LLC",
+      "aliases": [],
+      "tax_id": "38-7250164",
+      "remit_to": "1600 Hoist Way, Lansing, MI 48906",
+      "currency": "USD",
+      "locale": "en-US",
+      "terms": "Net 15",
+      "bank_account": "521307049628"
+    }
+  ],
+  "purchase_orders": [
+    {
+      "number": "PO-26001",
+      "vendor_id": "V-2001",
+      "currency": "USD",
+      "status": "open",
+      "freight": "33.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "AR-CL48",
+          "description": "Cushioned pipe clamp, 2 in",
+          "ordered": 48,
+          "unit_price": "18.75",
+          "received": 48
+        },
+        {
+          "line": 2,
+          "sku": "AR-GS15",
+          "description": "Graphite flange gasket, 1-1/2 in",
+          "ordered": 24,
+          "unit_price": "11.40",
+          "received": 24
+        }
+      ]
+    },
+    {
+      "number": "PO-26002",
+      "vendor_id": "V-2001",
+      "currency": "USD",
+      "status": "open",
+      "freight": "41.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "AR-CV40",
+          "description": "Bronze check valve, 1 in NPT",
+          "ordered": 42,
+          "unit_price": "42.50",
+          "received": 36
+        },
+        {
+          "line": 2,
+          "sku": "AR-BN10",
+          "description": "Steel hex bushing, 1 x 3/4 in",
+          "ordered": 18,
+          "unit_price": "8.75",
+          "received": 12
+        },
+        {
+          "line": 3,
+          "sku": "AR-ST20",
+          "description": "Y-strainer screen, 20 mesh",
+          "ordered": 14,
+          "unit_price": "24.25",
+          "received": 8
+        }
+      ]
+    },
+    {
+      "number": "PO-26003",
+      "vendor_id": "V-2001",
+      "currency": "USD",
+      "status": "open",
+      "freight": "37.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "AR-HM06",
+          "description": "Straight hose adapter, 3/8 in",
+          "ordered": 72,
+          "unit_price": "14.60",
+          "received": 72
+        },
+        {
+          "line": 2,
+          "sku": "AR-QD12",
+          "description": "Quick disconnect, 1/2 in body",
+          "ordered": 18,
+          "unit_price": "36.50",
+          "received": 18
+        }
+      ]
+    },
+    {
+      "number": "PO-26004",
+      "vendor_id": "V-2002",
+      "currency": "USD",
+      "status": "open",
+      "freight": null,
+      "lines": [
+        {
+          "line": 1,
+          "sku": "JB-442",
+          "description": "Double-wall carton, 18 x 14 x 12 in",
+          "ordered": 120,
+          "unit_price": "2.45",
+          "received": 120
+        },
+        {
+          "line": 2,
+          "sku": "JB-801",
+          "description": "Water-activated kraft tape, 72 mm",
+          "ordered": 60,
+          "unit_price": "4.80",
+          "received": 60
+        }
+      ]
+    },
+    {
+      "number": "PO-26005",
+      "vendor_id": "V-2002",
+      "currency": "USD",
+      "status": "open",
+      "freight": null,
+      "lines": [
+        {
+          "line": 1,
+          "sku": "JB-311",
+          "description": "Kraft mailer, 12 x 9 x 3 in",
+          "ordered": 256,
+          "unit_price": "1.36",
+          "received": 250
+        },
+        {
+          "line": 2,
+          "sku": "JB-192",
+          "description": "Recycled void fill, 8 lb bale",
+          "ordered": 51,
+          "unit_price": "7.20",
+          "received": 45
+        },
+        {
+          "line": 3,
+          "sku": "JB-553",
+          "description": "Fragile labels, roll of 500",
+          "ordered": 30,
+          "unit_price": "5.75",
+          "received": 24
+        }
+      ]
+    },
+    {
+      "number": "PO-26006",
+      "vendor_id": "V-2002",
+      "currency": "USD",
+      "status": "open",
+      "freight": null,
+      "lines": [
+        {
+          "line": 1,
+          "sku": "JB-713",
+          "description": "Hand stretch film, 15 in x 1000 ft",
+          "ordered": 80,
+          "unit_price": "6.50",
+          "received": 80
+        },
+        {
+          "line": 2,
+          "sku": "JB-516",
+          "description": "Edge protectors, pack of 25",
+          "ordered": 24,
+          "unit_price": "8.50",
+          "received": 24
+        }
+      ]
+    },
+    {
+      "number": "PO-26007",
+      "vendor_id": "V-2003",
+      "currency": "EUR",
+      "status": "open",
+      "freight": null,
+      "lines": [
+        {
+          "line": 1,
+          "sku": "KV-348",
+          "description": "Slotbout M10 x 60, verzinkt",
+          "ordered": 120,
+          "unit_price": "8.40",
+          "received": 120
+        },
+        {
+          "line": 2,
+          "sku": "KV-488",
+          "description": "Klemplaat 50 x 40 mm, RVS",
+          "ordered": 32,
+          "unit_price": "24.75",
+          "received": 32
+        }
+      ]
+    },
+    {
+      "number": "PO-26008",
+      "vendor_id": "V-2003",
+      "currency": "EUR",
+      "status": "open",
+      "freight": null,
+      "lines": [
+        {
+          "line": 1,
+          "sku": "KV-715",
+          "description": "Montagevoet M16, RVS",
+          "ordered": 30,
+          "unit_price": "42.50",
+          "received": 24
+        },
+        {
+          "line": 2,
+          "sku": "KV-201",
+          "description": "Stelplaat 120 x 90 mm",
+          "ordered": 14,
+          "unit_price": "65.00",
+          "received": 8
+        },
+        {
+          "line": 3,
+          "sku": "KV-829",
+          "description": "Borgmoer M16, klasse 10",
+          "ordered": 56,
+          "unit_price": "5.60",
+          "received": 50
+        }
+      ]
+    },
+    {
+      "number": "PO-26009",
+      "vendor_id": "V-2003",
+      "currency": "EUR",
+      "status": "open",
+      "freight": null,
+      "lines": [
+        {
+          "line": 1,
+          "sku": "KV-652",
+          "description": "Ankerbout M12 x 140, RVS",
+          "ordered": 100,
+          "unit_price": "12.80",
+          "received": 100
+        },
+        {
+          "line": 2,
+          "sku": "KV-944",
+          "description": "Afstandsbus M12 x 25 mm",
+          "ordered": 40,
+          "unit_price": "9.50",
+          "received": 40
+        }
+      ]
+    },
+    {
+      "number": "PO-26010",
+      "vendor_id": "V-2004",
+      "currency": "USD",
+      "status": "open",
+      "freight": "29.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "ME-629",
+          "description": "DIN rail power supply, 24 V",
+          "ordered": 12,
+          "unit_price": "84.00",
+          "received": 12
+        },
+        {
+          "line": 2,
+          "sku": "ME-135",
+          "description": "Shielded sensor cordset, 5 m",
+          "ordered": 4,
+          "unit_price": "36.25",
+          "received": 4
+        }
+      ]
+    },
+    {
+      "number": "PO-26011",
+      "vendor_id": "V-2004",
+      "currency": "USD",
+      "status": "open",
+      "freight": "23.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "ME-817",
+          "description": "Enclosure heater, 100 W",
+          "ordered": 12,
+          "unit_price": "145.00",
+          "received": 6
+        },
+        {
+          "line": 2,
+          "sku": "ME-251",
+          "description": "Fan filter assembly, 120 mm",
+          "ordered": 22,
+          "unit_price": "27.50",
+          "received": 16
+        },
+        {
+          "line": 3,
+          "sku": "ME-479",
+          "description": "Brass cable gland, M20",
+          "ordered": 31,
+          "unit_price": "7.40",
+          "received": 25
+        }
+      ]
+    },
+    {
+      "number": "PO-26012",
+      "vendor_id": "V-2004",
+      "currency": "USD",
+      "status": "open",
+      "freight": "31.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "ME-310",
+          "description": "Safety relay, 24 VDC",
+          "ordered": 10,
+          "unit_price": "132.00",
+          "received": 10
+        },
+        {
+          "line": 2,
+          "sku": "ME-232",
+          "description": "Relay socket with clip",
+          "ordered": 12,
+          "unit_price": "23.50",
+          "received": 12
+        }
+      ]
+    },
+    {
+      "number": "PO-26013",
+      "vendor_id": "V-2005",
+      "currency": "EUR",
+      "status": "open",
+      "freight": null,
+      "lines": [
+        {
+          "line": 1,
+          "sku": "WM-840",
+          "description": "Messuhrhalter mit Gelenkarm",
+          "ordered": 24,
+          "unit_price": "28.50",
+          "received": 24
+        },
+        {
+          "line": 2,
+          "sku": "WM-242",
+          "description": "Tastspitze M2, Hartmetall",
+          "ordered": 16,
+          "unit_price": "14.75",
+          "received": 16
+        }
+      ]
+    },
+    {
+      "number": "PO-26014",
+      "vendor_id": "V-2005",
+      "currency": "EUR",
+      "status": "open",
+      "freight": null,
+      "lines": [
+        {
+          "line": 1,
+          "sku": "WM-418",
+          "description": "Prüfdorn 10 mm, Toleranz h6",
+          "ordered": 46,
+          "unit_price": "36.50",
+          "received": 40
+        },
+        {
+          "line": 2,
+          "sku": "WM-709",
+          "description": "Einstellring 25 mm",
+          "ordered": 18,
+          "unit_price": "48.75",
+          "received": 12
+        },
+        {
+          "line": 3,
+          "sku": "WM-335",
+          "description": "Schutzhülse für Prüfdorn",
+          "ordered": 16,
+          "unit_price": "9.50",
+          "received": 10
+        }
+      ]
+    },
+    {
+      "number": "PO-26015",
+      "vendor_id": "V-2005",
+      "currency": "EUR",
+      "status": "open",
+      "freight": null,
+      "lines": [
+        {
+          "line": 1,
+          "sku": "WM-603",
+          "description": "Messstativ mit Magnetfuß",
+          "ordered": 35,
+          "unit_price": "24.60",
+          "received": 24
+        },
+        {
+          "line": 2,
+          "sku": "WM-512",
+          "description": "Messuhradapter, 8 mm",
+          "ordered": 15,
+          "unit_price": "19.40",
+          "received": 15
+        }
+      ]
+    },
+    {
+      "number": "PO-26016",
+      "vendor_id": "V-2006",
+      "currency": "USD",
+      "status": "open",
+      "freight": "37.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "CF-232",
+          "description": "Cut-resistant gloves, size L",
+          "ordered": 36,
+          "unit_price": "16.25",
+          "received": 36
+        },
+        {
+          "line": 2,
+          "sku": "CF-572",
+          "description": "Portable lockout kit, 6-piece",
+          "ordered": 12,
+          "unit_price": "46.50",
+          "received": 12
+        }
+      ]
+    },
+    {
+      "number": "PO-26017",
+      "vendor_id": "V-2006",
+      "currency": "USD",
+      "status": "open",
+      "freight": null,
+      "lines": [
+        {
+          "line": 1,
+          "sku": "CF-651",
+          "description": "Wall-mounted eyewash station",
+          "ordered": 26,
+          "unit_price": "68.00",
+          "received": 20
+        },
+        {
+          "line": 2,
+          "sku": "CF-412",
+          "description": "Saline refill, 32 oz",
+          "ordered": 14,
+          "unit_price": "14.25",
+          "received": 8
+        }
+      ]
+    },
+    {
+      "number": "PO-26018",
+      "vendor_id": "V-2006",
+      "currency": "USD",
+      "status": "open",
+      "freight": "45.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "CF-905",
+          "description": "Oil-only absorbent pads, case",
+          "ordered": 15,
+          "unit_price": "52.00",
+          "received": 15
+        },
+        {
+          "line": 2,
+          "sku": "CF-606",
+          "description": "Spill control tote, 20 gal",
+          "ordered": 5,
+          "unit_price": "34.00",
+          "received": 5
+        }
+      ]
+    },
+    {
+      "number": "PO-26019",
+      "vendor_id": "V-2007",
+      "currency": "USD",
+      "status": "open",
+      "freight": "23.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "TR-631",
+          "description": "Pillow block bearing, 3/4 in",
+          "ordered": 10,
+          "unit_price": "27.50",
+          "received": 10
+        },
+        {
+          "line": 2,
+          "sku": "TR-204",
+          "description": "Split shaft collar, 3/4 in",
+          "ordered": 40,
+          "unit_price": "6.75",
+          "received": 40
+        }
+      ]
+    },
+    {
+      "number": "PO-26020",
+      "vendor_id": "V-2007",
+      "currency": "USD",
+      "status": "open",
+      "freight": "29.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "TR-820",
+          "description": "Tapered roller bearing set",
+          "ordered": 14,
+          "unit_price": "92.50",
+          "received": 8
+        },
+        {
+          "line": 2,
+          "sku": "TR-391",
+          "description": "Double-lip oil seal, 42 mm",
+          "ordered": 18,
+          "unit_price": "18.50",
+          "received": 12
+        },
+        {
+          "line": 3,
+          "sku": "TR-182",
+          "description": "External snap ring, 35 mm",
+          "ordered": 30,
+          "unit_price": "3.75",
+          "received": 24
+        }
+      ]
+    },
+    {
+      "number": "PO-26021",
+      "vendor_id": "V-2007",
+      "currency": "USD",
+      "status": "closed",
+      "freight": "21.00",
+      "lines": [
+        {
+          "line": 1,
+          "sku": "TR-658",
+          "description": "Flanged bronze bushing, 1 in",
+          "ordered": 16,
+          "unit_price": "22.50",
+          "received": 16
+        },
+        {
+          "line": 2,
+          "sku": "TR-443",
+          "description": "Wave washer, 25 mm",
+          "ordered": 20,
+          "unit_price": "8.75",
+          "received": 20
+        }
+      ]
+    },
+    {
+      "number": "PO-26022",
+      "vendor_id": "V-2008",
+      "currency": "USD",
+      "status": "open",
+      "freight": null,
+      "lines": [
+        {
+          "line": 1,
+          "sku": "FB-S11",
+          "description": "Hoist brake inspection",
+          "ordered": 4,
+          "unit_price": "285.00",
+          "received": 4
+        },
+        {
+          "line": 2,
+          "sku": "FB-S26",
+          "description": "Load test, up to 2 tons",
+          "ordered": 2,
+          "unit_price": "375.00",
+          "received": 2
+        }
+      ]
+    },
+    {
+      "number": "PO-26023",
+      "vendor_id": "V-2008",
+      "currency": "USD",
+      "status": "open",
+      "freight": null,
+      "lines": [
+        {
+          "line": 1,
+          "sku": "FB-S32",
+          "description": "Chain hoist preventive service",
+          "ordered": 12,
+          "unit_price": "420.00",
+          "received": 6
+        },
+        {
+          "line": 2,
+          "sku": "FB-S44",
+          "description": "Overhead crane travel alignment",
+          "ordered": 8,
+          "unit_price": "650.00",
+          "received": 2
+        }
+      ]
+    },
+    {
+      "number": "PO-26024",
+      "vendor_id": "V-2008",
+      "currency": "USD",
+      "status": "open",
+      "freight": null,
+      "lines": [
+        {
+          "line": 1,
+          "sku": "FB-S73",
+          "description": "Bridge crane quarterly service",
+          "ordered": 12,
+          "unit_price": "720.00",
+          "received": 12
+        },
+        {
+          "line": 2,
+          "sku": "FB-S82",
+          "description": "Underhook attachment load test",
+          "ordered": 4,
+          "unit_price": "475.00",
+          "received": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+Tern Ridge Bearing Service LLC
+722 West Switch Street
+Sheboygan, WI 53081
+Tax ID 39-6405178
+
+----------------------------------------------------------------------
+PARTS INVOICE   TR-9790
+----------------------------------------------------------------------
+
+Invoice date  2026-11-24
+Due date      2026-12-24
+PO reference  PO-26021
+Terms         Net 30
+
+BILL TO
+Northline Works Inc.
+91 Foundry Park Drive
+Riverton, OH 44218
+
+Stock no. Part description                Qty        Each       Amount
+----------------------------------------------------------------------
+TR-658    Flanged bronze bushing, 1 in     16      $22.50      $360.00
+TR-443    Wave washer, 25 mm               20       $8.75      $175.00
+----------------------------------------------------------------------
+                                           Parts subtotal      $535.00
+                                                  Freight       $16.00
+                                                TOTAL DUE      $551.00
+
+Remit by check to the address at the top of this invoice.

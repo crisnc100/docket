@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JBP-22804</title>
+<style>
+
+* {box-sizing:border-box}
+body {margin:0;color:#222;font-size:11pt;line-height:1.45}
+h1,h2,p {margin:0}
+table {border-collapse:collapse;width:100%;margin-top:26px}
+th,td {padding:8px 9px;text-align:left;vertical-align:top}
+th {font-size:9pt}
+.totals {display:grid;grid-template-columns:1fr auto;gap:4px 18px;width:270px;margin:24px 0 0 auto}
+.totals dd {margin:0;text-align:right}
+.totals :nth-last-child(-n+2) {border-top:1px solid;padding-top:8px;margin-top:3px;font-weight:bold}
+footer {margin-top:36px;font-size:10pt}
+ table :is(th,td):nth-child(1){text-align:right;white-space:nowrap} table :is(th,td):nth-child(4){text-align:right;white-space:nowrap} table :is(th,td):nth-child(5){text-align:right;white-space:nowrap}
+@page {size:letter;margin:0.8in 0.7in}
+body {font-family:Georgia,serif}
+header {text-align:center;border-bottom:3px double #555;padding-bottom:14px}
+header h2 {font-size:21pt}
+h1 {font-size:18pt;margin-top:21px}
+.contact {margin-top:15px}
+.refs {display:flex;justify-content:space-between;border-top:1px solid #777;border-bottom:1px solid #777;margin-top:18px;padding:9px 0}
+.refs span {font-weight:bold}
+th {border-top:1px solid;border-bottom:1px solid}
+td {border-bottom:1px dotted #b7b7b7}
+footer {color:#444}
+
+</style>
+</head>
+<body>
+<header><h2>Juniper Bench Packaging Inc.</h2>205 Taper Mill Lane<br>
+Fort Wayne, IN 46803<br>EIN 31-8164052</header>
+<h1>Sales invoice</h1><div class="contact"><b>Sold to</b><br>Northline Works Inc.<br>
+91 Foundry Park Drive<br>
+Riverton, OH 44218</div>
+<div class="refs"><div><span>Invoice no.</span><br>JBP-22804</div><div><span>Invoice date</span><br>10/26/2026</div><div><span>Your order</span><br>PO-26005</div><div><span>Due date</span><br>11/25/2026</div></div>
+<table><thead><tr><th scope="col">Qty</th><th scope="col">Catalog no.</th><th scope="col">Product</th><th scope="col">Price each</th><th scope="col">Line total</th></tr></thead><tbody>
+<tr><td>250</td><td>JB-311</td><td>Kraft mailer, 12 x 9 x 3 in</td><td>$1.36</td><td>$340.00</td></tr>
+<tr><td>45</td><td>JB-192</td><td>Recycled void fill, 8 lb bale</td><td>$7.20</td><td>$324.00</td></tr>
+<tr><td>24</td><td>JB-553</td><td>Fragile labels, roll of 500</td><td>$5.75</td><td>$138.00</td></tr>
+</tbody></table>
+<dl class="totals"><dt>Subtotal</dt><dd>$802.00</dd><dt>Sales tax (7%)</dt><dd>$56.14</dd><dt>Invoice balance</dt><dd>$858.14</dd></dl>
+<footer>Customer pickup at our warehouse.<br>Mail check to the address on this invoice. Terms: Net 30.</footer>
+</body>
+</html>

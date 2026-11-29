@@ -1,0 +1,30 @@
+Tern Ridge Bearing Service LLC
+722 West Switch Street
+Sheboygan, WI 53081
+Tax ID 39-6405178
+
+----------------------------------------------------------------------
+PARTS INVOICE   TR-9728
+----------------------------------------------------------------------
+
+Invoice date  2026-11-06
+Due date      2026-12-06
+PO reference  PO-26020
+Terms         Net 30
+
+BILL TO
+Northline Works Inc.
+91 Foundry Park Drive
+Riverton, OH 44218
+
+Stock no. Part description                Qty        Each       Amount
+----------------------------------------------------------------------
+TR-820    Tapered roller bearing set        8      $92.50      $740.00
+TR-391    Double-lip oil seal, 42 mm       12      $18.50      $222.00
+TR-182    External snap ring, 35 mm        24       $3.75       $90.00
+----------------------------------------------------------------------
+                                           Parts subtotal    $1,052.00
+                                                  Freight       $24.00
+                                                TOTAL DUE    $1,076.00
+
+Remit by check to the address at the top of this invoice.

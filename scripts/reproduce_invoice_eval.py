@@ -4,9 +4,10 @@ from docket.invoices.field_eval import REPORTS, evaluate
 
 
 def main() -> None:
-    for name in ("seed-23", "wild"):
+    for name in ("seed-23", "wild", "blind"):
         stored = json.loads((REPORTS / f"{name}.json").read_text())
-        # The wild set's boxes are judged by poppler's recorded crops, so CI needs no poppler.
+        # The wild and blind sets' boxes are judged by poppler's recorded crops, so CI needs
+        # no poppler.
         reproduced = evaluate(name, crops="replay")
         if reproduced != stored:
             changed = sorted(

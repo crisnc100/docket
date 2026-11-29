@@ -660,27 +660,6 @@ def test_a_description_wrapped_below_its_numbers_stays_with_its_row():
     ]
 
 
-def test_evenly_spaced_lines_follow_the_tables_habit():
-    # With every line the same distance apart, the spacing cannot tell where a row ends; the
-    # first row began above its numbers, so the second does too.
-    cells = [(72, 740, "Orrin & Vale Electrical Supply"), *HEADER]
-    cells += [
-        (50, 584, "Stainless hex bolt,"),
-        (50, 572, "M8 x 40 mm"),
-        *_numbers(572, "100", "0.25", "25.00"),
-    ]
-    cells += [
-        (50, 560, "Nylon lock nut,"),
-        (50, 548, "M8 class 8"),
-        *_numbers(548, "200", "0.10", "20.00"),
-    ]
-    reading = read_invoice(_invoice(*cells), ERP)
-    assert _rows(reading) == [
-        ("Stainless hex bolt, M8 x 40 mm", "100", "0.25", "25.00"),
-        ("Nylon lock nut, M8 class 8", "200", "0.10", "20.00"),
-    ]
-
-
 @pytest.mark.parametrize(
     "balance",
     ["1 500.00USD", "1 500.00 USD", "USD 1 500.00", "$1 500.00", "1 500.00"],

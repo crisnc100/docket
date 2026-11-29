@@ -38,6 +38,7 @@ from pypdf.generic import (
 from pypdf.generic._font import Font
 
 Matrix = tuple[float, float, float, float, float, float]
+Box = tuple[float, float, float, float]
 IDENTITY: Matrix = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
 
 # A gap wider than this share of the font size starts a new word. A space in common fonts
@@ -70,6 +71,9 @@ INVISIBLE_MODES = {3, 7}
 # alone does not bound the work. pypdf's own text extractor stops at 5,000 form draws; past
 # that the page is held (advisor-out-reader.md, D). The depth limit keeps a long chain of
 # distinct forms from reaching Python's recursion limit.
+# A glyph's centre may sit this far (pt) outside a clip box and still count as inside, for
+# rounding in the producer's coordinates.
+CLIP_TOLERANCE = 0.01
 MAX_FORM_DRAWS = 5000
 MAX_FORM_DEPTH = 50
 TEXT_OPERATORS = {b"Tj", b"TJ", b"'", b'"'}
@@ -275,6 +279,10 @@ class _GraphicsState:
     leading: float = 0.0
     rise: float = 0.0
     render_mode: int = 0
+    # The clip as a box on the page, or None for the whole page. A clip path is kept as the
+    # box around its points, which holds the whole path, so no glyph a viewer draws is lost;
+    # a glyph outside that box is drawn nowhere.
+    clip: Box | None = None
 
     def copy(self) -> _GraphicsState:
         return _GraphicsState(**self.__dict__)
@@ -306,9 +314,30 @@ class _PageReader:
         key, font_dict = self._entry(resources, "/Font", name)
         if key is None:
             return None
+        return self.font_object(key, font_dict, name)
+
+    def font_object(self, key: Any, font_dict: Any, name: str) -> _FontMetrics | None:
+        if font_dict is None:
+            return None
         if key not in self.fonts:
             self.fonts[key] = _font_metrics(name, font_dict)
         return self.fonts[key]
+
+    def graphics_state(self, name: str, resources: Any, state: _GraphicsState) -> None:
+        """The parts of an /ExtGState that change text: its /Font, a font and a size, set as
+        Tf would set them, so every font check applies."""
+        _, entry = self._entry(resources, "/ExtGState", name)
+        chosen = entry.get("/Font") if entry is not None else None
+        if chosen is None:
+            return
+        reference, size = chosen[0], chosen[1]
+        if isinstance(reference, IndirectObject):
+            key: Any = ("object", reference.idnum, reference.generation)
+        else:
+            key = ("direct", id(entry), "/Font")
+        state.font_name = f"{name} /Font"
+        state.font = self.font_object(key, reference.get_object(), state.font_name)
+        state.size = float(size)
 
     def show(self, raw: bytes, state: _GraphicsState, tm: Matrix) -> Matrix:
         font = state.font
@@ -335,7 +364,8 @@ class _PageReader:
                 x0, y0 = _apply(to_user, 0.0, bottom)
                 x1, y1 = _apply(to_user, advance, bottom + state.size)
                 baseline = _apply(to_user, 0.0, state.rise)[1]
-                self.glyphs.append(Glyph(text, self.number, x0, y0, x1, y1, baseline))
+                if _inside(state.clip, (x0 + x1) / 2, (y0 + y1) / 2):
+                    self.glyphs.append(Glyph(text, self.number, x0, y0, x1, y1, baseline))
             # Word spacing applies only to the single-byte code 32 (PDF 32000-1, 9.3.3).
             spacing = state.char_spacing + (state.word_spacing if step == 1 and code == 32 else 0)
             tm = multiply((1, 0, 0, 1, (width * state.size + spacing) * state.scaling, 0), tm)
@@ -418,6 +448,10 @@ class _PageReader:
     def run(self, operations: list[Any], resources: Any, state: _GraphicsState) -> None:
         stack: list[_GraphicsState] = []
         tm = line_matrix = IDENTITY
+        # The points of the path being built, on the page, and whether W or W* will make it
+        # the clip when it is painted.
+        path: list[tuple[float, float]] = []
+        clips = False
         for operands, operator in operations:
             match operator:
                 case b"q":
@@ -467,6 +501,27 @@ class _PageReader:
                 case b"scn" | b"SCN":
                     if operands and isinstance(operands[-1], NameObject):
                         self.check_pattern(str(operands[-1]), resources)
+                case b"m" | b"l" | b"c" | b"v" | b"y":
+                    numbers = [float(value) for value in operands]
+                    for x, y in zip(numbers[0::2], numbers[1::2], strict=True):
+                        path.append(_apply(state.ctm, x, y))
+                case b"re":
+                    x, y, width, height = (float(value) for value in operands)
+                    for cx, cy in (
+                        (x, y),
+                        (x + width, y),
+                        (x, y + height),
+                        (x + width, y + height),
+                    ):
+                        path.append(_apply(state.ctm, cx, cy))
+                case b"W" | b"W*":
+                    clips = True
+                case b"n" | b"S" | b"s" | b"f" | b"F" | b"f*" | b"B" | b"B*" | b"b" | b"b*":
+                    if clips and path:
+                        state.clip = _intersect(state.clip, _bounds(path))
+                    path, clips = [], False
+                case b"gs":
+                    self.graphics_state(str(operands[0]), resources, state)
                 case b"Do":
                     key, xobject = self._entry(resources, "/XObject", str(operands[0]))
                     # Images carry no text and are passed over.
@@ -489,6 +544,11 @@ class _PageReader:
             raise _Hold(Trigger.FORM_LIMIT, f"forms nested more than {MAX_FORM_DEPTH} deep")
         inner = state.copy()
         inner.ctm = multiply(_matrix(form.get("/Matrix", IDENTITY)), state.ctm)
+        if "/BBox" in form:
+            left, bottom, right, top = (float(value) for value in form["/BBox"])
+            corners = [(left, bottom), (right, bottom), (left, top), (right, top)]
+            box = _bounds([_apply(inner.ctm, x, y) for x, y in corners])
+            inner.clip = _intersect(inner.clip, box)
         resources = form.get("/Resources")
         resources = resources.get_object() if resources is not None else self.page_resources()
         if key not in self.form_operations:
@@ -507,6 +567,27 @@ class _PageReader:
             else:
                 tm = self.show(_bytes(item), state, tm)
         return tm
+
+
+def _bounds(points: list[tuple[float, float]]) -> Box:
+    xs, ys = [x for x, _ in points], [y for _, y in points]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _intersect(clip: Box | None, box: Box) -> Box:
+    """The clip within the clip, which may be empty: a box with no area keeps nothing."""
+    if clip is None:
+        return box
+    left, bottom = max(clip[0], box[0]), max(clip[1], box[1])
+    return left, bottom, max(left, min(clip[2], box[2])), max(bottom, min(clip[3], box[3]))
+
+
+def _inside(clip: Box | None, x: float, y: float) -> bool:
+    if clip is None:
+        return True
+    return clip[0] - CLIP_TOLERANCE <= x <= clip[2] + CLIP_TOLERANCE and (
+        clip[1] - CLIP_TOLERANCE <= y <= clip[3] + CLIP_TOLERANCE
+    )
 
 
 def _lookup(group: Any, name: str) -> tuple[Any, Any]:

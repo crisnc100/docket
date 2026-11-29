@@ -120,9 +120,10 @@ def test_an_image_is_passed_over():
 
 def test_invisible_text_is_skipped():
     # The render mode is graphics state: it outlives ET, and Q restores it.
+    # Mode 7 also makes its glyphs the clip at ET, so q and Q end that clip before the total.
     content = (
-        b"BT /F1 12 Tf 3 Tr 72 720 Td (OCR 99.99) Tj ET "
-        b"BT 7 Tr 72 710 Td (Clip 88.88) Tj 0 Tr ET "
+        b"q BT /F1 12 Tf 7 Tr 72 710 Td (Clip 88.88) Tj ET Q "
+        b"BT /F1 12 Tf 3 Tr 72 720 Td (OCR 99.99) Tj 0 Tr ET "
         b"q 3 Tr Q " + SHOW
     )
     layer = read_glyphs(build([page(content)]))

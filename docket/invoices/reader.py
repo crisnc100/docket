@@ -1182,8 +1182,9 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
 
 TOTAL_FIELDS = ("subtotal", "tax", "shipping", "total")
 BY_POSITION_SUBTOTAL = "the first amount in the totals block equal to the lines' sum"
+BY_POSITION_TOTAL = "the last amount in the totals block equal to subtotal + tax + shipping"
 # Values placed by position start at suggested and become checked through arithmetic only.
-BY_POSITION = {BY_POSITION_SUBTOTAL}
+BY_POSITION = {BY_POSITION_SUBTOTAL, BY_POSITION_TOTAL}
 LINE_ARITHMETIC = "quantity x unit price = amount"
 SUBTOTAL_ARITHMETIC = "the lines add up to the subtotal"
 TOTAL_ARITHMETIC = "subtotal + tax + shipping = total"
@@ -1261,8 +1262,9 @@ def _place_totals(
     items: list[dict[str, Found]],
     lines_by_page: dict[int, list[Line]],
 ) -> None:
-    """A subtotal whose label was not found, placed by position in the totals block: the
-    first amount equal to the lines' sum. A row another field took is never reused."""
+    """Totals whose labels were not found, placed by position in the totals block: the
+    first amount equal to the lines' sum is the subtotal, and the last amount equal to
+    subtotal + tax + shipping is the total. A row another field took is never reused."""
 
     def free_rows() -> list[_AmountRow]:
         taken = {id(_source_line(fields[name], lines_by_page)) for name in TOTAL_FIELDS}
@@ -1284,6 +1286,13 @@ def _place_totals(
         row = next((row for row in free_rows() if row.amount == line_sum), None)
         if row is not None:
             fields["subtotal"] = placed(row, BY_POSITION_SUBTOTAL)
+    subtotal = fields["subtotal"].value
+    if fields["total"].level == Level.NOT_FOUND and subtotal is not None:
+        extras = [Decimal(fields[name].value or 0) for name in ("tax", "shipping")]
+        block_sum = Decimal(subtotal) + sum(extras, Decimal(0))
+        matches = [row for row in free_rows() if row.amount == block_sum]
+        if matches:
+            fields["total"] = placed(matches[-1], BY_POSITION_TOTAL)
 
 
 def _source_line(found: Found, lines_by_page: dict[int, list[Line]]) -> Line | None:

@@ -510,3 +510,17 @@ def test_an_amount_due_box_restating_the_total_does_not_stop_it_being_checked():
     assert reading.fields["total"].value == "550.00"
     assert reading.fields["total"].level == Level.CHECKED
     assert reading.unclaimed_amounts == []
+
+
+def test_a_total_with_an_unknown_label_is_placed_by_position_and_checked_by_arithmetic():
+    reading = _totals_invoice(("Subtotal", "500.00"), ("Tax", "40.00"), ("Please remit", "540.00"))
+    total = reading.fields["total"]
+    assert (total.value, total.level) == ("540.00", Level.CHECKED)
+    assert reading.fields["tax"].level == Level.CHECKED
+    assert reading.unclaimed_amounts == []
+
+
+def test_no_total_is_placed_when_no_amount_equals_subtotal_tax_and_shipping():
+    reading = _totals_invoice(("Subtotal", "500.00"), ("Tax", "40.00"), ("Please remit", "550.00"))
+    assert reading.fields["total"].level == Level.NOT_FOUND
+    assert [found.value for found in reading.unclaimed_amounts] == ["550.00"]

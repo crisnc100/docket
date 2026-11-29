@@ -147,3 +147,34 @@ def test_a_rule_made_of_characters_does_not_end_the_table():
     )
     assert _rows(reading) == [("Breaker, 20 A single pole", "40", "12.50", "500.00")]
     assert reading.fields["subtotal"].value == "500.00"
+
+
+def test_amount_labels_inside_an_unread_table_are_passed_over():
+    # The table's titles are not ones the reader knows, so its rows stay free text: the
+    # "Total" title and "delivery" in a description must not read as totals.
+    reading = read_invoice(
+        _invoice(
+            (72, 740, "Pellworth Industrial Gases"),
+            (50, 600, "Article"),
+            (300, 600, "Count"),
+            (380, 600, "Each"),
+            (480, 600, "Total"),
+            (50, 584, "Hazmat delivery fee"),
+            (300, 584, "1"),
+            (380, 584, "18.00"),
+            (480, 584, "18.00"),
+            (50, 568, "Argon, size 300 cylinder"),
+            (300, 568, "2"),
+            (380, 568, "18.00"),
+            (480, 568, "36.00"),
+            (380, 540, "Subtotal"),
+            (480, 540, "54.00"),
+            (380, 524, "Total"),
+            (480, 524, "54.00"),
+        ),
+        ERP,
+    )
+    assert reading.lines == []
+    assert reading.fields["shipping"].level == Level.NOT_FOUND
+    assert reading.fields["total"].value == "54.00"
+    assert reading.fields["subtotal"].value == "54.00"

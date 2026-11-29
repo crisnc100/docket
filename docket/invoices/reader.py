@@ -696,6 +696,14 @@ def _read_field(
     return Found.missing()
 
 
+def _read_amount(name: str, labels: list[_Label], lines_by_page: dict[int, list[Line]]) -> Found:
+    """A totals amount: its label must start its cell, so "Shipping label" in a description
+    is not one, and the last such label wins, so a "Total" column title above the totals
+    block is passed over."""
+    starting = [label for label in labels if label.field == name and label.start == 0]
+    return _read_field(name, list(reversed(starting)), lines_by_page, _amount_text)
+
+
 def _read_bank(
     labels: list[_Label], lines_by_page: dict[int, list[Line]]
 ) -> tuple[Found, list[Found]]:
@@ -955,7 +963,7 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
     fields["po_number"] = _read_field("po_number", labels, lines_by_page, _parse_id)
     fields["currency"] = _currency(all_lines, vendor)
     for name in ("subtotal", "tax", "shipping", "total"):
-        fields[name] = _read_field(name, labels, lines_by_page, _amount_text)
+        fields[name] = _read_amount(name, labels, lines_by_page)
     fields["bank_account"], bank_accounts = _read_bank(labels, lines_by_page)
     if fields["invoice_date"].level == Level.NOT_FOUND and fields["invoice_date"].text is None:
         fields["invoice_date"] = _suggest_date(free, locale)

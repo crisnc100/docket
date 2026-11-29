@@ -97,14 +97,15 @@ def test_flipped_page_with_flipped_text_reads_upright():
     assert layer.glyphs[0].baseline == pytest.approx(700)
 
 
-def test_text_inside_a_form_holds_the_page():
+def test_text_inside_a_form_is_read_not_held():
     form = stream(
         b"BT /F1 12 Tf 72 72 Td (Account 9090117723346) Tj ET",
         f"/Type /XObject /Subtype /Form /BBox [0 0 612 792] /Resources << /Font << /F1 "
         f"{HELVETICA} >> >>",
     )
     pdf = build([page(SHOW + b" /X1 Do", xobjects="/X1 5 0 R")], [form])
-    assert _trigger(pdf) == Trigger.FORM_XOBJECT
+    assert read_glyphs(pdf).unreadable == ()
+    assert _texts(pdf) == ["Total 42.00", "Account 9090117723346"]
 
 
 def test_an_image_is_passed_over():

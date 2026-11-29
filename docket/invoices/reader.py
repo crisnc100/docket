@@ -218,8 +218,9 @@ class Reading:
     # was read, and compares every account read, not only the first.
     bank_wording: list[str] = dataclass_field(default_factory=list)
     bank_accounts: list[Found] = dataclass_field(default_factory=list)
-    # Amounts in the totals block that no field took ("GST 10% 50.00" when no tax label is
-    # known). The total is not checked while there are any; PR 2 holds on them.
+    # Money outside the item table that no totals field took ("GST 10% 50.00" when no tax
+    # label is known). The total is checked only when each of these restates it, and then
+    # the list is emptied; PR 2 holds on what is left.
     unclaimed_amounts: list[Found] = dataclass_field(default_factory=list)
 
     @property
@@ -1163,8 +1164,7 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
         items.append(item)
 
     wording = _bank_wording(all_lines, rows)
-    block = _totals_block(lines_by_page, rows, fields)
-    _place_totals(block, fields, items, lines_by_page)
+    _place_totals(_totals_block(lines_by_page, rows, fields), fields, items, lines_by_page)
     reading = Reading(
         statuses,
         vendor.id if vendor else None,
@@ -1172,7 +1172,7 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
         items,
         wording,
         bank_accounts,
-        _unclaimed(block, fields),
+        _unclaimed(lines_by_page, fields),
     )
     _check(reading, erp, vendor)
     return reading
@@ -1184,6 +1184,10 @@ TOTAL_FIELDS = ("subtotal", "tax", "shipping", "total")
 BY_POSITION_SUBTOTAL = "the first amount in the totals block equal to the lines' sum"
 # Values placed by position start at suggested and become checked through arithmetic only.
 BY_POSITION = {BY_POSITION_SUBTOTAL}
+LINE_ARITHMETIC = "quantity x unit price = amount"
+SUBTOTAL_ARITHMETIC = "the lines add up to the subtotal"
+TOTAL_ARITHMETIC = "subtotal + tax + shipping = total"
+ARITHMETIC = (LINE_ARITHMETIC, SUBTOTAL_ARITHMETIC, TOTAL_ARITHMETIC)
 
 
 @dataclass
@@ -1294,27 +1298,40 @@ def _source_line(found: Found, lines_by_page: dict[int, list[Line]]) -> Line | N
     return None
 
 
-def _unclaimed(block: list[_AmountRow], fields: dict[str, Found]) -> list[Found]:
-    claimed = set()
-    for name in TOTAL_FIELDS:
-        found = fields[name]
-        if found.box is None:
-            continue
-        for row in block:
-            if _source_line(found, {row.line.page: [row.line]}) is row.line:
-                claimed.add(id(row.line))
-    return [
-        Found(
-            _money(row.amount),
-            Level.READ,
-            "an amount in the totals block that no field took",
-            row.line.text,
-            row.line.page,
-            _box(row.words),
-        )
-        for row in block
-        if id(row.line) not in claimed
+def _unclaimed(lines_by_page: dict[int, list[Line]], fields: dict[str, Found]) -> list[Found]:
+    """Money outside the item table that no totals field took: every word that reads as an
+    amount with cents, wherever it is printed, unless it sits inside a totals field's box."""
+    taken = [
+        (fields[name].page, fields[name].box)
+        for name in TOTAL_FIELDS
+        if fields[name].box is not None
     ]
+    unclaimed = []
+    for page in sorted(lines_by_page):
+        for line in lines_by_page[page]:
+            for word in line.words:
+                text = word.text.strip(",;:").rstrip(".")
+                amount = parse_amount(text)
+                if amount is None or not re.search(r"\d[.,]\d{2}\)?$", text):
+                    continue
+                middle_x, middle_y = (word.x0 + word.x1) / 2, (word.y0 + word.y1) / 2
+                if any(
+                    on == page and box[0] <= middle_x <= box[2] and box[1] <= middle_y <= box[3]
+                    for on, box in taken
+                    if box is not None
+                ):
+                    continue
+                unclaimed.append(
+                    Found(
+                        _money(amount),
+                        Level.READ,
+                        "money outside the item table that no totals field took",
+                        line.text,
+                        page,
+                        _box([word]),
+                    )
+                )
+    return unclaimed
 
 
 def _amount_text(text: str) -> str | None:
@@ -1375,7 +1392,7 @@ def _check(reading: Reading, erp: ErpData | None, vendor: Vendor | None) -> None
             and _cents(Decimal(quantity) * Decimal(price)) == Decimal(amount)
         ):
             for name in NUMERIC_COLUMNS:
-                _raise(item[name], "quantity x unit price = amount")
+                _raise(item[name], LINE_ARITHMETIC)
         if amount:
             amounts.append(Decimal(amount))
     subtotal = fields["subtotal"].value
@@ -1385,15 +1402,26 @@ def _check(reading: Reading, erp: ErpData | None, vendor: Vendor | None) -> None
         and len(amounts) == len(reading.lines)
         and sum(amounts) == Decimal(subtotal)
     ):
-        _raise(fields["subtotal"], "the lines add up to the subtotal")
+        _raise(fields["subtotal"], SUBTOTAL_ARITHMETIC)
     total = fields["total"].value
-    if subtotal and total and not reading.unclaimed_amounts:
+    # Every money amount outside the item table must be accounted for, so a total read from
+    # the wrong row ("Total before tax") is not checked beside an amount no field took. An
+    # amount equal to the total restates it (an "Amount due" box, a remittance stub); if the
+    # wrong total was read, the restated true amount differs and still holds it.
+    restated = [
+        found
+        for found in reading.unclaimed_amounts
+        if total and Decimal(found.value or 0) == Decimal(total)
+    ]
+    if subtotal and total and len(restated) == len(reading.unclaimed_amounts):
         extras = [fields[name] for name in ("tax", "shipping") if fields[name].value]
         if Decimal(subtotal) + sum((Decimal(f.value or 0) for f in extras), Decimal(0)) == Decimal(
             total
         ):
             for found in [fields["total"], *extras]:
-                _raise(found, "subtotal + tax + shipping = total")
+                _raise(found, TOTAL_ARITHMETIC)
+            if fields["total"].level == Level.CHECKED:
+                reading.unclaimed_amounts = []
     if erp and vendor:
         po = fields["po_number"].value
         if po and fields["po_number"].level == Level.READ:

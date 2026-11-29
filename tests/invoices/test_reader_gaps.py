@@ -449,3 +449,64 @@ def test_a_suggested_date_is_boxed_without_the_unknown_label_beside_it():
     assert found.box is not None
     label_end = 72 + 10 * 0.5 * len("Rechnungsdatum")
     assert found.box[0] > label_end
+
+
+ITEM = [
+    (72, 740, "Orrin & Vale Electrical Supply"),
+    (50, 600, "Description"),
+    (300, 600, "Qty"),
+    (380, 600, "Price"),
+    (480, 600, "Amount"),
+    (50, 584, "Breaker, 20 A single pole"),
+    (300, 584, "40"),
+    (380, 584, "12.50"),
+    (480, 584, "500.00"),
+]
+WRONG_TOTAL = [(360, 556, "Subtotal"), (480, 556, "500.00")] + [
+    (360, 540, "Total before tax"),
+    (480, 540, "500.00"),
+]
+
+
+@pytest.mark.parametrize(
+    "elsewhere",
+    [
+        [
+            (360, 524, "Prices in Australian dollars"),
+            (360, 508, "GST 10%"),
+            (480, 508, "50.00"),
+            (360, 492, "Balance payable"),
+            (480, 492, "550.00"),
+        ],
+        [
+            (360, 440, "GST 10%"),
+            (480, 440, "50.00"),
+            (360, 424, "Balance payable"),
+            (480, 424, "550.00"),
+        ],
+        [(400, 700, "Amount due"), (480, 700, "$550.00")],
+        [(72, 400, "Pay $550.00 by 30 December 2026.")],
+    ],
+    ids=[
+        "after a note line",
+        "in a box further down",
+        "an amount-due box at the top",
+        "in a sentence",
+    ],
+)
+def test_a_total_from_the_wrong_row_is_not_checked_beside_money_no_field_took(elsewhere):
+    reading = read_invoice(_invoice(*ITEM, *WRONG_TOTAL, *elsewhere), ERP)
+    assert reading.fields["total"].value == "500.00"
+    assert reading.fields["total"].level == Level.READ
+    assert "550.00" in [found.value for found in reading.unclaimed_amounts]
+
+
+def test_an_amount_due_box_restating_the_total_does_not_stop_it_being_checked():
+    totals = [(360, 556, "Subtotal"), (480, 556, "500.00"), (360, 540, "Tax"), (480, 540, "50.00")]
+    totals += [(360, 524, "Total"), (480, 524, "550.00")]
+    reading = read_invoice(
+        _invoice(*ITEM, *totals, (400, 700, "Amount due"), (480, 700, "$550.00")), ERP
+    )
+    assert reading.fields["total"].value == "550.00"
+    assert reading.fields["total"].level == Level.CHECKED
+    assert reading.unclaimed_amounts == []

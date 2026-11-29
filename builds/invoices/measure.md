@@ -592,8 +592,15 @@ A review of the fixes at the tip found two MEDIUM gaps. The advisor checked the 
 | **A sign or code in its own cell makes the number beside it money** (e69d79 f1, 34695d3). Money is found per line: a sign or code joins the number in the next cell, while numbers join into one amount only inside one cell. The unclaimed scan, the totals block and the currency check read it this way. | "Balance payable \| USD \| 550" under "Total before tax 500.00" put 500.00 at `checked`: per phrase, the 550 had no sign. | Every value on every set unchanged. |
 | **A line held at a page break joins neither row when the table goes on** (e69d79 f2, 284f810). The lines held when a page ends are carried to the next page: if the table reads a row there, they join neither row; if not, they continue the last row, as before. | Page 1 ending with the next item's first line gave it to the item before, around the neither rule. | Seed 21 lines 780 -> 775, seed 23 558 -> 555 (99.5%; boxes 4,059 -> 4,044, judged on right lines only): a description that wraps below its numbers at a page break, in a multi-page invoice, loses its tail when the table goes on. F, wild, blind-1 and blind-2 unchanged. |
 
-One test changed in its own commit (07ebec3): the multi-page seed test now pins the row the page
-break cuts to page 1's text, with every other description exact.
+One test changed in its own commit (07ebec3, made exact in 233d220): the multi-page seed test
+pins the row the page break cuts to page 1's text ("Kraft paper roll, 30 in x 1200 ft, 50",
+without "lb"), with every other description exact.
+
+**Known limit, deferred:** a footer printed under the held lines on the same page, such as
+"Page 1 of 2", ends the table there, and the held lines go to the last row before they can be
+carried. Page 1 ending with "Plain washer" and the next item's "Stainless hex bolt,", then
+the footer, reads "Plain washer Stainless hex bolt," (reproduced). Descriptions only ever
+reach `read`, and the numbers, subtotal and total stay checked.
 
 **Known limits, closed by PR 2's rule.** The guard still misses money it does not recognise,
 and each of these lets a wrong total reach `checked` beside a true balance: a bare "550" (no

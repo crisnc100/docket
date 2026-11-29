@@ -140,7 +140,9 @@ REQUIRED_COLUMNS = ("description", "quantity", "unit_price", "amount")
 NUMERIC_COLUMNS = ("quantity", "unit_price", "amount")
 
 # Lines whose text is only one of these are the document's title, not its vendor.
-TITLES = {"invoice", "bill", "tax invoice", "commercial invoice", "statement", "invoice / bill"}
+# A phrase holding one of these words is a document title ("Service Invoice", "Invoice
+# CFS-10846", "Factuur"), never the vendor's name.
+TITLE_WORDS = {"invoice", "factuur", "rechnung", "bill", "statement"}
 REMIT_STOPS = re.compile(r"@|www\.|https?:|\b(phone|tel|fax|email)\b|bill to|ship to|sold to", re.I)
 
 MONTHS = {
@@ -766,7 +768,7 @@ def _vendor_name(lines_by_page: dict[int, list[Line]]) -> tuple[Found, list[Word
         if line.baseline < top - 160:
             break
         for phrase in _phrases(line):
-            if _key(_text(phrase)) in TITLES or _is_label_start(phrase):
+            if _is_title(phrase) or _is_label_start(phrase):
                 continue
             if not re.search(r"[A-Za-z]{2}", _text(phrase)):
                 continue
@@ -780,6 +782,10 @@ def _vendor_name(lines_by_page: dict[int, list[Line]]) -> tuple[Found, list[Word
     return Found(
         text, Level.READ, "largest heading at the top of page 1", text, phrase[0].page, _box(phrase)
     ), phrase
+
+
+def _is_title(phrase: Sequence[Word]) -> bool:
+    return any(word.text.lower().strip(".,:;()") in TITLE_WORDS for word in phrase)
 
 
 def _remit_to(

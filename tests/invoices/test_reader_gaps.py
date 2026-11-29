@@ -279,3 +279,22 @@ def test_a_total_is_checked_when_every_amount_in_the_block_is_claimed():
     reading = _totals_invoice(("Subtotal", "500.00"), ("Tax", "40.00"), ("Total", "540.00"))
     assert reading.fields["total"].level == Level.CHECKED
     assert reading.unclaimed_amounts == []
+
+
+def _page(*cells: tuple[float, float, str, float]):
+    """(x, y, text, size) cells on one page."""
+    content = " ".join(
+        f"BT /F1 {size} Tf {x} {y} Td ({_escape(text)}) Tj ET" for x, y, text, size in cells
+    ).encode("latin-1")
+    return read_invoice(build([page(content)]), ERP)
+
+
+def test_a_document_title_is_never_the_vendor_name():
+    reading = _page(
+        (72, 740, "Service Invoice", 20),
+        (72, 712, "Fallow Brook Equipment Services LLC", 14),
+        (72, 696, "1600 Hoist Way", 10),
+    )
+    assert reading.fields["vendor_name"].value == "Fallow Brook Equipment Services LLC"
+    only_titles = _page((72, 740, "Invoice CFS-10846", 20), (72, 712, "Factuur", 14))
+    assert only_titles.fields["vendor_name"].level == Level.NOT_FOUND

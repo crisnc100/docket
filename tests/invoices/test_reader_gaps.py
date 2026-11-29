@@ -1,7 +1,7 @@
 import pytest
 
 from docket.invoices.erp_data import load_erp
-from docket.invoices.reader import Level, read_invoice
+from docket.invoices.reader import BY_POSITION_SUBTOTAL, BY_POSITION_TOTAL, Level, read_invoice
 from tests.invoices.pdfs import build, page
 
 ERP = load_erp()
@@ -354,6 +354,7 @@ def test_a_subtotal_with_an_unknown_label_is_placed_by_position_and_checked_by_a
     reading = _totals_invoice(("Merchandise", "500.00"), ("Tax", "40.00"), ("Total", "540.00"))
     subtotal = reading.fields["subtotal"]
     assert (subtotal.value, subtotal.level) == ("500.00", Level.CHECKED)
+    assert (subtotal.rule or "").startswith(BY_POSITION_SUBTOTAL), subtotal.rule
     assert reading.fields["total"].level == Level.CHECKED
     assert reading.unclaimed_amounts == []
 
@@ -516,6 +517,7 @@ def test_a_total_with_an_unknown_label_is_placed_by_position_and_checked_by_arit
     reading = _totals_invoice(("Subtotal", "500.00"), ("Tax", "40.00"), ("Please remit", "540.00"))
     total = reading.fields["total"]
     assert (total.value, total.level) == ("540.00", Level.CHECKED)
+    assert (total.rule or "").startswith(BY_POSITION_TOTAL), total.rule
     assert reading.fields["tax"].level == Level.CHECKED
     assert reading.unclaimed_amounts == []
 
@@ -607,6 +609,7 @@ def test_a_total_with_a_currency_code_after_it_is_placed_by_position():
         Level.CHECKED,
         "Please remit 540.00 USD",
     )
+    assert (total.rule or "").startswith(BY_POSITION_TOTAL), total.rule
     assert reading.unclaimed_amounts == []
 
 

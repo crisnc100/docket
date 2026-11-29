@@ -21,7 +21,7 @@ def _labels(seed: int) -> dict:
 
 
 def test_both_seeds_are_committed():
-    assert 21 in SEEDS
+    assert SEEDS == [21, 23]
 
 
 @pytest.mark.parametrize("seed", SEEDS)

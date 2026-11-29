@@ -1,3 +1,5 @@
+import pytest
+
 from docket.invoices.erp_data import load_erp
 from docket.invoices.reader import Level, read_invoice
 from tests.invoices.pdfs import build, page
@@ -178,3 +180,64 @@ def test_amount_labels_inside_an_unread_table_are_passed_over():
     assert reading.fields["shipping"].level == Level.NOT_FOUND
     assert reading.fields["total"].value == "54.00"
     assert reading.fields["subtotal"].value == "54.00"
+
+
+@pytest.mark.parametrize(
+    ("titles", "unit"),
+    [
+        (["Description", "Qty", "Unit", "Price", "Amount"], "BAG"),
+        (["Description", "Qty", "Unit", "Rate", "Amount"], "BAG"),
+        (["Description", "Qty", "Price", "Unit", "Amount"], "BAG"),
+        (["Description", "Qty", "Unit", "Price", "Amount"], "100"),
+    ],
+    ids=["unit then price", "unit then rate", "price then unit", "pack size"],
+)
+def test_a_bare_unit_beside_another_price_title_is_a_column_of_its_own(titles, unit):
+    values = {
+        "Description": "Wire nut, yellow",
+        "Qty": "25",
+        "Unit": unit,
+        "Price": "9.20",
+        "Rate": "9.20",
+        "Amount": "230.00",
+    }
+    reading = _table(
+        list(zip([50, 300, 350, 420, 500], titles, strict=True)),
+        [[values[title] for title in titles]],
+    )
+    assert _rows(reading) == [("Wire nut, yellow", "25", "9.20", "230.00")]
+    assert reading.lines[0]["unit_price"].level == Level.CHECKED
+
+
+def test_bank_words_in_an_item_row_are_left_out():
+    reading = _table(
+        [(50, "Description"), (300, "Qty"), (380, "Price"), (480, "Amount")],
+        [["THHN wire 12 AWG, 500 ft spool", "10", "64.00", "640.00"]],
+    )
+    assert len(reading.lines) == 1
+    assert reading.bank_wording == []
+
+
+def test_a_payment_note_joined_to_the_last_row_still_counts():
+    # Read as part of the last description, the note is not in a row's cells, so its
+    # wording stands; with no account read, control 4 holds the invoice.
+    reading = read_invoice(
+        _invoice(
+            (72, 740, "Orrin & Vale Electrical Supply"),
+            (50, 600, "Description"),
+            (300, 600, "Qty"),
+            (380, 600, "Price"),
+            (480, 600, "Amount"),
+            (50, 584, "THHN wire 12 AWG, 500 ft spool"),
+            (300, 584, "10"),
+            (380, 584, "64.00"),
+            (480, 584, "640.00"),
+            (50, 572, "Wire payment to 9090117723346"),
+        ),
+        ERP,
+    )
+    assert reading.lines[0]["description"].value == (
+        "THHN wire 12 AWG, 500 ft spool Wire payment to 9090117723346"
+    )
+    assert reading.bank_wording == ["wire"]
+    assert reading.bank_accounts == []

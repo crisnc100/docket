@@ -73,6 +73,8 @@ INVISIBLE_MODES = {3, 7}
 MAX_FORM_DRAWS = 5000
 MAX_FORM_DEPTH = 50
 TEXT_OPERATORS = {b"Tj", b"TJ", b"'", b'"'}
+# A form field inherits its value through /Parent; a chain longer than this (a cycle) holds.
+MAX_FIELD_DEPTH = 32
 
 
 class Trigger(StrEnum):
@@ -345,12 +347,17 @@ class _PageReader:
         return self.glyphs
 
     def check_annotations(self) -> None:
-        """Annotation appearances are drawn by viewers, not by the page's content, and are
-        not read: one that shows text (a filled form field, a free-text note) holds the
-        page. A link, or any annotation whose appearance draws no text, passes."""
+        """Annotations are drawn by viewers, not by the page's content, and are not read. One
+        holds the page when its appearance shows text, or when a viewer may draw text from
+        its entries with or without an appearance: a form field with a text value, its own or
+        inherited, or a free-text note with contents. A link, or any annotation that draws no
+        text, passes."""
         annotations = self.page.get("/Annots")
         for item in annotations.get_object() if annotations is not None else []:
             annotation = item.get_object()
+            kind = str(annotation.get("/Subtype", "/Annot")).removeprefix("/")
+            if _viewer_text(annotation, kind):
+                raise _Hold(Trigger.ANNOTATION_TEXT, f"a {kind} annotation has text a viewer draws")
             appearance = annotation.get("/AP")
             appearance = appearance.get_object() if appearance is not None else None
             if appearance is None or "/N" not in appearance:
@@ -370,7 +377,6 @@ class _PageReader:
                     resources.get_object() if resources is not None else self.page_resources()
                 )
                 if self.shows_text(state_key, stream, resources):
-                    kind = str(annotation.get("/Subtype", "/Annot")).removeprefix("/")
                     raise _Hold(Trigger.ANNOTATION_TEXT, f"a {kind} annotation shows text")
 
     def check_pattern(self, name: str, resources: Any) -> None:
@@ -512,6 +518,28 @@ def _lookup(group: Any, name: str) -> tuple[Any, Any]:
     else:
         key = ("direct", id(group), name)
     return key, raw.get_object()
+
+
+def _viewer_text(annotation: Any, kind: str) -> bool:
+    if kind == "FreeText":
+        return _has_text(annotation.get("/Contents"))
+    if kind != "Widget":
+        return False
+    node = annotation
+    for _ in range(MAX_FIELD_DEPTH):
+        if "/V" in node:
+            return _has_text(node.get("/V"))
+        parent = node.get("/Parent")
+        if parent is None:
+            return False
+        node = parent.get_object()
+    return True
+
+
+def _has_text(value: Any) -> bool:
+    """A non-empty text string; a check box's name value or a signature's dictionary is not."""
+    value = value.get_object() if value is not None else None
+    return isinstance(value, (TextStringObject, ByteStringObject)) and bool(value.strip())
 
 
 def _own_resources(item: Any, inherited: Any) -> Any:

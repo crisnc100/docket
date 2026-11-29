@@ -121,9 +121,10 @@ COLUMN_TITLES: dict[str, list[str]] = {
     ],
     "description": ["description", "item description", "details", "product", "service"],
     "quantity": ["qty", "qty.", "quantity", "units"],
-    # "unit" is safe only because the longest title in a row wins its column: in
-    # "Qty | Unit | Unit Price", "Unit" is a unit of measure. The list stops growing here;
-    # titles outside it end as fields_missing (plan, "Labels the reader does not know").
+    # A bare "unit" ranks below every other unit-price title (_table_header), so it is the
+    # unit price only when the row has no other: beside "Price" or "Unit Price" it is a unit
+    # of measure or a pack size, a column of its own. The list stops growing here; titles
+    # outside it end as fields_missing (plan, "Labels the reader does not know").
     "unit_price": ["unit price", "price", "rate", "unit cost", "price each", "each", "unit"],
     "amount": [
         "amount",
@@ -369,12 +370,6 @@ _ACCOUNT = re.compile(
 BANK_WORDING = re.compile(r"\b(account|acct|a/c|iban|routing|ach|wire)\b", re.IGNORECASE)
 
 
-def _parse_account(text: str) -> str | None:
-    """The account at the start of the text after its label."""
-    match = _ACCOUNT.match(text)
-    return re.sub(r"[ -]", "", match["account"]) if match else None
-
-
 def _span_box(words: Sequence[Word], start: int, end: int) -> Box:
     """The box of the glyphs behind characters start to end of _text(words), so a value
     read from part of a phrase is boxed without its neighbours."""
@@ -529,7 +524,8 @@ def _table_header(line: Line) -> _Table | None:
             for words, column in options:
                 if tuple(keys[position : position + len(words)]) == words:
                     span = phrase[position : position + len(words)]
-                    matches.append((column, len(words), (span[0].x0, span[-1].x1)))
+                    rank = 0 if words == ("unit",) else len(words)
+                    matches.append((column, rank, (span[0].x0, span[-1].x1)))
                     position += len(words)
                     matched = True
                     break
@@ -537,7 +533,8 @@ def _table_header(line: Line) -> _Table | None:
                 position += 1
         if not matched:
             unknown.append((phrase[0].x0, phrase[-1].x1))
-    # The longest title for a column wins it; a shorter one is a column of its own.
+    # The highest-ranked title for a column (the longest, with bare "unit" last) wins it; a
+    # lower one is a column of its own. On a tie the first wins.
     found: dict[str, tuple[int, tuple[float, float]]] = {}
     beaten: list[tuple[float, float]] = []
     for column, length, span in matches:
@@ -727,6 +724,17 @@ def _read_bank(
                 )
             break
     return (accounts[0] if accounts else Found.missing()), accounts
+
+
+def _bank_wording(all_lines: list[Line], rows: list[_Row]) -> list[str]:
+    """Bank words anywhere but in a read item row's cells, where "wire" is a product. A note
+    joined to the last row's description ("Wire payment to ...") still counts."""
+    in_rows = {id(word) for row in rows for cell in row.cells.values() for word in cell}
+    found = set()
+    for line in all_lines:
+        text = " ".join(word.text for word in line.words if id(word) not in in_rows)
+        found.update(match.lower() for match in BANK_WORDING.findall(text))
+    return sorted(found)
 
 
 def _next_line_start(label: _Label, lines_by_page: dict[int, list[Line]]) -> list[list[Word]]:
@@ -986,9 +994,7 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
         }
         items.append(item)
 
-    wording = sorted(
-        {match.lower() for line in all_lines for match in BANK_WORDING.findall(line.text)}
-    )
+    wording = _bank_wording(all_lines, rows)
     reading = Reading(
         statuses, vendor.id if vendor else None, fields, items, wording, bank_accounts
     )

@@ -218,3 +218,52 @@ def test_a_tiling_pattern_without_text_passes():
     layer = read_glyphs(build([page(content, patterns="/P1 5 0 R")], [pattern]))
     assert layer.unreadable == ()
     assert [line.text for line in lines(layer.glyphs)] == ["Total 42.00"]
+
+
+def _annotations(*entries: str) -> str:
+    return (
+        "/Annots ["
+        + " ".join(f"<< /Type /Annot /Rect [72 100 300 120] {entry} >>" for entry in entries)
+        + "]"
+    )
+
+
+TOTAL = b"BT /F1 12 Tf 72 700 Td (Total 42.00) Tj ET"
+
+
+@pytest.mark.parametrize(
+    ("annotation", "objects"),
+    [
+        ("/Subtype /Widget /FT /Tx /T (amount) /V (9,999.00)", []),
+        ("/Subtype /Widget /Parent 5 0 R", [b"<< /FT /Tx /T (amount) /V (9,999.00) >>"]),
+        ("/Subtype /Widget /Parent 5 0 R", [b"<< /T (loop) /Parent 5 0 R >>"]),
+    ],
+    ids=["own value", "inherited value", "parent cycle"],
+)
+def test_a_form_field_value_with_no_appearance_holds_the_page(annotation, objects):
+    # A viewer draws the value itself when the field has no appearance stream.
+    trigger, _ = _held(build([page(TOTAL, entries=_annotations(annotation))], objects))
+    assert trigger == Trigger.ANNOTATION_TEXT
+
+
+def test_a_free_text_note_with_no_appearance_holds_the_page():
+    note = "/Subtype /FreeText /DA (/Helv 10 Tf 0 g) /Contents (New bank account 9090117723346)"
+    trigger, _ = _held(build([page(TOTAL, entries=_annotations(note))]))
+    assert trigger == Trigger.ANNOTATION_TEXT
+
+
+@pytest.mark.parametrize(
+    ("annotation", "objects"),
+    [
+        ("/Subtype /Widget /FT /Btn /T (paid) /V /Off", []),
+        ("/Subtype /Widget /FT /Tx /T (memo) /V ()", []),
+        ("/Subtype /Widget /Parent 5 0 R", [b"<< /FT /Tx /T (memo) >>"]),
+        ("/Subtype /FreeText /DA (/Helv 10 Tf 0 g) /Contents ()", []),
+        ("/Subtype /Text /Contents (Checked against the PO)", []),
+    ],
+    ids=["check box", "empty value", "no value anywhere", "empty note", "sticky note"],
+)
+def test_annotations_with_no_viewer_drawn_text_pass(annotation, objects):
+    layer = read_glyphs(build([page(TOTAL, entries=_annotations(annotation))], objects))
+    assert layer.unreadable == ()
+    assert [line.text for line in lines(layer.glyphs)] == ["Total 42.00"]

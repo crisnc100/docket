@@ -596,6 +596,10 @@ def _read_table(page_lines: dict[int, list[Line]]) -> tuple[list[_Row], set[int]
             line = table.inside(whole)
             if line is None or (not found_header and not rows):
                 continue
+            # A rule drawn with characters ("-----", "=====") neither ends the table nor
+            # joins a row. Only a line with no letter or digit at all is passed over.
+            if not any(char.isalnum() for char in line.text):
+                continue
             row = _row(table, line)
             if row:
                 rows.append(row)

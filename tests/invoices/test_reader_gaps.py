@@ -124,3 +124,26 @@ def test_unit_and_extension_are_column_titles():
         [["CVF-GV-100", "Gate valve, 1 in, bronze", "3", "41.80", "125.40"]],
     )
     assert _rows(reading) == [("Gate valve, 1 in, bronze", "3", "41.80", "125.40")]
+
+
+def test_a_rule_made_of_characters_does_not_end_the_table():
+    reading = read_invoice(
+        _invoice(
+            (72, 740, "Orrin & Vale Electrical Supply"),
+            (50, 600, "Description"),
+            (300, 600, "Qty"),
+            (380, 600, "Price"),
+            (480, 600, "Amount"),
+            (50, 588, "-" * 90),
+            (50, 576, "Breaker, 20 A single pole"),
+            (300, 576, "40"),
+            (380, 576, "12.50"),
+            (480, 576, "500.00"),
+            (50, 564, "=" * 90),
+            (380, 552, "Subtotal"),
+            (480, 552, "500.00"),
+        ),
+        ERP,
+    )
+    assert _rows(reading) == [("Breaker, 20 A single pole", "40", "12.50", "500.00")]
+    assert reading.fields["subtotal"].value == "500.00"

@@ -582,6 +582,51 @@ Digests at the fix check's tip:
 | `docket/invoices/erp_data.py` | `a7bbb6d7572654f0bf491933419275058905db2674fe32b169f51fd0603f1e27` |
 | `docket/invoices/field_eval.py` | `b72ace0fd02e984549eef80d9a64507b60d3c0e67a016fe5fc352b57317c27d3` |
 
+### The tip review
+
+A review of the fixes at the tip found two MEDIUM gaps. The advisor checked the first
+(`advisor-out-guard.md`, briefed by `advisor-brief-guard.md`).
+
+| Change | Finding | Before -> after |
+| --- | --- | --- |
+| **A sign or code in its own cell makes the number beside it money** (e69d79 f1, 34695d3). Money is found per line: a sign or code joins the number in the next cell, while numbers join into one amount only inside one cell. The unclaimed scan, the totals block and the currency check read it this way. | "Balance payable \| USD \| 550" under "Total before tax 500.00" put 500.00 at `checked`: per phrase, the 550 had no sign. | Every value on every set unchanged. |
+| **A line held at a page break joins neither row when the table goes on** (e69d79 f2, 284f810). The lines held when a page ends are carried to the next page: if the table reads a row there, they join neither row; if not, they continue the last row, as before. | Page 1 ending with the next item's first line gave it to the item before, around the neither rule. | Seed 21 lines 780 -> 775, seed 23 558 -> 555 (99.5%; boxes 4,059 -> 4,044, judged on right lines only): a description that wraps below its numbers at a page break, in a multi-page invoice, loses its tail when the table goes on. F, wild, blind-1 and blind-2 unchanged. |
+
+One test changed in its own commit (07ebec3): the multi-page seed test now pins the row the page
+break cuts to page 1's text, with every other description exact.
+
+**Known limits, closed by PR 2's rule.** The guard still misses money it does not recognise,
+and each of these lets a wrong total reach `checked` beside a true balance: a bare "550" (no
+cents, no sign), codes the reader does not know ("550AUD", "CHF 550", "AUD | 550") and
+"550,-". The advisor's structural rule ends the class: every unclaimed word with a digit
+outside the table blocks `checked`, claimed only by a read value's box, the total itself, a
+typed parse, or a run from the vendor's record or the buyer's address. It costs 43 of 188
+checked totals (23%) on the committed sets and needs a buyer address record, so it goes into
+PR 2, where posting lives (plan.md, PR 2).
+
+Results after the tip review:
+
+| Set | Header fields | Line items | Boxes |
+| --- | --- | --- | --- |
+| Seed 21, A to E | 2,026/2,028 | 775/780 | 5,307/5,307 |
+| Seed 23, A to E | 1,768/1,768 | 555/558 | 4,044/4,044 |
+| Layout F (dev set) | 260/260 | 165/165 | 1,011/1,011 |
+| Wild set, 13 files (dev set) | 156/169 | 110/110 | 680/686 |
+| Blind-1, 24 files (dev set) | 262/312 | 27/54 | 340/349 |
+| Blind-2, 16 files (dev set) | 135/208 | 9/26 | 143/153 |
+
+No value is wrong at `checked` on any set, seed 23's floors hold, and all 373 corpus PDFs give
+the same glyphs and no held page.
+
+Digests at the tip:
+
+| File | SHA-256 |
+| --- | --- |
+| `docket/invoices/glyphs.py` | `bf049c06a9dc98fdf775dbefe43a4d0b0ce91d3b075c25581a9651e1ed2839c2` |
+| `docket/invoices/reader.py` | `4c4c15c2018966518a9fce93385eb1a8a26e16c7e31be877ec3f70c403e640d0` |
+| `docket/invoices/erp_data.py` | `a7bbb6d7572654f0bf491933419275058905db2674fe32b169f51fd0603f1e27` |
+| `docket/invoices/field_eval.py` | `b72ace0fd02e984549eef80d9a64507b60d3c0e67a016fe5fc352b57317c27d3` |
+
 ## What the reader holds
 
 pdfminer.six handles three things the pypdf route does not (read from its source:

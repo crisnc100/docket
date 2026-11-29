@@ -207,6 +207,9 @@ class Reading:
     # was read, and compares every account read, not only the first.
     bank_wording: list[str] = dataclass_field(default_factory=list)
     bank_accounts: list[Found] = dataclass_field(default_factory=list)
+    # Amounts in the totals block that no field took ("GST 10% 50.00" when no tax label is
+    # known). The total is not checked while there are any; PR 2 holds on them.
+    unclaimed_amounts: list[Found] = dataclass_field(default_factory=list)
 
     @property
     def status(self) -> str:
@@ -231,6 +234,7 @@ class Reading:
                 "wording": self.bank_wording,
                 "accounts": [_found_json(found) for found in self.bank_accounts],
             },
+            "unclaimed_amounts": [_found_json(found) for found in self.unclaimed_amounts],
         }
 
 
@@ -995,11 +999,123 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
         items.append(item)
 
     wording = _bank_wording(all_lines, rows)
+    block = _totals_block(lines_by_page, rows, fields)
     reading = Reading(
-        statuses, vendor.id if vendor else None, fields, items, wording, bank_accounts
+        statuses,
+        vendor.id if vendor else None,
+        fields,
+        items,
+        wording,
+        bank_accounts,
+        _unclaimed(block, fields),
     )
     _check(reading, erp, vendor)
     return reading
+
+
+# The totals block: the amount rows around the totals the labels found, and below the table.
+
+TOTAL_FIELDS = ("subtotal", "tax", "shipping", "total")
+
+
+@dataclass
+class _AmountRow:
+    line: Line
+    amount: Decimal
+    words: list[Word]
+
+
+def _trailing_amount(line: Line) -> _AmountRow | None:
+    """The amount a line ends with: its last phrase, or its last word when a label shares
+    the phrase ("Subtotal 500.00"). Only money with cents counts, so an account number, a
+    postcode or a page number does not."""
+    last = _phrases(line)[-1]
+    for words in (last, last[-1:]):
+        text = _text(words)
+        amount = parse_amount(text)
+        if amount is not None and re.search(r"\d[.,]\d{2}\)?$", text):
+            return _AmountRow(line, amount, list(words))
+    return None
+
+
+def _totals_block(
+    lines_by_page: dict[int, list[Line]], rows: list[_Row], fields: dict[str, Found]
+) -> list[_AmountRow]:
+    """Amount rows next to each other, top to bottom, starting from the lines the totals
+    fields were read from and from the first line under the table. A row is next to another
+    when no line without an amount, and no gap of more than 3.2 sizes, lies between them;
+    lines with no letter or digit (rules) are passed over."""
+    anchors: set[int] = set()
+    for name in TOTAL_FIELDS:
+        line = _source_line(fields[name], lines_by_page)
+        if line is not None:
+            anchors.add(id(line))
+    if rows:
+        last = [word for cell in rows[-1].cells.values() for word in cell]
+        page, bottom = last[0].page, min(word.y0 for word in last)
+        below = [line for line in lines_by_page.get(page, []) if line.baseline < bottom]
+        firsts = [line for line in below if any(char.isalnum() for char in line.text)]
+        if firsts:
+            anchors.add(id(firsts[0]))
+    block: dict[int, _AmountRow] = {}
+    for page_lines in lines_by_page.values():
+        for index, line in enumerate(page_lines):
+            if id(line) not in anchors or _trailing_amount(line) is None:
+                continue
+            for step in (-1, 1):
+                at, previous = index, line
+                while 0 <= at < len(page_lines):
+                    current = page_lines[at]
+                    if not any(char.isalnum() for char in current.text):
+                        at += step
+                        continue
+                    size = current.words[0].glyphs[0].size
+                    if abs(previous.baseline - current.baseline) > 3.2 * size:
+                        break
+                    row = _trailing_amount(current)
+                    if row is None:
+                        break
+                    block[id(current)] = row
+                    previous = current
+                    at += step
+    rows_in_order = list(block.values())
+    rows_in_order.sort(key=lambda row: (row.line.page, -row.line.baseline))
+    return rows_in_order
+
+
+def _source_line(found: Found, lines_by_page: dict[int, list[Line]]) -> Line | None:
+    if found.box is None or found.page is None:
+        return None
+    x0, y0, x1, y1 = found.box
+    for line in lines_by_page.get(found.page, []):
+        for word in line.words:
+            middle_x, middle_y = (word.x0 + word.x1) / 2, (word.y0 + word.y1) / 2
+            if x0 <= middle_x <= x1 and y0 <= middle_y <= y1:
+                return line
+    return None
+
+
+def _unclaimed(block: list[_AmountRow], fields: dict[str, Found]) -> list[Found]:
+    claimed = set()
+    for name in TOTAL_FIELDS:
+        found = fields[name]
+        if found.box is None:
+            continue
+        for row in block:
+            if _source_line(found, {row.line.page: [row.line]}) is row.line:
+                claimed.add(id(row.line))
+    return [
+        Found(
+            _money(row.amount),
+            Level.READ,
+            "an amount in the totals block that no field took",
+            row.line.text,
+            row.line.page,
+            _box(row.words),
+        )
+        for row in block
+        if id(row.line) not in claimed
+    ]
 
 
 def _amount_text(text: str) -> str | None:
@@ -1072,7 +1188,7 @@ def _check(reading: Reading, erp: ErpData | None, vendor: Vendor | None) -> None
     ):
         _raise(fields["subtotal"], "the lines add up to the subtotal")
     total = fields["total"].value
-    if subtotal and total:
+    if subtotal and total and not reading.unclaimed_amounts:
         extras = [fields[name] for name in ("tax", "shipping") if fields[name].value]
         if Decimal(subtotal) + sum((Decimal(f.value or 0) for f in extras), Decimal(0)) == Decimal(
             total

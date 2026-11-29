@@ -241,3 +241,41 @@ def test_a_payment_note_joined_to_the_last_row_still_counts():
     )
     assert reading.bank_wording == ["wire"]
     assert reading.bank_accounts == []
+
+
+def _totals_invoice(*totals: tuple[str, str]):
+    """An invoice whose one line costs 500.00, then the given totals rows."""
+    cells = [
+        (72, 740, "Orrin & Vale Electrical Supply"),
+        (50, 600, "Description"),
+        (300, 600, "Qty"),
+        (380, 600, "Price"),
+        (480, 600, "Amount"),
+        (50, 584, "Breaker, 20 A single pole"),
+        (300, 584, "40"),
+        (380, 584, "12.50"),
+        (480, 584, "500.00"),
+    ]
+    for index, (label, amount) in enumerate(totals):
+        cells += [(360, 556 - 16 * index, label), (480, 556 - 16 * index, amount)]
+    return read_invoice(_invoice(*cells), ERP)
+
+
+def test_a_total_is_not_checked_while_the_totals_block_has_amounts_no_field_took():
+    # "Total before tax" is read as the total and agrees with the subtotal, but GST and the
+    # balance below it were not claimed, so the total stays at read.
+    reading = _totals_invoice(
+        ("Subtotal", "500.00"),
+        ("Total before tax", "500.00"),
+        ("GST 10%", "50.00"),
+        ("Balance payable", "550.00"),
+    )
+    assert reading.fields["total"].value == "500.00"
+    assert reading.fields["total"].level == Level.READ
+    assert [found.value for found in reading.unclaimed_amounts] == ["50.00", "550.00"]
+
+
+def test_a_total_is_checked_when_every_amount_in_the_block_is_claimed():
+    reading = _totals_invoice(("Subtotal", "500.00"), ("Tax", "40.00"), ("Total", "540.00"))
+    assert reading.fields["total"].level == Level.CHECKED
+    assert reading.unclaimed_amounts == []

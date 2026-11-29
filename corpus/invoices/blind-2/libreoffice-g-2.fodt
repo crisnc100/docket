@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+ xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+ xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+ xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+ xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+ office:version="1.2" office:mimetype="application/vnd.oasis.opendocument.text">
+ <office:styles><style:style style:name="Normal" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="10pt" fo:font-weight="normal" fo:color="#242424"/></style:style>
+<style:style style:name="Right" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="end" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="10pt" fo:font-weight="normal" fo:color="#242424"/></style:style>
+<style:style style:name="Reference" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="10pt" fo:font-weight="normal" fo:color="#242424"/></style:style>
+<style:style style:name="Space" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="2mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="4pt" fo:font-weight="normal" fo:color="#242424"/></style:style>
+<style:style style:name="Caption" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="9pt" fo:font-weight="bold" fo:color="#2b604f"/></style:style>
+<style:style style:name="Seller" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="2mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="16pt" fo:font-weight="bold" fo:color="#2b604f"/></style:style>
+<style:style style:name="Title" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="3mm" fo:text-align="start" fo:border-bottom="0.5pt solid #2b604f" fo:padding-bottom="2mm"/><style:text-properties fo:font-family="Liberation Sans" fo:font-size="23pt" fo:font-weight="bold" fo:color="#2b604f"/></style:style>
+<style:style style:name="Heading" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="9pt" fo:font-weight="bold" fo:color="#2b604f"/></style:style>
+<style:style style:name="HeadingRight" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="end" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="9pt" fo:font-weight="bold" fo:color="#2b604f"/></style:style>
+<style:style style:name="Strong" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="10pt" fo:font-weight="bold" fo:color="#242424"/></style:style>
+<style:style style:name="StrongRight" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="end" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="11pt" fo:font-weight="bold" fo:color="#2b604f"/></style:style>
+<style:style style:name="Items" style:family="table"><style:table-properties style:width="173mm" table:align="left"/></style:style>
+<style:style style:name="Items0" style:family="table-column"><style:table-column-properties style:column-width="21mm"/></style:style>
+<style:style style:name="Items1" style:family="table-column"><style:table-column-properties style:column-width="71mm"/></style:style>
+<style:style style:name="Items2" style:family="table-column"><style:table-column-properties style:column-width="23mm"/></style:style>
+<style:style style:name="Items3" style:family="table-column"><style:table-column-properties style:column-width="28mm"/></style:style>
+<style:style style:name="Items4" style:family="table-column"><style:table-column-properties style:column-width="30mm"/></style:style>
+<style:style style:name="Amounts" style:family="table"><style:table-properties style:width="173mm" table:align="left"/></style:style>
+<style:style style:name="Amounts0" style:family="table-column"><style:table-column-properties style:column-width="83mm"/></style:style>
+<style:style style:name="Amounts1" style:family="table-column"><style:table-column-properties style:column-width="51mm"/></style:style>
+<style:style style:name="Amounts2" style:family="table-column"><style:table-column-properties style:column-width="39mm"/></style:style>
+<style:style style:name="Card" style:family="table"><style:table-properties style:width="173mm" table:align="left"/></style:style>
+<style:style style:name="Card0" style:family="table-column"><style:table-column-properties style:column-width="89mm"/></style:style>
+<style:style style:name="Card1" style:family="table-column"><style:table-column-properties style:column-width="84mm"/></style:style>
+<style:style style:name="Head" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="#e7f1ec" fo:border-bottom="0.5pt solid #2b604f"/></style:style>
+<style:style style:name="Open" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="transparent" fo:border-bottom="0.3pt solid #c5c9cb"/></style:style>
+<style:style style:name="Alt" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="#f3f4f4" fo:border-bottom="0.3pt solid #c5c9cb"/></style:style>
+<style:style style:name="Total" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="transparent" fo:border-top="0.65pt solid #2b604f"/></style:style>
+<style:style style:name="Blank" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="transparent" fo:border-bottom="none"/></style:style>
+</office:styles>
+ <office:automatic-styles><style:page-layout style:name="Page">
+  <style:page-layout-properties fo:page-width="210mm" fo:page-height="297mm"
+   style:print-orientation="portrait" fo:margin="17mm"/>
+ </style:page-layout></office:automatic-styles>
+ <office:master-styles><style:master-page style:name="Standard" style:page-layout-name="Page"/></office:master-styles>
+ <office:body><office:text>
+ <text:p text:style-name="Seller">Harbor Kettle Workshop Ltd</text:p>
+<text:p text:style-name="Reference">VAT registration: IE0007307A</text:p>
+<text:p text:style-name="Title">SALES INVOICE</text:p>
+<text:p text:style-name="Caption">Invoice to</text:p>
+<text:p text:style-name="Normal">Beacon Ridge Procurement Ltd</text:p>
+<text:p text:style-name="Normal">8 Forge Road</text:p>
+<text:p text:style-name="Normal">Dublin D12 N2F4</text:p>
+<text:p text:style-name="Space"></text:p>
+<text:p text:style-name="Reference">Invoice reference: HK-2093</text:p>
+<text:p text:style-name="Reference">Date of invoice: 9 Nov 2026</text:p>
+<text:p text:style-name="Reference">Due for payment: 9 Dec 2026</text:p>
+<text:p text:style-name="Reference">Order reference: PO-27014</text:p>
+<text:p text:style-name="Space"></text:p>
+<table:table table:name="Items" table:style-name="Items"><table:table-column table:style-name="Items0"/><table:table-column table:style-name="Items1"/><table:table-column table:style-name="Items2"/><table:table-column table:style-name="Items3"/><table:table-column table:style-name="Items4"/><table:table-row><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="Heading">Code</text:p>
+</table:table-cell><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="Heading">Goods supplied</text:p>
+</table:table-cell><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="HeadingRight">Quantity</text:p>
+</table:table-cell><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="HeadingRight">Rate</text:p>
+</table:table-cell><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="HeadingRight">Net value</text:p>
+</table:table-cell></table:table-row><table:table-row><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Normal">HK-829</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Normal">Stainless nozzle, fan spray</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Right">28</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Right">€39.00</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Right">€1,092.00</text:p>
+</table:table-cell></table:table-row></table:table><text:p text:style-name="Space"></text:p>
+<table:table table:name="Amounts" table:style-name="Amounts"><table:table-column table:style-name="Amounts0"/><table:table-column table:style-name="Amounts1"/><table:table-column table:style-name="Amounts2"/><table:table-row><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal"></text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal">Net goods</text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Right">€1,092.00</text:p>
+</table:table-cell></table:table-row><table:table-row><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal"></text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal">VAT at 23%</text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Right">€251.16</text:p>
+</table:table-cell></table:table-row><table:table-row><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal"></text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal">Carriage</text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Right">€0.00</text:p>
+</table:table-cell></table:table-row><table:table-row><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal"></text:p>
+</table:table-cell><table:table-cell table:style-name="Total" office:value-type="string"><text:p text:style-name="Strong">Amount to remit</text:p>
+</table:table-cell><table:table-cell table:style-name="Total" office:value-type="string"><text:p text:style-name="StrongRight">€1,343.16</text:p>
+</table:table-cell></table:table-row></table:table><text:p text:style-name="Space"></text:p>
+<text:p text:style-name="Caption">Remittance address</text:p>
+<text:p text:style-name="Normal">14 Slipway Park</text:p>
+<text:p text:style-name="Normal">Cork T12 X3N4</text:p>
+<text:p text:style-name="Normal">Ireland</text:p>
+<text:p text:style-name="Reference">IBAN: IE00 TEST 0000 0000 3014 07</text:p>
+
+ </office:text></office:body>
+</office:document>

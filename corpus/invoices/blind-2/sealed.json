@@ -1,0 +1,40 @@
+{
+ "run_now": [
+  "chrome-e",
+  "chrome-f",
+  "libreoffice-g",
+  "libreoffice-h",
+  "libreoffice-k",
+  "quartz-l",
+  "quartz-m",
+  "quartz-p"
+ ],
+ "sealed": [
+  "chrome-a",
+  "chrome-b",
+  "chrome-c",
+  "chrome-d",
+  "libreoffice-i",
+  "libreoffice-j",
+  "quartz-n",
+  "quartz-o"
+ ],
+ "sealed_digests": {
+  "chrome-a-1.html": "492698ce7405e356388267c5572f284852f4942f6b1466c2dc3881adcd1bbf22",
+  "chrome-a-2.html": "4b9ae0f95d5bfd24c01760b0014665e98587f713737aa8118faf0905f2d875f1",
+  "chrome-b-1.html": "6a67502a541eeeaeb5ffeb9d97d4d3b08ba638de8b61053357baadd9a003a96e",
+  "chrome-b-2.html": "fd4d24bdde12057b5a4dd47298c2d4eb5f744c853982fe7eada6e3784084c638",
+  "chrome-c-1.html": "e42a713fbe558b01a8416cd8825c07f89e6b732e6708747f3678f4033e8dd7b4",
+  "chrome-c-2.html": "c70ef081f3d81795f5bd3cac724b8e65f2eddc15fb15d6185327450a7ca77114",
+  "chrome-d-1.html": "30c5e283697c606a26a62e554bbe787b944ebb98972b9ef63463b02e6b3dba6e",
+  "chrome-d-2.html": "da3c90d372323c3dfbcec491b277d3e989fbaf208cb72c24ce42fa69dbd88ca7",
+  "libreoffice-i-1.fodt": "90781f689a720d753e6d9fe2ef9c87012700e958bfafc7a25249300cad8f4b85",
+  "libreoffice-i-2.fodt": "8f1395b2fb8a14642570f1dba8cbc203e0b4350f94af9c327175124fe0f6cdda",
+  "libreoffice-j-1.fodt": "17de16c9cd3ff78df1ea8c09d4c20a259f655b30d09d12c76767cb6f795faf06",
+  "libreoffice-j-2.fodt": "c73106851e0bb59c50b0167433696e92e215b65ce27ce2c8e2a8f2f4f0e987ca",
+  "quartz-n-1.txt": "96efb2c60c059263f73cf26a128487c6b7b838aa5551f042f8db8aaa62ca0dcd",
+  "quartz-n-2.txt": "b5d46192e1648e287e39733d67acd55ed51601d5bb8f6d80f796c5dde5b09489",
+  "quartz-o-1.txt": "ba75aef57a8cd75051490957f8168b62631727aa6b81f90e56ab43e150e1262c",
+  "quartz-o-2.txt": "4a9305327941ce72d71a9717d1847cd3235d1c17169bfeb6a48ae5a5b503c305"
+ }
+}

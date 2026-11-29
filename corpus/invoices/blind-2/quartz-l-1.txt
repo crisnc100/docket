@@ -1,0 +1,27 @@
+INVOICE
+----------------------------------------------------------------------
+Briar Pass Label & Ribbon LLC            Invoice #: BP-48083
+Tax ID: 00-7814312                       Date: 2026-10-01
+                                         Due date: 2026-10-31
+                                         Cust. PO: PO-27023
+
+Bill to:
+Beacon Ridge Purchasing LLC
+901 Commons Drive
+Columbus, OH 43215
+
+Item code   Media                        Rolls       Each    Extension
+----------------------------------------------------------------------
+BP-304      Wax/resin ribbon 110 mm         40     $14.75      $590.00
+BP-508      Polyester label 2 x 1 in        20     $16.50      $330.00
+----------------------------------------------------------------------
+                                               Subtotal        $920.00
+                                              Sales tax          $0.00
+                                            Ship charge         $18.50
+                                           ---------------------------
+                                              Total due        $938.50
+
+Remit to:
+47 Platen Street
+Appleton, WI 54911
+ACH account: 910030125267

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+ xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+ xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+ xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+ xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+ office:version="1.2" office:mimetype="application/vnd.oasis.opendocument.text">
+ <office:styles><style:style style:name="Normal" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="10pt" fo:font-weight="normal" fo:color="#242424"/></style:style>
+<style:style style:name="Right" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="end" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="10pt" fo:font-weight="normal" fo:color="#242424"/></style:style>
+<style:style style:name="Reference" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="10pt" fo:font-weight="normal" fo:color="#242424"/></style:style>
+<style:style style:name="Space" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="2mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="4pt" fo:font-weight="normal" fo:color="#242424"/></style:style>
+<style:style style:name="Caption" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="9pt" fo:font-weight="bold" fo:color="#264d64"/></style:style>
+<style:style style:name="Seller" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="2mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="16pt" fo:font-weight="bold" fo:color="#264d64"/></style:style>
+<style:style style:name="Title" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="3mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="23pt" fo:font-weight="bold" fo:color="#264d64"/></style:style>
+<style:style style:name="Heading" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="9pt" fo:font-weight="bold" fo:color="#264d64"/></style:style>
+<style:style style:name="HeadingRight" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="end" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="9pt" fo:font-weight="bold" fo:color="#264d64"/></style:style>
+<style:style style:name="Strong" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="start" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="10pt" fo:font-weight="bold" fo:color="#242424"/></style:style>
+<style:style style:name="StrongRight" style:family="paragraph"><style:paragraph-properties fo:margin-bottom="0.8mm" fo:text-align="end" /><style:text-properties fo:font-family="Liberation Sans" fo:font-size="11pt" fo:font-weight="bold" fo:color="#264d64"/></style:style>
+<style:style style:name="Items" style:family="table"><style:table-properties style:width="173mm" table:align="left"/></style:style>
+<style:style style:name="Items0" style:family="table-column"><style:table-column-properties style:column-width="66mm"/></style:style>
+<style:style style:name="Items1" style:family="table-column"><style:table-column-properties style:column-width="16mm"/></style:style>
+<style:style style:name="Items2" style:family="table-column"><style:table-column-properties style:column-width="25mm"/></style:style>
+<style:style style:name="Items3" style:family="table-column"><style:table-column-properties style:column-width="30mm"/></style:style>
+<style:style style:name="Items4" style:family="table-column"><style:table-column-properties style:column-width="36mm"/></style:style>
+<style:style style:name="Amounts" style:family="table"><style:table-properties style:width="173mm" table:align="left"/></style:style>
+<style:style style:name="Amounts0" style:family="table-column"><style:table-column-properties style:column-width="83mm"/></style:style>
+<style:style style:name="Amounts1" style:family="table-column"><style:table-column-properties style:column-width="51mm"/></style:style>
+<style:style style:name="Amounts2" style:family="table-column"><style:table-column-properties style:column-width="39mm"/></style:style>
+<style:style style:name="Card" style:family="table"><style:table-properties style:width="173mm" table:align="left"/></style:style>
+<style:style style:name="Card0" style:family="table-column"><style:table-column-properties style:column-width="89mm"/></style:style>
+<style:style style:name="Card1" style:family="table-column"><style:table-column-properties style:column-width="84mm"/></style:style>
+<style:style style:name="Head" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="#edf2f5" fo:border-bottom="0.5pt solid #264d64"/></style:style>
+<style:style style:name="Open" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="transparent" fo:border-bottom="0.3pt solid #c5c9cb"/></style:style>
+<style:style style:name="Alt" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="#f3f4f4" fo:border-bottom="0.3pt solid #c5c9cb"/></style:style>
+<style:style style:name="Total" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="transparent" fo:border-top="0.65pt solid #264d64"/></style:style>
+<style:style style:name="Blank" style:family="table-cell"><style:table-cell-properties fo:padding="1.1mm" fo:background-color="transparent" fo:border-bottom="none"/></style:style>
+</office:styles>
+ <office:automatic-styles><style:page-layout style:name="Page">
+  <style:page-layout-properties fo:page-width="210mm" fo:page-height="297mm"
+   style:print-orientation="portrait" fo:margin="17mm"/>
+ </style:page-layout></office:automatic-styles>
+ <office:master-styles><style:master-page style:name="Standard" style:page-layout-name="Page"/></office:master-styles>
+ <office:body><office:text>
+ <text:p text:style-name="Seller">Lindenkade Werkplaatsinrichting BV</text:p>
+<text:p text:style-name="Reference">Btw-nummer: NL000731411B01</text:p>
+<text:p text:style-name="Space"></text:p>
+<text:p text:style-name="Caption">Factuur aan</text:p>
+<text:p text:style-name="Normal">Beacon Ridge Inkoop BV</text:p>
+<text:p text:style-name="Normal">Kopersweg 9</text:p>
+<text:p text:style-name="Normal">3087 BK Rotterdam</text:p>
+<text:p text:style-name="Title">Verkoopfactuur</text:p>
+<text:p text:style-name="Reference">Factuur: LW-61092</text:p>
+<text:p text:style-name="Reference">Datum: 20-10-2026</text:p>
+<text:p text:style-name="Reference">Uiterste betaaldatum: 19-11-2026</text:p>
+<text:p text:style-name="Reference">Inkoopnummer: PO-27021</text:p>
+<text:p text:style-name="Space"></text:p>
+<table:table table:name="Items" table:style-name="Items"><table:table-column table:style-name="Items0"/><table:table-column table:style-name="Items1"/><table:table-column table:style-name="Items2"/><table:table-column table:style-name="Items3"/><table:table-column table:style-name="Items4"/><table:table-row><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="Heading">Artikelomschrijving</text:p>
+</table:table-cell><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="HeadingRight">Aantal</text:p>
+</table:table-cell><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="Heading">Artikelnr.</text:p>
+</table:table-cell><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="HeadingRight">Stukprijs</text:p>
+</table:table-cell><table:table-cell table:style-name="Head" office:value-type="string"><text:p text:style-name="HeadingRight">Bedrag</text:p>
+</table:table-cell></table:table-row><table:table-row><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Normal">Gereedschapspaneel geperforeerd</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Right">16</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Normal">LW-304</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Right">79,75</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Right">1.276,00</text:p>
+</table:table-cell></table:table-row><table:table-row><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Normal">Haakset voor gereedschapspaneel</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Right">18</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Normal">LW-470</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Right">21,00</text:p>
+</table:table-cell><table:table-cell table:style-name="Open" office:value-type="string"><text:p text:style-name="Right">378,00</text:p>
+</table:table-cell></table:table-row></table:table><text:p text:style-name="Space"></text:p>
+<table:table table:name="Amounts" table:style-name="Amounts"><table:table-column table:style-name="Amounts0"/><table:table-column table:style-name="Amounts1"/><table:table-column table:style-name="Amounts2"/><table:table-row><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal"></text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal">Subtotaal</text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Right">1.654,00</text:p>
+</table:table-cell></table:table-row><table:table-row><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal"></text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal">Btw 21%</text:p>
+</table:table-cell><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Right">347,34</text:p>
+</table:table-cell></table:table-row><table:table-row><table:table-cell table:style-name="Blank" office:value-type="string"><text:p text:style-name="Normal"></text:p>
+</table:table-cell><table:table-cell table:style-name="Total" office:value-type="string"><text:p text:style-name="Strong">Totaal inclusief btw</text:p>
+</table:table-cell><table:table-cell table:style-name="Total" office:value-type="string"><text:p text:style-name="StrongRight">2.001,34 EUR</text:p>
+</table:table-cell></table:table-row></table:table><text:p text:style-name="Space"></text:p>
+<text:p text:style-name="Caption">Betalingsadres</text:p>
+<text:p text:style-name="Normal">Bokstraat 61</text:p>
+<text:p text:style-name="Normal">3125 BJ Schiedam</text:p>
+<text:p text:style-name="Reference">IBAN: NL00 TEST 0000 3014 11</text:p>
+
+ </office:text></office:body>
+</office:document>

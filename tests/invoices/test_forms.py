@@ -267,3 +267,38 @@ def test_annotations_with_no_viewer_drawn_text_pass(annotation, objects):
     layer = read_glyphs(build([page(TOTAL, entries=_annotations(annotation))], objects))
     assert layer.unreadable == ()
     assert [line.text for line in lines(layer.glyphs)] == ["Total 42.00"]
+
+
+@pytest.mark.parametrize(
+    ("annotation", "objects", "held"),
+    [
+        ("/Subtype /Widget /FT /Ch /T (terms) /Opt [(Net 30) (Net 60)] /V [(Net 30)]", [], True),
+        (
+            "/Subtype /Widget /Parent 5 0 R /Opt [(Net 30) (Net 60)]",
+            [b"<< /FT /Ch /T (terms) /V [(Net 30) (Net 60)] >>"],
+            True,
+        ),
+        ("/Subtype /Widget /FT /Ch /T (terms) /Opt [(Net 30) (Net 60)] /V []", [], False),
+    ],
+    ids=["own selection", "inherited selection", "nothing selected"],
+)
+def test_a_list_box_selection_holds_the_page(annotation, objects, held):
+    layer = read_glyphs(build([page(TOTAL, entries=_annotations(annotation))], objects))
+    if held:
+        assert [item.trigger for item in layer.unreadable] == [Trigger.ANNOTATION_TEXT]
+    else:
+        assert layer.unreadable == ()
+
+
+@pytest.mark.parametrize(
+    ("rich_text", "held"),
+    [("(<body><p>New bank account 9090117723346</p></body>)", True), ("()", False)],
+    ids=["rich text", "empty rich text"],
+)
+def test_a_free_text_note_with_only_rich_text_holds_the_page(rich_text, held):
+    note = f"/Subtype /FreeText /DA (/Helv 10 Tf 0 g) /Contents () /RC {rich_text}"
+    layer = read_glyphs(build([page(TOTAL, entries=_annotations(note))]))
+    if held:
+        assert [item.trigger for item in layer.unreadable] == [Trigger.ANNOTATION_TEXT]
+    else:
+        assert layer.unreadable == ()

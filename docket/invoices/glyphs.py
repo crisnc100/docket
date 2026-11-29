@@ -522,23 +522,48 @@ def _lookup(group: Any, name: str) -> tuple[Any, Any]:
 
 def _viewer_text(annotation: Any, kind: str) -> bool:
     if kind == "FreeText":
-        return _has_text(annotation.get("/Contents"))
+        # /RC, the rich-text form, is drawn by some viewers even when /Contents is empty.
+        return _has_text(annotation.get("/Contents")) or _has_text(annotation.get("/RC"))
     if kind != "Widget":
         return False
+    entries = _field_entries(annotation)
+    if entries is None:
+        return True
+    value, field_type = entries
+    if _has_text(value):
+        return True
+    # A list box's selection may be an array of strings.
+    return (
+        field_type == "/Ch"
+        and isinstance(value, ArrayObject)
+        and any(_has_text(item) for item in value)
+    )
+
+
+def _field_entries(annotation: Any) -> tuple[Any, Any] | None:
+    """The field's value (/V) and type (/FT), each its own or the nearest parent's; None when
+    the /Parent chain runs past MAX_FIELD_DEPTH."""
+    value = field_type = None
     node = annotation
     for _ in range(MAX_FIELD_DEPTH):
-        if "/V" in node:
-            return _has_text(node.get("/V"))
+        if value is None and "/V" in node:
+            value = node.get("/V")
+            value = value.get_object() if value is not None else None
+        if field_type is None and "/FT" in node:
+            field_type = node.get("/FT")
         parent = node.get("/Parent")
         if parent is None:
-            return False
+            return value, field_type
         node = parent.get_object()
-    return True
+    return None
 
 
 def _has_text(value: Any) -> bool:
-    """A non-empty text string; a check box's name value or a signature's dictionary is not."""
+    """A non-empty text string or text stream; a check box's name value or a signature's
+    dictionary is not."""
     value = value.get_object() if value is not None else None
+    if isinstance(value, StreamObject):
+        return bool(value.get_data().strip())
     return isinstance(value, (TextStringObject, ByteStringObject)) and bool(value.strip())
 
 

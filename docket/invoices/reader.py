@@ -607,8 +607,8 @@ def _table_header(line: Line, assignment: dict[str, str] | None = None) -> _Tabl
     if not all(column in columns for column in REQUIRED_COLUMNS):
         return None
     # A title the reader does not know, between known ones, is a column whose cells are
-    # cut around and ignored (a unit of measure, a line number). Outside the known titles
-    # it is left alone, as before.
+    # cut around and ignored (a unit of measure, a line number). One outside the known
+    # titles is not a column.
     first = min(x0 for x0, _ in columns.values())
     last = max(x1 for _, x1 in columns.values())
     spans = [span for _, span in unknown] + beaten

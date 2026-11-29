@@ -1,10 +1,10 @@
 """The field eval: how many header fields, line items and boxes the reader gets right.
 
 The generated seeds carry gold boxes from the generator, so a box is right when it overlaps
-the gold box by at least half. The wild set has no drawn boxes: a box is right when the text
-poppler finds inside it equals the labelled printed value. Poppler is the outside judge so
-the reader never grades its own glyphs; its answers are recorded, so CI replays them without
-poppler installed.
+the gold box by at least half. The hand-labelled sets (wild, blind, blind-2) have no drawn
+boxes: a box is right when the text poppler finds inside it equals the labelled printed value.
+Poppler is the outside judge so the reader never grades its own glyphs; its answers are
+recorded, so CI replays them without poppler installed.
 """
 
 import hashlib

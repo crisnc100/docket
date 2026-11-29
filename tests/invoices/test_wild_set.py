@@ -1,8 +1,5 @@
 import hashlib
-import html
 import json
-import re
-import zipfile
 from decimal import Decimal
 from pathlib import Path
 
@@ -10,6 +7,10 @@ WILD = Path(__file__).resolve().parents[2] / "corpus" / "invoices" / "wild"
 LABELS = json.loads((WILD / "labels.json").read_text())["invoices"]
 ERP = json.loads((WILD / "erp_records.json").read_text())
 DIGESTS = json.loads((WILD / "digests.json").read_text())
+# Poppler's text of each pinned PDF, recorded so the tests need no poppler. Poppler puts a
+# space or a line break between text drawn apart, so a value made by joining two printed
+# pieces is not found in it, nor is a word that is only in the source's markup or styles.
+PRINTED = json.loads((Path(__file__).parent / "wild_pdftotext.json").read_text())["texts"]
 CELLS = ("sku", "description", "quantity", "unit_price", "amount")
 
 
@@ -17,24 +18,6 @@ def _parts(printed: str | list[str] | None) -> list[str]:
     if printed is None:
         return []
     return printed if isinstance(printed, list) else [printed]
-
-
-def _source_text(name: str) -> str:
-    path = WILD / name
-    if name.endswith(".docx"):
-        with zipfile.ZipFile(path) as archive:
-            raw = archive.read("word/document.xml").decode()
-    else:
-        raw = path.read_text()
-    if name.endswith(".rtf"):
-        raw = re.sub(r"\\[a-z]+-?\d* ?|[{}]", " ", raw)
-    else:
-        # Word and ODF split one word over several runs, so only tags that end a paragraph,
-        # cell or tab become a space; the rest close up.
-        raw = re.sub(r"<(?:text:tab|w:tab|w:br|text:line-break)\b[^>]*>", " ", raw)
-        raw = re.sub(r"</(?:text:p|w:p|td|th|tr|div|p|h1|h2|h3|dd|dt)>|<br>", " ", raw)
-        raw = html.unescape(re.sub(r"<[^>]+>", "", raw))
-    return " ".join(raw.split())
 
 
 def test_every_pdf_is_pinned_labelled_and_beside_its_source():
@@ -46,9 +29,15 @@ def test_every_pdf_is_pinned_labelled_and_beside_its_source():
         assert digest == DIGESTS[label["file"]], label["file"]
 
 
-def test_every_printed_value_is_in_its_source():
+def _printed_text(name: str) -> str:
+    recorded = PRINTED[name]
+    assert recorded["sha256"] == DIGESTS[name], f"{name} changed; record its pdftotext again"
+    return " ".join(recorded["text"].split())
+
+
+def test_every_printed_value_is_printed_in_its_pdf():
     for label in LABELS:
-        text = _source_text(label["source"])
+        text = _printed_text(label["file"])
         cells = [line[name] for line in label["lines"] for name in CELLS]
         for value in [*label["fields"].values(), *cells]:
             for part in _parts(value["printed"]):

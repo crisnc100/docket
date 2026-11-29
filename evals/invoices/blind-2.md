@@ -20,9 +20,9 @@
 | `shipping` | 10 | 16 | 62.50% | 38.6% to 81.5% |
 | `total` | 12 | 16 | 75.00% | 50.5% to 89.8% |
 | `bank_account` | 14 | 16 | 87.50% | 64.0% to 96.5% |
-| Line items, four columns | 8 | 26 | 30.77% | 16.5% to 50.0% |
+| Line items, four columns | 9 | 26 | 34.62% | 19.4% to 53.8% |
 | Line SKU | 8 | 15 | 53.33% | 30.1% to 75.2% |
-| Boxes | 139 | 149 | 93.29% | 88.1% to 96.3% |
+| Boxes | 143 | 153 | 93.46% | 88.4% to 96.4% |
 
 Lines read that are not on the invoice: 0.
 
@@ -30,4 +30,4 @@ Values wrong at `checked`: 0.
 
 Pages held as `unreadable_text`: none.
 
-Misses listed in the JSON report: 101.
+Misses listed in the JSON report: 100.

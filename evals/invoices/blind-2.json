@@ -133,12 +133,12 @@
     ]
    },
    "line_items": {
-    "right": 8,
+    "right": 9,
     "total": 26,
-    "rate": 0.3077,
+    "rate": 0.3462,
     "wilson_95": [
-     0.165,
-     0.4999
+     0.1941,
+     0.5378
     ]
    },
    "line_items_extra": 0,
@@ -153,12 +153,12 @@
     ]
    },
    "boxes": {
-    "right": 139,
-    "total": 149,
-    "rate": 0.9329,
+    "right": 143,
+    "total": 153,
+    "rate": 0.9346,
     "wilson_95": [
-     0.8809,
-     0.9631
+     0.8839,
+     0.9641
     ]
    }
   }
@@ -174,11 +174,11 @@
   "invoice_date:suggested": 6,
   "invoice_number:not_found": 10,
   "invoice_number:read": 6,
-  "line.amount:checked": 8,
-  "line.description:read": 8,
-  "line.quantity:checked": 8,
+  "line.amount:checked": 9,
+  "line.description:read": 9,
+  "line.quantity:checked": 9,
   "line.sku:read": 8,
-  "line.unit_price:checked": 8,
+  "line.unit_price:checked": 9,
   "po_number:checked": 8,
   "po_number:not_found": 2,
   "po_number:suggested": 6,
@@ -960,22 +960,6 @@
   },
   {
    "file": "quartz-m-2.pdf",
-   "line": 1,
-   "gold": {
-    "description": "Micrometer inspection and calibration",
-    "quantity": "10",
-    "unit_price": "82.00",
-    "amount": "820.00"
-   },
-   "read": {
-    "description": "Micrometer inspection and calibration Workshop job card: LG-9100/1",
-    "quantity": "10",
-    "unit_price": "82.00",
-    "amount": "820.00"
-   }
-  },
-  {
-   "file": "quartz-m-2.pdf",
    "line": 2,
    "gold": {
     "description": "Dial indicator verification",
@@ -1037,7 +1021,7 @@
     "amount": "390.00"
    },
    "read": {
-    "description": "Mooring thimble, 24 mm SQ-099",
+    "description": "SQ-099",
     "quantity": "30",
     "unit_price": "13.00",
     "amount": "390.00"
@@ -1090,7 +1074,7 @@
     "amount": "768.00"
    },
    "read": {
-    "description": "Pontoon cleat, 250 mm SQ-365",
+    "description": "SQ-365",
     "quantity": "24",
     "unit_price": "32.00",
     "amount": "768.00"

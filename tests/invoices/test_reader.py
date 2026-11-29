@@ -121,11 +121,19 @@ def test_values_in_a_row_of_labels_are_read_below_them():
     assert reading.fields["po_number"].level == Level.CHECKED
 
 
-def test_labels_the_reader_does_not_know_are_not_claimed():
-    path, _ = _first("unknown_labels")
-    reading = read_invoice(path, ERP)
-    for name in ("invoice_number", "total"):
-        assert reading.fields[name].level == Level.NOT_FOUND
+@pytest.mark.parametrize(
+    "name", [name for name, label in LABELS.items() if label["case"] == "unknown_labels"]
+)
+def test_labels_the_reader_does_not_know_are_not_claimed(name):
+    # The invoice number's label is unknown, so it is not read and the invoice still ends as
+    # fields_missing (control 1: every required field at least read). The total's label is
+    # unknown too, but its place among the totals finds it, and arithmetic checks it.
+    label = LABELS[name]
+    reading = read_invoice(SEED / name, ERP)
+    assert (label["expected"], label["reason"]) == ("held", "fields_missing")
+    assert reading.fields["invoice_number"].level == Level.NOT_FOUND
+    total = reading.fields["total"]
+    assert (total.value, total.level) == (label["fields"]["total"]["value"], Level.CHECKED)
 
 
 def test_read_command_needs_no_services_and_no_model_key(monkeypatch):

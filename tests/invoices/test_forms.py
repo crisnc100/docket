@@ -10,9 +10,13 @@ WILD = Path("corpus/invoices/wild")
 COURIER = "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>"
 
 
-def _form(content: bytes, resources: str | None = None, matrix: str | None = None) -> bytes:
-    # The box holds everything a test form draws, so its clip cuts no glyph.
-    entries = "/Type /XObject /Subtype /Form /BBox [-1000 -1000 2000 2000]"
+def _form(
+    content: bytes,
+    resources: str | None = None,
+    matrix: str | None = None,
+    bbox: str = "0 0 612 792",
+) -> bytes:
+    entries = f"/Type /XObject /Subtype /Form /BBox [{bbox}]"
     if matrix:
         entries += f" /Matrix [{matrix}]"
     if resources is not None:
@@ -32,10 +36,13 @@ def _held(pdf: bytes) -> tuple[Trigger, float]:
 def test_text_in_a_form_is_placed_with_its_matrix_and_the_page_state_comes_back():
     # The form moves its text by its /Matrix and sets character spacing; after Do the page
     # draws again with its own state, as if the form had been wrapped in q and Q.
+    # The text sits on the form's origin, so its box reaches 5 pt below it for the glyphs'
+    # descent and still clips everything else.
     form = _form(
         b"BT /F1 10 Tf 5 Tc 0 0 Td (AB) Tj ET",
         resources=f"<< /Font << /F1 {HELVETICA} >> >>",
         matrix="1 0 0 1 100 300",
+        bbox="0 -5 612 792",
     )
     content = b"q 1 0 0 1 20 0 cm /X1 Do Q BT /F1 10 Tf 72 700 Td (AB) Tj ET"
     layer = read_glyphs(build([page(content, xobjects="/X1 5 0 R")], [form]))
@@ -72,11 +79,24 @@ def test_nested_forms_compose_their_matrices():
         b"BT /F1 12 Tf 0 0 Td (Total 42.00) Tj ET",
         resources=f"<< /Font << /F1 {HELVETICA} >> >>",
         matrix="1 0 0 1 0 50",
+        bbox="0 -5 612 792",
     )
     outer = _form(b"/X2 Do", resources="<< /XObject << /X2 6 0 R >> >>", matrix="1 0 0 1 72 600")
     layer = read_glyphs(build([page(b"/X1 Do", xobjects="/X1 5 0 R")], [outer, inner]))
     [line] = lines(layer.glyphs)
     assert (line.text, line.baseline, line.words[0].x0) == ("Total 42.00", 650, 72)
+
+
+def test_a_glyph_a_forms_box_cuts_holds_the_page():
+    # The box starts 3 pt into the "1" of "1500.00", which is 6.67 pt wide at 12 pt.
+    form = _form(
+        b"BT /F1 12 Tf 0 0 Td (1500.00) Tj ET",
+        resources=f"<< /Font << /F1 {HELVETICA} >> >>",
+        matrix="1 0 0 1 72 300",
+        bbox="3 -5 612 792",
+    )
+    trigger, _ = _held(build([page(b"/X1 Do", xobjects="/X1 5 0 R")], [form]))
+    assert trigger == Trigger.CLIP_PARTIAL
 
 
 def test_type3_inside_a_form_still_holds_the_page():

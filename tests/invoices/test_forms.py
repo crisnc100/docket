@@ -154,3 +154,67 @@ def test_chrome_opacity_text_reads_the_same_as_without_it():
             pytest.approx(theirs.x1, abs=1e-6),
             pytest.approx(theirs.y1, abs=1e-6),
         )
+
+
+def _annotation(subtype: str, appearance: str = "") -> str:
+    ap = f" /AP << /N {appearance} >>" if appearance else ""
+    return f"/Annots [<< /Type /Annot /Subtype /{subtype} /Rect [72 100 300 120]{ap} >>]"
+
+
+def test_an_annotation_that_shows_text_holds_the_page():
+    # A filled form field: its value is drawn by its appearance stream, not by the page.
+    field = _form(
+        b"BT /F1 10 Tf 2 4 Td (330100474821) Tj ET",
+        resources=f"<< /Font << /F1 {HELVETICA} >> >>",
+    )
+    pdf = build(
+        [
+            page(
+                b"BT /F1 12 Tf 72 700 Td (Total 42.00) Tj ET",
+                entries=_annotation("Widget", "5 0 R"),
+            )
+        ],
+        [field],
+    )
+    trigger, _ = _held(pdf)
+    assert trigger == Trigger.ANNOTATION_TEXT
+
+
+@pytest.mark.parametrize("appearance", ["", "5 0 R"], ids=["no appearance", "drawn box"])
+def test_a_link_annotation_with_no_text_passes(appearance):
+    box = _form(b"0 0 1 rg 0 0 228 20 re S")
+    pdf = build(
+        [
+            page(
+                b"BT /F1 12 Tf 72 700 Td (Total 42.00) Tj ET",
+                entries=_annotation("Link", appearance),
+            )
+        ],
+        [box],
+    )
+    layer = read_glyphs(pdf)
+    assert layer.unreadable == ()
+    assert [line.text for line in lines(layer.glyphs)] == ["Total 42.00"]
+
+
+def _tiling(content: bytes) -> bytes:
+    return stream(
+        content,
+        "/Type /Pattern /PatternType 1 /PaintType 1 /TilingType 1 /BBox [0 0 20 20] "
+        f"/XStep 20 /YStep 20 /Resources << /Font << /F1 {HELVETICA} >> >>",
+    )
+
+
+def test_a_tiling_pattern_that_shows_text_holds_the_page():
+    pattern = _tiling(b"BT /F1 6 Tf 0 0 Td (PAID) Tj ET")
+    content = b"/Pattern cs /P1 scn 0 0 612 792 re f BT /F1 12 Tf 72 700 Td (Total 42.00) Tj ET"
+    trigger, _ = _held(build([page(content, patterns="/P1 5 0 R")], [pattern]))
+    assert trigger == Trigger.PATTERN_TEXT
+
+
+def test_a_tiling_pattern_without_text_passes():
+    pattern = _tiling(b"0.9 g 0 0 10 10 re f")
+    content = b"/Pattern cs /P1 scn 0 0 612 792 re f BT /F1 12 Tf 72 700 Td (Total 42.00) Tj ET"
+    layer = read_glyphs(build([page(content, patterns="/P1 5 0 R")], [pattern]))
+    assert layer.unreadable == ()
+    assert [line.text for line in lines(layer.glyphs)] == ["Total 42.00"]

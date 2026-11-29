@@ -5,9 +5,11 @@ from collections.abc import Sequence
 HELVETICA = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"
 
 
-def build(pages: list[tuple[str, bytes]], objects: Sequence[bytes] = ()) -> bytes:
-    """pages holds (resources, content) pairs. Extra objects are numbered from 3 + 2 * pages,
-    in order, so resources can refer to them."""
+def build(
+    pages: Sequence[tuple[str, bytes] | tuple[str, bytes, str]], objects: Sequence[bytes] = ()
+) -> bytes:
+    """pages holds (resources, content) pairs, or (resources, content, more page entries).
+    Extra objects are numbered from 3 + 2 * pages, in order, so resources can refer to them."""
     count = len(pages)
     first_extra = 3 + 2 * count
     body: list[bytes] = [
@@ -16,11 +18,12 @@ def build(pages: list[tuple[str, bytes]], objects: Sequence[bytes] = ()) -> byte
         + b" ".join(f"{3 + 2 * i} 0 R".encode() for i in range(count))
         + f"] /Count {count} >>".encode(),
     ]
-    for index, (resources, content) in enumerate(pages):
+    for index, (resources, content, *more) in enumerate(pages):
         number = 3 + 2 * index
+        entries = more[0] if more else ""
         body.append(
             f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources {resources} "
-            f"/Contents {number + 1} 0 R >>".encode()
+            f"/Contents {number + 1} 0 R {entries} >>".encode()
         )
         body.append(stream(content))
     body.extend(objects)
@@ -41,6 +44,12 @@ def stream(data: bytes, entries: str = "") -> bytes:
     return f"<< {entries} /Length {len(data)} >>\nstream\n".encode() + data + b"\nendstream"
 
 
-def page(content: bytes, fonts: str = f"/F1 {HELVETICA}", xobjects: str = "") -> tuple[str, bytes]:
-    resources = f"<< /Font << {fonts} >> /XObject << {xobjects} >> >>"
-    return resources, content
+def page(
+    content: bytes,
+    fonts: str = f"/F1 {HELVETICA}",
+    xobjects: str = "",
+    patterns: str = "",
+    entries: str = "",
+) -> tuple[str, bytes, str]:
+    resources = f"<< /Font << {fonts} >> /XObject << {xobjects} >> /Pattern << {patterns} >> >>"
+    return resources, content, entries

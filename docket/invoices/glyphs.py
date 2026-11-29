@@ -27,6 +27,8 @@ from pypdf.generic import (
     ContentStream,
     DictionaryObject,
     IndirectObject,
+    NameObject,
+    StreamObject,
     TextStringObject,
 )
 
@@ -70,6 +72,7 @@ INVISIBLE_MODES = {3, 7}
 # distinct forms from reaching Python's recursion limit.
 MAX_FORM_DRAWS = 5000
 MAX_FORM_DEPTH = 50
+TEXT_OPERATORS = {b"Tj", b"TJ", b"'", b'"'}
 
 
 class Trigger(StrEnum):
@@ -83,6 +86,8 @@ class Trigger(StrEnum):
     ROTATED_TEXT = "rotated_text"
     FORM_CYCLE = "form_cycle"
     FORM_LIMIT = "form_limit"
+    ANNOTATION_TEXT = "annotation_text"
+    PATTERN_TEXT = "pattern_text"
 
 
 @dataclass(frozen=True)
@@ -282,6 +287,7 @@ class _PageReader:
     form_operations: dict[Any, list[Any]] = field(default_factory=dict)
     open_forms: list[Any] = field(default_factory=list)
     form_draws: int = 0
+    shows_text_cache: dict[Any, bool] = field(default_factory=dict)
 
     def page_resources(self) -> Any:
         resources = self.page.get("/Resources")
@@ -289,18 +295,8 @@ class _PageReader:
 
     @staticmethod
     def _entry(resources: Any, kind: str, name: str) -> tuple[Any, Any]:
-        """The named resource and a key for it: its object number when it has one, else
-        its place in this resources dictionary."""
         group = resources.get(kind) if resources is not None else None
-        group = group.get_object() if group is not None else None
-        if group is None or name not in group:
-            return None, None
-        raw = group.raw_get(name)
-        if isinstance(raw, IndirectObject):
-            key: Any = ("object", raw.idnum, raw.generation)
-        else:
-            key = ("direct", id(group), name)
-        return key, raw.get_object()
+        return _lookup(group.get_object() if group is not None else None, name)
 
     def font(self, name: str, resources: Any) -> _FontMetrics | None:
         key, font_dict = self._entry(resources, "/Font", name)
@@ -345,7 +341,71 @@ class _PageReader:
         contents = self.page.get_contents()
         if contents is not None:
             self.run(contents.operations, self.page_resources(), _GraphicsState())
+        self.check_annotations()
         return self.glyphs
+
+    def check_annotations(self) -> None:
+        """Annotation appearances are drawn by viewers, not by the page's content, and are
+        not read: one that shows text (a filled form field, a free-text note) holds the
+        page. A link, or any annotation whose appearance draws no text, passes."""
+        annotations = self.page.get("/Annots")
+        for item in annotations.get_object() if annotations is not None else []:
+            annotation = item.get_object()
+            appearance = annotation.get("/AP")
+            appearance = appearance.get_object() if appearance is not None else None
+            if appearance is None or "/N" not in appearance:
+                continue
+            key, normal = _lookup(appearance, "/N")
+            # /N is one stream, or a dictionary of streams, one per state (a check box).
+            streams = (
+                [(key, normal)]
+                if isinstance(normal, StreamObject)
+                else [_lookup(normal, state) for state in normal]
+            )
+            for state_key, stream in streams:
+                if not isinstance(stream, StreamObject):
+                    continue
+                resources = stream.get("/Resources")
+                resources = (
+                    resources.get_object() if resources is not None else self.page_resources()
+                )
+                if self.shows_text(state_key, stream, resources):
+                    kind = str(annotation.get("/Subtype", "/Annot")).removeprefix("/")
+                    raise _Hold(Trigger.ANNOTATION_TEXT, f"a {kind} annotation shows text")
+
+    def check_pattern(self, name: str, resources: Any) -> None:
+        """A tiling pattern's cell is drawn by the viewer as fill and is not read; one that
+        shows text holds the page."""
+        key, pattern = self._entry(resources, "/Pattern", name)
+        if pattern is None or pattern.get("/PatternType") != 1:
+            return
+        own = pattern.get("/Resources")
+        own = own.get_object() if own is not None else self.page_resources()
+        if self.shows_text(key, pattern, own):
+            raise _Hold(Trigger.PATTERN_TEXT, f"tiling pattern {name} shows text")
+
+    def shows_text(self, key: Any, stream: Any, resources: Any) -> bool:
+        """Whether a content stream shows text, itself or through a form or tiling pattern
+        it draws. Each object is looked at once, so cycles and fan-out cost nothing extra."""
+        if key in self.shows_text_cache:
+            return self.shows_text_cache[key]
+        self.shows_text_cache[key] = False
+        found = False
+        for operands, operator in ContentStream(stream, self.page.pdf).operations:
+            if operator in TEXT_OPERATORS:
+                found = True
+            elif operator == b"Do" and operands:
+                inner_key, inner = self._entry(resources, "/XObject", str(operands[0]))
+                if inner is not None and inner.get("/Subtype") == "/Form":
+                    found = self.shows_text(inner_key, inner, _own_resources(inner, resources))
+            elif operator in (b"scn", b"SCN") and operands and isinstance(operands[-1], NameObject):
+                inner_key, inner = self._entry(resources, "/Pattern", str(operands[-1]))
+                if inner is not None and inner.get("/PatternType") == 1:
+                    found = self.shows_text(inner_key, inner, _own_resources(inner, resources))
+            if found:
+                break
+        self.shows_text_cache[key] = found
+        return found
 
     def run(self, operations: list[Any], resources: Any, state: _GraphicsState) -> None:
         stack: list[_GraphicsState] = []
@@ -396,6 +456,9 @@ class _PageReader:
                     tm = self.show(_bytes(operands[-1]), state, tm)
                 case b"TJ":
                     tm = self.show_array(operands[0], state, tm)
+                case b"scn" | b"SCN":
+                    if operands and isinstance(operands[-1], NameObject):
+                        self.check_pattern(str(operands[-1]), resources)
                 case b"Do":
                     key, xobject = self._entry(resources, "/XObject", str(operands[0]))
                     # Images carry no text and are passed over.
@@ -436,6 +499,24 @@ class _PageReader:
             else:
                 tm = self.show(_bytes(item), state, tm)
         return tm
+
+
+def _lookup(group: Any, name: str) -> tuple[Any, Any]:
+    """The named entry and a key for it: its object number when it has one, else its place
+    in this dictionary."""
+    if group is None or name not in group:
+        return None, None
+    raw = group.raw_get(name)
+    if isinstance(raw, IndirectObject):
+        key: Any = ("object", raw.idnum, raw.generation)
+    else:
+        key = ("direct", id(group), name)
+    return key, raw.get_object()
+
+
+def _own_resources(item: Any, inherited: Any) -> Any:
+    resources = item.get("/Resources")
+    return resources.get_object() if resources is not None else inherited
 
 
 def _matrix(operands: list[Any]) -> Matrix:

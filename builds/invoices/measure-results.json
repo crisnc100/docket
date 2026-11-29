@@ -9,7 +9,7 @@
       "boxes_ok": 28,
       "words": 136,
       "words_ok": 136,
-      "millis": 8.025416173040867
+      "millis": 8.065750123932958
     },
     {
       "file": "chrome-1.pdf",
@@ -20,7 +20,7 @@
       "boxes_ok": 28,
       "words": 136,
       "words_ok": 136,
-      "millis": 14.222209108993411
+      "millis": 14.667375013232231
     },
     {
       "file": "chrome-1.pdf",
@@ -31,7 +31,7 @@
       "boxes_ok": 0,
       "words": 121,
       "words_ok": 0,
-      "millis": 9.53170913271606
+      "millis": 9.636832866817713
     },
     {
       "file": "chrome-1.pdf",
@@ -68,7 +68,7 @@
       "boxes_ok": 196,
       "words": 549,
       "words_ok": 549,
-      "millis": 23.365208180621266
+      "millis": 23.734916001558304
     },
     {
       "file": "chrome-2.pdf",
@@ -79,7 +79,7 @@
       "boxes_ok": 196,
       "words": 549,
       "words_ok": 549,
-      "millis": 41.06154083274305
+      "millis": 41.69966699555516
     },
     {
       "file": "chrome-2.pdf",
@@ -90,7 +90,7 @@
       "boxes_ok": 1,
       "words": 549,
       "words_ok": 2,
-      "millis": 28.63120916299522
+      "millis": 28.96554092876613
     },
     {
       "file": "chrome-2.pdf",
@@ -128,7 +128,7 @@
       "boxes_ok": 33,
       "words": 130,
       "words_ok": 130,
-      "millis": 6.91074994392693
+      "millis": 7.102333940565586
     },
     {
       "file": "chrome-3.pdf",
@@ -139,7 +139,7 @@
       "boxes_ok": 33,
       "words": 130,
       "words_ok": 130,
-      "millis": 12.536624912172556
+      "millis": 12.654292164370418
     },
     {
       "file": "chrome-3.pdf",
@@ -150,7 +150,7 @@
       "boxes_ok": 0,
       "words": 130,
       "words_ok": 0,
-      "millis": 8.230084087699652
+      "millis": 8.359457831829786
     },
     {
       "file": "chrome-3.pdf",
@@ -189,7 +189,7 @@
       "boxes_ok": 54,
       "words": 185,
       "words_ok": 185,
-      "millis": 13.03512486629188
+      "millis": 13.499499997124076
     },
     {
       "file": "chrome-4.pdf",
@@ -200,7 +200,7 @@
       "boxes_ok": 54,
       "words": 185,
       "words_ok": 185,
-      "millis": 24.898249888792634
+      "millis": 26.290541980415583
     },
     {
       "file": "chrome-4.pdf",
@@ -211,7 +211,7 @@
       "boxes_ok": 0,
       "words": 185,
       "words_ok": 0,
-      "millis": 15.307500027120113
+      "millis": 15.356667106971145
     },
     {
       "file": "chrome-4.pdf",
@@ -236,6 +236,65 @@
       "unreadable": []
     },
     {
+      "file": "chrome-5.pdf",
+      "producer": "chrome",
+      "library": "pypdf",
+      "values": 28,
+      "found": 28,
+      "boxes_ok": 28,
+      "words": 136,
+      "words_ok": 136,
+      "millis": 8.666458074003458
+    },
+    {
+      "file": "chrome-5.pdf",
+      "producer": "chrome",
+      "library": "pdfminer.six",
+      "values": 28,
+      "found": 28,
+      "boxes_ok": 28,
+      "words": 136,
+      "words_ok": 136,
+      "millis": 15.427583130076528
+    },
+    {
+      "file": "chrome-5.pdf",
+      "producer": "chrome",
+      "library": "control",
+      "values": 28,
+      "found": 26,
+      "boxes_ok": 0,
+      "words": 121,
+      "words_ok": 0,
+      "millis": 10.376458056271076
+    },
+    {
+      "file": "chrome-5.pdf",
+      "agreement": [
+        725,
+        725,
+        725
+      ],
+      "pages": 1,
+      "shows": 642,
+      "longest": 2,
+      "tf_sizes": [
+        10.66,
+        12.0,
+        13.33,
+        14.66,
+        21.33,
+        29.33
+      ],
+      "moved_by_cm": 3,
+      "forms_drawn": 1,
+      "tr_operators": 0,
+      "fonts": [
+        "composite, /W widths"
+      ],
+      "unreadable": []
+    },
+    {
       "file": "quartz-1.pdf",
       "producer": "quartz",
       "library": "pypdf",
@@ -244,7 +303,7 @@
       "boxes_ok": 33,
       "words": 134,
       "words_ok": 134,
-      "millis": 8.165291976183653
+      "millis": 8.101999992504716
     },
     {
       "file": "quartz-1.pdf",
@@ -255,7 +314,7 @@
       "boxes_ok": 33,
       "words": 134,
       "words_ok": 134,
-      "millis": 11.496416991576552
+      "millis": 11.437583016231656
     },
     {
       "file": "quartz-1.pdf",
@@ -266,7 +325,7 @@
       "boxes_ok": 0,
       "words": 134,
       "words_ok": 0,
-      "millis": 5.031874869018793
+      "millis": 4.797792062163353
     },
     {
       "file": "quartz-1.pdf",
@@ -298,7 +357,7 @@
       "boxes_ok": 28,
       "words": 117,
       "words_ok": 116,
-      "millis": 4.353250144049525
+      "millis": 4.410416120663285
     },
     {
       "file": "quartz-2.pdf",
@@ -309,7 +368,7 @@
       "boxes_ok": 28,
       "words": 117,
       "words_ok": 116,
-      "millis": 6.430665962398052
+      "millis": 6.504832999780774
     },
     {
       "file": "quartz-2.pdf",
@@ -320,7 +379,7 @@
       "boxes_ok": 0,
       "words": 98,
       "words_ok": 1,
-      "millis": 5.027832929044962
+      "millis": 5.107667064294219
     },
     {
       "file": "quartz-2.pdf",
@@ -352,7 +411,7 @@
       "boxes_ok": 38,
       "words": 132,
       "words_ok": 132,
-      "millis": 4.646250046789646
+      "millis": 4.83420817181468
     },
     {
       "file": "libreoffice-1.pdf",
@@ -363,7 +422,7 @@
       "boxes_ok": 38,
       "words": 132,
       "words_ok": 132,
-      "millis": 7.129332982003689
+      "millis": 7.139832945540547
     },
     {
       "file": "libreoffice-1.pdf",
@@ -374,7 +433,7 @@
       "boxes_ok": 32,
       "words": 132,
       "words_ok": 78,
-      "millis": 5.617375019937754
+      "millis": 5.6965830735862255
     },
     {
       "file": "libreoffice-1.pdf",
@@ -410,7 +469,7 @@
       "boxes_ok": 34,
       "words": 135,
       "words_ok": 135,
-      "millis": 4.04508295468986
+      "millis": 4.124749917536974
     },
     {
       "file": "libreoffice-2.pdf",
@@ -421,7 +480,7 @@
       "boxes_ok": 34,
       "words": 135,
       "words_ok": 135,
-      "millis": 6.403791951015592
+      "millis": 6.411457899957895
     },
     {
       "file": "libreoffice-2.pdf",
@@ -432,7 +491,7 @@
       "boxes_ok": 27,
       "words": 137,
       "words_ok": 62,
-      "millis": 4.645167151466012
+      "millis": 4.675292177125812
     },
     {
       "file": "libreoffice-2.pdf",
@@ -470,7 +529,7 @@
       "boxes_ok": 27,
       "words": 109,
       "words_ok": 109,
-      "millis": 3.7408340722322464
+      "millis": 3.829041961580515
     },
     {
       "file": "libreoffice-3.pdf",
@@ -481,7 +540,7 @@
       "boxes_ok": 27,
       "words": 109,
       "words_ok": 109,
-      "millis": 5.937292007729411
+      "millis": 6.211084080860019
     },
     {
       "file": "libreoffice-3.pdf",
@@ -492,7 +551,7 @@
       "boxes_ok": 16,
       "words": 110,
       "words_ok": 53,
-      "millis": 4.39183390699327
+      "millis": 4.409916000440717
     },
     {
       "file": "libreoffice-3.pdf",
@@ -526,7 +585,7 @@
       "boxes_ok": 163,
       "words": 399,
       "words_ok": 399,
-      "millis": 12.16779206879437
+      "millis": 12.316209031268954
     },
     {
       "file": "libreoffice-4.pdf",
@@ -537,7 +596,7 @@
       "boxes_ok": 163,
       "words": 399,
       "words_ok": 399,
-      "millis": 17.953291069716215
+      "millis": 18.061457900330424
     },
     {
       "file": "libreoffice-4.pdf",
@@ -548,7 +607,7 @@
       "boxes_ok": 97,
       "words": 407,
       "words_ok": 188,
-      "millis": 14.303707983344793
+      "millis": 14.349207980558276
     },
     {
       "file": "libreoffice-4.pdf",
@@ -584,7 +643,7 @@
       "boxes_ok": 28,
       "words": 98,
       "words_ok": 98,
-      "millis": 3.6088749766349792
+      "millis": 3.6764161195605993
     },
     {
       "file": "libreoffice-5.pdf",
@@ -595,7 +654,7 @@
       "boxes_ok": 28,
       "words": 98,
       "words_ok": 98,
-      "millis": 6.302040768787265
+      "millis": 6.345208967104554
     },
     {
       "file": "libreoffice-5.pdf",
@@ -606,7 +665,7 @@
       "boxes_ok": 21,
       "words": 98,
       "words_ok": 44,
-      "millis": 4.242249997332692
+      "millis": 4.425459075719118
     },
     {
       "file": "libreoffice-5.pdf",
@@ -642,7 +701,7 @@
       "boxes_ok": 28,
       "words": 114,
       "words_ok": 114,
-      "millis": 3.882792079821229
+      "millis": 3.90308303758502
     },
     {
       "file": "libreoffice-6.pdf",
@@ -653,7 +712,7 @@
       "boxes_ok": 28,
       "words": 114,
       "words_ok": 114,
-      "millis": 7.258333032950759
+      "millis": 7.118124980479479
     },
     {
       "file": "libreoffice-6.pdf",
@@ -664,7 +723,7 @@
       "boxes_ok": 21,
       "words": 114,
       "words_ok": 48,
-      "millis": 4.422999918460846
+      "millis": 4.484042059630156
     },
     {
       "file": "libreoffice-6.pdf",
@@ -700,7 +759,7 @@
       "boxes_ok": 0,
       "words": 29,
       "words_ok": 29,
-      "millis": 0.5655419081449509
+      "millis": 0.5700830370187759
     },
     {
       "file": "seed-11/doc-0001-clean.pdf",
@@ -711,7 +770,7 @@
       "boxes_ok": 0,
       "words": 29,
       "words_ok": 29,
-      "millis": 0.9610410779714584
+      "millis": 0.9043749887496233
     },
     {
       "file": "seed-11/doc-0001-clean.pdf",
@@ -722,7 +781,7 @@
       "boxes_ok": 0,
       "words": 29,
       "words_ok": 8,
-      "millis": 0.6096248980611563
+      "millis": 0.6215418688952923
     },
     {
       "file": "seed-11/doc-0001-clean.pdf",

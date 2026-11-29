@@ -6,7 +6,7 @@ made up, and each invoice names a vendor and PO from `erp_records.json`.
 
 | File | Source | Made with |
 | --- | --- | --- |
-| chrome-1.pdf to chrome-4.pdf | `.html` | Chrome headless `--print-to-pdf` |
+| chrome-1.pdf to chrome-5.pdf | `.html` | Chrome headless `--print-to-pdf` |
 | quartz-1.pdf | `.txt` | `cupsfilter`, which prints plain text through Quartz |
 | quartz-2.pdf | `.rtf` | `rtf2pdf.swift`, AppKit's text system, as TextEdit prints |
 | libreoffice-1.pdf to libreoffice-4.pdf | `.fodt` (flat ODF text) | LibreOffice `soffice --headless --convert-to pdf` |

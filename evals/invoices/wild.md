@@ -1,31 +1,31 @@
 # Invoice field eval: wild
 
-12 invoices. Boxes judged by text inside the box, by pdftotext version 26.04.0.
+13 invoices. Boxes judged by text inside the box, by pdftotext version 26.04.0.
 
 ## wild
 
 | Measure | Right | Of | Rate | 95% Wilson |
 | --- | --- | --- | --- | --- |
-| All header fields | 136 | 156 | 87.18% | 81.0% to 91.5% |
-| `vendor_name` | 11 | 12 | 91.67% | 64.6% to 98.5% |
-| `remit_to` | 1 | 12 | 8.33% | 1.5% to 35.4% |
-| `tax_id` | 12 | 12 | 100.00% | 75.8% to 100.0% |
-| `invoice_number` | 11 | 12 | 91.67% | 64.6% to 98.5% |
-| `invoice_date` | 12 | 12 | 100.00% | 75.8% to 100.0% |
-| `due_date` | 12 | 12 | 100.00% | 75.8% to 100.0% |
-| `po_number` | 12 | 12 | 100.00% | 75.8% to 100.0% |
-| `currency` | 12 | 12 | 100.00% | 75.8% to 100.0% |
-| `subtotal` | 11 | 12 | 91.67% | 64.6% to 98.5% |
-| `tax` | 12 | 12 | 100.00% | 75.8% to 100.0% |
-| `shipping` | 11 | 12 | 91.67% | 64.6% to 98.5% |
-| `total` | 11 | 12 | 91.67% | 64.6% to 98.5% |
-| `bank_account` | 8 | 12 | 66.67% | 39.1% to 86.2% |
-| Line items, four columns | 70 | 107 | 65.42% | 56.0% to 73.8% |
-| Line SKU | 62 | 66 | 93.94% | 85.4% to 97.6% |
-| Boxes | 461 | 463 | 99.57% | 98.4% to 99.9% |
+| All header fields | 148 | 169 | 87.57% | 81.8% to 91.7% |
+| `vendor_name` | 12 | 13 | 92.31% | 66.7% to 98.6% |
+| `remit_to` | 1 | 13 | 7.69% | 1.4% to 33.3% |
+| `tax_id` | 13 | 13 | 100.00% | 77.2% to 100.0% |
+| `invoice_number` | 12 | 13 | 92.31% | 66.7% to 98.6% |
+| `invoice_date` | 13 | 13 | 100.00% | 77.2% to 100.0% |
+| `due_date` | 13 | 13 | 100.00% | 77.2% to 100.0% |
+| `po_number` | 13 | 13 | 100.00% | 77.2% to 100.0% |
+| `currency` | 13 | 13 | 100.00% | 77.2% to 100.0% |
+| `subtotal` | 12 | 13 | 92.31% | 66.7% to 98.6% |
+| `tax` | 13 | 13 | 100.00% | 77.2% to 100.0% |
+| `shipping` | 12 | 13 | 92.31% | 66.7% to 98.6% |
+| `total` | 12 | 13 | 92.31% | 66.7% to 98.6% |
+| `bank_account` | 9 | 13 | 69.23% | 42.4% to 87.3% |
+| Line items, four columns | 73 | 110 | 66.36% | 57.1% to 74.5% |
+| Line SKU | 65 | 69 | 94.20% | 86.0% to 97.7% |
+| Boxes | 487 | 489 | 99.59% | 98.5% to 99.9% |
 
 Lines read that are not on the invoice: 0.
 
 Pages held as `unreadable_text`: none.
 
-Misses listed in the JSON report: 59.
+Misses listed in the JSON report: 60.

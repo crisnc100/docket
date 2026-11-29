@@ -1479,6 +1479,149 @@
       ]
     },
     {
+      "file": "chrome-5.pdf",
+      "source": "chrome-5.html",
+      "producer": "chrome",
+      "route": "Chrome 158 headless --print-to-pdf (Skia/PDF m158)",
+      "layout": [
+        "two-column header",
+        "right-aligned totals",
+        "remit and ACH footer drawn with CSS opacity, which Chrome writes as a form XObject"
+      ],
+      "expected": "posted",
+      "reason": null,
+      "vendor_id": "V-1001",
+      "po": "PO-24017",
+      "fields": {
+        "vendor_name": {
+          "printed": "Kestrel Ridge Fasteners, Inc.",
+          "value": "Kestrel Ridge Fasteners, Inc."
+        },
+        "tax_id": {
+          "printed": "00-4182937",
+          "value": "00-4182937"
+        },
+        "remit_to": {
+          "printed": [
+            "1180 Quarry Lane, Suite 4",
+            "Dunmore Falls, OH 44011"
+          ],
+          "value": "1180 Quarry Lane, Suite 4 Dunmore Falls, OH 44011"
+        },
+        "invoice_number": {
+          "printed": "KRF-20817",
+          "value": "KRF-20817"
+        },
+        "invoice_date": {
+          "printed": "November 3, 2026",
+          "value": "2026-11-03"
+        },
+        "due_date": {
+          "printed": "December 3, 2026",
+          "value": "2026-12-03"
+        },
+        "po_number": {
+          "printed": "PO-24017",
+          "value": "PO-24017"
+        },
+        "currency": {
+          "printed": null,
+          "value": "USD"
+        },
+        "subtotal": {
+          "printed": "$284.00",
+          "value": "284.00"
+        },
+        "tax": {
+          "printed": "$20.59",
+          "value": "20.59"
+        },
+        "shipping": {
+          "printed": "$12.50",
+          "value": "12.50"
+        },
+        "total": {
+          "printed": "$317.09",
+          "value": "317.09"
+        },
+        "bank_account": {
+          "printed": "330100474821",
+          "value": "330100474821"
+        }
+      },
+      "lines": [
+        {
+          "po_line": 1,
+          "sku": {
+            "printed": "KRF-HX-0516",
+            "value": "KRF-HX-0516"
+          },
+          "description": {
+            "printed": "Hex bolt 5/16-18 x 2 in, zinc",
+            "value": "Hex bolt 5/16-18 x 2 in, zinc"
+          },
+          "quantity": {
+            "printed": "400",
+            "value": "400"
+          },
+          "unit_price": {
+            "printed": "$0.38",
+            "value": "0.38"
+          },
+          "amount": {
+            "printed": "$152.00",
+            "value": "152.00"
+          }
+        },
+        {
+          "po_line": 2,
+          "sku": {
+            "printed": "KRF-NY-0516",
+            "value": "KRF-NY-0516"
+          },
+          "description": {
+            "printed": "Nylon lock nut 5/16-18",
+            "value": "Nylon lock nut 5/16-18"
+          },
+          "quantity": {
+            "printed": "400",
+            "value": "400"
+          },
+          "unit_price": {
+            "printed": "$0.21",
+            "value": "0.21"
+          },
+          "amount": {
+            "printed": "$84.00",
+            "value": "84.00"
+          }
+        },
+        {
+          "po_line": 3,
+          "sku": {
+            "printed": "KRF-WS-0516",
+            "value": "KRF-WS-0516"
+          },
+          "description": {
+            "printed": "Flat washer 5/16, SAE",
+            "value": "Flat washer 5/16, SAE"
+          },
+          "quantity": {
+            "printed": "800",
+            "value": "800"
+          },
+          "unit_price": {
+            "printed": "$0.06",
+            "value": "0.06"
+          },
+          "amount": {
+            "printed": "$48.00",
+            "value": "48.00"
+          }
+        }
+      ]
+    },
+    {
       "file": "quartz-1.pdf",
       "source": "quartz-1.txt",
       "producer": "quartz",

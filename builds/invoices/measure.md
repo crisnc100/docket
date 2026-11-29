@@ -2,17 +2,18 @@
 
 Measured 2026-11-28 on this Mac: macOS 27.0.1, Python 3.12, pypdf 7.0.0, pdfminer.six
 20260107, poppler 26.04.0. Cristian chose pypdf on 2026-11-28, after the first six invoices;
-the six LibreOffice invoices were measured after that and did not change the result.
+the six LibreOffice invoices were measured after that and did not change the result. A
+thirteenth, chrome-5, came with form reading (see "Before and after").
 
 ## Result
 
 **pypdf, with the plan's handling** (`docket/invoices/glyphs.py`). The two libraries read
-the twelve wild invoices identically:
+the thirteen wild invoices identically:
 
-- **Every glyph matches.** Each library places all 11,212 visible glyphs within 0.1 pt of the
+- **Every glyph matches.** Each library places all 11,937 visible glyphs within 0.1 pt of the
   other, with the same text. The reportlab corpus sample matches too, 178 of 178.
-- **Value boxes:** 690 of 691 pass for each library.
-- **Word boxes:** 2,237 of 2,238 pass for each library.
+- **Value boxes:** 718 of 719 pass for each library.
+- **Word boxes:** 2,373 of 2,374 pass for each library.
 - **The one miss is the same for both,** and the judge causes it (below).
 
 Since accuracy is a tie, the choice rests on three things:
@@ -21,15 +22,16 @@ Since accuracy is a tie, the choice rests on three things:
   PDF parser (`docket/core/extraction.py:5`). Uploads (sandbox PR 2, then invoices PR 8) will
   parse visitors' files. pdfminer.six would put a second parser on that path, plus
   `cryptography`, which is not in `uv.lock`.
-- **Speed.** pypdf was faster on every file: 3.6 to 23 ms per invoice, against 5.9 to 41 ms.
+- **Speed.** pypdf was faster on every file: 3.7 to 24 ms per invoice, against 6.2 to 42 ms.
   Both are fast enough.
 - **The cost of the pypdf route:**
   - Docket owns a small content-stream interpreter.
   - It imports `pypdf.generic._font.Font`, a private module that a pypdf upgrade can move.
     `tests/invoices/test_glyphs.py` covers each width path (`/W`, `/Widths`, standard 14), so
     an upgrade that breaks one fails a test.
-  - It also lacks four things pdfminer.six handles. None appears in the wild set. A page that
-    needs one is held instead of read (see "What the reader holds").
+  - It reads form XObjects only since phase 2 (chrome-5 needs them), and still lacks three
+    things pdfminer.six handles. None appears in the wild set. A page that needs one is held
+    instead of read (see "What the reader holds").
 
 ## How it was measured
 
@@ -65,6 +67,7 @@ The PDFs, sources, labels, digests and producer scripts are in `corpus/invoices/
 | chrome-2.pdf | Chrome 158 | 36-line table over two pages, header row repeated, labels above values, two wrapped descriptions | posted |
 | chrome-3.pdf | Chrome 158 | header in a side column; "Bill No.", "Your order", "Payment due"; quantity column first | held: `price_variance` (breaker at 13.00 against PO 12.50, 4%) |
 | chrome-4.pdf | Chrome 158 | monospace; forced page break, with totals and bank details on page 2 | posted |
+| chrome-5.pdf | Chrome 158 | chrome-1 with CSS `opacity: .7` on the remit and ACH footer, which Chrome draws inside a form XObject | posted |
 | quartz-1.pdf | cupsfilter, plain text through cgtexttopdf (Quartz) | plain text, columns made of spaces, two-column header | posted |
 | quartz-2.pdf | AppKit text print, the path TextEdit uses (Quartz) | header and table on tab stops, right-aligned numbers | held: `qty_exceeds_received` (20 chairs billed, 16 received) |
 | libreoffice-1.pdf | LibreOffice 25.8.7.3, from flat ODF text (`.fodt`) | two-column header in a borderless table, bordered line table, right-aligned totals | posted |
@@ -84,7 +87,11 @@ in a container from `linuxserver/libreoffice@sha256:2c7371433a759d1e76e785e57c7a
 container per file with `--rm`, so none is left behind; the image stays on the Mac for a
 rerun. Word is not installed, so the plan's two Word slots are LibreOffice `.docx` exports.
 
-**Labels.** The 107 line items and every header field were written by hand from the sources.
+**chrome-5** is the copy of chrome-1 from the advisor's check F, without the emoji. Its
+source differs from chrome-1's by one `style` attribute, so its labels are chrome-1's. It makes
+the mix 9 to post and 4 to hold.
+
+**Labels.** The 110 line items and every header field were written by hand from the sources.
 `tests/invoices/test_wild_set.py` checks:
 - every printed value is in its source;
 - the amounts add up;
@@ -103,6 +110,7 @@ These figures were read straight from each content stream.
 | chrome-2 | 2,598 | 23 | 10 to 24 | 4 | composite, `/W` widths |
 | chrome-3 | 597 | 17 | 10 to 34.66 | 2 | composite, `/W` widths |
 | chrome-4 | 1,034 | 1 | 13.33, 17.33 | 4 | composite, `/W` widths |
+| chrome-5 | 642 | 2 | 10.66 to 29.33 | 3 | composite, `/W` widths; the footer's 148 shows are inside one form |
 | quartz-1 | 62 | 80 (a whole line) | 1 only | 62 (every line) | simple, `/Widths`, MacRoman, no ToUnicode |
 | quartz-2 | 51 | 85 | 1 only | 84 | simple, `/Widths`, MacRoman, no ToUnicode |
 | libreoffice-1 | 61 | 62 | 8 to 20 | 0 | simple subsets, `/Widths`, ToUnicode |
@@ -113,7 +121,8 @@ These figures were read straight from each content stream.
 | libreoffice-6 | 46 | 76 | 8 to 17 | 0 | simple subsets, `/Widths`, ToUnicode |
 | corpus sample (reportlab) | 7 | 62 | 10, 12 | 0 | standard 14, no widths |
 
-No file draws a form XObject, uses a Type3 font or sets a text render mode (`Tr`).
+Only chrome-5 draws a form XObject (one). No file uses a Type3 font or sets a text render mode
+(`Tr`).
 
 Each item the advisor's spike found shows up here:
 - quartz-1 draws each line as one run, table columns included, and moves it with `cm`.
@@ -135,20 +144,21 @@ placed within 0.1 pt by both libraries.
 
 | File | pypdf boxes | pdfminer.six boxes | control boxes | pypdf words | pdfminer.six words | control words | Agreement | pypdf ms | pdfminer.six ms |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| chrome-1 | 28/28 | 28/28 | 0/28 | 136/136 | 136/136 | 0/121 | 725/725 | 8.0 | 14.2 |
-| chrome-2 | 196/196 | 196/196 | 1/196 | 549/549 | 549/549 | 2/549 | 2,325/2,325 | 23.4 | 41.1 |
-| chrome-3 | 33/33 | 33/33 | 0/33 | 130/130 | 130/130 | 0/130 | 656/656 | 6.9 | 12.5 |
-| chrome-4 | 54/54 | 54/54 | 0/54 | 185/185 | 185/185 | 0/185 | 929/929 | 13.0 | 24.9 |
-| quartz-1 | 33/33 | 33/33 | 0/33 | 134/134 | 134/134 | 0/134 | 949/949 | 8.2 | 11.5 |
-| quartz-2 | 28/29 | 28/29 | 0/29 | 116/117 | 116/117 | 1/98 | 638/638 | 4.4 | 6.4 |
-| libreoffice-1 | 38/38 | 38/38 | 32/38 | 132/132 | 132/132 | 78/132 | 674/674 | 4.6 | 7.1 |
-| libreoffice-2 | 34/34 | 34/34 | 27/34 | 135/135 | 135/135 | 62/137 | 723/723 | 4.0 | 6.4 |
-| libreoffice-3 | 27/27 | 27/27 | 16/27 | 109/109 | 109/109 | 53/110 | 594/594 | 3.7 | 5.9 |
-| libreoffice-4 | 163/163 | 163/163 | 97/163 | 399/399 | 399/399 | 188/407 | 1,882/1,882 | 12.2 | 18.0 |
-| libreoffice-5 | 28/28 | 28/28 | 21/28 | 98/98 | 98/98 | 44/98 | 552/552 | 3.6 | 6.3 |
-| libreoffice-6 | 28/28 | 28/28 | 21/28 | 114/114 | 114/114 | 48/114 | 565/565 | 3.9 | 7.3 |
-| **Wild set** | **690/691** | **690/691** | **215/691** | **2,237/2,238** | **2,237/2,238** | **476/2,215** | **11,212/11,212** | | |
-| corpus sample | | | | 29/29 | 29/29 | 8/29 | 178/178 | 0.6 | 1.0 |
+| chrome-1 | 28/28 | 28/28 | 0/28 | 136/136 | 136/136 | 0/121 | 725/725 | 8.1 | 14.7 |
+| chrome-2 | 196/196 | 196/196 | 1/196 | 549/549 | 549/549 | 2/549 | 2,325/2,325 | 23.7 | 41.7 |
+| chrome-3 | 33/33 | 33/33 | 0/33 | 130/130 | 130/130 | 0/130 | 656/656 | 7.1 | 12.7 |
+| chrome-4 | 54/54 | 54/54 | 0/54 | 185/185 | 185/185 | 0/185 | 929/929 | 13.5 | 26.3 |
+| chrome-5 | 28/28 | 28/28 | 0/28 | 136/136 | 136/136 | 0/121 | 725/725 | 8.7 | 15.4 |
+| quartz-1 | 33/33 | 33/33 | 0/33 | 134/134 | 134/134 | 0/134 | 949/949 | 8.1 | 11.4 |
+| quartz-2 | 28/29 | 28/29 | 0/29 | 116/117 | 116/117 | 1/98 | 638/638 | 4.4 | 6.5 |
+| libreoffice-1 | 38/38 | 38/38 | 32/38 | 132/132 | 132/132 | 78/132 | 674/674 | 4.8 | 7.1 |
+| libreoffice-2 | 34/34 | 34/34 | 27/34 | 135/135 | 135/135 | 62/137 | 723/723 | 4.1 | 6.4 |
+| libreoffice-3 | 27/27 | 27/27 | 16/27 | 109/109 | 109/109 | 53/110 | 594/594 | 3.8 | 6.2 |
+| libreoffice-4 | 163/163 | 163/163 | 97/163 | 399/399 | 399/399 | 188/407 | 1,882/1,882 | 12.3 | 18.1 |
+| libreoffice-5 | 28/28 | 28/28 | 21/28 | 98/98 | 98/98 | 44/98 | 552/552 | 3.7 | 6.3 |
+| libreoffice-6 | 28/28 | 28/28 | 21/28 | 114/114 | 114/114 | 48/114 | 565/565 | 3.9 | 7.1 |
+| **Wild set** | **718/719** | **718/719** | **215/719** | **2,373/2,374** | **2,373/2,374** | **476/2,336** | **11,937/11,937** | | |
+| corpus sample | | | | 29/29 | 29/29 | 8/29 | 178/178 | 0.6 | 0.9 |
 
 The raw output is in `builds/invoices/measure-results.json`.
 
@@ -156,7 +166,7 @@ The raw output is in `builds/invoices/measure-results.json`.
 
 | Producer | pypdf | pdfminer.six |
 | --- | --- | --- |
-| Chrome | 311/311 value boxes, 1,000/1,000 words | 311/311, 1,000/1,000 |
+| Chrome | 339/339 value boxes, 1,136/1,136 words | 339/339, 1,136/1,136 |
 | Quartz | 61/62 value boxes, 250/251 words | 61/62, 250/251 |
 | LibreOffice | 318/318 value boxes, 987/987 words | 318/318, 987/987 |
 
@@ -176,6 +186,7 @@ Every change to the reader made after the wild set was first read. "Reader" here
 | --- | --- | --- | --- |
 | Read string operands with pypdf's `original_bytes` instead of `get_original_bytes()` | pypdf decodes `<0032>` as UTF-16 while parsing, and `get_original_bytes()` adds a byte order mark when it gives the codes back. So every Chrome glyph came with a phantom U+FEFF glyph that pushed it right. Any two-byte hex string that starts with a zero byte hits this. | pypdf: Chrome 0/311 value boxes, 4 of 994 word boxes; Quartz unchanged | Chrome 311/311, 1,000/1,000 |
 | The allowlist (advisor B and C, adopted 2026-11-28): a page whose text the reader has not measured is held as `unreadable_text` with its trigger, and invisible text (render modes 3 and 7) is skipped | Written from the advisor's verdict, not from a wild-set result. | 690/691 value boxes, 2,237/2,238 words, 12 files | the same; no page of the twelve is held |
+| Read form XObjects (the lead's decision of 2026-11-28, built to advisor C and D): a form runs as if wrapped in `q` and `Q` with its `/Matrix` applied first; a form with no `/Resources` uses the page's; fonts and forms are cached by object, not by name; a cycle holds the page as `form_cycle`; more than 5,000 form draws, or forms nested more than 50 deep, hold it as `form_limit`. Images are still passed over and Type3 still holds. | Check F showed that Chrome draws text under CSS `opacity` inside a form, so the hold caught ordinary Chrome invoices. chrome-5 was added to the wild set for this change. | 12 files: 690/691 value boxes, 2,237/2,238 words. chrome-5: held as `form_xobject`, no glyphs | 12 files: the same. chrome-5: 28/28 value boxes, 136/136 words, its 800 glyphs where chrome-1's are (largest difference 1e-13 pt) |
 
 ### The field reader (phase 2)
 
@@ -187,9 +198,11 @@ and layout F was written only after that. Reports: `evals/invoices/seed-23.md` a
 | --- | --- | --- | --- |
 | First run of the frozen reader | baseline | (none) | header fields 132/156, line items 70/107, boxes 459/461 |
 | Eval scoring, not the reader: a value the page does not print (no shipping line) is right when the reader reads nothing; the vendor name and remit-to are compared with the printed text | The wild labels write an unprinted shipping charge as 0.00 and the vendor name in its record's case; matching the printed name to the record is control 3's job (PR 2). Made after seeing the first run. | header fields 132/156, boxes 459/461 | header fields 136/156, boxes 461/463; seed 21 unchanged |
+| Form reading (the glyph change above), after the freeze | The lead's decision; not made from an eval result. | 13 files: header fields 137/169, line items 70/110, boxes 461/463, one page held (`form_xobject`, chrome-5) | 13 files: header fields 148/169, line items 73/110, boxes 487/489, no page held. The first 12 files are unchanged (136/156, 70/107, 461/463); chrome-5 now reads as chrome-1 does (12/13, 3/3, 26/26). Seed 21 (2,026/2,028 header fields, 780/780 lines, 5,326/5,326 boxes), seed 23 A to E (1,768/1,768, 558/558, 4,053/4,053) and layout F (254/260, 0/165, 185/185) are unchanged. |
 
-No change to the reader followed a wild-set or layout F result. What the two show, left for a
-decision because each fix is new decision logic:
+No change to the reader followed a wild-set or layout F result; form reading followed the
+advisor's check F and the lead's decision. What the wild set and F show, left for a decision
+because each fix is new decision logic:
 
 1. **A column the table model has no place for.** Layout F's `UOM` column puts "EA" in the
    quantity cell, so no row parses: F reads 0 of 165 line items.
@@ -203,42 +216,45 @@ decision because each fix is new decision logic:
    None reaches `checked`, because the arithmetic does not add up; control 2 would hold
    these invoices. F: 6 shipping values; libreoffice-4: shipping and total.
 5. **Remit-to by its label** takes the whole sentence or the wrong line. Under
-   the vendor name it reads right on every generated invoice. Wild: right on 1 of 12.
+   the vendor name it reads right on every generated invoice. Wild: right on 1 of 13.
 6. **A bank account in a sentence** ("routing 000000107, account 1407733008816") or under an
-   unlisted label is not found. Wild: not found on 4 of 12.
+   unlisted label is not found. Wild: not found on 4 of 13.
 
 One test expectation changed in phase 1: the quartz-1 column positions include the page's
 `0.0001 Tc`, which adds 0.0012 pt per glyph at 12 pt.
 
 ## What the reader holds
 
-pdfminer.six handles four things the pypdf route does not (read from its source: `do_Do`,
-`PDFType3Font`, `CMapDB`, vertical `PDFCIDFont`; none is in the wild set). The reader does
-not guess at them. It places a glyph only with what was measured here, and otherwise holds
-the page as `unreadable_text`, naming the trigger:
+pdfminer.six handles three things the pypdf route does not (read from its source:
+`PDFType3Font`, `CMapDB`, vertical `PDFCIDFont`; none is in the wild set). The reader does not
+guess at them. It places a glyph only with what was measured here, and otherwise holds the
+page as `unreadable_text`, naming the trigger:
 
 | Trigger | What sets it off |
 | --- | --- |
-| `form_xobject` | text drawn inside a form XObject (`Do` on a form). Images are passed over. |
+| `form_cycle` | a form that draws itself, directly or through other forms |
+| `form_limit` | more than 5,000 form draws on the page, or forms nested more than 50 deep |
 | `type3_font` | a Type3 font |
 | `unsupported_cmap` | a composite font with a CMap other than Identity-H |
 | `unsupported_font` | any other font type |
 | `rotated_text` | text that is rotated, skewed, mirrored or upside down on the page |
 | `unmapped_code` | a code with no ToUnicode entry and no named encoding |
 | `missing_width` | a code with no width in `/W`, `/Widths` or the standard-14 metrics |
-| `missing_font` | a `Tf` naming a font the page does not have |
+| `missing_font` | a `Tf` naming a font the page (or the form) does not have |
 | `parse_error` | anything else that fails while reading the page, caught once per page |
 
-Each trigger has a test that builds its PDF inside the test
-(`tests/invoices/test_glyph_holds.py`); none is added to the corpus. Forms are read in PR 8,
-per the advisor's notes, unless Cristian pulls them forward.
+Each trigger has a test that builds its PDF inside the test (`tests/invoices/test_glyph_holds.py`
+and `tests/invoices/test_forms.py`); none is added to the corpus. Text in a form is read, so a
+form's Type3 or rotated text holds the page like the page's own. A self-drawing form, and a
+pair that draw each other, hold in 0.1 ms; forms ten wide and six deep (a million leaf draws
+if read in full) hold in 35 ms, best of five on this Mac.
 
 **Check F (advisor F).** A copy of chrome-1 printed with `opacity: .7` on one block and one
-emoji: the block's text is drawn inside a form XObject (`form_xobject`), and the emoji is a
-Type3 font (`type3_font`, Apple Color Emoji). So ordinary Chrome output can trip the hold.
-Reported to the lead; forms stay held until Cristian decides. Translucent text colour, box
-shadows, gradients, rounded corners, PNG and SVG logos, an `rgba` watermark and Menlo drew no
-form and no Type3 font.
+emoji: the block's text was drawn inside a form XObject, and the emoji is a Type3 font
+(`type3_font`, Apple Color Emoji). So ordinary Chrome output tripped the form hold, and forms
+are now read; the emoji still holds the page. Translucent text colour, box shadows,
+gradients, rounded corners, PNG and SVG logos, an `rgba` watermark and Menlo drew no form and
+no Type3 font.
 
 ## Rerun
 

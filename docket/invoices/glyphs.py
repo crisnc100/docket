@@ -21,7 +21,14 @@ from pathlib import Path
 from typing import Any
 
 from pypdf import PageObject, PdfReader
-from pypdf.generic import ArrayObject, ByteStringObject, DictionaryObject, TextStringObject
+from pypdf.generic import (
+    ArrayObject,
+    ByteStringObject,
+    ContentStream,
+    DictionaryObject,
+    IndirectObject,
+    TextStringObject,
+)
 
 # pypdf keeps its font parser private. It reads /Widths, /DescendantFonts /W, ToUnicode and
 # the standard-14 metrics. A pypdf upgrade can move it, so tests/invoices/test_glyphs.py
@@ -57,6 +64,12 @@ NAMED_ENCODINGS = {"/WinAnsiEncoding", "/MacRomanEncoding", "/StandardEncoding"}
 # Render modes 3 and 7 draw nothing. A scan's OCR layer is drawn this way, and OCR text has no
 # check behind it, so it is not read (advisor-out-reader.md, question 1).
 INVISIBLE_MODES = {3, 7}
+# Forms nest, and a few forms wide and deep multiply into millions of draws, so a depth limit
+# alone does not bound the work. pypdf's own text extractor stops at 5,000 form draws; past
+# that the page is held (advisor-out-reader.md, D). The depth limit keeps a long chain of
+# distinct forms from reaching Python's recursion limit.
+MAX_FORM_DRAWS = 5000
+MAX_FORM_DEPTH = 50
 
 
 class Trigger(StrEnum):
@@ -68,7 +81,8 @@ class Trigger(StrEnum):
     UNMAPPED_CODE = "unmapped_code"
     MISSING_WIDTH = "missing_width"
     ROTATED_TEXT = "rotated_text"
-    FORM_XOBJECT = "form_xobject"
+    FORM_CYCLE = "form_cycle"
+    FORM_LIMIT = "form_limit"
 
 
 @dataclass(frozen=True)
@@ -262,19 +276,39 @@ class _PageReader:
     page: PageObject
     number: int
     glyphs: list[Glyph] = field(default_factory=list)
-    fonts: dict[str, _FontMetrics | None] = field(default_factory=dict)
+    # Fonts and forms are keyed by the object, not the name: a form's /F1 can be another font
+    # than the page's /F1.
+    fonts: dict[Any, _FontMetrics | None] = field(default_factory=dict)
+    form_operations: dict[Any, list[Any]] = field(default_factory=dict)
+    open_forms: list[Any] = field(default_factory=list)
+    form_draws: int = 0
 
-    def _resource(self, kind: str, name: str) -> Any:
+    def page_resources(self) -> Any:
         resources = self.page.get("/Resources")
-        group = resources.get_object().get(kind) if resources is not None else None
-        found = group.get_object().get(name) if group is not None else None
-        return found.get_object() if found is not None else None
+        return resources.get_object() if resources is not None else None
 
-    def font(self, name: str) -> _FontMetrics | None:
-        if name not in self.fonts:
-            font_dict = self._resource("/Font", name)
-            self.fonts[name] = None if font_dict is None else _font_metrics(name, font_dict)
-        return self.fonts[name]
+    @staticmethod
+    def _entry(resources: Any, kind: str, name: str) -> tuple[Any, Any]:
+        """The named resource and a key for it: its object number when it has one, else
+        its place in this resources dictionary."""
+        group = resources.get(kind) if resources is not None else None
+        group = group.get_object() if group is not None else None
+        if group is None or name not in group:
+            return None, None
+        raw = group.raw_get(name)
+        if isinstance(raw, IndirectObject):
+            key: Any = ("object", raw.idnum, raw.generation)
+        else:
+            key = ("direct", id(group), name)
+        return key, raw.get_object()
+
+    def font(self, name: str, resources: Any) -> _FontMetrics | None:
+        key, font_dict = self._entry(resources, "/Font", name)
+        if key is None:
+            return None
+        if key not in self.fonts:
+            self.fonts[key] = _font_metrics(name, font_dict)
+        return self.fonts[key]
 
     def show(self, raw: bytes, state: _GraphicsState, tm: Matrix) -> Matrix:
         font = state.font
@@ -309,12 +343,14 @@ class _PageReader:
 
     def read(self) -> list[Glyph]:
         contents = self.page.get_contents()
-        if contents is None:
-            return []
-        state = _GraphicsState()
+        if contents is not None:
+            self.run(contents.operations, self.page_resources(), _GraphicsState())
+        return self.glyphs
+
+    def run(self, operations: list[Any], resources: Any, state: _GraphicsState) -> None:
         stack: list[_GraphicsState] = []
         tm = line_matrix = IDENTITY
-        for operands, operator in contents.operations:
+        for operands, operator in operations:
             match operator:
                 case b"q":
                     stack.append(state.copy())
@@ -327,7 +363,7 @@ class _PageReader:
                     tm = line_matrix = IDENTITY
                 case b"Tf":
                     state.font_name = str(operands[0])
-                    state.font = self.font(state.font_name)
+                    state.font = self.font(state.font_name, resources)
                     state.size = float(operands[1])
                 case b"Tc":
                     state.char_spacing = float(operands[0])
@@ -361,14 +397,36 @@ class _PageReader:
                 case b"TJ":
                     tm = self.show_array(operands[0], state, tm)
                 case b"Do":
-                    xobject = self._resource("/XObject", str(operands[0]))
-                    # Forms are not read yet, so text inside one would be missed. Images
-                    # carry no text and are passed over.
+                    key, xobject = self._entry(resources, "/XObject", str(operands[0]))
+                    # Images carry no text and are passed over.
                     if xobject is not None and xobject.get("/Subtype") == "/Form":
-                        raise _Hold(Trigger.FORM_XOBJECT, f"form {operands[0]} is drawn")
+                        self.draw_form(str(operands[0]), key, xobject, state)
                 case _:
                     pass
-        return self.glyphs
+
+    def draw_form(self, name: str, key: Any, form: Any, state: _GraphicsState) -> None:
+        """Runs a form as if wrapped in q and Q, with its /Matrix applied first. A form with
+        no /Resources uses the page's."""
+        if key in self.open_forms:
+            raise _Hold(
+                Trigger.FORM_CYCLE, f"form {name} draws itself, directly or through another"
+            )
+        self.form_draws += 1
+        if self.form_draws > MAX_FORM_DRAWS:
+            raise _Hold(Trigger.FORM_LIMIT, f"more than {MAX_FORM_DRAWS} form draws on the page")
+        if len(self.open_forms) >= MAX_FORM_DEPTH:
+            raise _Hold(Trigger.FORM_LIMIT, f"forms nested more than {MAX_FORM_DEPTH} deep")
+        inner = state.copy()
+        inner.ctm = multiply(_matrix(form.get("/Matrix", IDENTITY)), state.ctm)
+        resources = form.get("/Resources")
+        resources = resources.get_object() if resources is not None else self.page_resources()
+        if key not in self.form_operations:
+            self.form_operations[key] = ContentStream(form, self.page.pdf).operations
+        self.open_forms.append(key)
+        try:
+            self.run(self.form_operations[key], resources, inner)
+        finally:
+            self.open_forms.pop()
 
     def show_array(self, items: ArrayObject, state: _GraphicsState, tm: Matrix) -> Matrix:
         for item in items:

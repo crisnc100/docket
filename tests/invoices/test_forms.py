@@ -1,0 +1,156 @@
+import time
+from pathlib import Path
+
+import pytest
+
+from docket.invoices.glyphs import MAX_FORM_DEPTH, Trigger, lines, read_glyphs
+from tests.invoices.pdfs import HELVETICA, build, page, stream
+
+WILD = Path("corpus/invoices/wild")
+COURIER = "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>"
+
+
+def _form(content: bytes, resources: str | None = None, matrix: str | None = None) -> bytes:
+    entries = "/Type /XObject /Subtype /Form /BBox [0 0 612 792]"
+    if matrix:
+        entries += f" /Matrix [{matrix}]"
+    if resources is not None:
+        entries += f" /Resources {resources}"
+    return stream(content, entries)
+
+
+def _held(pdf: bytes) -> tuple[Trigger, float]:
+    started = time.perf_counter()
+    layer = read_glyphs(pdf)
+    elapsed = time.perf_counter() - started
+    assert layer.glyphs == ()
+    [unreadable] = layer.unreadable
+    return unreadable.trigger, elapsed
+
+
+def test_text_in_a_form_is_placed_with_its_matrix_and_the_page_state_comes_back():
+    # The form moves its text by its /Matrix and sets character spacing; after Do the page
+    # draws again with its own state, as if the form had been wrapped in q and Q.
+    form = _form(
+        b"BT /F1 10 Tf 5 Tc 0 0 Td (AB) Tj ET",
+        resources=f"<< /Font << /F1 {HELVETICA} >> >>",
+        matrix="1 0 0 1 100 300",
+    )
+    content = b"q 1 0 0 1 20 0 cm /X1 Do Q BT /F1 10 Tf 72 700 Td (AB) Tj ET"
+    layer = read_glyphs(build([page(content, xobjects="/X1 5 0 R")], [form]))
+    assert layer.unreadable == ()
+    inside, outside = sorted(lines(layer.glyphs), key=lambda line: line.baseline)
+    placed = [glyph for word in inside.words for glyph in word.glyphs]
+    after = [glyph for word in outside.words for glyph in word.glyphs]
+    assert inside.baseline == pytest.approx(300)
+    assert placed[0].x0 == pytest.approx(120)
+    # Helvetica "A" is 667/1000 wide; the form's 5 pt spacing follows it.
+    assert placed[1].x0 == pytest.approx(120 + 6.67 + 5)
+    assert after[1].x0 == pytest.approx(72 + 6.67)
+
+
+def test_a_forms_own_font_is_not_confused_with_the_pages_font_of_the_same_name():
+    form = _form(b"BT /F1 10 Tf 72 300 Td (AB) Tj ET", resources=f"<< /Font << /F1 {COURIER} >> >>")
+    content = b"/X1 Do BT /F1 10 Tf 72 700 Td (AB) Tj ET"
+    layer = read_glyphs(build([page(content, xobjects="/X1 5 0 R")], [form]))
+    in_form = [glyph for glyph in layer.glyphs if glyph.baseline < 400]
+    on_page = [glyph for glyph in layer.glyphs if glyph.baseline > 400]
+    assert in_form[0].x1 - in_form[0].x0 == pytest.approx(6.0)  # Courier, 600/1000
+    assert on_page[0].x1 - on_page[0].x0 == pytest.approx(6.67)  # Helvetica "A"
+
+
+def test_a_form_with_no_resources_uses_the_pages():
+    form = _form(b"BT /F1 12 Tf 72 300 Td (Account 330100474821) Tj ET")
+    layer = read_glyphs(build([page(b"/X1 Do", xobjects="/X1 5 0 R")], [form]))
+    assert layer.unreadable == ()
+    assert [line.text for line in lines(layer.glyphs)] == ["Account 330100474821"]
+
+
+def test_nested_forms_compose_their_matrices():
+    inner = _form(
+        b"BT /F1 12 Tf 0 0 Td (Total 42.00) Tj ET",
+        resources=f"<< /Font << /F1 {HELVETICA} >> >>",
+        matrix="1 0 0 1 0 50",
+    )
+    outer = _form(b"/X2 Do", resources="<< /XObject << /X2 6 0 R >> >>", matrix="1 0 0 1 72 600")
+    layer = read_glyphs(build([page(b"/X1 Do", xobjects="/X1 5 0 R")], [outer, inner]))
+    [line] = lines(layer.glyphs)
+    assert (line.text, line.baseline, line.words[0].x0) == ("Total 42.00", 650, 72)
+
+
+def test_type3_inside_a_form_still_holds_the_page():
+    type3 = (
+        "<< /Type /Font /Subtype /Type3 /FontBBox [0 0 1000 1000] "
+        "/FontMatrix [0.001 0 0 0.001 0 0] /CharProcs << >> /FirstChar 32 /LastChar 32 "
+        "/Widths [500] /Encoding /WinAnsiEncoding >>"
+    )
+    form = _form(b"BT /F1 12 Tf 72 300 Td ( ) Tj ET", resources=f"<< /Font << /F1 {type3} >> >>")
+    trigger, _ = _held(build([page(b"/X1 Do", xobjects="/X1 5 0 R")], [form]))
+    assert trigger == Trigger.TYPE3_FONT
+
+
+@pytest.mark.parametrize(
+    "objects",
+    [
+        # A form that draws itself.
+        [_form(b"/X1 Do", resources="<< /XObject << /X1 5 0 R >> >>")],
+        # Two forms that draw each other.
+        [
+            _form(b"/X2 Do", resources="<< /XObject << /X2 6 0 R >> >>"),
+            _form(b"/X1 Do", resources="<< /XObject << /X1 5 0 R >> >>"),
+        ],
+    ],
+    ids=["self", "pair"],
+)
+def test_a_cycle_of_forms_holds_the_page_quickly(objects):
+    trigger, elapsed = _held(build([page(b"/X1 Do", xobjects="/X1 5 0 R")], objects))
+    assert trigger == Trigger.FORM_CYCLE
+    assert elapsed < 2
+
+
+def test_forms_ten_wide_and_six_deep_hold_the_page_quickly():
+    # A million leaf draws if read in full; the draw cap stops it at 5,000.
+    levels = 6
+    objects = []
+    for level in range(levels - 1):
+        child = 5 + level + 1
+        objects.append(_form(b"/X1 Do " * 10, resources=f"<< /XObject << /X1 {child} 0 R >> >>"))
+    objects.append(_form(b"BT /F1 12 Tf 72 300 Td (leaf) Tj ET"))
+    trigger, elapsed = _held(build([page(b"/X1 Do", xobjects="/X1 5 0 R")], objects))
+    assert trigger == Trigger.FORM_LIMIT
+    assert elapsed < 5
+
+
+def test_a_chain_of_distinct_forms_deeper_than_the_limit_holds_the_page():
+    count = MAX_FORM_DEPTH + 5
+    objects = [
+        _form(b"/X1 Do", resources=f"<< /XObject << /X1 {5 + index + 1} 0 R >> >>")
+        for index in range(count - 1)
+    ]
+    objects.append(_form(b"BT /F1 12 Tf 72 300 Td (leaf) Tj ET"))
+    trigger, _ = _held(build([page(b"/X1 Do", xobjects="/X1 5 0 R")], objects))
+    assert trigger == Trigger.FORM_LIMIT
+
+
+def _ordered(glyphs):
+    return sorted(glyphs, key=lambda g: (g.page, round(-g.baseline, 2), round(g.x0, 2)))
+
+
+def test_chrome_opacity_text_reads_the_same_as_without_it():
+    # chrome-5 is chrome-1 with CSS opacity on its remit and ACH footer, which Chrome draws
+    # inside a form XObject.
+    plain = read_glyphs(WILD / "chrome-1.pdf")
+    faded = read_glyphs(WILD / "chrome-5.pdf")
+    assert faded.unreadable == ()
+    assert [line.text for line in lines(faded.glyphs)] == [
+        line.text for line in lines(plain.glyphs)
+    ]
+    assert "Account 330100474821" in [line.text for line in lines(faded.glyphs)][-1]
+    for ours, theirs in zip(_ordered(faded.glyphs), _ordered(plain.glyphs), strict=True):
+        assert (ours.text, ours.x0, ours.y0, ours.x1, ours.y1) == (
+            theirs.text,
+            pytest.approx(theirs.x0, abs=1e-6),
+            pytest.approx(theirs.y0, abs=1e-6),
+            pytest.approx(theirs.x1, abs=1e-6),
+            pytest.approx(theirs.y1, abs=1e-6),
+        )

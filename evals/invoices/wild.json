@@ -1,198 +1,198 @@
 {
  "schema": "docket.invoice-field-eval.v1",
  "set": "wild",
- "invoices": 12,
+ "invoices": 13,
  "groups": {
   "wild": {
    "header_fields": {
     "vendor_name": {
-     "right": 11,
-     "total": 12,
-     "rate": 0.9167,
+     "right": 12,
+     "total": 13,
+     "rate": 0.9231,
      "wilson_95": [
-      0.6461,
-      0.9851
+      0.6669,
+      0.9863
      ]
     },
     "remit_to": {
      "right": 1,
-     "total": 12,
-     "rate": 0.0833,
+     "total": 13,
+     "rate": 0.0769,
      "wilson_95": [
-      0.0149,
-      0.3539
+      0.0137,
+      0.3331
      ]
     },
     "tax_id": {
-     "right": 12,
-     "total": 12,
+     "right": 13,
+     "total": 13,
      "rate": 1.0,
      "wilson_95": [
-      0.7575,
+      0.7719,
       1.0
      ]
     },
     "invoice_number": {
-     "right": 11,
-     "total": 12,
-     "rate": 0.9167,
+     "right": 12,
+     "total": 13,
+     "rate": 0.9231,
      "wilson_95": [
-      0.6461,
-      0.9851
+      0.6669,
+      0.9863
      ]
     },
     "invoice_date": {
-     "right": 12,
-     "total": 12,
+     "right": 13,
+     "total": 13,
      "rate": 1.0,
      "wilson_95": [
-      0.7575,
+      0.7719,
       1.0
      ]
     },
     "due_date": {
-     "right": 12,
-     "total": 12,
+     "right": 13,
+     "total": 13,
      "rate": 1.0,
      "wilson_95": [
-      0.7575,
+      0.7719,
       1.0
      ]
     },
     "po_number": {
-     "right": 12,
-     "total": 12,
+     "right": 13,
+     "total": 13,
      "rate": 1.0,
      "wilson_95": [
-      0.7575,
+      0.7719,
       1.0
      ]
     },
     "currency": {
-     "right": 12,
-     "total": 12,
+     "right": 13,
+     "total": 13,
      "rate": 1.0,
      "wilson_95": [
-      0.7575,
+      0.7719,
       1.0
      ]
     },
     "subtotal": {
-     "right": 11,
-     "total": 12,
-     "rate": 0.9167,
+     "right": 12,
+     "total": 13,
+     "rate": 0.9231,
      "wilson_95": [
-      0.6461,
-      0.9851
+      0.6669,
+      0.9863
      ]
     },
     "tax": {
-     "right": 12,
-     "total": 12,
+     "right": 13,
+     "total": 13,
      "rate": 1.0,
      "wilson_95": [
-      0.7575,
+      0.7719,
       1.0
      ]
     },
     "shipping": {
-     "right": 11,
-     "total": 12,
-     "rate": 0.9167,
+     "right": 12,
+     "total": 13,
+     "rate": 0.9231,
      "wilson_95": [
-      0.6461,
-      0.9851
+      0.6669,
+      0.9863
      ]
     },
     "total": {
-     "right": 11,
-     "total": 12,
-     "rate": 0.9167,
+     "right": 12,
+     "total": 13,
+     "rate": 0.9231,
      "wilson_95": [
-      0.6461,
-      0.9851
+      0.6669,
+      0.9863
      ]
     },
     "bank_account": {
-     "right": 8,
-     "total": 12,
-     "rate": 0.6667,
+     "right": 9,
+     "total": 13,
+     "rate": 0.6923,
      "wilson_95": [
-      0.3906,
-      0.8619
+      0.4237,
+      0.8732
      ]
     }
    },
    "header_fields_all": {
-    "right": 136,
-    "total": 156,
-    "rate": 0.8718,
+    "right": 148,
+    "total": 169,
+    "rate": 0.8757,
     "wilson_95": [
-     0.8103,
-     0.9155
+     0.8175,
+     0.9173
     ]
    },
    "line_items": {
-    "right": 70,
-    "total": 107,
-    "rate": 0.6542,
+    "right": 73,
+    "total": 110,
+    "rate": 0.6636,
     "wilson_95": [
-     0.5602,
-     0.7376
+     0.5711,
+     0.7451
     ]
    },
    "line_items_extra": 0,
    "line_sku": {
-    "right": 62,
-    "total": 66,
-    "rate": 0.9394,
+    "right": 65,
+    "total": 69,
+    "rate": 0.942,
     "wilson_95": [
-     0.8543,
-     0.9762
+     0.8602,
+     0.9772
     ]
    },
    "boxes": {
-    "right": 461,
-    "total": 463,
-    "rate": 0.9957,
+    "right": 487,
+    "total": 489,
+    "rate": 0.9959,
     "wilson_95": [
-     0.9844,
-     0.9988
+     0.9852,
+     0.9989
     ]
    }
   }
  },
  "levels": {
   "bank_account:not_found": 4,
-  "bank_account:read": 8,
-  "currency:read": 10,
+  "bank_account:read": 9,
+  "currency:read": 11,
   "currency:suggested": 2,
-  "due_date:read": 12,
-  "invoice_date:read": 12,
+  "due_date:read": 13,
+  "invoice_date:read": 13,
   "invoice_number:not_found": 1,
-  "invoice_number:read": 11,
-  "line.amount:checked": 70,
-  "line.description:read": 70,
-  "line.quantity:checked": 70,
+  "invoice_number:read": 12,
+  "line.amount:checked": 73,
+  "line.description:read": 73,
+  "line.quantity:checked": 73,
   "line.sku:not_found": 4,
-  "line.sku:read": 62,
-  "line.unit_price:checked": 70,
-  "po_number:checked": 11,
+  "line.sku:read": 65,
+  "line.unit_price:checked": 73,
+  "po_number:checked": 12,
   "po_number:not_found": 1,
   "remit_to:not_found": 1,
-  "remit_to:read": 11,
-  "shipping:checked": 9,
+  "remit_to:read": 12,
+  "shipping:checked": 10,
   "shipping:not_found": 2,
   "shipping:read": 1,
-  "subtotal:checked": 8,
+  "subtotal:checked": 9,
   "subtotal:not_found": 1,
   "subtotal:read": 3,
-  "tax:checked": 10,
+  "tax:checked": 11,
   "tax:read": 2,
-  "tax_id:checked": 12,
-  "total:checked": 10,
+  "tax_id:checked": 13,
+  "total:checked": 11,
   "total:read": 2,
-  "vendor_name:read": 12
+  "vendor_name:read": 13
  },
  "unreadable_triggers": {},
  "scans": {
@@ -253,6 +253,14 @@
    "field": "remit_to",
    "gold": "3 Fenwick Court, Bldg 2 Ashby Mills, NC 27099",
    "read": "Bramblecote Lab Consumables LLC",
+   "level": "read",
+   "rule": "label 'remit to'"
+  },
+  {
+   "file": "chrome-5.pdf",
+   "field": "remit_to",
+   "gold": "1180 Quarry Lane, Suite 4 Dunmore Falls, OH 44011",
+   "read": "ACH details",
    "level": "read",
    "rule": "label 'remit to'"
   },

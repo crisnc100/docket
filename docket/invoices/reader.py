@@ -148,7 +148,6 @@ COLUMN_TITLES: dict[str, list[str]] = {
 REQUIRED_COLUMNS = ("description", "quantity", "unit_price", "amount")
 NUMERIC_COLUMNS = ("quantity", "unit_price", "amount")
 
-# Lines whose text is only one of these are the document's title, not its vendor.
 # A phrase holding one of these words is a document title ("Service Invoice", "Invoice
 # CFS-10846", "Factuur"), never the vendor's name.
 TITLE_WORDS = {"invoice", "factuur", "rechnung", "bill", "statement"}
@@ -534,7 +533,11 @@ class _Table:
 
 def _header_titles(
     line: Line,
-) -> tuple[dict[str, tuple[float, float]], list[tuple[str, tuple[float, float]]], list]:
+) -> tuple[
+    dict[str, tuple[float, float]],
+    list[tuple[str, tuple[float, float]]],
+    list[tuple[float, float]],
+]:
     """The known columns a header line names, its unknown phrases (key, span), and the spans
     of titles that lost their column to a better one."""
     options = sorted(

@@ -39,9 +39,10 @@ promise against the ERP records.
 
 Layouts A to E (`docket/invoices/layouts.py`) vary the label wording and where labels sit
 (left of or above their values), the header block (top or side), the table's column order,
-the font, the date style, and whether totals sit on a page of their own. Layout F is written
-after the reader is frozen and is used only in seed 23, so its results show how the reader
-does on a layout it was not built against.
+the font, the date style, and whether totals sit on a page of their own. Layout F was written
+after the reader was first frozen and is used only in seed 23. Reader fixes were later made
+after reading its results, so it is a dev set: its results are reported with each change's
+before and after (`builds/invoices/measure.md`), not as a layout the reader has never seen.
 
 Scans are drawn as grey bars with no text. Half of them carry an invisible OCR layer
 (render mode 3), which the reader must not trust.

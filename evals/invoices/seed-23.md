@@ -30,7 +30,7 @@ Lines read that are not on the invoice: 0.
 
 | Measure | Right | Of | Rate | 95% Wilson |
 | --- | --- | --- | --- | --- |
-| All header fields | 254 | 260 | 97.69% | 95.1% to 98.9% |
+| All header fields | 260 | 260 | 100.00% | 98.5% to 100.0% |
 | `vendor_name` | 20 | 20 | 100.00% | 83.9% to 100.0% |
 | `remit_to` | 20 | 20 | 100.00% | 83.9% to 100.0% |
 | `tax_id` | 20 | 20 | 100.00% | 83.9% to 100.0% |
@@ -41,12 +41,12 @@ Lines read that are not on the invoice: 0.
 | `currency` | 20 | 20 | 100.00% | 83.9% to 100.0% |
 | `subtotal` | 20 | 20 | 100.00% | 83.9% to 100.0% |
 | `tax` | 20 | 20 | 100.00% | 83.9% to 100.0% |
-| `shipping` | 14 | 20 | 70.00% | 48.1% to 85.5% |
+| `shipping` | 20 | 20 | 100.00% | 83.9% to 100.0% |
 | `total` | 20 | 20 | 100.00% | 83.9% to 100.0% |
 | `bank_account` | 20 | 20 | 100.00% | 83.9% to 100.0% |
-| Line items, four columns | 0 | 165 | 0.00% | 0.0% to 2.3% |
-| Line SKU | 0 | 0 | n/a | n/a |
-| Boxes | 185 | 185 | 100.00% | 98.0% to 100.0% |
+| Line items, four columns | 165 | 165 | 100.00% | 97.7% to 100.0% |
+| Line SKU | 165 | 165 | 100.00% | 97.7% to 100.0% |
+| Boxes | 1011 | 1011 | 100.00% | 99.6% to 100.0% |
 
 Lines read that are not on the invoice: 0.
 
@@ -60,4 +60,4 @@ Scans: 4 of 4 read as `no_text_layer` with no fields.
 
 Pages held as `unreadable_text`: none.
 
-Misses listed in the JSON report: 171.
+Misses listed in the JSON report: 0.

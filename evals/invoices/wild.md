@@ -6,7 +6,7 @@
 
 | Measure | Right | Of | Rate | 95% Wilson |
 | --- | --- | --- | --- | --- |
-| All header fields | 148 | 169 | 87.57% | 81.8% to 91.7% |
+| All header fields | 154 | 169 | 91.12% | 85.9% to 94.5% |
 | `vendor_name` | 12 | 13 | 92.31% | 66.7% to 98.6% |
 | `remit_to` | 1 | 13 | 7.69% | 1.4% to 33.3% |
 | `tax_id` | 13 | 13 | 100.00% | 77.2% to 100.0% |
@@ -17,15 +17,15 @@
 | `currency` | 13 | 13 | 100.00% | 77.2% to 100.0% |
 | `subtotal` | 12 | 13 | 92.31% | 66.7% to 98.6% |
 | `tax` | 13 | 13 | 100.00% | 77.2% to 100.0% |
-| `shipping` | 12 | 13 | 92.31% | 66.7% to 98.6% |
-| `total` | 12 | 13 | 92.31% | 66.7% to 98.6% |
-| `bank_account` | 9 | 13 | 69.23% | 42.4% to 87.3% |
-| Line items, four columns | 73 | 110 | 66.36% | 57.1% to 74.5% |
-| Line SKU | 65 | 69 | 94.20% | 86.0% to 97.7% |
-| Boxes | 487 | 489 | 99.59% | 98.5% to 99.9% |
+| `shipping` | 13 | 13 | 100.00% | 77.2% to 100.0% |
+| `total` | 13 | 13 | 100.00% | 77.2% to 100.0% |
+| `bank_account` | 13 | 13 | 100.00% | 77.2% to 100.0% |
+| Line items, four columns | 110 | 110 | 100.00% | 96.6% to 100.0% |
+| Line SKU | 102 | 106 | 96.23% | 90.7% to 98.5% |
+| Boxes | 678 | 680 | 99.71% | 98.9% to 99.9% |
 
 Lines read that are not on the invoice: 0.
 
 Pages held as `unreadable_text`: none.
 
-Misses listed in the JSON report: 60.
+Misses listed in the JSON report: 17.

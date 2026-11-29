@@ -234,7 +234,7 @@ listed. Amounts are `Decimal`, rounded to the cent half-up.
 | 1 | Readable | The page has a text layer, and every required field is at least Read | `no_text_layer`, `fields_missing` |
 | 2 | Arithmetic | Each line's quantity × price = its amount, the lines = the subtotal, and subtotal + tax + shipping = total, each to $0.01 | `totals_dont_add_up` |
 | 3 | Vendor | Two of: the tax id matches exactly; the name matches (normalized, aliases, or a close spelling at 0.90 or above); the remit-to address matches. This is v0.2's two-signal idea. One signal, or two vendors named, is held | `vendor_unknown`, `vendor_uncertain` |
-| 4 | Bank details | A bank account on the invoice that differs from the vendor record is always held. This is the common invoice-fraud pattern | `bank_details_changed` |
+| 4 | Bank details | Any bank account read on the invoice that differs from the vendor record is always held; every account read is compared, not only the first. Bank wording on the invoice (account, acct, A/C, IBAN, routing, ACH, wire) with no account read is held too. This is the common invoice-fraud pattern | `bank_details_changed` |
 | 5 | Duplicate | The same vendor and the same invoice number, after normalizing case, spaces, dashes and leading zeros, already in history or in this sandbox | `duplicate` |
 | 6 | Possible duplicate | The same vendor and total, invoice dates within 14 days, and a different number | `possible_duplicate` |
 | 7 | PO | A PO number is read, belongs to this vendor and is open. An invoice with no PO is held for a budget owner | `no_po`, `po_unknown`, `po_other_vendor`, `po_closed` |
@@ -355,8 +355,9 @@ the vendor and the PO. The corpus is committed with digests, as `corpus/seed-*` 
 - **Seeds:** 21 is built against, and 23 is held out. Each has 160 invoices.
 - **Layouts:** five families, A to E. They vary the label positions (left or right), the header
   block (top or side), the table's column order, the label wording, and one or two pages.
-  Seed 23 also puts 20 of its postable invoices in a sixth family, **F**, that no builder sees.
-  F is reported on its own.
+  Seed 23 also puts 20 of its postable invoices in a sixth family, **F**. The reader's author
+  wrote F after freezing the reader; after the PR 1 reader fixes it is a dev set, like the wild
+  set, and is reported on its own with each change's before and after.
 - **The mix, per seed:**
 
 | Case | Count | Expected |
@@ -411,17 +412,37 @@ make. So PR 1 adds 12 invoices made by other producers:
   labelled value. No boxes are drawn by hand.
 - **Builders may read the wild set's results but must not tune the reader to them.** After the
   library choice in phase 1, each change to the reader is recorded in `measure.md` with the
-  wild-set result before and after.
+  wild-set result before and after. The PR 1 reader fixes (the advisor's review of six reader
+  gaps, 2026-11-29) were made after reading the wild set and F, so both are dev sets from then
+  on.
+
+### The blind set
+
+The only set the reader has never seen. A builder from another vendor writes it after the
+reader is frozen again, and it is run once against that frozen commit, recorded before the
+files arrive. The result is published whatever it shows; what may follow a poor result is
+Cristian's call.
+
+- **8 templates, 3 invoices each** (24), made wild-style: sources, `labels.json` and ERP
+  records, rendered by `corpus/invoices/wild/make.sh`.
+- **The mix:** 16 to post and 8 to hold, with at least 2 bank changes.
+- **What its builder sees:** the label format, the ERP records and the field list. Not
+  `reader.py`, `layouts.py`, `measure.md`, the wild set, the reports or the gap list. The
+  builder chooses the wording; no particular column is asked for.
+- **Reported:** the field rates, "lines fully read on k of 8 templates", and wrong postings as
+  a count (0 of 24 has a 95% upper bound of about 14%).
+
+It is not built in PR 1.
 
 ### Measures and floors
 
 The floors are written here before any run. They are measured on seed 23, layouts A to E.
-Layout F and the wild set are reported with the same measures, but only the first floor
-applies to them.
+Layout F, the wild set and the blind set are reported with the same measures, but only the
+first floor applies to them.
 
 | Measure | Floor |
 | --- | --- |
-| Wrong postings: posted when it should have been held, or posted with a wrong vendor, PO, invoice number, line or total | **0** on seed 23 (F included) and on the wild set |
+| Wrong postings: posted when it should have been held, or posted with a wrong vendor, PO, invoice number, line or total | **0** on seed 23 (F included), on the wild set and on the blind set |
 | Postable invoices posted without a person | at least 90% of postable invoices in layouts A to E |
 | Held invoices held for the right first reason | at least 95% |
 | Duplicates, bank changes, currency mismatches and scans held | 100% |
@@ -433,11 +454,13 @@ Every rate carries its 95% Wilson interval, as the current report does.
 
 **The headline, in plain words** (figures are placeholders until the run):
 > On 140 test invoices in layouts it was built against, Docket posted 70 by itself, every one
-> correctly, and sent the rest to a person with the reason. On 20 in a layout it had never
-> seen, it posted 15, none wrongly. On 12 invoices made with Chrome, LibreOffice, Word and
-> Quartz, it posted 6 of 8 that should post, none wrongly.
+> correctly, and sent the rest to a person with the reason. On 24 invoices in 8 layouts it had
+> never seen, written by another builder, it posted 12 of 16 that should post, none wrongly.
+> On 13 invoices made with Chrome, LibreOffice and Quartz, it posted 7 of 9 that should post,
+> none wrongly.
 
-Wording with "never seen" applies only to F and the wild set.
+Wording with "never seen" applies only to the blind set. Layout F and the wild set are dev
+sets and are described as such.
 
 **Replay:** the rules-only runs need no recordings. Reports go in `evals/invoices/`, and nothing
 under `evals/reports/` or `corpus/seed-*` changes. `./verify.sh --step eval` gains the invoice
@@ -529,8 +552,8 @@ more is Cristian's call. The model PR and uploads stay in scope by his decisions
 - Cristian has looked over the wild set's PDFs and labels.
 
 **Risks:**
-- Fitting the reader to the wild set. Layout F is the check, and `measure.md` logs each
-  before-and-after.
+- Fitting the reader to the wild set and layout F. The blind set is the check, and
+  `measure.md` logs each before-and-after.
 - Making the Word files depends on Cristian having Word; LibreOffice is the fallback.
 
 ### PR 2: controls and outcome eval
@@ -549,10 +572,18 @@ more is Cristian's call. The model PR and uploads stay in scope by his decisions
 
 **Acceptance:**
 - Every floor in the measures table is met, including 0 wrong postings on F and on the wild set.
+  The blind set's wrong postings are reported when it exists.
 - Each control has a test at its edge. For example, a price exactly at 2% and $50 passes and
   one cent more fails, and a quantity equal to open-to-bill passes and one more fails.
 - Normalization finds `INV-001042` equal to `inv 1042`.
 - Changing a tolerance without rebuilding the report fails a test.
+
+**Added from the PR 1 reader review** (the advisor's review of six reader gaps, 2026-11-29):
+- **Control 4** holds when bank wording is present and no account was read, and compares
+  every account the reader reports (`bank.accounts`), not only the first.
+- **Line items:** no lines read, lines that do not add up to the subtotal, or no subtotal read
+  holds the invoice. Today a total can reach `checked` with no lines read (libreoffice-3 at
+  9a9e8a4), and controls 9 to 11, each written as "each invoice line ...", pass on zero lines.
 
 **Risks:** the corpus testing only what the rules were written for. Each control also gets one
 hand-written PDF built in its test, outside the generator.

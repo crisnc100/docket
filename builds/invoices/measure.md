@@ -187,38 +187,66 @@ Every change to the reader made after the wild set was first read. "Reader" here
 | Read string operands with pypdf's `original_bytes` instead of `get_original_bytes()` | pypdf decodes `<0032>` as UTF-16 while parsing, and `get_original_bytes()` adds a byte order mark when it gives the codes back. So every Chrome glyph came with a phantom U+FEFF glyph that pushed it right. Any two-byte hex string that starts with a zero byte hits this. | pypdf: Chrome 0/311 value boxes, 4 of 994 word boxes; Quartz unchanged | Chrome 311/311, 1,000/1,000 |
 | The allowlist (advisor B and C, adopted 2026-11-28): a page whose text the reader has not measured is held as `unreadable_text` with its trigger, and invisible text (render modes 3 and 7) is skipped | Written from the advisor's verdict, not from a wild-set result. | 690/691 value boxes, 2,237/2,238 words, 12 files | the same; no page of the twelve is held |
 | Read form XObjects (the lead's decision of 2026-11-28, built to advisor C and D): a form runs as if wrapped in `q` and `Q` with its `/Matrix` applied first; a form with no `/Resources` uses the page's; fonts and forms are cached by object, not by name; a cycle holds the page as `form_cycle`; more than 5,000 form draws, or forms nested more than 50 deep, hold it as `form_limit`. Images are still passed over and Type3 still holds. | Check F showed that Chrome draws text under CSS `opacity` inside a form, so the hold caught ordinary Chrome invoices. chrome-5 was added to the wild set for this change. | 12 files: 690/691 value boxes, 2,237/2,238 words. chrome-5: held as `form_xobject`, no glyphs | 12 files: the same. chrome-5: 28/28 value boxes, 136/136 words, its 800 glyphs where chrome-1's are (largest difference 1e-13 pt) |
+| Hold a page whose annotation appearance (`/AP /N`) or tiling-pattern cell shows text, as `annotation_text` or `pattern_text`; neither is read. Links and annotations that draw no text pass (rule B on a sibling path, the lead's decision) | Viewers draw these, not the page's content, so their text would otherwise be lost without a word. | 13 files, no page held | the same: none of the 13 has an annotation or a text pattern |
 
 ### The field reader (phase 2)
 
-The field reader (`reader.py`) was frozen at commit 9a9e8a4 before it first read the wild set,
-and layout F was written only after that. Reports: `evals/invoices/seed-23.md` and
-`evals/invoices/wild.md`.
+The field reader (`reader.py`) was first frozen at commit 9a9e8a4, before it read the wild set,
+and layout F was written only after that. The gap fixes below were made after reading both,
+so **the wild set and layout F are dev sets** from then on: they are reported with each
+change's before and after, and "never seen" belongs only to the blind set (plan, "The blind
+set"). Reports: `evals/invoices/seed-23.md` and `evals/invoices/wild.md`.
+
+**One more limit on the wild set:** the reader's author also wrote the wild set's sources and
+label wording. It tests other producers, not wording the reader has never met.
 
 | Change | Why | Wild set before | Wild set after |
 | --- | --- | --- | --- |
 | First run of the frozen reader | baseline | (none) | header fields 132/156, line items 70/107, boxes 459/461 |
 | Eval scoring, not the reader: a value the page does not print (no shipping line) is right when the reader reads nothing; the vendor name and remit-to are compared with the printed text | The wild labels write an unprinted shipping charge as 0.00 and the vendor name in its record's case; matching the printed name to the record is control 3's job (PR 2). Made after seeing the first run. | header fields 132/156, boxes 459/461 | header fields 136/156, boxes 461/463; seed 21 unchanged |
 | Form reading (the glyph change above), after the freeze | The lead's decision; not made from an eval result. | 13 files: header fields 137/169, line items 70/110, boxes 461/463, one page held (`form_xobject`, chrome-5) | 13 files: header fields 148/169, line items 73/110, boxes 487/489, no page held. The first 12 files are unchanged (136/156, 70/107, 461/463); chrome-5 now reads as chrome-1 does (12/13, 3/3, 26/26). Seed 21 (2,026/2,028 header fields, 780/780 lines, 5,326/5,326 boxes), seed 23 A to E (1,768/1,768, 558/558, 4,053/4,053) and layout F (254/260, 0/165, 185/185) are unchanged. |
+| Gap 6: the bank account is taken from the start of the text after its label (punctuation left behind, IBAN groups spaced or not, the next line's start when the label ends its line), boxed by its own glyphs; the reading reports bank wording and every account read | The advisor's review of the six gaps (2026-11-29), adopted by the lead. Fails open otherwise: an account before a full stop read `not_found`. | bank account 9/13, header fields 148/169, boxes 487/489 | bank account 13/13, header fields 152/169, boxes 491/493. Seeds and F unchanged. |
+| Gap 1: a header phrase the reader does not know, between the first and last known titles, becomes an unnamed column whose cells are ignored | Same verdict | F: header 254/260, lines 0/165, boxes 185/185. Wild: 152/169, 73/110, 491/493 | F: 260/260, 165/165, 1,011/1,011. Wild unchanged. Seeds unchanged. |
+| Gap 3: "extension" and "unit" are column titles, with the longest title in a row winning its column; the list stops growing here | Same verdict | wild: header 152/169, lines 73/110, boxes 491/493 | wild: 154/169, 106/110, 658/660. Seeds and F unchanged. |
+| Gap 2: inside an open table, a line with no letter or digit is passed over | Same verdict | wild: lines 106/110, boxes 658/660 | wild: 110/110, 678/680. Seeds and F unchanged. |
+| Gap 4: for subtotal, tax, shipping and total, the label must start its cell and the last label wins | Same verdict | every eval as after gap 2 | unchanged: gaps 1 to 3 already read the tables whose rows leaked. Its built test fails without it. |
 
-No change to the reader followed a wild-set or layout F result; form reading followed the
-advisor's check F and the lead's decision. What the wild set and F show, left for a decision
-because each fix is new decision logic:
+Where the six gaps stand:
 
-1. **A column the table model has no place for.** Layout F's `UOM` column puts "EA" in the
-   quantity cell, so no row parses: F reads 0 of 165 line items.
-2. **A rule made of characters.** quartz-1 prints a line of hyphens between the header and the
-   first row, and the first line that is not a row ends the table: 0 of 4 lines.
-3. **Column titles outside the list.** libreoffice-3 titles its columns "Price Each" and
-   "Extension"; libreoffice-4 titles its unit price "Unit". Neither table is found: 0 of 3
-   and 0 of 30 lines.
-4. **An unread table leaks into the header fields.** Its descriptions ("Shipping label",
-   "Hazmat delivery fee") match labels, so shipping or total is read wrong, at level `read`.
-   None reaches `checked`, because the arithmetic does not add up; control 2 would hold
-   these invoices. F: 6 shipping values; libreoffice-4: shipping and total.
-5. **Remit-to by its label** takes the whole sentence or the wrong line. Under
-   the vendor name it reads right on every generated invoice. Wild: right on 1 of 13.
-6. **A bank account in a sentence** ("routing 000000107, account 1407733008816") or under an
-   unlisted label is not found. Wild: not found on 4 of 13.
+1. **An unknown table column** (F's `UOM`): fixed by gap 1.
+2. **A rule made of characters** (quartz-1): fixed by gap 2.
+3. **Column titles outside the list** ("Extension", "Unit"): fixed by gap 3. "Price Each" was
+   already listed.
+4. **An unread table leaking into the totals:** gap 4 stops a label in the middle of a phrase
+   and a column title above the totals. A description that starts with a label word
+   ("Shipping label, ...") in a table the reader cannot find is still taken when no later
+   label follows. It reaches `checked` only if subtotal, tax and shipping still add up to the
+   total with it, and PR 2's line-item rule holds an invoice with no lines read.
+5. **Remit-to by its label:** deferred to PR 2 (control 3 needs only "the record's address
+   appears in the text read"). Wild: right on 1 of 13.
+6. **A bank account in a sentence:** fixed; bank account 13 of 13. PR 2's control 4 holds bank
+   wording with no account read.
+
+### The reader as frozen for the blind set
+
+Frozen at commit a695670 (2026-11-29). File digests (SHA-256):
+
+| File | SHA-256 |
+| --- | --- |
+| `docket/invoices/glyphs.py` | `83f0ddca572095a969a4d7f21a261d7ae2a65fb3f049641df306fc7e7c2845e3` |
+| `docket/invoices/reader.py` | `0fcb4e279765cb79e759213f50a73ece3310157ba735ebe86ca8c2330d96154d` |
+| `docket/invoices/erp_data.py` | `a7bbb6d7572654f0bf491933419275058905db2674fe32b169f51fd0603f1e27` |
+
+Results at that commit:
+
+| Set | Header fields | Line items | Boxes |
+| --- | --- | --- | --- |
+| Seed 21, A to E | 2,026/2,028 | 780/780 | 5,326/5,326 |
+| Seed 23, A to E | 1,768/1,768 | 558/558 | 4,053/4,053 |
+| Layout F (dev set) | 260/260 | 165/165 | 1,011/1,011 |
+| Wild set, 13 files (dev set) | 154/169 | 110/110 | 678/680 |
+
+Any change after this commit is logged here with its before and after.
 
 One test expectation changed in phase 1: the quartz-1 column positions include the page's
 `0.0001 Tc`, which adds 0.0012 pt per glyph at 12 pt.
@@ -228,7 +256,9 @@ One test expectation changed in phase 1: the quartz-1 column positions include t
 pdfminer.six handles three things the pypdf route does not (read from its source:
 `PDFType3Font`, `CMapDB`, vertical `PDFCIDFont`; none is in the wild set). The reader does not
 guess at them. It places a glyph only with what was measured here, and otherwise holds the
-page as `unreadable_text`, naming the trigger:
+page as `unreadable_text`, naming the trigger. Two triggers cover text a viewer draws outside
+the page's content, which the reader does not read: annotation appearances and tiling-pattern
+cells. A link, or an annotation or pattern that draws no text, passes.
 
 | Trigger | What sets it off |
 | --- | --- |
@@ -241,6 +271,8 @@ page as `unreadable_text`, naming the trigger:
 | `unmapped_code` | a code with no ToUnicode entry and no named encoding |
 | `missing_width` | a code with no width in `/W`, `/Widths` or the standard-14 metrics |
 | `missing_font` | a `Tf` naming a font the page (or the form) does not have |
+| `annotation_text` | an annotation whose normal appearance shows text, such as a filled form field |
+| `pattern_text` | a tiling pattern whose cell shows text |
 | `parse_error` | anything else that fails while reading the page, caught once per page |
 
 Each trigger has a test that builds its PDF inside the test (`tests/invoices/test_glyph_holds.py`

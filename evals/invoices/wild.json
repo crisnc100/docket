@@ -96,102 +96,99 @@
      ]
     },
     "shipping": {
-     "right": 12,
+     "right": 13,
      "total": 13,
-     "rate": 0.9231,
+     "rate": 1.0,
      "wilson_95": [
-      0.6669,
-      0.9863
+      0.7719,
+      1.0
      ]
     },
     "total": {
-     "right": 12,
+     "right": 13,
      "total": 13,
-     "rate": 0.9231,
+     "rate": 1.0,
      "wilson_95": [
-      0.6669,
-      0.9863
+      0.7719,
+      1.0
      ]
     },
     "bank_account": {
-     "right": 9,
+     "right": 13,
      "total": 13,
-     "rate": 0.6923,
+     "rate": 1.0,
      "wilson_95": [
-      0.4237,
-      0.8732
+      0.7719,
+      1.0
      ]
     }
    },
    "header_fields_all": {
-    "right": 148,
+    "right": 154,
     "total": 169,
-    "rate": 0.8757,
+    "rate": 0.9112,
     "wilson_95": [
-     0.8175,
-     0.9173
+     0.8587,
+     0.9455
     ]
    },
    "line_items": {
-    "right": 73,
+    "right": 110,
     "total": 110,
-    "rate": 0.6636,
+    "rate": 1.0,
     "wilson_95": [
-     0.5711,
-     0.7451
+     0.9663,
+     1.0
     ]
    },
    "line_items_extra": 0,
    "line_sku": {
-    "right": 65,
-    "total": 69,
-    "rate": 0.942,
+    "right": 102,
+    "total": 106,
+    "rate": 0.9623,
     "wilson_95": [
-     0.8602,
-     0.9772
+     0.907,
+     0.9852
     ]
    },
    "boxes": {
-    "right": 487,
-    "total": 489,
-    "rate": 0.9959,
+    "right": 678,
+    "total": 680,
+    "rate": 0.9971,
     "wilson_95": [
-     0.9852,
-     0.9989
+     0.9893,
+     0.9992
     ]
    }
   }
  },
  "levels": {
-  "bank_account:not_found": 4,
-  "bank_account:read": 9,
+  "bank_account:read": 13,
   "currency:read": 11,
   "currency:suggested": 2,
   "due_date:read": 13,
   "invoice_date:read": 13,
   "invoice_number:not_found": 1,
   "invoice_number:read": 12,
-  "line.amount:checked": 73,
-  "line.description:read": 73,
-  "line.quantity:checked": 73,
+  "line.amount:checked": 110,
+  "line.description:read": 110,
+  "line.quantity:checked": 110,
   "line.sku:not_found": 4,
-  "line.sku:read": 65,
-  "line.unit_price:checked": 73,
+  "line.sku:read": 102,
+  "line.unit_price:checked": 110,
   "po_number:checked": 12,
   "po_number:not_found": 1,
   "remit_to:not_found": 1,
   "remit_to:read": 12,
-  "shipping:checked": 10,
+  "shipping:checked": 11,
   "shipping:not_found": 2,
-  "shipping:read": 1,
-  "subtotal:checked": 9,
+  "subtotal:checked": 12,
   "subtotal:not_found": 1,
-  "subtotal:read": 3,
-  "tax:checked": 11,
-  "tax:read": 2,
+  "tax:checked": 12,
+  "tax:read": 1,
   "tax_id:checked": 13,
-  "total:checked": 11,
-  "total:read": 2,
+  "total:checked": 12,
+  "total:read": 1,
   "vendor_name:read": 13
  },
  "unreadable_triggers": {},
@@ -241,14 +238,6 @@
    "rule": "no label found"
   },
   {
-   "file": "chrome-3.pdf",
-   "field": "bank_account",
-   "gold": "5050221166650",
-   "read": null,
-   "level": "not_found",
-   "rule": "no label found"
-  },
-  {
    "file": "chrome-4.pdf",
    "field": "remit_to",
    "gold": "3 Fenwick Court, Bldg 2 Ashby Mills, NC 27099",
@@ -271,50 +260,6 @@
    "read": "Pellworth Industrial Gases, 4410 Tannery Road, Gristfield, MN 55099",
    "level": "read",
    "rule": "label 'remit to'"
-  },
-  {
-   "file": "quartz-1.pdf",
-   "line": 1,
-   "gold": {
-    "description": "Argon, size 300 cylinder",
-    "quantity": "12",
-    "unit_price": "46.50",
-    "amount": "558.00"
-   },
-   "read": null
-  },
-  {
-   "file": "quartz-1.pdf",
-   "line": 2,
-   "gold": {
-    "description": "Nitrogen, size 300 cylinder",
-    "quantity": "8",
-    "unit_price": "28.75",
-    "amount": "230.00"
-   },
-   "read": null
-  },
-  {
-   "file": "quartz-1.pdf",
-   "line": 3,
-   "gold": {
-    "description": "CO2, 50 lb cylinder",
-    "quantity": "6",
-    "unit_price": "39.00",
-    "amount": "234.00"
-   },
-   "read": null
-  },
-  {
-   "file": "quartz-1.pdf",
-   "line": 4,
-   "gold": {
-    "description": "Cylinder rental, monthly",
-    "quantity": "26",
-    "unit_price": "4.25",
-    "amount": "110.50"
-   },
-   "read": null
   },
   {
    "file": "quartz-2.pdf",
@@ -361,14 +306,6 @@
    "rule": "no address under the vendor name"
   },
   {
-   "file": "libreoffice-2.pdf",
-   "field": "bank_account",
-   "gold": "DE00500100000099123044",
-   "read": null,
-   "level": "not_found",
-   "rule": "no label found"
-  },
-  {
    "file": "libreoffice-3.pdf",
    "field": "remit_to",
    "gold": "15 Ironside Avenue Penhallow, TX 75099",
@@ -385,407 +322,12 @@
    "rule": "no label found"
   },
   {
-   "file": "libreoffice-3.pdf",
-   "line": 1,
-   "gold": {
-    "description": "Brass ball valve, 3/4 in NPT",
-    "quantity": "24",
-    "unit_price": "18.60",
-    "amount": "446.40"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-3.pdf",
-   "line": 2,
-   "gold": {
-    "description": "Swing check valve, 3/4 in",
-    "quantity": "12",
-    "unit_price": "27.45",
-    "amount": "329.40"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-3.pdf",
-   "line": 3,
-   "gold": {
-    "description": "Union, 3/4 in, brass",
-    "quantity": "36",
-    "unit_price": "6.10",
-    "amount": "219.60"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "field": "shipping",
-   "gold": "64.00",
-   "read": "4.00",
-   "level": "read",
-   "rule": "label 'Shipping'"
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "field": "total",
-   "gold": "9745.91",
-   "read": "456.00",
-   "level": "read",
-   "rule": "label 'Total'"
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "field": "bank_account",
-   "gold": "6610049902275",
-   "read": null,
-   "level": "not_found",
-   "rule": "no label found"
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 1,
-   "gold": {
-    "description": "Business cards, 2-sided, box of 500",
-    "quantity": "12",
-    "unit_price": "38.00",
-    "amount": "456.00"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 2,
-   "gold": {
-    "description": "Letterhead, 24 lb, ream of 500",
-    "quantity": "8",
-    "unit_price": "54.50",
-    "amount": "436.00"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 3,
-   "gold": {
-    "description": "No. 10 envelope, printed, box of 500",
-    "quantity": "6",
-    "unit_price": "61.25",
-    "amount": "367.50"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 4,
-   "gold": {
-    "description": "Flyer, 8.5 x 11 in, full color, 1,000",
-    "quantity": "4",
-    "unit_price": "129.00",
-    "amount": "516.00"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 5,
-   "gold": {
-    "description": "Tri-fold brochure, 100 lb gloss, 500",
-    "quantity": "3",
-    "unit_price": "212.40",
-    "amount": "637.20"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 6,
-   "gold": {
-    "description": "Postcard, 4 x 6 in, 1,000",
-    "quantity": "5",
-    "unit_price": "88.75",
-    "amount": "443.75"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 7,
-   "gold": {
-    "description": "Sticker, 3 in round, roll of 500",
-    "quantity": "6",
-    "unit_price": "47.20",
-    "amount": "283.20"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 8,
-   "gold": {
-    "description": "Notepad, 50 sheets, logo, pack of 25",
-    "quantity": "4",
-    "unit_price": "73.60",
-    "amount": "294.40"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 9,
-   "gold": {
-    "description": "Presentation folder with pocket, 250",
-    "quantity": "2",
-    "unit_price": "318.00",
-    "amount": "636.00"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 10,
-   "gold": {
-    "description": "Vinyl banner, 3 x 6 ft, hemmed",
-    "quantity": "4",
-    "unit_price": "96.00",
-    "amount": "384.00"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 11,
-   "gold": {
-    "description": "Vinyl banner, 4 x 8 ft, hemmed",
-    "quantity": "2",
-    "unit_price": "148.00",
-    "amount": "296.00"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 12,
-   "gold": {
-    "description": "Retractable banner stand, 33 in",
-    "quantity": "3",
-    "unit_price": "164.50",
-    "amount": "493.50"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 13,
-   "gold": {
-    "description": "Yard sign, 18 x 24 in, with stake",
-    "quantity": "40",
-    "unit_price": "9.85",
-    "amount": "394.00"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 14,
-   "gold": {
-    "description": "A-frame sign, 24 x 36 in",
-    "quantity": "2",
-    "unit_price": "142.00",
-    "amount": "284.00"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 15,
-   "gold": {
-    "description": "Foam board print, 24 x 36 in",
-    "quantity": "10",
-    "unit_price": "27.40",
-    "amount": "274.00"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 16,
-   "gold": {
-    "description": "Poster, 18 x 24 in, satin",
-    "quantity": "25",
-    "unit_price": "8.90",
-    "amount": "222.50"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 17,
-   "gold": {
-    "description": "Canvas print, 12 x 18 in",
-    "quantity": "6",
-    "unit_price": "39.75",
-    "amount": "238.50"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 18,
-   "gold": {
-    "description": "Window decal, 24 x 12 in",
-    "quantity": "8",
-    "unit_price": "21.30",
-    "amount": "170.40"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 19,
-   "gold": {
-    "description": "Vehicle magnet, 12 x 24 in, pair",
-    "quantity": "4",
-    "unit_price": "58.00",
-    "amount": "232.00"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 20,
-   "gold": {
-    "description": "Notebook, A5, logo cover",
-    "quantity": "50",
-    "unit_price": "6.45",
-    "amount": "322.50"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 21,
-   "gold": {
-    "description": "Pen, logo imprint, box of 100",
-    "quantity": "5",
-    "unit_price": "64.00",
-    "amount": "320.00"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 22,
-   "gold": {
-    "description": "Lanyard, printed, pack of 50",
-    "quantity": "4",
-    "unit_price": "52.80",
-    "amount": "211.20"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 23,
-   "gold": {
-    "description": "Name badge, PVC, pack of 25",
-    "quantity": "6",
-    "unit_price": "34.50",
-    "amount": "207.00"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 24,
-   "gold": {
-    "description": "Table tent card, pack of 50",
-    "quantity": "3",
-    "unit_price": "27.90",
-    "amount": "83.70"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 25,
-   "gold": {
-    "description": "Menu card, 11 x 17 in, laminated",
-    "quantity": "30",
-    "unit_price": "4.65",
-    "amount": "139.50"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 26,
-   "gold": {
-    "description": "Door hanger, pack of 500",
-    "quantity": "2",
-    "unit_price": "96.40",
-    "amount": "192.80"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 27,
-   "gold": {
-    "description": "Wall calendar, 12 month, pack of 25",
-    "quantity": "2",
-    "unit_price": "187.50",
-    "amount": "375.00"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 28,
-   "gold": {
-    "description": "Gift certificate, numbered, pack of 50",
-    "quantity": "3",
-    "unit_price": "41.20",
-    "amount": "123.60"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 29,
-   "gold": {
-    "description": "Shipping label, logo, roll of 500",
-    "quantity": "4",
-    "unit_price": "29.95",
-    "amount": "119.80"
-   },
-   "read": null
-  },
-  {
-   "file": "libreoffice-4.pdf",
-   "line": 30,
-   "gold": {
-    "description": "Design and proof, per hour",
-    "quantity": "3",
-    "unit_price": "85.00",
-    "amount": "255.00"
-   },
-   "read": null
-  },
-  {
    "file": "libreoffice-5.pdf",
    "field": "remit_to",
    "gold": "9 Harbor Spit Road Wexley Cove, FL 33099",
    "read": "Sandpiper Fleet Services, 9 Harbor Spit Road, Wexley Cove, FL 33099. ACH: First Demo Bank, routing 000000107, account",
    "level": "read",
    "rule": "label 'remit to'"
-  },
-  {
-   "file": "libreoffice-5.pdf",
-   "field": "bank_account",
-   "gold": "1407733008816",
-   "read": null,
-   "level": "not_found",
-   "rule": "no label found"
   },
   {
    "file": "libreoffice-6.pdf",

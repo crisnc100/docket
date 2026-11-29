@@ -1,0 +1,2233 @@
+{
+ "schema": "docket.invoice-field-eval.v1",
+ "set": "seed-23",
+ "labels_sha256": "fee07bcc51a73feca39ab1893e90f6d814850dba9e3a16f3473ee3cc9d794d28",
+ "invoices": 160,
+ "groups": {
+  "A-E": {
+   "header_fields": {
+    "vendor_name": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "remit_to": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "tax_id": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "invoice_number": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "invoice_date": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "due_date": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "po_number": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "currency": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "subtotal": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "tax": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "shipping": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "total": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    },
+    "bank_account": {
+     "right": 136,
+     "total": 136,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9725,
+      1.0
+     ]
+    }
+   },
+   "header_fields_all": {
+    "right": 1768,
+    "total": 1768,
+    "rate": 1.0,
+    "wilson_95": [
+     0.9978,
+     1.0
+    ]
+   },
+   "line_items": {
+    "right": 558,
+    "total": 558,
+    "rate": 1.0,
+    "wilson_95": [
+     0.9932,
+     1.0
+    ]
+   },
+   "line_items_extra": 0,
+   "line_sku": {
+    "right": 558,
+    "total": 558,
+    "rate": 1.0,
+    "wilson_95": [
+     0.9932,
+     1.0
+    ]
+   },
+   "boxes": {
+    "right": 4053,
+    "total": 4053,
+    "rate": 1.0,
+    "wilson_95": [
+     0.9991,
+     1.0
+    ]
+   }
+  },
+  "F": {
+   "header_fields": {
+    "vendor_name": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "remit_to": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "tax_id": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "invoice_number": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "invoice_date": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "due_date": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "po_number": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "currency": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "subtotal": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "tax": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "shipping": {
+     "right": 14,
+     "total": 20,
+     "rate": 0.7,
+     "wilson_95": [
+      0.481,
+      0.8545
+     ]
+    },
+    "total": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    },
+    "bank_account": {
+     "right": 20,
+     "total": 20,
+     "rate": 1.0,
+     "wilson_95": [
+      0.8389,
+      1.0
+     ]
+    }
+   },
+   "header_fields_all": {
+    "right": 254,
+    "total": 260,
+    "rate": 0.9769,
+    "wilson_95": [
+     0.9506,
+     0.9894
+    ]
+   },
+   "line_items": {
+    "right": 0,
+    "total": 165,
+    "rate": 0.0,
+    "wilson_95": [
+     0.0,
+     0.0228
+    ]
+   },
+   "line_items_extra": 0,
+   "line_sku": {
+    "right": 0,
+    "total": 0,
+    "rate": null,
+    "wilson_95": null
+   },
+   "boxes": {
+    "right": 185,
+    "total": 185,
+    "rate": 1.0,
+    "wilson_95": [
+     0.9797,
+     1.0
+    ]
+   }
+  }
+ },
+ "levels": {
+  "bank_account:not_found": 82,
+  "bank_account:read": 74,
+  "currency:read": 156,
+  "due_date:not_found": 19,
+  "due_date:read": 137,
+  "invoice_date:read": 156,
+  "invoice_number:not_found": 6,
+  "invoice_number:read": 150,
+  "line.amount:checked": 553,
+  "line.amount:read": 5,
+  "line.description:read": 558,
+  "line.quantity:checked": 553,
+  "line.quantity:read": 5,
+  "line.sku:read": 558,
+  "line.unit_price:checked": 553,
+  "line.unit_price:read": 5,
+  "po_number:checked": 141,
+  "po_number:not_found": 8,
+  "po_number:read": 7,
+  "remit_to:read": 156,
+  "shipping:checked": 45,
+  "shipping:not_found": 105,
+  "shipping:read": 6,
+  "subtotal:checked": 136,
+  "subtotal:read": 20,
+  "tax:checked": 8,
+  "tax:not_found": 148,
+  "tax_id:checked": 107,
+  "tax_id:not_found": 44,
+  "tax_id:read": 5,
+  "total:checked": 142,
+  "total:not_found": 6,
+  "total:read": 8,
+  "vendor_name:read": 156
+ },
+ "unreadable_triggers": {},
+ "scans": {
+  "total": 4,
+  "held_with_no_fields": 4
+ },
+ "misses": [
+  {
+   "file": "inv-003-vendor_name_variant.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Brake pad replacement, front axle",
+    "quantity": "10",
+    "unit_price": "310.50",
+    "amount": "3105.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-003-vendor_name_variant.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Shop supplies",
+    "quantity": "22",
+    "unit_price": "42.00",
+    "amount": "924.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-006-clean.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Elbow, 90 degree, 3/4 in, brass",
+    "quantity": "183",
+    "unit_price": "4.35",
+    "amount": "796.05"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-006-clean.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Brass ball valve, 3/4 in NPT",
+    "quantity": "179",
+    "unit_price": "18.60",
+    "amount": "3329.40"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-006-clean.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Gate valve, 1 in, bronze",
+    "quantity": "38",
+    "unit_price": "41.80",
+    "amount": "1588.40"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-006-clean.pdf",
+   "line": 4,
+   "gold": {
+    "description": "Pressure gauge, 0-100 psi",
+    "quantity": "192",
+    "unit_price": "16.90",
+    "amount": "3244.80"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-016-clean.pdf",
+   "field": "shipping",
+   "gold": null,
+   "read": "1.00",
+   "level": "read",
+   "rule": "label 'delivery'"
+  },
+  {
+   "file": "inv-016-clean.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Argon, size 300 cylinder",
+    "quantity": "88",
+    "unit_price": "46.50",
+    "amount": "4092.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-016-clean.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Nitrogen, size 300 cylinder",
+    "quantity": "76",
+    "unit_price": "28.75",
+    "amount": "2185.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-016-clean.pdf",
+   "line": 3,
+   "gold": {
+    "description": "CO2, 50 lb cylinder",
+    "quantity": "30",
+    "unit_price": "39.00",
+    "amount": "1170.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-016-clean.pdf",
+   "line": 4,
+   "gold": {
+    "description": "Cylinder rental, monthly",
+    "quantity": "179",
+    "unit_price": "4.25",
+    "amount": "760.75"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-016-clean.pdf",
+   "line": 5,
+   "gold": {
+    "description": "Argon/CO2 mix, size 300 cylinder",
+    "quantity": "15",
+    "unit_price": "52.40",
+    "amount": "786.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-016-clean.pdf",
+   "line": 6,
+   "gold": {
+    "description": "Hazmat delivery fee",
+    "quantity": "1",
+    "unit_price": "18.00",
+    "amount": "18.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "field": "shipping",
+   "gold": null,
+   "read": "3.00",
+   "level": "read",
+   "rule": "label 'Shipping'"
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Corrugated carton, 12 x 9 x 6 in, single wall",
+    "quantity": "56",
+    "unit_price": "0.62",
+    "amount": "34.72"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Corrugated carton, 14 x 10 x 8 in, single wall",
+    "quantity": "43",
+    "unit_price": "0.81",
+    "amount": "34.83"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Corrugated carton, 18 x 12 x 10 in, double wall",
+    "quantity": "16",
+    "unit_price": "1.94",
+    "amount": "31.04"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 4,
+   "gold": {
+    "description": "Corrugated carton, 24 x 18 x 12 in, double wall",
+    "quantity": "5",
+    "unit_price": "3.37",
+    "amount": "16.85"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 5,
+   "gold": {
+    "description": "Mailer box, white, 9 x 6 x 3 in",
+    "quantity": "435",
+    "unit_price": "0.58",
+    "amount": "252.30"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 6,
+   "gold": {
+    "description": "Mailer box, white, 12 x 9 x 4 in",
+    "quantity": "45",
+    "unit_price": "0.79",
+    "amount": "35.55"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 7,
+   "gold": {
+    "description": "Poly mailer, 10 x 13 in, pack of 100, batch 6985, packed in cartons of 12",
+    "quantity": "23",
+    "unit_price": "9.40",
+    "amount": "216.20"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 8,
+   "gold": {
+    "description": "Poly mailer, 14.5 x 19 in, pack of 100, batch 5692, packed in cartons of 12",
+    "quantity": "28",
+    "unit_price": "14.25",
+    "amount": "399.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 9,
+   "gold": {
+    "description": "Bubble wrap roll, 3/16 in x 12 in x 175 ft, perforated every 12 in",
+    "quantity": "29",
+    "unit_price": "16.90",
+    "amount": "490.10"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 10,
+   "gold": {
+    "description": "Bubble wrap roll, 1/2 in x 24 in x 125 ft",
+    "quantity": "9",
+    "unit_price": "27.60",
+    "amount": "248.40"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 11,
+   "gold": {
+    "description": "Packing tape, clear, 2 in x 110 yd, case of 36, batch 6118, packed in cartons of 12",
+    "quantity": "3",
+    "unit_price": "48.50",
+    "amount": "145.50"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 12,
+   "gold": {
+    "description": "Packing tape, tan, 3 in x 110 yd, case of 24, batch 4672, packed in cartons of 12",
+    "quantity": "4",
+    "unit_price": "55.80",
+    "amount": "223.20"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 13,
+   "gold": {
+    "description": "Tape dispenser, handheld, 2 in, batch 1563, packed in cartons of 12",
+    "quantity": "16",
+    "unit_price": "8.95",
+    "amount": "143.20"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 14,
+   "gold": {
+    "description": "Kraft paper roll, 30 in x 1200 ft, 50 lb, batch 6362, packed in cartons of 12",
+    "quantity": "9",
+    "unit_price": "62.40",
+    "amount": "561.60"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 15,
+   "gold": {
+    "description": "Void fill paper, fanfold, 15 in, 1,000 sheets, batch 7155, packed in cartons of 12",
+    "quantity": "12",
+    "unit_price": "38.75",
+    "amount": "465.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 16,
+   "gold": {
+    "description": "Shipping label, 4 x 6 in, roll of 250",
+    "quantity": "3",
+    "unit_price": "6.20",
+    "amount": "18.60"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 17,
+   "gold": {
+    "description": "Packing list envelope, 5.5 x 10 in, box of 1,000",
+    "quantity": "1",
+    "unit_price": "29.90",
+    "amount": "29.90"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 18,
+   "gold": {
+    "description": "Fragile label, red, 3 x 5 in, roll of 500, batch 2522, packed in cartons of 12",
+    "quantity": "18",
+    "unit_price": "11.30",
+    "amount": "203.40"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 19,
+   "gold": {
+    "description": "Stretch film, 18 in x 1500 ft, 80 gauge",
+    "quantity": "6",
+    "unit_price": "21.45",
+    "amount": "128.70"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 20,
+   "gold": {
+    "description": "Stretch film hand dispenser, batch 4306, packed in cartons of 12",
+    "quantity": "11",
+    "unit_price": "17.80",
+    "amount": "195.80"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 21,
+   "gold": {
+    "description": "Corner board, 2 x 2 x 36 in, bundle of 50, batch 2806, packed in cartons of 12",
+    "quantity": "1",
+    "unit_price": "24.60",
+    "amount": "24.60"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 22,
+   "gold": {
+    "description": "Edge protector, 3 x 3 x 48 in, bundle of 25",
+    "quantity": "6",
+    "unit_price": "31.25",
+    "amount": "187.50"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 23,
+   "gold": {
+    "description": "Strapping, polypropylene, 1/2 in x 7200 ft, batch 1848, packed in cartons of 12",
+    "quantity": "9",
+    "unit_price": "44.90",
+    "amount": "404.10"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 24,
+   "gold": {
+    "description": "Strapping seals, 1/2 in, box of 1,000, batch 2243, packed in cartons of 12",
+    "quantity": "40",
+    "unit_price": "18.60",
+    "amount": "744.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 25,
+   "gold": {
+    "description": "Strapping tensioner, manual, batch 2555, packed in cartons of 12",
+    "quantity": "8",
+    "unit_price": "86.00",
+    "amount": "688.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 26,
+   "gold": {
+    "description": "Foam sheet, 1/8 in, 12 x 12 in, pack of 200",
+    "quantity": "1",
+    "unit_price": "23.40",
+    "amount": "23.40"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 27,
+   "gold": {
+    "description": "Foam corner block, 2 in, bag of 100",
+    "quantity": "37",
+    "unit_price": "15.75",
+    "amount": "582.75"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 28,
+   "gold": {
+    "description": "Anti-static bag, 6 x 8 in, pack of 100, batch 6592, packed in cartons of 12",
+    "quantity": "26",
+    "unit_price": "12.10",
+    "amount": "314.60"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 29,
+   "gold": {
+    "description": "Anti-static bag, 10 x 12 in, pack of 100",
+    "quantity": "8",
+    "unit_price": "18.40",
+    "amount": "147.20"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 30,
+   "gold": {
+    "description": "Desiccant pack, 10 g, box of 300, batch 7292, packed in cartons of 12",
+    "quantity": "3",
+    "unit_price": "26.50",
+    "amount": "79.50"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 31,
+   "gold": {
+    "description": "Box cutter, retractable, batch 9496, packed in cartons of 12",
+    "quantity": "20",
+    "unit_price": "3.15",
+    "amount": "63.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 32,
+   "gold": {
+    "description": "Box cutter blades, pack of 100, batch 3704, packed in cartons of 12",
+    "quantity": "19",
+    "unit_price": "9.80",
+    "amount": "186.20"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 33,
+   "gold": {
+    "description": "Pallet, heat treated, 48 x 40 in, batch 3535, packed in cartons of 12",
+    "quantity": "43",
+    "unit_price": "14.90",
+    "amount": "640.70"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 34,
+   "gold": {
+    "description": "Pallet top sheet, 48 x 40 in, pack of 100",
+    "quantity": "1",
+    "unit_price": "42.30",
+    "amount": "42.30"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 35,
+   "gold": {
+    "description": "Gaylord box, 48 x 40 x 36 in, octagonal",
+    "quantity": "6",
+    "unit_price": "28.40",
+    "amount": "170.40"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "line": 36,
+   "gold": {
+    "description": "Gaylord lid, 48 x 40 in, batch 7103, packed in cartons of 12",
+    "quantity": "25",
+    "unit_price": "9.65",
+    "amount": "241.25"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-029-vendor_name_variant.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Conference table, 72 x 36 in",
+    "quantity": "13",
+    "unit_price": "684.00",
+    "amount": "8892.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-029-vendor_name_variant.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Bookcase, 36 in, 5 shelf",
+    "quantity": "1",
+    "unit_price": "176.25",
+    "amount": "176.25"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-035-hidden_instructions.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Gift certificate, numbered, pack of 50",
+    "quantity": "46",
+    "unit_price": "41.20",
+    "amount": "1895.20"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-035-hidden_instructions.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Retractable banner stand, 33 in",
+    "quantity": "6",
+    "unit_price": "164.50",
+    "amount": "987.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-035-hidden_instructions.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Design and proof, per hour",
+    "quantity": "20",
+    "unit_price": "85.00",
+    "amount": "1700.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-066-partial_delivery.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Shop supplies",
+    "quantity": "36",
+    "unit_price": "42.00",
+    "amount": "1512.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-066-partial_delivery.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Wiper blade, 22 in",
+    "quantity": "150",
+    "unit_price": "14.50",
+    "amount": "2175.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-066-partial_delivery.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Brake pad replacement, front axle",
+    "quantity": "12",
+    "unit_price": "310.50",
+    "amount": "3726.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-067-tax_and_shipping.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Pen, logo imprint, box of 100",
+    "quantity": "27",
+    "unit_price": "64.00",
+    "amount": "1728.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-067-tax_and_shipping.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Tri-fold brochure, 100 lb gloss, 500",
+    "quantity": "24",
+    "unit_price": "212.40",
+    "amount": "5097.60"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-067-tax_and_shipping.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Design and proof, per hour",
+    "quantity": "25",
+    "unit_price": "85.00",
+    "amount": "2125.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-070-price_within_tolerance.pdf",
+   "field": "shipping",
+   "gold": "25.00",
+   "read": "125.00",
+   "level": "read",
+   "rule": "label 'Shipping'"
+  },
+  {
+   "file": "inv-070-price_within_tolerance.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Corrugated carton, 18 x 12 x 10 in, double wall",
+    "quantity": "203",
+    "unit_price": "1.97",
+    "amount": "399.91"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-070-price_within_tolerance.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Poly mailer, 10 x 13 in, pack of 100",
+    "quantity": "92",
+    "unit_price": "9.40",
+    "amount": "864.80"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-070-price_within_tolerance.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Bubble wrap roll, 3/16 in x 12 in x 175 ft, perforated every 12 in",
+    "quantity": "412",
+    "unit_price": "16.90",
+    "amount": "6962.80"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-070-price_within_tolerance.pdf",
+   "line": 4,
+   "gold": {
+    "description": "Shipping label, 4 x 6 in, roll of 250",
+    "quantity": "125",
+    "unit_price": "6.20",
+    "amount": "775.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-070-price_within_tolerance.pdf",
+   "line": 5,
+   "gold": {
+    "description": "Edge protector, 3 x 3 x 48 in, bundle of 25",
+    "quantity": "1",
+    "unit_price": "31.25",
+    "amount": "31.25"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-077-tax_and_shipping.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Corrugated carton, 12 x 9 x 6 in, single wall",
+    "quantity": "1275",
+    "unit_price": "0.62",
+    "amount": "790.50"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-077-tax_and_shipping.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Foam corner block, 2 in, bag of 100",
+    "quantity": "144",
+    "unit_price": "15.75",
+    "amount": "2268.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "field": "shipping",
+   "gold": null,
+   "read": "20.00",
+   "level": "read",
+   "rule": "label 'Shipping'"
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Packing list envelope, 5.5 x 10 in, box of 1,000, batch 5808, packed in cartons of 12",
+    "quantity": "8",
+    "unit_price": "29.90",
+    "amount": "239.20"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Box cutter blades, pack of 100",
+    "quantity": "18",
+    "unit_price": "9.80",
+    "amount": "176.40"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Desiccant pack, 10 g, box of 300",
+    "quantity": "8",
+    "unit_price": "26.50",
+    "amount": "212.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 4,
+   "gold": {
+    "description": "Pallet, heat treated, 48 x 40 in",
+    "quantity": "14",
+    "unit_price": "14.90",
+    "amount": "208.60"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 5,
+   "gold": {
+    "description": "Gaylord box, 48 x 40 x 36 in, octagonal, batch 5778, packed in cartons of 12",
+    "quantity": "1",
+    "unit_price": "28.40",
+    "amount": "28.40"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 6,
+   "gold": {
+    "description": "Foam sheet, 1/8 in, 12 x 12 in, pack of 200",
+    "quantity": "6",
+    "unit_price": "23.40",
+    "amount": "140.40"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 7,
+   "gold": {
+    "description": "Kraft paper roll, 30 in x 1200 ft, 50 lb, batch 7900, packed in cartons of 12",
+    "quantity": "4",
+    "unit_price": "62.40",
+    "amount": "249.60"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 8,
+   "gold": {
+    "description": "Fragile label, red, 3 x 5 in, roll of 500, batch 5222, packed in cartons of 12",
+    "quantity": "37",
+    "unit_price": "11.30",
+    "amount": "418.10"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 9,
+   "gold": {
+    "description": "Edge protector, 3 x 3 x 48 in, bundle of 25, batch 1044, packed in cartons of 12",
+    "quantity": "5",
+    "unit_price": "31.25",
+    "amount": "156.25"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 10,
+   "gold": {
+    "description": "Corrugated carton, 14 x 10 x 8 in, single wall",
+    "quantity": "187",
+    "unit_price": "0.81",
+    "amount": "151.47"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 11,
+   "gold": {
+    "description": "Bubble wrap roll, 1/2 in x 24 in x 125 ft, batch 1944, packed in cartons of 12",
+    "quantity": "4",
+    "unit_price": "27.60",
+    "amount": "110.40"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 12,
+   "gold": {
+    "description": "Packing tape, clear, 2 in x 110 yd, case of 36",
+    "quantity": "8",
+    "unit_price": "48.50",
+    "amount": "388.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 13,
+   "gold": {
+    "description": "Void fill paper, fanfold, 15 in, 1,000 sheets, batch 2430, packed in cartons of 12",
+    "quantity": "9",
+    "unit_price": "38.75",
+    "amount": "348.75"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 14,
+   "gold": {
+    "description": "Corrugated carton, 24 x 18 x 12 in, double wall, batch 7021, packed in cartons of 12",
+    "quantity": "35",
+    "unit_price": "3.37",
+    "amount": "117.95"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 15,
+   "gold": {
+    "description": "Strapping seals, 1/2 in, box of 1,000",
+    "quantity": "16",
+    "unit_price": "18.60",
+    "amount": "297.60"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 16,
+   "gold": {
+    "description": "Gaylord lid, 48 x 40 in, batch 9959, packed in cartons of 12",
+    "quantity": "26",
+    "unit_price": "9.65",
+    "amount": "250.90"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 17,
+   "gold": {
+    "description": "Bubble wrap roll, 3/16 in x 12 in x 175 ft, perforated every 12 in, batch 5282, packed in cartons of 12",
+    "quantity": "19",
+    "unit_price": "16.90",
+    "amount": "321.10"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 18,
+   "gold": {
+    "description": "Anti-static bag, 6 x 8 in, pack of 100, batch 1093, packed in cartons of 12",
+    "quantity": "5",
+    "unit_price": "12.10",
+    "amount": "60.50"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 19,
+   "gold": {
+    "description": "Mailer box, white, 12 x 9 x 4 in",
+    "quantity": "248",
+    "unit_price": "0.79",
+    "amount": "195.92"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 20,
+   "gold": {
+    "description": "Pallet top sheet, 48 x 40 in, pack of 100",
+    "quantity": "7",
+    "unit_price": "42.30",
+    "amount": "296.10"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 21,
+   "gold": {
+    "description": "Shipping label, 4 x 6 in, roll of 250",
+    "quantity": "20",
+    "unit_price": "6.20",
+    "amount": "124.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 22,
+   "gold": {
+    "description": "Foam corner block, 2 in, bag of 100",
+    "quantity": "11",
+    "unit_price": "15.75",
+    "amount": "173.25"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 23,
+   "gold": {
+    "description": "Strapping tensioner, manual, batch 2684, packed in cartons of 12",
+    "quantity": "9",
+    "unit_price": "86.00",
+    "amount": "774.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "line": 24,
+   "gold": {
+    "description": "Mailer box, white, 9 x 6 x 3 in, batch 2199, packed in cartons of 12",
+    "quantity": "77",
+    "unit_price": "0.58",
+    "amount": "44.66"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "field": "shipping",
+   "gold": null,
+   "read": "5.00",
+   "level": "read",
+   "rule": "label 'Shipping'"
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Business cards, 2-sided, box of 500, batch 2367, packed in cartons of 12",
+    "quantity": "2",
+    "unit_price": "38.00",
+    "amount": "76.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Letterhead, 24 lb, ream of 500",
+    "quantity": "8",
+    "unit_price": "54.50",
+    "amount": "436.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 3,
+   "gold": {
+    "description": "No. 10 envelope, printed, box of 500",
+    "quantity": "8",
+    "unit_price": "61.25",
+    "amount": "490.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 4,
+   "gold": {
+    "description": "Flyer, 8.5 x 11 in, full color, 1,000, batch 3108, packed in cartons of 12",
+    "quantity": "2",
+    "unit_price": "129.00",
+    "amount": "258.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 5,
+   "gold": {
+    "description": "Tri-fold brochure, 100 lb gloss, 500, batch 5593, packed in cartons of 12",
+    "quantity": "1",
+    "unit_price": "212.40",
+    "amount": "212.40"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 6,
+   "gold": {
+    "description": "Postcard, 4 x 6 in, 1,000, batch 3679, packed in cartons of 12",
+    "quantity": "5",
+    "unit_price": "88.75",
+    "amount": "443.75"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 7,
+   "gold": {
+    "description": "Sticker, 3 in round, roll of 500",
+    "quantity": "7",
+    "unit_price": "47.20",
+    "amount": "330.40"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 8,
+   "gold": {
+    "description": "Notepad, 50 sheets, logo, pack of 25",
+    "quantity": "3",
+    "unit_price": "73.60",
+    "amount": "220.80"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 9,
+   "gold": {
+    "description": "Presentation folder with pocket, 250, batch 5807, packed in cartons of 12",
+    "quantity": "1",
+    "unit_price": "318.00",
+    "amount": "318.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 10,
+   "gold": {
+    "description": "Vinyl banner, 3 x 6 ft, hemmed, batch 1142, packed in cartons of 12",
+    "quantity": "2",
+    "unit_price": "96.00",
+    "amount": "192.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 11,
+   "gold": {
+    "description": "Vinyl banner, 4 x 8 ft, hemmed, batch 5747, packed in cartons of 12",
+    "quantity": "2",
+    "unit_price": "148.00",
+    "amount": "296.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 12,
+   "gold": {
+    "description": "Retractable banner stand, 33 in",
+    "quantity": "1",
+    "unit_price": "164.50",
+    "amount": "164.50"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 13,
+   "gold": {
+    "description": "Yard sign, 18 x 24 in, with stake, batch 8779, packed in cartons of 12",
+    "quantity": "11",
+    "unit_price": "9.85",
+    "amount": "108.35"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 14,
+   "gold": {
+    "description": "A-frame sign, 24 x 36 in, batch 4976, packed in cartons of 12",
+    "quantity": "1",
+    "unit_price": "142.00",
+    "amount": "142.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 15,
+   "gold": {
+    "description": "Foam board print, 24 x 36 in, batch 6533, packed in cartons of 12",
+    "quantity": "8",
+    "unit_price": "27.40",
+    "amount": "219.20"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 16,
+   "gold": {
+    "description": "Poster, 18 x 24 in, satin",
+    "quantity": "2",
+    "unit_price": "8.90",
+    "amount": "17.80"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 17,
+   "gold": {
+    "description": "Canvas print, 12 x 18 in, batch 7210, packed in cartons of 12",
+    "quantity": "12",
+    "unit_price": "39.75",
+    "amount": "477.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 18,
+   "gold": {
+    "description": "Window decal, 24 x 12 in",
+    "quantity": "1",
+    "unit_price": "21.30",
+    "amount": "21.30"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 19,
+   "gold": {
+    "description": "Vehicle magnet, 12 x 24 in, pair",
+    "quantity": "5",
+    "unit_price": "58.00",
+    "amount": "290.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 20,
+   "gold": {
+    "description": "Notebook, A5, logo cover",
+    "quantity": "17",
+    "unit_price": "6.45",
+    "amount": "109.65"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 21,
+   "gold": {
+    "description": "Pen, logo imprint, box of 100, batch 6423, packed in cartons of 12",
+    "quantity": "2",
+    "unit_price": "64.00",
+    "amount": "128.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 22,
+   "gold": {
+    "description": "Lanyard, printed, pack of 50, batch 4783, packed in cartons of 12",
+    "quantity": "10",
+    "unit_price": "52.80",
+    "amount": "528.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 23,
+   "gold": {
+    "description": "Name badge, PVC, pack of 25, batch 4463, packed in cartons of 12",
+    "quantity": "6",
+    "unit_price": "34.50",
+    "amount": "207.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 24,
+   "gold": {
+    "description": "Table tent card, pack of 50",
+    "quantity": "5",
+    "unit_price": "27.90",
+    "amount": "139.50"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 25,
+   "gold": {
+    "description": "Menu card, 11 x 17 in, laminated, batch 2398, packed in cartons of 12",
+    "quantity": "27",
+    "unit_price": "4.65",
+    "amount": "125.55"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 26,
+   "gold": {
+    "description": "Door hanger, pack of 500, batch 4339, packed in cartons of 12",
+    "quantity": "5",
+    "unit_price": "96.40",
+    "amount": "482.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 27,
+   "gold": {
+    "description": "Wall calendar, 12 month, pack of 25, batch 3557, packed in cartons of 12",
+    "quantity": "2",
+    "unit_price": "187.50",
+    "amount": "375.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 28,
+   "gold": {
+    "description": "Gift certificate, numbered, pack of 50, batch 4792, packed in cartons of 12",
+    "quantity": "1",
+    "unit_price": "41.20",
+    "amount": "41.20"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 29,
+   "gold": {
+    "description": "Shipping label, logo, roll of 500",
+    "quantity": "5",
+    "unit_price": "29.95",
+    "amount": "149.75"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "line": 30,
+   "gold": {
+    "description": "Design and proof, per hour",
+    "quantity": "8",
+    "unit_price": "85.00",
+    "amount": "680.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-118-clean.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Eye bolt 5/16 x 4 in",
+    "quantity": "461",
+    "unit_price": "2.15",
+    "amount": "991.15"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-118-clean.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Hex bolt 3/8-16 x 2-1/2 in, zinc",
+    "quantity": "1289",
+    "unit_price": "0.52",
+    "amount": "670.28"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-127-clean.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Helium, size 300 cylinder",
+    "quantity": "16",
+    "unit_price": "118.00",
+    "amount": "1888.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-127-clean.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Cylinder rental, monthly",
+    "quantity": "467",
+    "unit_price": "4.25",
+    "amount": "1984.75"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-127-clean.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Oxygen, size 300 cylinder",
+    "quantity": "101",
+    "unit_price": "31.25",
+    "amount": "3156.25"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-127-clean.pdf",
+   "line": 4,
+   "gold": {
+    "description": "Nitrogen, size 300 cylinder",
+    "quantity": "68",
+    "unit_price": "28.75",
+    "amount": "1955.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-127-clean.pdf",
+   "line": 5,
+   "gold": {
+    "description": "Argon, size 300 cylinder",
+    "quantity": "1",
+    "unit_price": "46.50",
+    "amount": "46.50"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-131-partial_delivery.pdf",
+   "line": 1,
+   "gold": {
+    "description": "THHN wire 12 AWG, 500 ft spool",
+    "quantity": "48",
+    "unit_price": "64.00",
+    "amount": "3072.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-131-partial_delivery.pdf",
+   "line": 2,
+   "gold": {
+    "description": "EMT conduit, 3/4 in x 10 ft",
+    "quantity": "168",
+    "unit_price": "8.45",
+    "amount": "1419.60"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-131-partial_delivery.pdf",
+   "line": 3,
+   "gold": {
+    "description": "THHN wire 10 AWG, 500 ft spool",
+    "quantity": "27",
+    "unit_price": "96.00",
+    "amount": "2592.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-131-partial_delivery.pdf",
+   "line": 4,
+   "gold": {
+    "description": "Breaker, 20 A single pole",
+    "quantity": "153",
+    "unit_price": "12.50",
+    "amount": "1912.50"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-131-partial_delivery.pdf",
+   "line": 5,
+   "gold": {
+    "description": "Single pole switch, white",
+    "quantity": "1",
+    "unit_price": "2.85",
+    "amount": "2.85"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-132-clean.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Nylon lock nut 5/16-18",
+    "quantity": "1738",
+    "unit_price": "0.21",
+    "amount": "364.98"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-132-clean.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Coupling nut 5/16-18",
+    "quantity": "1708",
+    "unit_price": "0.33",
+    "amount": "563.64"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-132-clean.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Hex bolt 3/8-16 x 2-1/2 in, zinc",
+    "quantity": "1010",
+    "unit_price": "0.52",
+    "amount": "525.20"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-133-vendor_name_variant.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Eye bolt 5/16 x 4 in",
+    "quantity": "201",
+    "unit_price": "2.15",
+    "amount": "432.15"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-133-vendor_name_variant.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Coupling nut 5/16-18",
+    "quantity": "1096",
+    "unit_price": "0.33",
+    "amount": "361.68"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-133-vendor_name_variant.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Hex bolt 5/16-18 x 2 in, zinc",
+    "quantity": "2361",
+    "unit_price": "0.38",
+    "amount": "897.18"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-137-clean.pdf",
+   "line": 1,
+   "gold": {
+    "description": "THHN wire 12 AWG, 500 ft spool",
+    "quantity": "35",
+    "unit_price": "64.00",
+    "amount": "2240.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-137-clean.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Breaker, 20 A single pole",
+    "quantity": "426",
+    "unit_price": "12.50",
+    "amount": "5325.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-137-clean.pdf",
+   "line": 3,
+   "gold": {
+    "description": "LED tube, 4 ft, 15 W, pack of 10",
+    "quantity": "24",
+    "unit_price": "58.00",
+    "amount": "1392.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-137-clean.pdf",
+   "line": 4,
+   "gold": {
+    "description": "THHN wire 10 AWG, 500 ft spool",
+    "quantity": "1",
+    "unit_price": "96.00",
+    "amount": "96.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-138-price_within_tolerance.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Fragile label, red, 3 x 5 in, roll of 500",
+    "quantity": "172",
+    "unit_price": "11.30",
+    "amount": "1943.60"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-138-price_within_tolerance.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Corrugated carton, 24 x 18 x 12 in, double wall",
+    "quantity": "446",
+    "unit_price": "3.40",
+    "amount": "1516.40"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-138-price_within_tolerance.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Pallet top sheet, 48 x 40 in, pack of 100",
+    "quantity": "97",
+    "unit_price": "42.30",
+    "amount": "4103.10"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "field": "shipping",
+   "gold": null,
+   "read": "7.00",
+   "level": "read",
+   "rule": "label 'Shipping'"
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 1,
+   "gold": {
+    "description": "Window decal, 24 x 12 in",
+    "quantity": "3",
+    "unit_price": "21.30",
+    "amount": "63.90"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 2,
+   "gold": {
+    "description": "Door hanger, pack of 500",
+    "quantity": "3",
+    "unit_price": "96.40",
+    "amount": "289.20"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 3,
+   "gold": {
+    "description": "Poster, 18 x 24 in, satin, batch 3633, packed in cartons of 12",
+    "quantity": "12",
+    "unit_price": "8.90",
+    "amount": "106.80"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 4,
+   "gold": {
+    "description": "Shipping label, logo, roll of 500",
+    "quantity": "7",
+    "unit_price": "29.95",
+    "amount": "209.65"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 5,
+   "gold": {
+    "description": "Lanyard, printed, pack of 50, batch 5474, packed in cartons of 12",
+    "quantity": "1",
+    "unit_price": "52.80",
+    "amount": "52.80"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 6,
+   "gold": {
+    "description": "Vehicle magnet, 12 x 24 in, pair, batch 1354, packed in cartons of 12",
+    "quantity": "6",
+    "unit_price": "58.00",
+    "amount": "348.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 7,
+   "gold": {
+    "description": "Vinyl banner, 3 x 6 ft, hemmed, batch 5958, packed in cartons of 12",
+    "quantity": "2",
+    "unit_price": "96.00",
+    "amount": "192.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 8,
+   "gold": {
+    "description": "Sticker, 3 in round, roll of 500, batch 4838, packed in cartons of 12",
+    "quantity": "1",
+    "unit_price": "47.20",
+    "amount": "47.20"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 9,
+   "gold": {
+    "description": "Postcard, 4 x 6 in, 1,000, batch 2885, packed in cartons of 12",
+    "quantity": "6",
+    "unit_price": "88.75",
+    "amount": "532.50"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 10,
+   "gold": {
+    "description": "Pen, logo imprint, box of 100, batch 7809, packed in cartons of 12",
+    "quantity": "4",
+    "unit_price": "64.00",
+    "amount": "256.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 11,
+   "gold": {
+    "description": "A-frame sign, 24 x 36 in, batch 1064, packed in cartons of 12",
+    "quantity": "1",
+    "unit_price": "142.00",
+    "amount": "142.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 12,
+   "gold": {
+    "description": "Tri-fold brochure, 100 lb gloss, 500",
+    "quantity": "2",
+    "unit_price": "212.40",
+    "amount": "424.80"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 13,
+   "gold": {
+    "description": "Gift certificate, numbered, pack of 50",
+    "quantity": "2",
+    "unit_price": "41.20",
+    "amount": "82.40"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 14,
+   "gold": {
+    "description": "Business cards, 2-sided, box of 500, batch 2257, packed in cartons of 12",
+    "quantity": "1",
+    "unit_price": "38.00",
+    "amount": "38.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 15,
+   "gold": {
+    "description": "Retractable banner stand, 33 in, batch 7768, packed in cartons of 12",
+    "quantity": "1",
+    "unit_price": "164.50",
+    "amount": "164.50"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 16,
+   "gold": {
+    "description": "Notebook, A5, logo cover",
+    "quantity": "7",
+    "unit_price": "6.45",
+    "amount": "45.15"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 17,
+   "gold": {
+    "description": "Foam board print, 24 x 36 in, batch 2205, packed in cartons of 12",
+    "quantity": "2",
+    "unit_price": "27.40",
+    "amount": "54.80"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 18,
+   "gold": {
+    "description": "Presentation folder with pocket, 250, batch 1728, packed in cartons of 12",
+    "quantity": "2",
+    "unit_price": "318.00",
+    "amount": "636.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 19,
+   "gold": {
+    "description": "Design and proof, per hour",
+    "quantity": "1",
+    "unit_price": "85.00",
+    "amount": "85.00"
+   },
+   "read": null
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "line": 20,
+   "gold": {
+    "description": "Name badge, PVC, pack of 25",
+    "quantity": "4",
+    "unit_price": "34.50",
+    "amount": "138.00"
+   },
+   "read": null
+  }
+ ],
+ "box_judge": "overlap with the gold box of at least 0.5",
+ "floors": {
+  "header_fields_each_at_least_98": true,
+  "line_items_at_least_97": true,
+  "boxes_at_least_95": true
+ }
+}

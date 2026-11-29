@@ -177,6 +177,36 @@ Every change to the reader made after the wild set was first read. "Reader" here
 | Read string operands with pypdf's `original_bytes` instead of `get_original_bytes()` | pypdf decodes `<0032>` as UTF-16 while parsing, and `get_original_bytes()` adds a byte order mark when it gives the codes back. So every Chrome glyph came with a phantom U+FEFF glyph that pushed it right. Any two-byte hex string that starts with a zero byte hits this. | pypdf: Chrome 0/311 value boxes, 4 of 994 word boxes; Quartz unchanged | Chrome 311/311, 1,000/1,000 |
 | The allowlist (advisor B and C, adopted 2026-11-28): a page whose text the reader has not measured is held as `unreadable_text` with its trigger, and invisible text (render modes 3 and 7) is skipped | Written from the advisor's verdict, not from a wild-set result. | 690/691 value boxes, 2,237/2,238 words, 12 files | the same; no page of the twelve is held |
 
+### The field reader (phase 2)
+
+The field reader (`reader.py`) was frozen at commit 9a9e8a4 before it first read the wild set,
+and layout F was written only after that. Reports: `evals/invoices/seed-23.md` and
+`evals/invoices/wild.md`.
+
+| Change | Why | Wild set before | Wild set after |
+| --- | --- | --- | --- |
+| First run of the frozen reader | baseline | (none) | header fields 132/156, line items 70/107, boxes 459/461 |
+| Eval scoring, not the reader: a value the page does not print (no shipping line) is right when the reader reads nothing; the vendor name and remit-to are compared with the printed text | The wild labels write an unprinted shipping charge as 0.00 and the vendor name in its record's case; matching the printed name to the record is control 3's job (PR 2). Made after seeing the first run. | header fields 132/156, boxes 459/461 | header fields 136/156, boxes 461/463; seed 21 unchanged |
+
+No change to the reader followed a wild-set or layout F result. What the two show, left for a
+decision because each fix is new decision logic:
+
+1. **A column the table model has no place for.** Layout F's `UOM` column puts "EA" in the
+   quantity cell, so no row parses: F reads 0 of 165 line items.
+2. **A rule made of characters.** quartz-1 prints a line of hyphens between the header and the
+   first row, and the first line that is not a row ends the table: 0 of 4 lines.
+3. **Column titles outside the list.** libreoffice-3 titles its columns "Price Each" and
+   "Extension"; libreoffice-4 titles its unit price "Unit". Neither table is found: 0 of 3
+   and 0 of 30 lines.
+4. **An unread table leaks into the header fields.** Its descriptions ("Shipping label",
+   "Hazmat delivery fee") match labels, so shipping or total is read wrong, at level `read`.
+   None reaches `checked`, because the arithmetic does not add up; control 2 would hold
+   these invoices. F: 6 shipping values; libreoffice-4: shipping and total.
+5. **Remit-to by its label** takes the whole sentence or the wrong line. Under
+   the vendor name it reads right on every generated invoice. Wild: right on 1 of 12.
+6. **A bank account in a sentence** ("routing 000000107, account 1407733008816") or under an
+   unlisted label is not found. Wild: not found on 4 of 12.
+
 One test expectation changed in phase 1: the quartz-1 column positions include the page's
 `0.0001 Tc`, which adds 0.0012 pt per glyph at 12 pt.
 
@@ -219,3 +249,14 @@ uv run --with pdfminer.six==20260107 python builds/invoices/measure_libraries.py
 
 This needs poppler's `pdftotext` on PATH. pdfminer.six comes in only for the run; it is not
 added to `pyproject.toml`.
+
+The field eval:
+
+```
+uv run docket invoice eval --set seed-23
+uv run docket invoice eval --set wild --crops poppler
+```
+
+`--crops poppler` asks poppler for the text in each box and records the answers in
+`evals/invoices/wild-crops.json`. CI replays that recording (`--crops replay`, the default),
+so it needs no poppler; a box the recording does not hold fails the replay.

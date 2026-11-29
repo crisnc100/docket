@@ -39,6 +39,8 @@ HEADER_FIELDS = [
     "bank_account",
 ]
 LINE_COLUMNS = ["description", "quantity", "unit_price", "amount"]
+# The reader gives these as printed; matching them to the vendor's record is control 3's job.
+AS_PRINTED = {"vendor_name", "remit_to"}
 FLOORS = {"header_field": 0.98, "line_items": 0.97, "boxes": 0.95}
 MIN_OVERLAP = 0.5
 # Poppler counts a glyph as inside a crop when any of it is; the inset keeps a neighbour that
@@ -66,12 +68,17 @@ def _printed(gold: dict[str, Any]) -> str | None:
     return _clean(printed)
 
 
-def _value_right(gold: dict[str, Any], found: Found) -> bool:
+def _value_right(gold: dict[str, Any], found: Found, name: str = "") -> bool:
     if gold.get("labelled") is False:
         # A label outside the reader's lists: the right answer is not to claim the value.
         return found.level not in (Level.READ, Level.CHECKED)
+    if name in AS_PRINTED:
+        return _clean(found.value) == _printed(gold)
     if gold.get("value") is None:
         return found.value is None
+    if gold.get("printed") is None and found.value is None:
+        # Nothing printed, such as no shipping line: reading nothing is right.
+        return True
     return found.value is not None and _clean(found.value) == _clean(str(gold["value"]))
 
 
@@ -281,7 +288,7 @@ def _score_fields(invoice, reading: Reading, tally, levels, misses, path, digest
     for field in HEADER_FIELDS:
         gold = invoice["fields"].get(field, {"printed": None, "value": None})
         found = reading.fields[field]
-        right = _value_right(gold, found)
+        right = _value_right(gold, found, field)
         tally.add(f"field:{field}", right)
         tally.add("fields", right)
         levels[f"{field}:{found.level}"] += 1

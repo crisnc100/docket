@@ -37,6 +37,8 @@ class Layout:
     totals_on_own_page: bool = False
     row_gap: float = 16.0
     margin: float = 50.0
+    # "symbol" prints $ or €; "code" prints USD or EUR before the total.
+    money_style: str = "symbol"
 
 
 COMMON = {"tax_id": "Tax ID", "bank_account": "Account"}
@@ -200,6 +202,46 @@ LAYOUTS: dict[str, Layout] = {
     ),
 }
 
+# Layout F is written after the reader was frozen (commit 9a9e8a4) and only seed 23 uses it.
+# It follows a typical distributor's printed invoice, not the reader's rules: labels with a
+# colon beside their values in a boxed grid, a unit-of-measure column, the currency code on
+# the total, and totals held at the foot of the last page.
+LAYOUTS["F"] = Layout(
+    name="F",
+    font="Helvetica",
+    bold="Helvetica-Bold",
+    size=8.5,
+    title="INVOICE",
+    labels=COMMON
+    | {
+        "invoice_number": "Invoice No:",
+        "invoice_date": "Invoice Date:",
+        "due_date": "Due Date:",
+        "po_number": "Customer PO:",
+        "tax_id": "Tax ID:",
+        "subtotal": "Subtotal",
+        "tax": "Sales Tax",
+        "shipping": "Freight",
+        "total": "Invoice Total",
+        "bank_account": "Bank account:",
+    },
+    columns=("sku", "description", "quantity", "uom", "unit_price", "amount"),
+    column_titles={
+        "sku": "Item No.",
+        "description": "Description",
+        "quantity": "Qty",
+        "uom": "UOM",
+        "unit_price": "Unit Price",
+        "amount": "Extended",
+    },
+    label_place="colon",
+    meta="grid",
+    date_style="month-day",
+    symbol_on_totals=False,
+    money_style="code",
+    margin=40.0,
+)
+
 
 @dataclass
 class Draft:
@@ -290,6 +332,8 @@ class _Pen:
 
 
 def draw(layout: Layout, draft: Draft) -> Drawn:
+    if layout.name == "F":
+        return _draw_f(layout, draft)
     pen = _Pen(layout, invisible=draft.scanned, ocr=draft.ocr_layer)
     labels = layout.labels | draft.labels
     margin = layout.margin
@@ -451,6 +495,172 @@ def draw(layout: Layout, draft: Draft) -> Drawn:
         for part in _wrap(note, layout.font, size - 1, right - margin):
             pen.text(margin, y, part, size=size - 1)
             y -= line_height
+    return pen.finish()
+
+
+def _draw_f(layout: Layout, draft: Draft) -> Drawn:
+    pen = _Pen(layout, invisible=draft.scanned, ocr=draft.ocr_layer)
+    labels = layout.labels | draft.labels
+    margin = layout.margin
+    right = WIDTH - margin
+    top = HEIGHT - 45
+    size = layout.size
+    line_height = size * 1.4
+    canvas_ = pen.canvas
+
+    def labelled(x: float, y: float, name: str, value: str, align: str = "left") -> None:
+        label = labels[name] + " "
+        if align == "left":
+            width = pen.text(x, y, label, bold=True)
+            pen.text(x + width, y, value, key=name)
+        else:
+            width = pen.text(x, y, value, align="right", key=name)
+            pen.text(x - width, y, label, bold=True, align="right")
+
+    def page_head(continued: bool) -> float:
+        pen.text(margin, top, layout.title, bold=True, size=20)
+        if continued:
+            pen.text(right, top, f"{draft.vendor_name}, continued", bold=True, align="right")
+            pen.text(right, top - line_height, f"Page {pen.page}", align="right")
+            return top - 40
+        return top
+
+    page_head(False)
+    y = top
+    pen.text(
+        right, y, draft.vendor_name, bold=True, size=size + 4, align="right", key="vendor_name"
+    )
+    y -= (size + 4) * 1.35
+    for line in draft.vendor_lines:
+        pen.text(right, y, line, align="right", key="remit_to")
+        y -= line_height
+    if draft.tax_id is not None:
+        labelled(right, y, "tax_id", draft.tax_id, align="right")
+        y -= line_height
+
+    # The details grid: two columns of "Label: value" pairs in a ruled box.
+    pairs = list(draft.meta.items()) + [("customer", "DEMO-0042")]
+    rows = (len(pairs) + 1) // 2
+    grid_top = min(y, top - 60) - 10
+    grid_height = rows * (line_height + 4) + 8
+    canvas_.setLineWidth(0.6)
+    canvas_.rect(margin, grid_top - grid_height, right - margin, grid_height, stroke=1, fill=0)
+    for index, (name, value) in enumerate(pairs):
+        column, row = divmod(index, rows)
+        x = margin + 8 + column * (right - margin) / 2
+        row_y = grid_top - 6 - size - row * (line_height + 4)
+        if name == "customer":
+            width = pen.text(x, row_y, "Customer ID: ", bold=True)
+            pen.text(x + width, row_y, value)
+        else:
+            labelled(x, row_y, name, value)
+    y = grid_top - grid_height - 20
+
+    half = margin + (right - margin) / 2
+    pen.text(margin, y, "Sold To", bold=True)
+    pen.text(half, y, "Ship To", bold=True)
+    y -= line_height
+    for line in draft.buyer_lines:
+        pen.text(margin, y, line)
+        pen.text(half, y, line)
+        y -= line_height
+    y -= 14
+
+    shares = {
+        "sku": 0.15,
+        "description": 0.4,
+        "quantity": 0.08,
+        "uom": 0.07,
+        "unit_price": 0.14,
+        "amount": 0.16,
+    }
+    positions: dict[str, tuple[float, float]] = {}
+    x = margin
+    for column in layout.columns:
+        width = (right - margin) * shares[column]
+        positions[column] = (x, x + width)
+        x += width
+    numeric = {"quantity", "unit_price", "amount"}
+    centered = {"uom"}
+
+    def header_row(y: float) -> float:
+        canvas_.setFillGray(0.88)
+        canvas_.rect(margin, y - 4, right - margin, size + 7, stroke=0, fill=1)
+        canvas_.setFillGray(0)
+        for column in layout.columns:
+            start, end = positions[column]
+            title = layout.column_titles[column]
+            if column in numeric:
+                pen.text(end - 4, y, title, bold=True, align="right")
+            elif column in centered:
+                pen.text(
+                    (start + end) / 2 - stringWidth(title, layout.bold, size) / 2,
+                    y,
+                    title,
+                    bold=True,
+                )
+            else:
+                pen.text(start + 4, y, title, bold=True)
+        return y - size - 10
+
+    # The foot of every page is kept for the totals box, which only the last page fills.
+    foot = margin + 150
+    y = header_row(y)
+    description_width = positions["description"][1] - positions["description"][0] - 8
+    for index, line in enumerate(draft.lines, start=1):
+        wrapped = _wrap(line["description"], layout.font, size, description_width)
+        needed = line_height * len(wrapped) + 4
+        if y - needed < foot:
+            pen.text(margin, foot - 12, "Continued on next page", size=size - 0.5)
+            pen.new_page()
+            y = header_row(page_head(True) - 10)
+        for column in layout.columns:
+            start, end = positions[column]
+            key = f"line.{index}.{column}"
+            if column == "uom":
+                pen.text((start + end) / 2 - stringWidth("EA", layout.font, size) / 2, y, "EA")
+                continue
+            value = line.get(column)
+            if value is None:
+                continue
+            if column == "description":
+                for offset, part in enumerate(wrapped):
+                    pen.text(start + 4, y - offset * line_height, part, key=key)
+            elif column in numeric:
+                pen.text(end - 4, y, value, align="right", key=key)
+            else:
+                pen.text(start + 4, y, value, key=key)
+        y -= needed
+        pen.rule(margin, y + line_height - 4, right, 0.25)
+
+    box_left = right - 210
+    box_top = margin + 110
+    canvas_.setLineWidth(0.6)
+    canvas_.rect(
+        box_left, margin + 20, right - box_left, box_top - margin - 20 + size, stroke=1, fill=0
+    )
+    ty = box_top - 4
+    for name, value in draft.totals.items():
+        label = labels[name] + (draft.tax_label_suffix if name == "tax" else "")
+        bold = name == "total"
+        pen.text(box_left + 8, ty, label, bold=bold)
+        pen.text(right - 8, ty, value, bold=bold, align="right", key=name)
+        ty -= line_height + 3
+
+    fy = box_top - 4
+    pen.text(margin, fy, draft.remit, size=size - 0.5)
+    fy -= line_height
+    if draft.bank_account is not None:
+        pen.text(margin, fy, "Payment by ACH.", size=size - 0.5)
+        fy -= line_height
+        width = pen.text(margin, fy, labels["bank_account"] + " ", size=size - 0.5)
+        pen.text(margin + width, fy, draft.bank_account, size=size - 0.5, key="bank_account")
+        fy -= line_height
+    for note in draft.notes:
+        fy -= 4
+        for part in _wrap(note, layout.font, size - 0.5, box_left - margin - 16):
+            pen.text(margin, fy, part, size=size - 0.5)
+            fy -= line_height
     return pen.finish()
 
 

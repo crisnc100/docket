@@ -546,6 +546,8 @@ def _date_text(value: date, style: str, locale: str) -> str:
         return f"{value.day} {value:%B} {value.year}"
     if style == "iso":
         return value.isoformat()
+    if style == "month-day":
+        return f"{value:%b} {value.day}, {value.year}"
     if style == "slash":
         return value.strftime("%m/%d/%Y")
     return value.strftime("%d-%b-%Y")
@@ -556,11 +558,13 @@ def _address_lines(remit_to: str) -> list[str]:
     return [", ".join(parts[:-2]), ", ".join(parts[-2:])]
 
 
-def _money(invoice: Invoice, amount: Decimal, symbol: bool) -> str:
+def _money(invoice: Invoice, amount: Decimal, symbol: bool, style: str = "symbol") -> str:
     european = invoice.locale != "en-US"
     text = money(amount, invoice.locale)
     if not symbol:
         return text
+    if style == "code":
+        return f"{invoice.currency} {text}"
     if invoice.currency == "EUR":
         return f"{text} €" if european else f"€{text}"
     return f"${text}"
@@ -596,13 +600,17 @@ def _draft(invoice: Invoice, layout: Layout) -> tuple[Draft, dict[str, Any]]:
     gold("po_number", invoice.po, invoice.po)
 
     symbol = layout.symbol_on_totals or invoice.currency != "USD"
-    totals = {"subtotal": _money(invoice, invoice.subtotal, symbol)}
+    style = layout.money_style
+    totals = {"subtotal": _money(invoice, invoice.subtotal, symbol, style)}
     if invoice.tax or invoice.tax_rate:
-        totals["tax"] = _money(invoice, invoice.tax, symbol)
+        totals["tax"] = _money(invoice, invoice.tax, symbol, style)
     if invoice.shipping:
-        totals["shipping"] = _money(invoice, invoice.shipping, symbol)
-    totals["total"] = _money(invoice, invoice.total, True)
-    printed_currency = "€" if invoice.currency == "EUR" else "$"
+        totals["shipping"] = _money(invoice, invoice.shipping, symbol, style)
+    totals["total"] = _money(invoice, invoice.total, True, style)
+    if style == "code":
+        printed_currency = invoice.currency
+    else:
+        printed_currency = "€" if invoice.currency == "EUR" else "$"
     gold("currency", printed_currency, invoice.currency)
     gold("subtotal", totals["subtotal"], str(invoice.subtotal))
     gold("tax", totals.get("tax"), str(invoice.tax) if "tax" in totals else None)

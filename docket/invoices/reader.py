@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from docket.invoices.erp_data import ErpData, Vendor
-from docket.invoices.glyphs import Line, TextLayer, Word, lines, read_glyphs
+from docket.invoices.glyphs import Line, TextLayer, Word, lines, normalize, read_glyphs
 
 # A page with fewer visible characters than this has no text layer (plan, "Scans").
 MIN_TEXT_CHARS = 20
@@ -191,6 +191,10 @@ class Reading:
     vendor_id: str | None
     fields: dict[str, Found]
     lines: list[dict[str, Found]] = dataclass_field(default_factory=list)
+    # Control 4 (PR 2) holds an invoice that talks about payment details while no account
+    # was read, and compares every account read, not only the first.
+    bank_wording: list[str] = dataclass_field(default_factory=list)
+    bank_accounts: list[Found] = dataclass_field(default_factory=list)
 
     @property
     def status(self) -> str:
@@ -211,6 +215,10 @@ class Reading:
             "lines": [
                 {name: _found_json(found) for name, found in line.items()} for line in self.lines
             ],
+            "bank": {
+                "wording": self.bank_wording,
+                "accounts": [_found_json(found) for found in self.bank_accounts],
+            },
         }
 
 
@@ -341,9 +349,40 @@ def _parse_tax_id(text: str) -> str | None:
     return text if re.search(r"\d", text) and len(text) <= 30 else None
 
 
+# An IBAN, its groups spaced or not, or a run of at least six digits that single spaces or
+# dashes may split. Whatever follows (a full stop, a comma, "BIC ...") is left behind.
+_ACCOUNT = re.compile(
+    r"^[\s:#.,]*(?P<account>[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?"
+    r"|\d(?:[ -]?\d){5,33})(?![A-Za-z0-9/])"
+)
+BANK_WORDING = re.compile(r"\b(account|acct|a/c|iban|routing|ach|wire)\b", re.IGNORECASE)
+
+
 def _parse_account(text: str) -> str | None:
-    compact = re.sub(r"\s", "", text)
-    return compact if re.fullmatch(r"[A-Z]{0,2}[0-9A-Z]*\d{4,}", compact) else None
+    """The account at the start of the text after its label."""
+    match = _ACCOUNT.match(text)
+    return re.sub(r"[ -]", "", match["account"]) if match else None
+
+
+def _span_box(words: Sequence[Word], start: int, end: int) -> Box:
+    """The box of the glyphs behind characters start to end of _text(words), so a value
+    read from part of a phrase is boxed without its neighbours."""
+    glyphs = []
+    offset = 0
+    for index, word in enumerate(words):
+        if index:
+            offset += 1
+        for glyph in word.glyphs:
+            length = len(normalize(glyph.text))
+            if offset < end and offset + length > start:
+                glyphs.append(glyph)
+            offset += length
+    return (
+        min(g.x0 for g in glyphs),
+        min(g.y0 for g in glyphs),
+        max(g.x1 for g in glyphs),
+        max(g.y1 for g in glyphs),
+    )
 
 
 # Label matching.
@@ -617,6 +656,46 @@ def _read_field(
     return Found.missing()
 
 
+def _read_bank(
+    labels: list[_Label], lines_by_page: dict[int, list[Line]]
+) -> tuple[Found, list[Found]]:
+    """The first account read, and every distinct account read after any bank label."""
+    accounts: list[Found] = []
+    for label in labels:
+        if label.field != "bank_account":
+            continue
+        for words in _value_candidates(label, lines_by_page) + _next_line_start(
+            label, lines_by_page
+        ):
+            match = _ACCOUNT.match(_text(words))
+            if match is None:
+                continue
+            value = re.sub(r"[ -]", "", match["account"])
+            if value not in {found.value for found in accounts}:
+                rule = f"label '{_text(label.words())}'"
+                box = _span_box(words, match.start("account"), match.end("account"))
+                accounts.append(
+                    Found(value, Level.READ, rule, match["account"], label.line.page, box)
+                )
+            break
+    return (accounts[0] if accounts else Found.missing()), accounts
+
+
+def _next_line_start(label: _Label, lines_by_page: dict[int, list[Line]]) -> list[list[Word]]:
+    """A label that ends its line may have its value wrapped to the start of the next."""
+    if label.words()[-1] is not label.line.words[-1]:
+        return []
+    page_lines = lines_by_page[label.line.page]
+    index = page_lines.index(label.line)
+    size = label.words()[0].glyphs[0].size
+    if (
+        index + 1 < len(page_lines)
+        and label.line.baseline - page_lines[index + 1].baseline <= 2.5 * size
+    ):
+        return [_phrases(page_lines[index + 1])[0]]
+    return []
+
+
 def _vendor_name(lines_by_page: dict[int, list[Line]]) -> tuple[Found, list[Word] | None]:
     first = lines_by_page.get(min(lines_by_page)) if lines_by_page else None
     if not first:
@@ -837,7 +916,7 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
     fields["currency"] = _currency(all_lines, vendor)
     for name in ("subtotal", "tax", "shipping", "total"):
         fields[name] = _read_field(name, labels, lines_by_page, _amount_text)
-    fields["bank_account"] = _read_field("bank_account", labels, lines_by_page, _parse_account)
+    fields["bank_account"], bank_accounts = _read_bank(labels, lines_by_page)
     if fields["invoice_date"].level == Level.NOT_FOUND and fields["invoice_date"].text is None:
         fields["invoice_date"] = _suggest_date(free, locale)
     if fields["po_number"].level == Level.NOT_FOUND:
@@ -859,7 +938,12 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
         }
         items.append(item)
 
-    reading = Reading(statuses, vendor.id if vendor else None, fields, items)
+    wording = sorted(
+        {match.lower() for line in all_lines for match in BANK_WORDING.findall(line.text)}
+    )
+    reading = Reading(
+        statuses, vendor.id if vendor else None, fields, items, wording, bank_accounts
+    )
     _check(reading, erp, vendor)
     return reading
 

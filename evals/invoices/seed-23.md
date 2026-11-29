@@ -26,6 +26,8 @@
 
 Lines read that are not on the invoice: 0.
 
+Values wrong at `checked`: 0.
+
 ## F
 
 | Measure | Right | Of | Rate | 95% Wilson |
@@ -49,6 +51,8 @@ Lines read that are not on the invoice: 0.
 | Boxes | 1011 | 1011 | 100.00% | 99.6% to 100.0% |
 
 Lines read that are not on the invoice: 0.
+
+Values wrong at `checked`: 0.
 
 ## Floors (seed 23, layouts A to E)
 

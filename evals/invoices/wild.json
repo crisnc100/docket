@@ -142,6 +142,7 @@
     ]
    },
    "line_items_extra": 0,
+   "wrong_at_checked": 0,
    "line_sku": {
     "right": 102,
     "total": 106,
@@ -153,11 +154,11 @@
    },
    "boxes": {
     "right": 680,
-    "total": 682,
-    "rate": 0.9971,
+    "total": 686,
+    "rate": 0.9913,
     "wilson_95": [
-     0.9894,
-     0.9992
+     0.9811,
+     0.996
     ]
    }
   }
@@ -210,6 +211,11 @@
    "rule": "no digit in the remit-to text"
   },
   {
+   "file": "chrome-2.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
    "file": "chrome-3.pdf",
    "field": "vendor_name",
    "gold": "Orrin & Vale Electrical Supply",
@@ -232,6 +238,11 @@
    "read": null,
    "level": "not_found",
    "rule": "no digit in the remit-to text"
+  },
+  {
+   "file": "chrome-4.pdf",
+   "field": "currency",
+   "box": []
   },
   {
    "file": "chrome-5.pdf",
@@ -269,6 +280,11 @@
   },
   {
    "file": "quartz-2.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "quartz-2.pdf",
    "field": "total",
    "box": [
     495.1826,
@@ -292,6 +308,11 @@
    "read": null,
    "level": "not_found",
    "rule": "no address under the vendor name"
+  },
+  {
+   "file": "libreoffice-2.pdf",
+   "field": "currency",
+   "box": []
   },
   {
    "file": "libreoffice-3.pdf",

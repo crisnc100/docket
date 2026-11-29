@@ -78,12 +78,12 @@
      ]
     },
     "subtotal": {
-     "right": 11,
+     "right": 13,
      "total": 16,
-     "rate": 0.6875,
+     "rate": 0.8125,
      "wilson_95": [
-      0.444,
-      0.8584
+      0.5699,
+      0.9341
      ]
     },
     "tax": {
@@ -105,12 +105,12 @@
      ]
     },
     "total": {
-     "right": 8,
+     "right": 12,
      "total": 16,
-     "rate": 0.5,
+     "rate": 0.75,
      "wilson_95": [
-      0.28,
-      0.72
+      0.505,
+      0.8982
      ]
     },
     "bank_account": {
@@ -124,12 +124,12 @@
     }
    },
    "header_fields_all": {
-    "right": 129,
+    "right": 135,
     "total": 208,
-    "rate": 0.6202,
+    "rate": 0.649,
     "wilson_95": [
-     0.5526,
-     0.6834
+     0.582,
+     0.7107
     ]
    },
    "line_items": {
@@ -142,22 +142,23 @@
     ]
    },
    "line_items_extra": 0,
+   "wrong_at_checked": 0,
    "line_sku": {
     "right": 8,
-    "total": 11,
-    "rate": 0.7273,
+    "total": 15,
+    "rate": 0.5333,
     "wilson_95": [
-     0.4344,
-     0.9025
+     0.3012,
+     0.7519
     ]
    },
    "boxes": {
-    "right": 133,
-    "total": 135,
-    "rate": 0.9852,
+    "right": 139,
+    "total": 149,
+    "rate": 0.9329,
     "wilson_95": [
-     0.9476,
-     0.9959
+     0.8809,
+     0.9631
     ]
    }
   }
@@ -184,15 +185,15 @@
   "remit_to:not_found": 4,
   "remit_to:read": 12,
   "shipping:not_found": 16,
-  "subtotal:checked": 9,
-  "subtotal:not_found": 7,
-  "tax:checked": 2,
+  "subtotal:checked": 11,
+  "subtotal:not_found": 5,
+  "tax:checked": 4,
   "tax:not_found": 6,
-  "tax:read": 8,
+  "tax:read": 6,
   "tax_id:checked": 6,
   "tax_id:not_found": 10,
-  "total:checked": 2,
-  "total:not_found": 10,
+  "total:checked": 6,
+  "total:not_found": 6,
   "total:read": 2,
   "total:suggested": 2,
   "vendor_name:read": 16
@@ -326,6 +327,11 @@
   },
   {
    "file": "chrome-f-1.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "chrome-f-1.pdf",
    "field": "total",
    "box": [
     498.3281042363281,
@@ -357,6 +363,11 @@
    "read": null,
    "level": "not_found",
    "rule": "no label found"
+  },
+  {
+   "file": "chrome-f-2.pdf",
+   "field": "currency",
+   "box": []
   },
   {
    "file": "chrome-f-2.pdf",
@@ -685,6 +696,11 @@
   },
   {
    "file": "libreoffice-k-1.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "libreoffice-k-1.pdf",
    "field": "subtotal",
    "gold": "1654.00",
    "read": null,
@@ -768,6 +784,11 @@
    "read": null,
    "level": "not_found",
    "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-k-2.pdf",
+   "field": "currency",
+   "box": []
   },
   {
    "file": "libreoffice-k-2.pdf",
@@ -881,11 +902,8 @@
   },
   {
    "file": "quartz-m-1.pdf",
-   "field": "total",
-   "gold": "816.00",
-   "read": null,
-   "level": "not_found",
-   "rule": "no label found"
+   "field": "currency",
+   "box": []
   },
   {
    "file": "quartz-m-1.pdf",
@@ -937,11 +955,8 @@
   },
   {
    "file": "quartz-m-2.pdf",
-   "field": "total",
-   "gold": "1270.00",
-   "read": null,
-   "level": "not_found",
-   "rule": "no label found"
+   "field": "currency",
+   "box": []
   },
   {
    "file": "quartz-m-2.pdf",
@@ -993,19 +1008,8 @@
   },
   {
    "file": "quartz-p-1.pdf",
-   "field": "subtotal",
-   "gold": "1317.00",
-   "read": null,
-   "level": "not_found",
-   "rule": "no label found"
-  },
-  {
-   "file": "quartz-p-1.pdf",
-   "field": "total",
-   "gold": "1619.91",
-   "read": null,
-   "level": "not_found",
-   "rule": "no label found"
+   "field": "currency",
+   "box": []
   },
   {
    "file": "quartz-p-1.pdf",
@@ -1016,7 +1020,12 @@
     "unit_price": "15.45",
     "amount": "927.00"
    },
-   "read": null
+   "read": {
+    "description": "Stainless bow shackle, 16 mm SQ-815",
+    "quantity": "60",
+    "unit_price": "15.45",
+    "amount": "927.00"
+   }
   },
   {
    "file": "quartz-p-1.pdf",
@@ -1027,7 +1036,12 @@
     "unit_price": "13.00",
     "amount": "390.00"
    },
-   "read": null
+   "read": {
+    "description": "Mooring thimble, 24 mm SQ-099",
+    "quantity": "30",
+    "unit_price": "13.00",
+    "amount": "390.00"
+   }
   },
   {
    "file": "quartz-p-2.pdf",
@@ -1047,19 +1061,8 @@
   },
   {
    "file": "quartz-p-2.pdf",
-   "field": "subtotal",
-   "gold": "2608.00",
-   "read": null,
-   "level": "not_found",
-   "rule": "no label found"
-  },
-  {
-   "file": "quartz-p-2.pdf",
-   "field": "total",
-   "gold": "3207.84",
-   "read": null,
-   "level": "not_found",
-   "rule": "no label found"
+   "field": "currency",
+   "box": []
   },
   {
    "file": "quartz-p-2.pdf",
@@ -1070,7 +1073,12 @@
     "unit_price": "46.00",
     "amount": "1840.00"
    },
-   "read": null
+   "read": {
+    "description": "Braided dock line, 12 m SQ-142",
+    "quantity": "40",
+    "unit_price": "46.00",
+    "amount": "1840.00"
+   }
   },
   {
    "file": "quartz-p-2.pdf",
@@ -1081,7 +1089,12 @@
     "unit_price": "32.00",
     "amount": "768.00"
    },
-   "read": null
+   "read": {
+    "description": "Pontoon cleat, 250 mm SQ-365",
+    "quantity": "24",
+    "unit_price": "32.00",
+    "amount": "768.00"
+   }
   }
  ],
  "box_judge": "text inside the box, by pdftotext version 26.04.0"

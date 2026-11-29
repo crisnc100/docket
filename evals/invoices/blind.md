@@ -22,10 +22,12 @@
 | `bank_account` | 24 | 24 | 100.00% | 86.2% to 100.0% |
 | Line items, four columns | 27 | 54 | 50.00% | 37.1% to 62.9% |
 | Line SKU | 27 | 34 | 79.41% | 63.2% to 89.6% |
-| Boxes | 340 | 340 | 100.00% | 98.9% to 100.0% |
+| Boxes | 340 | 349 | 97.42% | 95.2% to 98.6% |
 
 Lines read that are not on the invoice: 0.
 
+Values wrong at `checked`: 0.
+
 Pages held as `unreadable_text`: none.
 
-Misses listed in the JSON report: 77.
+Misses listed in the JSON report: 86.

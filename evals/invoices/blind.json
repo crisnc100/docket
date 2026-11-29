@@ -142,6 +142,7 @@
     ]
    },
    "line_items_extra": 0,
+   "wrong_at_checked": 0,
    "line_sku": {
     "right": 27,
     "total": 34,
@@ -153,11 +154,11 @@
    },
    "boxes": {
     "right": 340,
-    "total": 340,
-    "rate": 1.0,
+    "total": 349,
+    "rate": 0.9742,
     "wilson_95": [
-     0.9888,
-     1.0
+     0.9517,
+     0.9864
     ]
    }
   }
@@ -266,6 +267,11 @@
   },
   {
    "file": "chrome-c-1.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "chrome-c-1.pdf",
    "field": "subtotal",
    "gold": "1800.00",
    "read": null,
@@ -349,6 +355,11 @@
    "read": null,
    "level": "not_found",
    "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-2.pdf",
+   "field": "currency",
+   "box": []
   },
   {
    "file": "chrome-c-2.pdf",
@@ -438,6 +449,11 @@
    "read": null,
    "level": "not_found",
    "rule": "no label found"
+  },
+  {
+   "file": "chrome-c-3.pdf",
+   "field": "currency",
+   "box": []
   },
   {
    "file": "chrome-c-3.pdf",
@@ -535,6 +551,11 @@
   },
   {
    "file": "libreoffice-e-1.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "libreoffice-e-1.pdf",
    "field": "subtotal",
    "gold": "920.00",
    "read": null,
@@ -602,6 +623,11 @@
    "read": null,
    "level": "not_found",
    "rule": "no label found"
+  },
+  {
+   "file": "libreoffice-e-2.pdf",
+   "field": "currency",
+   "box": []
   },
   {
    "file": "libreoffice-e-2.pdf",
@@ -686,6 +712,11 @@
   },
   {
    "file": "libreoffice-e-3.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "libreoffice-e-3.pdf",
    "field": "subtotal",
    "gold": "1152.00",
    "read": null,
@@ -729,6 +760,21 @@
     "amount": "291.00"
    },
    "read": null
+  },
+  {
+   "file": "libreoffice-f-1.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "libreoffice-f-2.pdf",
+   "field": "currency",
+   "box": []
+  },
+  {
+   "file": "libreoffice-f-3.pdf",
+   "field": "currency",
+   "box": []
   },
   {
    "file": "quartz-g-1.pdf",

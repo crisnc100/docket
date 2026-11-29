@@ -142,6 +142,7 @@
     ]
    },
    "line_items_extra": 0,
+   "wrong_at_checked": 0,
    "line_sku": {
     "right": 558,
     "total": 558,
@@ -300,6 +301,7 @@
     ]
    },
    "line_items_extra": 0,
+   "wrong_at_checked": 0,
    "line_sku": {
     "right": 165,
     "total": 165,

@@ -608,3 +608,71 @@ def test_a_total_with_a_currency_code_after_it_is_placed_by_position():
         "Please remit 540.00 USD",
     )
     assert reading.unclaimed_amounts == []
+
+
+HEADER = [(50, 600, "Description"), (300, 600, "Qty"), (380, 600, "Price"), (480, 600, "Amount")]
+
+
+def _numbers(y: float, quantity: str, price: str, amount: str):
+    return [(300, y, quantity), (380, y, price), (480, y, amount)]
+
+
+def test_a_description_that_begins_above_its_numbers_stays_with_its_row():
+    # Each item's numbers sit on the second line of its description, and the rows are set
+    # further apart than the lines inside one.
+    cells = [(72, 740, "Orrin & Vale Electrical Supply"), *HEADER]
+    cells += [
+        (50, 582, "Stainless hex bolt,"),
+        (50, 570, "M8 x 40 mm"),
+        *_numbers(570, "100", "0.25", "25.00"),
+    ]
+    cells += [
+        (50, 546, "Nylon lock nut,"),
+        (50, 534, "M8 class 8"),
+        *_numbers(534, "200", "0.10", "20.00"),
+    ]
+    reading = read_invoice(_invoice(*cells), ERP)
+    assert _rows(reading) == [
+        ("Stainless hex bolt, M8 x 40 mm", "100", "0.25", "25.00"),
+        ("Nylon lock nut, M8 class 8", "200", "0.10", "20.00"),
+    ]
+
+
+def test_a_description_wrapped_below_its_numbers_stays_with_its_row():
+    cells = [(72, 740, "Orrin & Vale Electrical Supply"), *HEADER]
+    cells += [
+        (50, 582, "Stainless hex bolt,"),
+        *_numbers(582, "100", "0.25", "25.00"),
+        (50, 570, "M8 x 40 mm"),
+    ]
+    cells += [
+        (50, 546, "Nylon lock nut,"),
+        *_numbers(546, "200", "0.10", "20.00"),
+        (50, 534, "M8 class 8"),
+    ]
+    reading = read_invoice(_invoice(*cells), ERP)
+    assert _rows(reading) == [
+        ("Stainless hex bolt, M8 x 40 mm", "100", "0.25", "25.00"),
+        ("Nylon lock nut, M8 class 8", "200", "0.10", "20.00"),
+    ]
+
+
+def test_evenly_spaced_lines_follow_the_tables_habit():
+    # With every line the same distance apart, the spacing cannot tell where a row ends; the
+    # first row began above its numbers, so the second does too.
+    cells = [(72, 740, "Orrin & Vale Electrical Supply"), *HEADER]
+    cells += [
+        (50, 584, "Stainless hex bolt,"),
+        (50, 572, "M8 x 40 mm"),
+        *_numbers(572, "100", "0.25", "25.00"),
+    ]
+    cells += [
+        (50, 560, "Nylon lock nut,"),
+        (50, 548, "M8 class 8"),
+        *_numbers(548, "200", "0.10", "20.00"),
+    ]
+    reading = read_invoice(_invoice(*cells), ERP)
+    assert _rows(reading) == [
+        ("Stainless hex bolt, M8 x 40 mm", "100", "0.25", "25.00"),
+        ("Nylon lock nut, M8 class 8", "200", "0.10", "20.00"),
+    ]

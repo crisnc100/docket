@@ -630,22 +630,33 @@ def _read_table(
     """Rows of the item table across pages, and the ids of the words the table used.
 
     Only words inside the table's span count, so a side column of invoice details next to
-    the table neither ends it nor joins its rows.
+    the table neither ends it nor joins its rows. A line with only a description is held
+    until the next row is known, then given to the row it sits with (_settle).
     """
     rows: list[_Row] = []
     used: set[int] = set()
     table: _Table | None = None
     still_open = False
+    # Whether the first row's description began above its numbers; when the spacing cannot
+    # tell, later description lines between two rows follow the same habit.
+    begins_above = False
     for page in sorted(page_lines):
         found_header = False
         previous: Line | None = None
+        # The line held lines hang from: this page's header, then the last row's numbers.
+        hang: Line | None = None
+        anchor: Line | None = None
+        pending: list[Line] = []
         for whole in page_lines[page]:
             header = _table_header(whole, assignment)
             if header:
+                if table is not None:
+                    _give(rows, pending, used, hang, table.size)
+                pending = []
                 table, found_header, still_open = header, True, True
                 line = table.inside(whole) or whole
                 used.update(id(word) for word in line.words)
-                previous = line
+                previous, hang, anchor = line, line, None
                 continue
             if table is None or not still_open:
                 continue
@@ -658,19 +669,65 @@ def _read_table(
                 continue
             row = _row(table, line)
             if row:
+                if not rows and pending:
+                    begins_above = True
+                above = _settle(anchor, pending, line, begins_above)
+                _give(rows, pending[: len(pending) - len(above)], used, hang, table.size)
+                row.description[:0] = [word for held in above for word in held.words]
+                used.update(id(word) for held in above for word in held.words)
                 rows.append(row)
                 used.update(id(word) for word in line.words)
-                previous = line
+                pending, previous, hang, anchor = [], line, line, line
                 found_header = True
                 continue
-            if rows and previous is not None and _continues(table, line, previous):
-                rows[-1].description.extend(line.words)
-                used.update(id(word) for word in line.words)
+            if previous is not None and _continues(table, line, previous):
+                pending.append(line)
                 previous = line
                 continue
+            _give(rows, pending, used, hang, table.size)
+            pending = []
             if found_header:
                 still_open = False
+        if table is not None:
+            _give(rows, pending, used, hang, table.size)
     return rows, used
+
+
+def _settle(anchor: Line | None, pending: list[Line], line: Line, begins_above: bool) -> list[Line]:
+    """Of the description lines held between the previous row's numbers (anchor) and this
+    row's numbers (line), the ones that belong to this row. Rows are usually set further
+    apart than the lines inside one, so the widest gap in that run is the border between the
+    rows. When the gaps are even, the table's own habit decides: descriptions that begin
+    above their numbers go down to the next row, wrapped ones stay with the row above."""
+    if not pending:
+        return []
+    if anchor is None:
+        # No row above on this page: the lines open the table's first row, or, on a later
+        # page, they may finish the last row of the page before.
+        return pending if begins_above else []
+    run = [anchor, *pending, line]
+    gaps = [upper.baseline - lower.baseline for upper, lower in zip(run[:-1], run[1:], strict=True)]
+    widest = max(gaps)
+    if widest > 1.2 * min(gaps):
+        border = gaps.index(widest)
+        return pending[border:]
+    return pending if begins_above else []
+
+
+def _give(
+    rows: list[_Row], held: list[Line], used: set[int], hang: Line | None, size: float
+) -> None:
+    """Held description lines that continue the last row, each within 2.2 sizes of the line
+    above it; from the first one further down, they are not part of the table."""
+    if not rows or hang is None:
+        return
+    above = hang
+    for line in held:
+        if above.baseline - line.baseline > 2.2 * size:
+            return
+        rows[-1].description.extend(line.words)
+        used.update(id(word) for word in line.words)
+        above = line
 
 
 def _find_table(page_lines: dict[int, list[Line]]) -> tuple[list[_Row], set[int]]:
@@ -729,8 +786,10 @@ def _row(table: _Table, line: Line) -> _Row | None:
 
 
 def _continues(table: _Table, line: Line, previous: Line) -> bool:
+    """A line with only a description, close enough to be held: as far below the last line
+    as rows are set apart, since it may begin the next row."""
     size = table.size
-    if previous.baseline - line.baseline > 2.2 * size:
+    if previous.baseline - line.baseline > 3.2 * size:
         return False
     left, right = table.description_zone()
     return all(word.x0 >= left and word.x1 <= right for word in line.words)

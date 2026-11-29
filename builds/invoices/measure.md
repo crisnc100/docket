@@ -504,9 +504,9 @@ position and be checked by arithmetic (ab575f1), and three placement tests in
 that its last line stays visible once text clipping applies, its assertions unchanged
 (d048f93).
 
-Known limit: the clip is the box around its path or its clipping glyphs, so text inside that
-box but outside a curved or rotated clip path, or between the glyphs of a text clip, is still
-read. Holding such text would be a new hold rule, put to the lead rather than built.
+The clip here was the box around its path or its clipping glyphs, which still read text
+inside that box but outside a curved or rotated path. The fix check below replaces it: a
+clip that is not one rectangle now holds the page.
 
 Results after the round:
 
@@ -540,6 +540,48 @@ Digests at this round's tip:
 | `docket/invoices/erp_data.py` | `a7bbb6d7572654f0bf491933419275058905db2674fe32b169f51fd0603f1e27` |
 | `docket/invoices/field_eval.py` | `b72ace0fd02e984549eef80d9a64507b60d3c0e67a016fe5fc352b57317c27d3` |
 
+### The fix check on the review round
+
+One check of the review fixes found five MEDIUM gaps; each is fixed once, with a test that
+fails without it.
+
+| Change | Finding | Before -> after |
+| --- | --- | --- |
+| **An amount grouped with spaces is money whole** (2510f2 item 1, d7b6db0). Money is found per phrase: numbers next to each other join into one amount when `parse_amount` reads them together ("1 500.00 USD"), at most six numbers, the longest first. An amount counts as taken only when all its digits sit inside a totals field's box. | "Balance payable 1 500.00USD" counted 500.00, so the wrong total read from "Total before tax 500.00" reached `checked`; "Please remit 1 500.00 USD" placed 500.00 or nothing. | Every value on every set unchanged. |
+| **A description line the spacing cannot place joins neither row** (2510f2 item 2, 809bc80). Between two rows, a held line joins one only when a gap in the run from the previous row's numbers to this row's is wider than every other by more than 5% of the font size; otherwise, and under a repeated header, it joins neither and stays part of the table. The first-row habit is gone (the lead's decision: no guessing rule). The old 1.2x ratio would have called the seeds' 14.5 pt and 16 pt gaps even, which with this rule cuts every wrapped seed description (seed 23 lines 558 -> 519, under its floor). | With the first item one line long, a later item's first line, printed above its numbers, joined the item before; evenly spaced, that table and one wrapping below are the same on the page. | Seeds, F, wild and blind-1 unchanged. Blind-2: quartz-m-2's first line drops its "Workshop job card" detail row, now right; lines 8 -> 9 of 26, boxes 139/149 -> 143/153. quartz-p's second rows lose "Mooring thimble, 24 mm", the line above their numbers; wrong before and after. |
+| **A currency code on an amount gives the currency** (2510f2 item 3, df6691c), found through the same money forms as the guard, beside the sign and word checks. | "500.00EUR" and "EUR500.00" were missed by `\bEUR\b`. | Every value on every set unchanged. |
+| **A clip is applied exactly, as one rectangle along the page's axes** (2ef187, the advisor's rule; 9b60ce1). The form's `/BBox` and the page's crop box clip the same way. Any other clip holds the page as `clip_complex`; a glyph a clip cuts by more than 1 pt or 20% of its width (or height) holds it as `clip_partial`; a glyph wholly outside is not read. | The box around a clip read text a curved or holed clip hides, and the centre test read a glyph cut in half: "1500.00" with its 1 half hidden. The advisor counted all 119 clips in the 53 committed PDFs: every one a single rectangle along the axes. | All 373 corpus PDFs: the same glyphs at the same places, and no held page. |
+
+Tests changed in their own commits: three glyph tests the clip rule overturns (ce0c73c: the
+form test boxes grow so text at a form's origin keeps its descent, the mode 7 object leaves
+the invisible-text test, and the box-approximation clip cases go); the first-row habit test
+(4732136); and the wild label test, which now matches each printed part within one of
+poppler's lines, so a value cannot run across a line break (9382533).
+
+Results after the fix check:
+
+| Set | Header fields | Line items | Boxes |
+| --- | --- | --- | --- |
+| Seed 21, A to E | 2,026/2,028 | 780/780 | 5,332/5,332 |
+| Seed 23, A to E | 1,768/1,768 | 558/558 | 4,059/4,059 |
+| Layout F (dev set) | 260/260 | 165/165 | 1,011/1,011 |
+| Wild set, 13 files (dev set) | 156/169 | 110/110 | 680/686 |
+| Blind-1, 24 files (dev set) | 262/312 | 27/54 | 340/349 |
+| Blind-2, 16 files (dev set) | 135/208 | 9/26 | 143/153 |
+
+Blind-2 by language after the fix check: English 107/156 header fields, 9/19 lines, 129/137
+boxes; Dutch 28/52, 0/7, 14/16. All lines are read on 3 of 8 templates. No value is wrong at
+`checked` on any set. Wrong line descriptions at `read` on blind-2: 10 -> 9.
+
+Digests at the fix check's tip:
+
+| File | SHA-256 |
+| --- | --- |
+| `docket/invoices/glyphs.py` | `bf049c06a9dc98fdf775dbefe43a4d0b0ce91d3b075c25581a9651e1ed2839c2` |
+| `docket/invoices/reader.py` | `126f2021d6f7f321b742c4c917e4eaabac606f74b95f263841f8cb09da248b6f` |
+| `docket/invoices/erp_data.py` | `a7bbb6d7572654f0bf491933419275058905db2674fe32b169f51fd0603f1e27` |
+| `docket/invoices/field_eval.py` | `b72ace0fd02e984549eef80d9a64507b60d3c0e67a016fe5fc352b57317c27d3` |
+
 ## What the reader holds
 
 pdfminer.six handles three things the pypdf route does not (read from its source:
@@ -563,10 +605,13 @@ annotation or pattern that draws no text, passes.
 | `missing_font` | a `Tf` naming a font the page (or the form) does not have |
 | `annotation_text` | an annotation whose normal appearance shows text; a form field whose own or inherited value is a non-empty text string, or a list or combo box whose value is an array holding one; a list box whose options hold text; a free-text note with contents or rich text |
 | `pattern_text` | a tiling pattern whose cell shows text |
+| `clip_complex` | a clip that is not one rectangle along the page's axes: several subpaths, curves, any other polygon, an empty path, a turned rectangle or form `/BBox`, or text shown in render modes 4 to 7 |
+| `clip_partial` | a glyph a clip (or the crop box, or a form's `/BBox`) cuts by more than 1 pt or by more than 20% of its width or height |
 | `parse_error` | anything else that fails while reading the page, caught once per page |
 
-Each trigger has a test that builds its PDF inside the test (`tests/invoices/test_glyph_holds.py`
-and `tests/invoices/test_forms.py`); none is added to the corpus. Text in a form is read, so a
+Each trigger has a test that builds its PDF inside the test (`tests/invoices/test_glyph_holds.py`,
+`tests/invoices/test_forms.py` and `tests/invoices/test_graphics_state.py`); none is added to
+the corpus. A glyph wholly outside the clip is not read. Text in a form is read, so a
 form's Type3 or rotated text holds the page like the page's own. A self-drawing form, and a
 pair that draw each other, hold in 0.1 ms; forms ten wide and six deep (a million leaf draws
 if read in full) hold in 35 ms, best of five on this Mac.

@@ -75,3 +75,52 @@ def test_bank_wording_with_no_account_read_is_reported():
 def test_an_invoice_with_no_bank_wording_reports_none():
     _, _, reading = _bank((72, 300, "Thank you for your business."))
     assert reading.bank_wording == []
+
+
+def _table(columns: list[tuple[float, str]], rows: list[list[str]]):
+    """A page with a vendor heading and an item table: one x per column, header first."""
+    cells = [(72.0, 740.0, "Orrin & Vale Electrical Supply")]
+    cells += [(x, 600.0, title) for x, title in columns]
+    for index, row in enumerate(rows, start=1):
+        cells += [(x, 600.0 - 16 * index, text) for (x, _), text in zip(columns, row, strict=True)]
+    return read_invoice(_invoice(*cells), ERP)
+
+
+def _rows(reading) -> list[tuple[str | None, ...]]:
+    return [
+        tuple(line[name].value for name in ("description", "quantity", "unit_price", "amount"))
+        for line in reading.lines
+    ]
+
+
+def test_an_unknown_title_between_known_ones_is_a_column_of_its_own():
+    reading = _table(
+        [
+            (50, "Item No."),
+            (130, "Description"),
+            (330, "Qty"),
+            (370, "UOM"),
+            (420, "Unit Price"),
+            (500, "Extended"),
+        ],
+        [["OV-BRK-20", "Breaker, 20 A single pole", "40", "EA", "12.50", "500.00"]],
+    )
+    assert _rows(reading) == [("Breaker, 20 A single pole", "40", "12.50", "500.00")]
+    assert reading.lines[0]["sku"].value == "OV-BRK-20"
+
+
+def test_the_longest_title_in_the_row_wins_its_column():
+    # "Unit" alone would be the unit price; beside "Unit Price" it is a unit of measure.
+    reading = _table(
+        [(50, "Description"), (300, "Qty"), (350, "Unit"), (420, "Unit Price"), (500, "Amount")],
+        [["Wire nut, yellow, bag of 100", "25", "BAG", "9.20", "230.00"]],
+    )
+    assert _rows(reading) == [("Wire nut, yellow, bag of 100", "25", "9.20", "230.00")]
+
+
+def test_unit_and_extension_are_column_titles():
+    reading = _table(
+        [(50, "Code"), (130, "Description"), (330, "Qty"), (400, "Unit"), (480, "Extension")],
+        [["CVF-GV-100", "Gate valve, 1 in, bronze", "3", "41.80", "125.40"]],
+    )
+    assert _rows(reading) == [("Gate valve, 1 in, bronze", "3", "41.80", "125.40")]

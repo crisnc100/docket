@@ -121,8 +121,19 @@ COLUMN_TITLES: dict[str, list[str]] = {
     ],
     "description": ["description", "item description", "details", "product", "service"],
     "quantity": ["qty", "qty.", "quantity", "units"],
-    "unit_price": ["unit price", "price", "rate", "unit cost", "price each", "each"],
-    "amount": ["amount", "total", "line total", "ext. price", "extended", "line amount"],
+    # "unit" is safe only because the longest title in a row wins its column: in
+    # "Qty | Unit | Unit Price", "Unit" is a unit of measure. The list stops growing here;
+    # titles outside it end as fields_missing (plan, "Labels the reader does not know").
+    "unit_price": ["unit price", "price", "rate", "unit cost", "price each", "each", "unit"],
+    "amount": [
+        "amount",
+        "total",
+        "line total",
+        "ext. price",
+        "extended",
+        "extension",
+        "line amount",
+    ],
 }
 REQUIRED_COLUMNS = ("description", "quantity", "unit_price", "amount")
 NUMERIC_COLUMNS = ("quantity", "unit_price", "amount")
@@ -498,7 +509,6 @@ class _Table:
 
 
 def _table_header(line: Line) -> _Table | None:
-    found: dict[str, tuple[float, float]] = {}
     options = sorted(
         (
             (tuple(_key(t).split()), column)
@@ -508,24 +518,50 @@ def _table_header(line: Line) -> _Table | None:
         key=lambda item: len(item[0]),
         reverse=True,
     )
+    matches: list[tuple[str, int, tuple[float, float]]] = []
+    unknown: list[tuple[float, float]] = []
     # Titles never span two cells, so "Item" and "Description" side by side stay two columns.
     for phrase in _phrases(line):
         keys = [_key(word.text) for word in phrase]
         position = 0
+        matched = False
         while position < len(keys):
             for words, column in options:
-                if tuple(keys[position : position + len(words)]) == words and column not in found:
+                if tuple(keys[position : position + len(words)]) == words:
                     span = phrase[position : position + len(words)]
-                    found[column] = (span[0].x0, span[-1].x1)
+                    matches.append((column, len(words), (span[0].x0, span[-1].x1)))
                     position += len(words)
+                    matched = True
                     break
             else:
                 position += 1
-    if "description" not in found and "sku" in found:
-        found["description"] = found.pop("sku")
-    if not all(column in found for column in REQUIRED_COLUMNS):
+        if not matched:
+            unknown.append((phrase[0].x0, phrase[-1].x1))
+    # The longest title for a column wins it; a shorter one is a column of its own.
+    found: dict[str, tuple[int, tuple[float, float]]] = {}
+    beaten: list[tuple[float, float]] = []
+    for column, length, span in matches:
+        if column not in found:
+            found[column] = (length, span)
+        elif length > found[column][0]:
+            beaten.append(found[column][1])
+            found[column] = (length, span)
+        else:
+            beaten.append(span)
+    columns = {column: span for column, (_, span) in found.items()}
+    if "description" not in columns and "sku" in columns:
+        columns["description"] = columns.pop("sku")
+    if not all(column in columns for column in REQUIRED_COLUMNS):
         return None
-    return _Table(found, line.words[0].glyphs[0].size)
+    # A title the reader does not know, between known ones, is a column whose cells are
+    # cut around and ignored (a unit of measure, a line number). Outside the known titles
+    # it is left alone, as before.
+    first = min(x0 for x0, _ in columns.values())
+    last = max(x1 for _, x1 in columns.values())
+    inner = sorted(span for span in unknown + beaten if span[0] > first and span[1] < last)
+    for index, span in enumerate(inner, start=1):
+        columns[f"unnamed_{index}"] = span
+    return _Table(columns, line.words[0].glyphs[0].size)
 
 
 @dataclass

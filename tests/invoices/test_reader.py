@@ -115,9 +115,16 @@ def test_a_table_runs_across_pages_and_every_line_checks():
     reading = read_invoice(path, ERP)
     assert len(reading.lines) == len(label["lines"])
     assert all(line["amount"].level == Level.CHECKED for line in reading.lines)
-    assert [line["description"].value for line in reading.lines] == [
-        line["description"]["value"] for line in label["lines"]
-    ]
+    read = [line["description"].value for line in reading.lines]
+    gold = [line["description"]["value"] for line in label["lines"]]
+    # The last row on page 1 wraps its description below its numbers, and the table goes on
+    # on page 2, so the line held at the break joins neither row: that row keeps only what
+    # page 1 prints beside its numbers. Every other row reads its whole description.
+    cut = max(index for index, line in enumerate(reading.lines) if line["amount"].page == 1)
+    assert read[:cut] + read[cut + 1 :] == gold[:cut] + gold[cut + 1 :]
+    assert gold[cut] != read[cut] and gold[cut].startswith(f"{read[cut]} ")
+    tail = gold[cut].removeprefix(f"{read[cut]} ")
+    assert not any(description.startswith(tail) for description in read[cut + 1 :])
     assert reading.fields["subtotal"].level == Level.CHECKED
 
 

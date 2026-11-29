@@ -839,3 +839,43 @@ def test_a_total_with_its_code_in_its_own_cell_is_placed_by_position():
     assert (total.value, total.level) == ("540.00", Level.CHECKED)
     assert (total.rule or "").startswith(BY_POSITION_TOTAL), total.rule
     assert reading.unclaimed_amounts == []
+
+
+def _pages(*pages: list[tuple[float, float, str]]):
+    def content(cells):
+        return " ".join(
+            f"BT /F1 10 Tf {x} {y} Td ({_escape(text)}) Tj ET" for x, y, text in cells
+        ).encode("latin-1")
+
+    return read_invoice(build([page(content(cells)) for cells in pages]), ERP)
+
+
+@pytest.mark.parametrize("repeated_header", [True, False], ids=["header repeated", "no header"])
+def test_a_line_held_at_a_page_break_joins_neither_row_when_the_table_goes_on(repeated_header):
+    # Page 1 ends with the next item's first line; page 2 goes on with its second line and
+    # its numbers. Whether that line ends the washer or begins the bolt cannot be told.
+    first = [(72, 740, "Orrin & Vale Electrical Supply"), *HEADER]
+    first += [(50, 582, "Plain washer"), *_numbers(582, "300", "0.05", "15.00")]
+    first += [(50, 570, "Stainless hex bolt,")]
+    second = [*HEADER] if repeated_header else []
+    second += [(50, 582, "M8 x 40 mm"), *_numbers(582, "100", "0.25", "25.00")]
+    second += [
+        (360, 540, "Subtotal"),
+        (480, 540, "40.00"),
+        (360, 524, "Total"),
+        (480, 524, "40.00"),
+    ]
+    reading = _pages(first, second)
+    assert _rows(reading) == [
+        ("Plain washer", "300", "0.05", "15.00"),
+        ("M8 x 40 mm", "100", "0.25", "25.00"),
+    ]
+
+
+def test_a_line_held_at_a_page_break_continues_the_last_row_when_the_table_ends():
+    first = [(72, 740, "Orrin & Vale Electrical Supply"), *HEADER]
+    first += [(50, 582, "Stainless hex bolt,"), *_numbers(582, "100", "0.25", "25.00")]
+    first += [(50, 570, "M8 x 40 mm")]
+    second = [(360, 700, "Subtotal"), (480, 700, "25.00"), (360, 684, "Total"), (480, 684, "25.00")]
+    reading = _pages(first, second)
+    assert _rows(reading) == [("Stainless hex bolt, M8 x 40 mm", "100", "0.25", "25.00")]

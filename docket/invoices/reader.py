@@ -638,6 +638,11 @@ def _read_table(
     used: set[int] = set()
     table: _Table | None = None
     still_open = False
+    # Lines held when a page ended, and the line they hang from. They may end the last row
+    # or begin the next page's first, so they join neither when the table goes on to read a
+    # row on the next page, and continue the last row when it does not.
+    carried: list[Line] = []
+    carried_hang: Line | None = None
     for page in sorted(page_lines):
         found_header = False
         previous: Line | None = None
@@ -672,7 +677,8 @@ def _read_table(
                 row.description[:0] = [word for held in above for word in held.words]
                 # Held lines sit between rows, so they are the table's even when they join
                 # neither row.
-                used.update(id(word) for held in pending for word in held.words)
+                used.update(id(word) for held in [*carried, *pending] for word in held.words)
+                carried = []
                 rows.append(row)
                 used.update(id(word) for word in line.words)
                 pending, previous, hang, anchor = [], line, line, line
@@ -686,8 +692,12 @@ def _read_table(
             pending = []
             if found_header:
                 still_open = False
-        if table is not None:
-            _give(rows, pending, used, hang, table.size)
+        if table is None:
+            continue
+        _give(rows, carried, used, carried_hang, table.size)
+        carried, carried_hang = _tail(pending, hang, table.size), hang
+    if table is not None:
+        _give(rows, carried, used, carried_hang, table.size)
     return rows, used
 
 
@@ -725,17 +735,25 @@ def _settle(
 def _give(
     rows: list[_Row], held: list[Line], used: set[int], hang: Line | None, size: float
 ) -> None:
-    """Held description lines that continue the last row, each within 2.2 sizes of the line
-    above it; from the first one further down, they are not part of the table."""
-    if not rows or hang is None:
+    """Held description lines that continue the last row (_tail)."""
+    if not rows:
         return
-    above = hang
-    for line in held:
-        if above.baseline - line.baseline > 2.2 * size:
-            return
+    for line in _tail(held, hang, size):
         rows[-1].description.extend(line.words)
         used.update(id(word) for word in line.words)
+
+
+def _tail(held: list[Line], hang: Line | None, size: float) -> list[Line]:
+    """The held lines that can continue the row above, each within 2.2 sizes of the line
+    above it; from the first one further down, they are not part of the table."""
+    tail: list[Line] = []
+    above = hang
+    for line in held:
+        if above is None or above.baseline - line.baseline > 2.2 * size:
+            break
+        tail.append(line)
         above = line
+    return tail
 
 
 def _find_table(page_lines: dict[int, list[Line]]) -> tuple[list[_Row], set[int]]:

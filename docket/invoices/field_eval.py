@@ -305,6 +305,7 @@ def evaluate(name: str, erp: ErpData | None = None, crops: str = "replay") -> di
             "header_fields_all": tally.rate("fields"),
             "line_items": tally.rate("lines"),
             "line_items_extra": tally.counts.get("extra_lines", [0, 0])[1],
+            "wrong_at_checked": tally.counts.get("wrong_at_checked", [0, 0])[1],
             "line_sku": tally.rate("sku"),
             "boxes": tally.rate("boxes"),
         }
@@ -332,17 +333,23 @@ def _box_right(
     digest: str,
     cropper: Cropper | None,
 ) -> bool | None:
-    """None when there is nothing to judge: no box from the reader or nothing printed."""
-    if found.box is None or found.page is None:
-        return None
+    """None when there is nothing to judge: no gold box, or nothing printed. A value with
+    something to judge and no box from the reader, or a box on a page the gold box is not
+    on, is a miss."""
     if cropper is None:
+        if not gold.get("boxes"):
+            return None
+        if found.box is None or found.page is None:
+            return False
         target = _gold_box(gold, found.page)
         if target is None:
-            return None
+            return False
         return _overlap(list(found.box), target) >= MIN_OVERLAP
     printed = _printed(gold)
     if printed is None:
         return None
+    if found.box is None or found.page is None:
+        return False
     return _clean(cropper.text(path, digest, found.page, found.box)) == printed
 
 
@@ -354,6 +361,8 @@ def _score_fields(invoice, reading: Reading, tally, levels, misses, path, digest
         tally.add(f"field:{field}", right)
         tally.add("fields", right)
         levels[f"{field}:{found.level}"] += 1
+        if not right and found.level == Level.CHECKED:
+            tally.add("wrong_at_checked", False)
         if not right:
             misses.append(
                 {
@@ -382,6 +391,11 @@ def _score_lines(invoice, reading: Reading, tally, levels, misses, path, digest,
         found = read_lines[index] if index < len(read_lines) else None
         right = found is not None and all(_value_right(gold[c], found[c]) for c in LINE_COLUMNS)
         tally.add("lines", right)
+        if found is not None:
+            for column in [*LINE_COLUMNS, "sku"]:
+                cell = gold.get(column, {"printed": None, "value": None})
+                if found[column].level == Level.CHECKED and not _value_right(cell, found[column]):
+                    tally.add("wrong_at_checked", False)
         if found is not None and gold.get("sku", {}).get("value") is not None:
             tally.add("sku", _value_right(gold["sku"], found["sku"]))
         if not right:
@@ -399,6 +413,10 @@ def _score_lines(invoice, reading: Reading, tally, levels, misses, path, digest,
             if column not in gold or gold[column].get("value") is None:
                 continue
             levels[f"line.{column}:{found[column].level}"] += 1
+            # A box is judged only for a right value, as for header fields: a SKU not read
+            # is already a miss in the SKU count.
+            if column == "sku" and not _value_right(gold["sku"], found["sku"]):
+                continue
             boxed = _box_right(gold[column], found[column], path, digest, cropper)
             if boxed is not None:
                 tally.add("boxes", boxed)
@@ -411,9 +429,12 @@ def _score_lines(invoice, reading: Reading, tally, levels, misses, path, digest,
                             "box": list(found[column].box or ()),
                         }
                     )
-    extra = len(read_lines) - len(gold_lines)
-    for _ in range(max(0, extra)):
+    for found in read_lines[len(gold_lines) :]:
         tally.add("extra_lines", False)
+        # A row that is not on the invoice has no right value, so any of it at checked is wrong.
+        for cell in found.values():
+            if cell.level == Level.CHECKED:
+                tally.add("wrong_at_checked", False)
 
 
 def markdown(report: dict[str, Any]) -> str:
@@ -442,7 +463,13 @@ def markdown(report: dict[str, Any]) -> str:
                 else f"{item['wilson_95'][0]:.1%} to {item['wilson_95'][1]:.1%}"
             )
             out.append(f"| {label} | {item['right']} | {item['total']} | {rate} | {interval} |")
-        out += ["", f"Lines read that are not on the invoice: {data['line_items_extra']}.", ""]
+        out += [
+            "",
+            f"Lines read that are not on the invoice: {data['line_items_extra']}.",
+            "",
+            f"Values wrong at `checked`: {data['wrong_at_checked']}.",
+            "",
+        ]
     if "floors" in report:
         out += ["## Floors (seed 23, layouts A to E)", ""]
         out += [

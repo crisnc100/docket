@@ -272,7 +272,9 @@ shipping or tax line) were confirmed absent; quartz-g's "Tax ID" is not a tax am
 Label corrections: none.
 
 **The run:** `docket invoice eval --set blind --crops poppler`, once, at 6dd1fdf, with the
-reader files identical to the frozen commit 77e67a4. Report: `evals/invoices/blind.md`.
+reader files identical to the frozen commit 77e67a4. Report:
+`evals/invoices/blind-first-run.md`, kept as published (`blind.md` is now the dev-set rerun
+below).
 
 | Measure | Right | Of | Rate | 95% Wilson |
 | --- | --- | --- | --- | --- |
@@ -305,9 +307,88 @@ values not found. Wrong postings are counted by PR 2's outcome eval.
 
 Grouped: labels or titles outside the lists (English, Dutch, German) account for most misses;
 a document title taken as the vendor name for 4 templates; the gap-4 start-of-cell rule
-costs 6 subtotals; suggested dates are boxed with their label word (5 boxes). No reader
-change follows from this run; any fix waits for a decision and is logged as one round, with
-its before and after.
+costs 6 subtotals; suggested dates are boxed with their label word (5 boxes). The fix round
+below follows from this run.
+
+### The fix round on blind-1
+
+The lead chose one logged round of reader fixes after the blind run. The advisor designed it
+(`advisor-out-fixround.md`, briefed by `advisor-brief-fixround.md`): structural rules rather
+than new words. From here **blind-1 is a dev set.** Its first-run numbers above (header fields
+65.4%, line items 24.1%) stay as the first run, and that run's report is kept as
+`evals/invoices/blind-first-run.md`. "Never seen" now belongs to blind-2. Dutch and German
+labels stay out of the rules (PR 7); the structural rules may still lift those invoices'
+names and totals. Each change has a test that builds its PDF inside the test and fails
+without it. Seed 21 moves with seed 23 throughout.
+
+| Change | Why | Before -> after |
+| --- | --- | --- |
+| **Totals guard.** The total, tax and shipping are checked only when every money amount outside the item table (a word with cents) was taken by a totals field or equals the total; the rest are reported on `Reading.unclaimed_amounts` for PR 2 to hold on. An amount equal to the total restates it (an "Amount due" box, a remittance stub): if the wrong total was read, the restated true amount differs and still holds it. | The frozen reader passed subtotal + tax + shipping = total when tax and shipping were simply not found: "Subtotal 500 / Total before tax 500 / GST 10% 50 / Balance payable 550" read a total of 500.00 at `checked`. Built first on the amount rows next to the totals; that still let the wrong total through with the balance a note line away, in a box further down, in an "Amount due" box at the top, or in a sentence (each built as a test), so it covers every amount, by the lead's decision. | Unchanged on every set, both times: header fields, lines, boxes and checked totals (seed 23 148, wild 12, blind-1 0 at the first version; 148, 13, 12 at the second). |
+| **Vendor name:** a phrase holding a document-title word (invoice, factuur, rechnung, bill, statement) is passed over, so the next candidate is taken, or none. | f ("Invoice CFS-10846"), h ("Service Invoice"), c ("Factuur") and e ("Rechnung") read their title as the vendor. | Blind-1: header 204 -> 232 (vendor name 12 -> 24, remit-to 6 -> 15, PO 18 -> 24, invoice date 21 -> 22 once e's vendor and locale are known), boxes 207/212 -> 234/240. Seed 23, F and wild unchanged. |
+| **Invoice number on the title line,** tried after every label: an ID-shaped token (four or more characters with a digit, not a date or an amount) after the title on its line, or the one token under it. A title is at most three words with nothing after its title word but that token, so "Bill to" and sentences are not titles. | a, f, g and h print the number with the title. A plain "invoice" label would read "91" (a street number) and "16/5/24" at `read`; tests keep both not found. | Blind-1: header 232 -> 244 (invoice number 6 -> 18), boxes -> 246/252. Wild: header 154 -> 155 (libreoffice-3, the number under the title), boxes 678/680 -> 679/681. Seed 23 and F unchanged. No invoice number is read wrong on any set. |
+| **Subtotal by position:** with no subtotal label and every line's amount read, the first amount in the totals block equal to the lines' sum. It starts at `suggested`, and `_raise` lifts it only through arithmetic (PR 7's precedent). | "Merchandise", "Goods total", "Product total", and "Parts subtotal" not starting its cell. | Blind-1: header 244 -> 253 (subtotal 3 -> 12), boxes -> 255/261, checked totals 0 -> 9. Wild: header 155 -> 156 (chrome-3's "Merchandise"), boxes -> 680/682, checked totals 12 -> 13. Seed 23 and F unchanged. |
+| **Table columns by elimination,** replacing the part-number-to-description swap: a header missing one or two of the four columns gives them to its unknown titles, kept only when quantity x unit price = amount on every row and exactly one assignment does; never with both quantity and unit price unknown. | a's quantity is "Shipped"; d's description is "Material", and the swap read d's part numbers as descriptions. No seed or wild table used the swap. | Blind-1: lines 13 -> 27 of 54, all lines read on 2 -> 4 of 8 templates, header 253 -> 256 (a's subtotal is now placed), boxes -> 328/334. Seed 23, F and wild unchanged. One existing test changed in its own commit (c58cfc4): its unreadable table became readable, so one title changed to keep it unreadable; its assertions are unchanged. |
+| **"Pay by"** labels the due date. | a. | Blind-1: header 256 -> 259 (due date 15 -> 18), boxes -> 331/337. Others unchanged. |
+| **Remit-to text with no digit is not found.** | d's "Send payment to the address at the top of this invoice"; wild's "ACH details" and repeated vendor names. | Right reads unchanged. Wrong remit-to reads turned to not found: wild 5, blind-1 3. |
+| **Suggested dates are boxed without their label word.** | e's "Rechnungsdatum", h's "Issued". | Blind-1: boxes 331/337 -> 337/337. Others unchanged. |
+| **Total by position:** with no total label, the last amount in the totals block equal to subtotal + tax + shipping, at `suggested` until arithmetic checks it. | b's "Invoice balance"; on each seed, the six unknown-labels invoices' "Please pay". | Blind-1: total 15 -> 18, header 259 -> 262, boxes -> 340/340, checked totals 12 -> 15. Each seed: checked totals 148 -> 154, and under the old scoring header fields fall (seed 21 2,026 -> 2,020, seed 23 1,768 -> 1,762), restored by the next row. Wild and F unchanged. |
+| **Eval scoring, not the reader:** a field whose label is outside the lists (`labelled: false`) also counts right when the reader's value equals the labelled one and reached `checked` through arithmetic. | The lead's decision: the value is right and confirmed the way PR 7's model values will be; scoring it wrong would understate the reader. The gold labels are unchanged, and those invoices still end held as `fields_missing`: their invoice number stays unread (tested). | Seed 21: header 2,020 -> 2,026 of 2,028, boxes 5,326 -> 5,332. Seed 23: 1,762 -> 1,768 of 1,768, boxes 4,053 -> 4,059. F, wild and blind-1 have no such field. One existing test changed in its own commit (01308b3). |
+
+Results after the round:
+
+| Set | Header fields | Line items | Boxes |
+| --- | --- | --- | --- |
+| Seed 21, A to E | 2,026/2,028 | 780/780 | 5,332/5,332 |
+| Seed 23, A to E | 1,768/1,768 | 558/558 | 4,059/4,059 |
+| Layout F (dev set) | 260/260 | 165/165 | 1,011/1,011 |
+| Wild set, 13 files (dev set) | 156/169 | 110/110 | 680/682 |
+| Blind-1, 24 files (dev set) | 262/312 (84.0%) | 27/54 (50.0%) | 340/340 |
+
+Blind-1 per field, of 24: vendor name 24, remit-to 15, tax id 18, invoice number 18, invoice
+date 22, due date 18, PO 24, currency 24, subtotal 15, tax 18, shipping 24, total 18, bank
+account 24. All lines are read on 4 of 8 templates (chrome-a, chrome-b, libreoffice-d,
+libreoffice-f). No wrong value reaches `checked` on any set. Report: `evals/invoices/blind.md`.
+
+What blind-1 still misses:
+
+- **chrome-b and libreoffice-d, remit-to (6):** the centred vendor block and the remit-to
+  sentence (gap 5, deferred to PR 2's contains-check). d's is now not found instead of a
+  wrong read.
+- **chrome-c and libreoffice-e, Dutch and German (41 header fields, 14 lines):** labels and
+  column titles outside the lists, left to PR 7. c's invoice date is still suggested from the
+  due date, wrong on 2 of 3.
+- **quartz-g, lines (7):** the monospaced titles "Stock no." and "Part description" print as
+  one phrase, so each description loses its first word. A known miss, not fixed.
+- **quartz-h, subtotal (3) and lines (6):** the title "Service rate" reads as two titles,
+  description ("service") and unit price ("rate"), so the real description column, "Work
+  performed", stays unknown and no assignment reads the rows. With no lines, the positional
+  subtotal has no sum to match, and "Service subtotal" does not start its cell. The advisor
+  expected elimination to read h; it does not.
+
+Known limits the round leaves:
+
+- A date label whose neighbour is not a date takes a date from the line below, even one
+  with its own label: "Pay by | ACH or wire" above "Order date 2026-11-02" reads a due date
+  of 2026-11-02 at `read`. The older "Due" label does the same ("Due upon receipt").
+- Only amounts with cents count toward the totals guard, so "$550" without cents is not seen.
+- Any money the reader cannot place keeps the total unchecked: a late fee in a sentence, a
+  stub with another amount, the rows of a table it did not read (blind-1's c, e and h).
+
+### The reader as frozen for blind-2
+
+Frozen at commit 29785e0 (2026-11-29), for blind-2: 16 templates written by a model from a
+third vendor, 8 run against this freeze and 8 sealed until the PR 7 freeze. The results
+above are the results at that commit. File digests (SHA-256); `field_eval.py` is included
+because the scoring changed in this round:
+
+| File | SHA-256 |
+| --- | --- |
+| `docket/invoices/glyphs.py` | `d43693da46265c1e29227f668073ca5ae84aca8b118c14178f1d87f00d8cc9f4` |
+| `docket/invoices/reader.py` | `856e01c2648e7b9652d06351da16f100b220d58a3d56fe1a8a17148c55527e30` |
+| `docket/invoices/erp_data.py` | `a7bbb6d7572654f0bf491933419275058905db2674fe32b169f51fd0603f1e27` |
+| `docket/invoices/field_eval.py` | `e136bf2754bb9e069448833bcc1b297bf615903137a0c471f4c7ab66a702de4e` |
+
+Any change after this commit is logged here with its before and after.
 
 One test expectation changed in phase 1: the quartz-1 column positions include the page's
 `0.0001 Tc`, which adds 0.0012 pt per glyph at 12 pt.
@@ -365,8 +446,9 @@ The field eval:
 ```
 uv run docket invoice eval --set seed-23
 uv run docket invoice eval --set wild --crops poppler
+uv run docket invoice eval --set blind --crops poppler
 ```
 
 `--crops poppler` asks poppler for the text in each box and records the answers in
-`evals/invoices/wild-crops.json`. CI replays that recording (`--crops replay`, the default),
+`evals/invoices/<set>-crops.json`. CI replays that recording (`--crops replay`, the default),
 so it needs no poppler; a box the recording does not hold fails the replay.

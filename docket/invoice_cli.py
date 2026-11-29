@@ -38,9 +38,9 @@ def generate(seed: int = typer.Option(...), output: str | None = None) -> None:
 
 @app.command("eval")
 def evaluate(
-    set_name: str = typer.Option("seed-23", "--set", help="seed-21, seed-23 or wild."),
+    set_name: str = typer.Option("seed-23", "--set", help="seed-21, seed-23, wild or blind."),
     crops: str = typer.Option(
-        "replay", help="Wild set box judge: replay the recorded crops, or run poppler."
+        "replay", help="Wild and blind box judge: replay the recorded crops, or run poppler."
     ),
 ) -> None:
     """Run the field eval and write its report to evals/invoices/."""

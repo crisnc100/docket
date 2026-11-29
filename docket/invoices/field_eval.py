@@ -14,13 +14,21 @@ import shutil
 import subprocess
 import unicodedata
 from collections import Counter
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 from pypdf import PdfReader
 
 from docket.evaluation import wilson
-from docket.invoices.erp_data import ErpData, load_erp
+from docket.invoices.erp_data import (
+    ErpData,
+    OrderLine,
+    PurchaseOrder,
+    Receipt,
+    Vendor,
+    load_erp,
+)
 from docket.invoices.reader import Found, Level, Reading, read_invoice
 
 HEADER_FIELDS = [
@@ -50,7 +58,15 @@ SETS = {
     "seed-21": Path("corpus/invoices/seed-21"),
     "seed-23": Path("corpus/invoices/seed-23"),
     "wild": Path("corpus/invoices/wild"),
+    "blind": Path("corpus/invoices/blind"),
 }
+# Labelled by hand from other producers: no drawn boxes, so poppler judges them.
+HAND_LABELLED = {"wild", "blind"}
+# The blind set's vendors and POs stay in its erp_records.json and are added only for its eval,
+# so the demo ERP, the generator and seeds 21 and 23 never see them.
+OWN_RECORDS = {"blind"}
+# The records give the quantity received, not when; the sets are judged as of this day.
+RECEIVED_ON = date(2026, 11, 30)
 REPORTS = Path("evals/invoices")
 CROPS = REPORTS / "wild-crops.json"
 
@@ -184,19 +200,61 @@ class _Tally:
         }
 
 
-def _group(invoice: dict[str, Any], wild: bool) -> str:
-    if wild:
-        return "wild"
+def with_records(erp: ErpData, path: Path) -> ErpData:
+    """The ERP plus a set's own vendors and POs from its erp_records.json, as a new object.
+    A vendor id or PO number already in the ERP, or repeated in the file, fails loudly."""
+    records = json.loads(path.read_text())
+    vendors = [Vendor.model_validate({"aliases": []} | record) for record in records["vendors"]]
+    orders: list[PurchaseOrder] = []
+    receipts: list[Receipt] = []
+    for record in records["purchase_orders"]:
+        lines = [
+            OrderLine(
+                line=line["line"],
+                sku=line["sku"],
+                description=line["description"],
+                unit_price=line["unit_price"],
+                quantity=line["ordered"],
+            )
+            for line in record["lines"]
+        ]
+        orders.append(PurchaseOrder.model_validate(record | {"lines": lines}))
+        receipts += [
+            Receipt(
+                po=record["number"], line=line["line"], quantity=line["received"], date=RECEIVED_ON
+            )
+            for line in record["lines"]
+            if line["received"]
+        ]
+    ids = Counter([vendor.id for vendor in [*erp.vendors, *vendors]])
+    ids.update(order.number for order in [*erp.purchase_orders, *orders])
+    clashes = sorted(key for key, count in ids.items() if count > 1)
+    if clashes:
+        raise ValueError(f"{path}: already in the ERP or repeated: {', '.join(clashes)}")
+    return ErpData(
+        vendors=[*erp.vendors, *vendors],
+        purchase_orders=[*erp.purchase_orders, *orders],
+        receipts=[*erp.receipts, *receipts],
+        bills=list(erp.bills),
+    )
+
+
+def _group(invoice: dict[str, Any], name: str) -> str:
+    if name in HAND_LABELLED:
+        return name
     return "F" if invoice["layout"] == "F" else "A-E"
 
 
 def evaluate(name: str, erp: ErpData | None = None, crops: str = "replay") -> dict[str, Any]:
-    erp = erp or load_erp()
     folder = SETS[name]
+    if erp is None:
+        erp = load_erp()
+        if name in OWN_RECORDS:
+            erp = with_records(erp, folder / "erp_records.json")
     labels = json.loads((folder / "labels.json").read_text())
     digests = json.loads((folder / "digests.json").read_text())
-    wild = name == "wild"
-    cropper = Cropper(crops) if wild else None
+    wild = name in HAND_LABELLED
+    cropper = Cropper(crops, REPORTS / f"{name}-crops.json") if wild else None
     tallies: dict[str, _Tally] = {}
     levels: Counter[str] = Counter()
     triggers: Counter[str] = Counter()
@@ -211,7 +269,7 @@ def evaluate(name: str, erp: ErpData | None = None, crops: str = "replay") -> di
         for page in reading.pages:
             if page.status == "unreadable_text" and page.reason:
                 triggers[page.reason.split(":")[0]] += 1
-        group = _group(invoice, wild)
+        group = _group(invoice, name)
         tally = tallies.setdefault(group, _Tally())
         if invoice.get("scanned"):
             scans["total"] += 1

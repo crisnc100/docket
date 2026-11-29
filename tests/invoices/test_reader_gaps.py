@@ -340,3 +340,18 @@ def test_the_invoice_number_on_the_title_line_is_read_after_every_label(cells, n
 def test_no_invoice_number_is_guessed_from_a_title_without_one(cells):
     reading = _page((72, 760, "Copper Finch Safety Products Inc.", 18), *cells)
     assert reading.fields["invoice_number"].level == Level.NOT_FOUND
+
+
+def test_a_subtotal_with_an_unknown_label_is_placed_by_position_and_checked_by_arithmetic():
+    reading = _totals_invoice(("Merchandise", "500.00"), ("Tax", "40.00"), ("Total", "540.00"))
+    subtotal = reading.fields["subtotal"]
+    assert (subtotal.value, subtotal.level) == ("500.00", Level.CHECKED)
+    assert reading.fields["total"].level == Level.CHECKED
+    assert reading.unclaimed_amounts == []
+
+
+def test_no_subtotal_is_placed_when_no_amount_equals_the_lines_sum():
+    reading = _totals_invoice(("Merchandise", "450.00"), ("Total", "540.00"))
+    assert reading.fields["subtotal"].level == Level.NOT_FOUND
+    assert [found.value for found in reading.unclaimed_amounts] == ["450.00"]
+    assert reading.fields["total"].level == Level.READ

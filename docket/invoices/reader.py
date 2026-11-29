@@ -1056,6 +1056,7 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
 
     wording = _bank_wording(all_lines, rows)
     block = _totals_block(lines_by_page, rows, fields)
+    _place_totals(block, fields, items, lines_by_page)
     reading = Reading(
         statuses,
         vendor.id if vendor else None,
@@ -1072,6 +1073,9 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
 # The totals block: the amount rows around the totals the labels found, and below the table.
 
 TOTAL_FIELDS = ("subtotal", "tax", "shipping", "total")
+BY_POSITION_SUBTOTAL = "the first amount in the totals block equal to the lines' sum"
+# Values placed by position start at suggested and become checked through arithmetic only.
+BY_POSITION = {BY_POSITION_SUBTOTAL}
 
 
 @dataclass
@@ -1137,6 +1141,37 @@ def _totals_block(
     rows_in_order = list(block.values())
     rows_in_order.sort(key=lambda row: (row.line.page, -row.line.baseline))
     return rows_in_order
+
+
+def _place_totals(
+    block: list[_AmountRow],
+    fields: dict[str, Found],
+    items: list[dict[str, Found]],
+    lines_by_page: dict[int, list[Line]],
+) -> None:
+    """A subtotal whose label was not found, placed by position in the totals block: the
+    first amount equal to the lines' sum. A row another field took is never reused."""
+
+    def free_rows() -> list[_AmountRow]:
+        taken = {id(_source_line(fields[name], lines_by_page)) for name in TOTAL_FIELDS}
+        return [row for row in block if id(row.line) not in taken]
+
+    def placed(row: _AmountRow, rule: str) -> Found:
+        return Found(
+            _money(row.amount),
+            Level.SUGGESTED,
+            rule,
+            row.line.text,
+            row.line.page,
+            _box(row.words),
+        )
+
+    amounts = [item["amount"].value for item in items]
+    if fields["subtotal"].level == Level.NOT_FOUND and items and all(amounts):
+        line_sum = sum((Decimal(amount or 0) for amount in amounts), Decimal(0))
+        row = next((row for row in free_rows() if row.amount == line_sum), None)
+        if row is not None:
+            fields["subtotal"] = placed(row, BY_POSITION_SUBTOTAL)
 
 
 def _source_line(found: Found, lines_by_page: dict[int, list[Line]]) -> Line | None:
@@ -1268,7 +1303,8 @@ def _check(reading: Reading, erp: ErpData | None, vendor: Vendor | None) -> None
 
 
 def _raise(found: Found, rule: str) -> None:
-    if found.level == Level.READ:
+    by_position = found.level == Level.SUGGESTED and found.rule in BY_POSITION
+    if found.level == Level.READ or by_position:
         found.level = Level.CHECKED
         found.rule = f"{found.rule}; checked: {rule}"
 

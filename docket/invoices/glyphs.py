@@ -67,15 +67,22 @@ NAMED_ENCODINGS = {"/WinAnsiEncoding", "/MacRomanEncoding", "/StandardEncoding"}
 # Render modes 3 and 7 draw nothing. A scan's OCR layer is drawn this way, and OCR text has no
 # check behind it, so it is not read (advisor-out-reader.md, question 1).
 INVISIBLE_MODES = {3, 7}
-# Render modes 4 to 7 also add each glyph to the clip, which takes effect at ET.
+# Render modes 4 to 7 make the glyphs shown the clip. A clip shaped like text is not a
+# rectangle, so it holds the page.
 CLIP_MODES = {4, 5, 6, 7}
+# A clip is applied only as one rectangle along the page's axes, which every clip in the
+# corpus is; any other shape holds the page. Coordinates closer than this (pt) are equal.
+CLIP_EPSILON = 0.01
+# A glyph a clip cuts by at most this much (pt), and by at most this share of its width (or
+# height), is read whole: Chrome sets right-aligned amounts 0.13 to 0.70 pt past their clip,
+# and Quartz 0.01 pt. A glyph cut by more holds the page, since reading what is left of
+# "1500.00" could give 500.00.
+CLIP_CUT_LIMIT = 1.0
+CLIP_CUT_SHARE = 0.2
 # Forms nest, and a few forms wide and deep multiply into millions of draws, so a depth limit
 # alone does not bound the work. pypdf's own text extractor stops at 5,000 form draws; past
 # that the page is held (advisor-out-reader.md, D). The depth limit keeps a long chain of
 # distinct forms from reaching Python's recursion limit.
-# A glyph's centre may sit this far (pt) outside a clip box and still count as inside, for
-# rounding in the producer's coordinates.
-CLIP_TOLERANCE = 0.01
 MAX_FORM_DRAWS = 5000
 MAX_FORM_DEPTH = 50
 TEXT_OPERATORS = {b"Tj", b"TJ", b"'", b'"'}
@@ -98,6 +105,8 @@ class Trigger(StrEnum):
     FORM_LIMIT = "form_limit"
     ANNOTATION_TEXT = "annotation_text"
     PATTERN_TEXT = "pattern_text"
+    CLIP_COMPLEX = "clip_complex"
+    CLIP_PARTIAL = "clip_partial"
 
 
 @dataclass(frozen=True)
@@ -281,9 +290,7 @@ class _GraphicsState:
     leading: float = 0.0
     rise: float = 0.0
     render_mode: int = 0
-    # The clip as a box on the page, or None for the whole page. A clip path is kept as the
-    # box around its points, which holds the whole path, so no glyph a viewer draws is lost;
-    # a glyph outside that box is drawn nowhere.
+    # The clip, a rectangle on the page; None only before the page's crop box is applied.
     clip: Box | None = None
 
     def copy(self) -> _GraphicsState:
@@ -302,8 +309,6 @@ class _PageReader:
     open_forms: list[Any] = field(default_factory=list)
     form_draws: int = 0
     shows_text_cache: dict[Any, bool] = field(default_factory=dict)
-    # Corners of the glyphs shown in a clipping render mode in the current text object.
-    text_clip: list[tuple[float, float]] = field(default_factory=list)
 
     def page_resources(self) -> Any:
         resources = self.page.get("/Resources")
@@ -361,17 +366,19 @@ class _PageReader:
                     Trigger.ROTATED_TEXT,
                     f"text matrix {[round(v, 3) for v in (a, b, c, d)]} at size {state.size}",
                 )
+            if state.render_mode in CLIP_MODES:
+                raise _Hold(
+                    Trigger.CLIP_COMPLEX, f"text shown as a clip (render mode {state.render_mode})"
+                )
             advance = width * state.size * state.scaling
             bottom = font.descent * state.size + state.rise
             x0, y0 = _apply(to_user, 0.0, bottom)
             x1, y1 = _apply(to_user, advance, bottom + state.size)
-            if state.render_mode in CLIP_MODES:
-                self.text_clip += [(x0, y0), (x1, y1)]
-            if state.render_mode not in INVISIBLE_MODES and _inside(
-                state.clip, (x0 + x1) / 2, (y0 + y1) / 2
-            ):
-                baseline = _apply(to_user, 0.0, state.rise)[1]
-                self.glyphs.append(Glyph(font.text(code), self.number, x0, y0, x1, y1, baseline))
+            if state.render_mode not in INVISIBLE_MODES:
+                text = font.text(code)
+                if _shown(state.clip, (x0, y0, x1, y1), blank=not text.strip()):
+                    baseline = _apply(to_user, 0.0, state.rise)[1]
+                    self.glyphs.append(Glyph(text, self.number, x0, y0, x1, y1, baseline))
             # Word spacing applies only to the single-byte code 32 (PDF 32000-1, 9.3.3).
             spacing = state.char_spacing + (state.word_spacing if step == 1 and code == 32 else 0)
             tm = multiply((1, 0, 0, 1, (width * state.size + spacing) * state.scaling, 0), tm)
@@ -380,7 +387,11 @@ class _PageReader:
     def read(self) -> list[Glyph]:
         contents = self.page.get_contents()
         if contents is not None:
-            self.run(contents.operations, self.page_resources(), _GraphicsState())
+            # A viewer shows only what is inside the crop box (the media box when unset).
+            crop = self.page.cropbox
+            corners = [(float(crop.left), float(crop.bottom)), (float(crop.right), float(crop.top))]
+            state = _GraphicsState(clip=_bounds(corners))
+            self.run(contents.operations, self.page_resources(), state)
         self.check_annotations()
         return self.glyphs
 
@@ -454,10 +465,10 @@ class _PageReader:
     def run(self, operations: list[Any], resources: Any, state: _GraphicsState) -> None:
         stack: list[_GraphicsState] = []
         tm = line_matrix = IDENTITY
-        # The points of the path being built, on the page, and whether W or W* will make it
-        # the clip when it is painted.
-        path: list[tuple[float, float]] = []
-        clips = False
+        # The path being built, as subpaths of points on the page; whether it has a curve; and
+        # whether W or W* will make it the clip when it is painted.
+        subpaths: list[list[tuple[float, float]]] = []
+        curved = clips = False
         for operands, operator in operations:
             match operator:
                 case b"q":
@@ -469,11 +480,6 @@ class _PageReader:
                     state.ctm = multiply(_matrix(operands), state.ctm)
                 case b"BT":
                     tm = line_matrix = IDENTITY
-                    self.text_clip = []
-                case b"ET":
-                    if self.text_clip:
-                        state.clip = _intersect(state.clip, _bounds(self.text_clip))
-                    self.text_clip = []
                 case b"Tf":
                     state.font_name = str(operands[0])
                     state.font = self.font(state.font_name, resources)
@@ -514,23 +520,31 @@ class _PageReader:
                         self.check_pattern(str(operands[-1]), resources)
                 case b"m" | b"l" | b"c" | b"v" | b"y":
                     numbers = [float(value) for value in operands]
-                    for x, y in zip(numbers[0::2], numbers[1::2], strict=True):
-                        path.append(_apply(state.ctm, x, y))
+                    points = [
+                        _apply(state.ctm, x, y)
+                        for x, y in zip(numbers[0::2], numbers[1::2], strict=True)
+                    ]
+                    if operator == b"m" or not subpaths:
+                        subpaths.append([])
+                    subpaths[-1] += points
+                    curved = curved or operator in (b"c", b"v", b"y")
                 case b"re":
                     x, y, width, height = (float(value) for value in operands)
-                    for cx, cy in (
-                        (x, y),
-                        (x + width, y),
-                        (x, y + height),
-                        (x + width, y + height),
-                    ):
-                        path.append(_apply(state.ctm, cx, cy))
+                    corners = [(x, y), (x + width, y), (x + width, y + height), (x, y + height)]
+                    subpaths.append([_apply(state.ctm, cx, cy) for cx, cy in corners])
                 case b"W" | b"W*":
                     clips = True
                 case b"n" | b"S" | b"s" | b"f" | b"F" | b"f*" | b"B" | b"B*" | b"b" | b"b*":
-                    if clips and path:
-                        state.clip = _intersect(state.clip, _bounds(path))
-                    path, clips = [], False
+                    if clips:
+                        shape = None if curved or len(subpaths) != 1 else _rectangle(subpaths[0])
+                        if shape is None:
+                            raise _Hold(
+                                Trigger.CLIP_COMPLEX,
+                                "a clip that is not one rectangle along the page's axes "
+                                f"(subpaths: {len(subpaths)}, curves: {'yes' if curved else 'no'})",
+                            )
+                        state.clip = _intersect(state.clip, shape)
+                    subpaths, curved, clips = [], False, False
                 case b"gs":
                     self.graphics_state(str(operands[0]), resources, state)
                 case b"Do":
@@ -557,8 +571,12 @@ class _PageReader:
         inner.ctm = multiply(_matrix(form.get("/Matrix", IDENTITY)), state.ctm)
         if "/BBox" in form:
             left, bottom, right, top = (float(value) for value in form["/BBox"])
-            corners = [(left, bottom), (right, bottom), (left, top), (right, top)]
-            box = _bounds([_apply(inner.ctm, x, y) for x, y in corners])
+            corners = [(left, bottom), (right, bottom), (right, top), (left, top)]
+            box = _rectangle([_apply(inner.ctm, x, y) for x, y in corners])
+            if box is None:
+                raise _Hold(
+                    Trigger.CLIP_COMPLEX, f"form {name}'s /BBox is turned off the page's axes"
+                )
             inner.clip = _intersect(inner.clip, box)
         resources = form.get("/Resources")
         resources = resources.get_object() if resources is not None else self.page_resources()
@@ -585,20 +603,69 @@ def _bounds(points: list[tuple[float, float]]) -> Box:
     return min(xs), min(ys), max(xs), max(ys)
 
 
+def _rectangle(points: list[tuple[float, float]]) -> Box | None:
+    """The rectangle one closed subpath draws, when it is one along the page's axes: its four
+    corners, each once, joined by level and upright edges. A rectangle with no width or no
+    height clips everything away."""
+    if len(points) == 5 and _same(points[4], points[0]):
+        points = points[:4]
+    if len(points) != 4:
+        return None
+    left, bottom, right, top = _bounds(points)
+    if right - left < CLIP_EPSILON or top - bottom < CLIP_EPSILON:
+        return left, bottom, right, top
+    corners = {(_side(x, left, right), _side(y, bottom, top)) for x, y in points}
+    if len(corners) != 4 or any(None in corner for corner in corners):
+        return None
+    for (ax, ay), (bx, by) in zip(points, points[1:] + points[:1], strict=True):
+        if abs(ax - bx) >= CLIP_EPSILON and abs(ay - by) >= CLIP_EPSILON:
+            return None
+    return left, bottom, right, top
+
+
+def _same(first: tuple[float, float], second: tuple[float, float]) -> bool:
+    return abs(first[0] - second[0]) < CLIP_EPSILON and abs(first[1] - second[1]) < CLIP_EPSILON
+
+
+def _side(value: float, low: float, high: float) -> int | None:
+    if abs(value - low) < CLIP_EPSILON:
+        return 0
+    if abs(value - high) < CLIP_EPSILON:
+        return 1
+    return None
+
+
+def _shown(clip: Box | None, glyph: Box, blank: bool) -> bool:
+    """Whether a glyph is read under the clip: not when wholly outside it; yes when inside it
+    or cut by little (CLIP_CUT_LIMIT, CLIP_CUT_SHARE). A glyph cut by more holds the page. A
+    blank glyph has nothing to cut, so it is read when its centre is inside."""
+    if clip is None:
+        return True
+    left, bottom, right, top = clip
+    x0, y0, x1, y1 = glyph
+    if (
+        x1 <= left + CLIP_EPSILON
+        or x0 >= right - CLIP_EPSILON
+        or y1 <= bottom + CLIP_EPSILON
+        or y0 >= top - CLIP_EPSILON
+    ):
+        return False
+    if blank:
+        return left <= (x0 + x1) / 2 <= right and bottom <= (y0 + y1) / 2 <= top
+    across = max(0.0, left - x0) + max(0.0, x1 - right)
+    down = max(0.0, bottom - y0) + max(0.0, y1 - top)
+    for cut, extent in ((across, x1 - x0), (down, y1 - y0)):
+        if cut > CLIP_EPSILON and (cut > CLIP_CUT_LIMIT or cut > CLIP_CUT_SHARE * extent):
+            raise _Hold(Trigger.CLIP_PARTIAL, f"a glyph cut {cut:.2f} pt by the clip {list(clip)}")
+    return True
+
+
 def _intersect(clip: Box | None, box: Box) -> Box:
     """The clip within the clip, which may be empty: a box with no area keeps nothing."""
     if clip is None:
         return box
     left, bottom = max(clip[0], box[0]), max(clip[1], box[1])
     return left, bottom, max(left, min(clip[2], box[2])), max(bottom, min(clip[3], box[3]))
-
-
-def _inside(clip: Box | None, x: float, y: float) -> bool:
-    if clip is None:
-        return True
-    return clip[0] - CLIP_TOLERANCE <= x <= clip[2] + CLIP_TOLERANCE and (
-        clip[1] - CLIP_TOLERANCE <= y <= clip[3] + CLIP_TOLERANCE
-    )
 
 
 def _lookup(group: Any, name: str) -> tuple[Any, Any]:

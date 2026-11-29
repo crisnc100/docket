@@ -29,7 +29,7 @@ from docket.invoices.erp_data import (
     Vendor,
     load_erp,
 )
-from docket.invoices.reader import Found, Level, Reading, read_invoice
+from docket.invoices.reader import Found, Level, Reading, checked_by_arithmetic, read_invoice
 
 HEADER_FIELDS = [
     "vendor_name",
@@ -86,7 +86,11 @@ def _printed(gold: dict[str, Any]) -> str | None:
 
 def _value_right(gold: dict[str, Any], found: Found, name: str = "") -> bool:
     if gold.get("labelled") is False:
-        # A label outside the reader's lists: the right answer is not to claim the value.
+        # A label outside the reader's lists: the right answer is not to claim the value,
+        # unless arithmetic confirmed it, as for a total placed by position. Such a value is
+        # right only when it is the labelled one.
+        if checked_by_arithmetic(found):
+            return found.value is not None and _clean(found.value) == _clean(str(gold["value"]))
         return found.level not in (Level.READ, Level.CHECKED)
     if name in AS_PRINTED:
         return _clean(found.value) == _printed(gold)

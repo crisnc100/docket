@@ -1454,5 +1454,13 @@ def _raise(found: Found, rule: str) -> None:
         found.rule = f"{found.rule}; checked: {rule}"
 
 
+def checked_by_arithmetic(found: Found) -> bool:
+    """Whether a value reached checked because the numbers around it add up, not because the
+    ERP's records hold it."""
+    return found.level == Level.CHECKED and any(
+        (found.rule or "").endswith(f"checked: {rule}") for rule in ARITHMETIC
+    )
+
+
 def _cents(value: Decimal) -> Decimal:
     return value.quantize(CENT, ROUND_HALF_UP)

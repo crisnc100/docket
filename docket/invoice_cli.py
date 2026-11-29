@@ -38,7 +38,9 @@ def generate(seed: int = typer.Option(...), output: str | None = None) -> None:
 
 @app.command("eval")
 def evaluate(
-    set_name: str = typer.Option("seed-23", "--set", help="seed-21, seed-23, wild or blind."),
+    set_name: str = typer.Option(
+        "seed-23", "--set", help="seed-21, seed-23, wild, blind or blind-2."
+    ),
     crops: str = typer.Option(
         "replay", help="Wild and blind box judge: replay the recorded crops, or run poppler."
     ),

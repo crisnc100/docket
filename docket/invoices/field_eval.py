@@ -59,12 +59,13 @@ SETS = {
     "seed-23": Path("corpus/invoices/seed-23"),
     "wild": Path("corpus/invoices/wild"),
     "blind": Path("corpus/invoices/blind"),
+    "blind-2": Path("corpus/invoices/blind-2"),
 }
 # Labelled by hand from other producers: no drawn boxes, so poppler judges them.
-HAND_LABELLED = {"wild", "blind"}
-# The blind set's vendors and POs stay in its erp_records.json and are added only for its eval,
-# so the demo ERP, the generator and seeds 21 and 23 never see them.
-OWN_RECORDS = {"blind"}
+HAND_LABELLED = {"wild", "blind", "blind-2"}
+# The blind sets' vendors and POs stay in their erp_records.json and are added only for their
+# evals, so the demo ERP, the generator and seeds 21 and 23 never see them.
+OWN_RECORDS = {"blind", "blind-2"}
 # The records give the quantity received, not when; the sets are judged as of this day.
 RECEIVED_ON = date(2026, 11, 30)
 REPORTS = Path("evals/invoices")

@@ -4,7 +4,7 @@ from docket.invoices.field_eval import REPORTS, evaluate
 
 
 def main() -> None:
-    for name in ("seed-23", "wild", "blind"):
+    for name in ("seed-23", "wild", "blind", "blind-2"):
         stored = json.loads((REPORTS / f"{name}.json").read_text())
         # The wild and blind sets' boxes are judged by poppler's recorded crops, so CI needs
         # no poppler.

@@ -8,15 +8,18 @@
   "response": "real"
  },
  "x1": {
-  "status": "fixed",
-  "response": "real"
+  "status": "deferred",
+  "reason": "Fixed after the fix check: Space-grouped money (d7b6db0). The fix commits are reviewed as one slice at the tip.",
+  "fix": "Space-grouped money (d7b6db0)"
  },
  "x2": {
-  "status": "fixed",
-  "response": "real"
+  "status": "deferred",
+  "reason": "Fixed after the fix check: Wrapped descriptions join neither row when no gap stands out (809bc80). The fix commits are reviewed as one slice at the tip.",
+  "fix": "Wrapped descriptions join neither row when no gap stands out (809bc80)"
  },
  "x3": {
-  "status": "fixed",
-  "response": "real"
+  "status": "deferred",
+  "reason": "Fixed after the fix check: Currency codes attached to amounts (df6691c). The fix commits are reviewed as one slice at the tip.",
+  "fix": "Currency codes attached to amounts (df6691c)"
  }
 }

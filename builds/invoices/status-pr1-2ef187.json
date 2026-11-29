@@ -8,15 +8,13 @@
   "response": "real"
  },
  "x1": {
-  "status": "fixed",
-  "response": "real"
+  "status": "deferred",
+  "reason": "Fixed after the fix check: Clip applied only as one axis-aligned rectangle; other shapes hold as clip_complex (9b60ce1). The fix commits are reviewed as one slice at the tip.",
+  "fix": "Clip applied only as one axis-aligned rectangle; other shapes hold as clip_complex (9b60ce1)"
  },
  "x2": {
-  "status": "fixed",
-  "response": "real"
- },
- "x3": {
-  "status": "fixed",
-  "response": "real"
+  "status": "deferred",
+  "reason": "Fixed after the fix check: Partly clipped glyphs hold as clip_partial (9b60ce1). The fix commits are reviewed as one slice at the tip.",
+  "fix": "Partly clipped glyphs hold as clip_partial (9b60ce1)"
  }
 }

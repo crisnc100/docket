@@ -235,7 +235,7 @@ class _VisibleText(HTMLParser):
         if tag in VOID:
             return
         hidden = tag in {"script", "style", "head"} or any(
-            name in {"data-fact", "data-field"} for name, _ in attrs
+            name in {"data-fact", "data-field", "data-bill-fact"} for name, _ in attrs
         )
         self.stack.append(hidden)
         self.skip += hidden

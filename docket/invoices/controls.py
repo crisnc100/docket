@@ -88,7 +88,7 @@ ISO_4217 = frozenset(
 VENDOR_CURRENCY_RULE = "vendor record, the same as the PO's; no currency printed"
 MIXED_CURRENCY_RULE = "another currency is printed too"
 # The signs and codes that name each currency the reader reads.
-OWN_MARKS = {"USD": {"$", "USD"}, "EUR": {"€", "EUR"}}
+OWN_MARKS = {"USD": {"$", "US$", "USD"}, "EUR": {"€", "EUR"}}
 
 
 class Policy(BaseModel):

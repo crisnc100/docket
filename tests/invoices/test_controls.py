@@ -581,3 +581,11 @@ def test_a_dollar_with_letters_before_it_is_another_currency(printed, mark):
     assert mark in decision.results[0].detail
     fallback = _decide(_reading(currency=_found(None)), [*TEXT, printed])
     assert fallback.reason == "fields_missing"
+
+
+def test_us_dollar_written_us_dollar_sign_is_the_usds_own_mark():
+    assert _decide(_reading(), [*TEXT, "Total US$ 1,000.00"]).post
+    reading = _reading(currency=_found("EUR"), po_number=_found("PO-90004", Level.CHECKED))
+    decision = _decide(reading, [*TEXT, "Total EUR 1.000,00 (US$ 1,080.00)"])
+    assert decision.reason == "fields_missing"
+    assert "US$" in decision.results[0].detail

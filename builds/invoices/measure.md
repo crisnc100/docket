@@ -635,6 +635,77 @@ Digests at the tip (`reader.py` and `field_eval.py` refreshed after a comment-on
 | `docket/invoices/erp_data.py` | `a7bbb6d7572654f0bf491933419275058905db2674fe32b169f51fd0603f1e27` |
 | `docket/invoices/field_eval.py` | `872d737adc0ad74e44b1a7caccf829579bb06332179192286de69c4ae289077f` |
 
+### PR 2: the structural totals guard
+
+The one reader change in PR 2, as the plan sets it out ("The totals guard becomes
+structural", from `advisor-out-guard.md`; Cristian accepted its cost on 2026-11-29). Page-wide,
+outside the item table, every word holding a digit keeps the total from `checked` unless it is
+claimed:
+
+1. it is one of the words of a value the reader read, inside that value's box;
+2. it equals the total;
+3. a typed parse took it whole: a full date, an `N%` word, or a labelled terms, page, routing
+   or phone value;
+4. it sits in a run of two or more adjacent words from the matched vendor's record or the
+   buyer's own name and addresses.
+
+Nothing is claimed by its line, zone or shape. Claim 4 needs a buyer record, so
+`config/erp/buyer.json` holds the demo buyer the generator prints. Each hand-labelled set has
+its own `buyer.json`, written from the bill-to and ship-to blocks its invoices print. The
+words left over are on `Reading.unclaimed` (it was `unclaimed_amounts`, which held money
+only). `glyphs.py` is unchanged.
+
+The field reports for seed 23, wild, blind-1 and blind-2 change only in their level counts.
+Every header field, line, box and wrong-at-`checked` count is the same, and no value is wrong
+at `checked` on any set. The first-run reports (`blind-first-run.md`, `blind-2-first-run.md`)
+are untouched. Values at `checked`, before (4536d13) and after:
+
+| Set | Totals | Tax | Shipping |
+| --- | --- | --- | --- |
+| Seed 21, A to E | 154 -> 148 | 8 -> 8 | 37 -> 37 |
+| Seed 23, A to E | 134 -> 128 | 6 -> 6 | 40 -> 40 |
+| Layout F (dev set) | 20 -> 0 | 2 -> 0 | 6 -> 0 |
+| Wild set (dev set) | 13 -> 6 | 13 -> 6 | 11 -> 5 |
+| Blind-1 (dev set) | 15 -> 9 | 9 -> 6 | 12 -> 6 |
+| Blind-2 (dev set) | 6 -> 2 | 4 -> 2 | 0 -> 0 |
+
+That is 43 of the 188 checked totals on seed 23, wild, blind-1 and blind-2 (23%), as the
+advisor's prototype measured. What keeps each lost total from `checked`:
+
+- **Seed 23 (26):** layout F's "Customer ID: DEMO-0042" (20). On the unknown-labels invoices
+  (6), the number under "Document ref", which is not read; these hold as `fields_missing`
+  anyway. Seed 21 loses the same 6.
+- **Wild (7):**
+  - unlabelled phone numbers, "(555) 010-4417" (chrome-1, -3, -5, quartz-2, libreoffice-3);
+  - "Customer account DDC-0042" (chrome-3);
+  - the invoice number printed again on the remittance advice (chrome-4);
+  - on libreoffice-2, the "Pos." and "Article" columns left of the table the reader reads, plus
+    "30 days" with no terms label and "HRB 00418".
+- **Blind-1 (6):** the invoice number again in a payment sentence (chrome-a). On quartz-g, the
+  stock numbers: its known table limit puts them outside the table.
+- **Blind-2 (4):** two-digit-year dates, which are not full dates (quartz-m). On quartz-p,
+  "Invoice reference: SQ-31226", a label outside the lists.
+
+**The 11 money forms the advisor tried**, each beside a total read from "Total before tax",
+keep that wrong total at `read`: a bare "550", "550AUD", "AUD550", "CHF 550", "550 CHF", "AUD |
+550", "550 | AUD", "550,-", "550.-", "550 | 00" and "(550)". Each form, and each claim at its
+edge, has a test that builds its PDF (`tests/invoices/test_totals_guard.py`).
+
+**Known limit, not fixed:** a line the item table takes as part of a row's description is
+inside the table, so the guard does not see it. Reproduced: "Balance payable 550" in the
+description column directly under the last item, above "Total before tax 500.00", joins that
+item's description, and 500.00 reaches `checked`. Closing it changes how the table hands lines
+to the guard, which is outside this change.
+
+Digests after the change:
+
+| File | SHA-256 |
+| --- | --- |
+| `docket/invoices/glyphs.py` | `bf049c06a9dc98fdf775dbefe43a4d0b0ce91d3b075c25581a9651e1ed2839c2` |
+| `docket/invoices/reader.py` | `e77f948732567e3ecea04f12b9aef5b69213f844c9064339a23b24eff599a0af` |
+| `docket/invoices/erp_data.py` | `c25f5ece2691126a892e552d48c2a3e9815bf23ff6d5822b49a45d35ce7ec8ae` |
+| `docket/invoices/field_eval.py` | `723b45d89cabe582fefea79e767d58744db63372bcd8cbdd35a9b703f101bd67` |
+
 ## What the reader holds
 
 pdfminer.six handles three things the pypdf route does not (read from its source:

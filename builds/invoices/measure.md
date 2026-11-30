@@ -860,6 +860,33 @@ not, nor does "US$" with USD read; "12 AWG" holds unless it is on one of the ven
 | `docket/invoices/controls.py` | `b61bd1522e073ce635ef8f615dff84e2ee243cbd22d09baa74f38226d7ce5a1d` |
 | `docket/invoices/lookup.py` | `2c17b013b97c73fe6db757be40cba64d0e4ef464aa0af36ffb8293d1c642a98c` |
 
+### PR 2: review fixes to the guard and the currency marks
+
+From the PR review (records `reviews/2026-11-30-01-42-16-1f1a6f` and `-fe6f59`):
+
+- **Claim 1 takes only the parsed words.** A labelled invoice number or PO is the first token
+  of the phrase after its label, and a labelled date its start; the whole phrase's words were
+  claimed, so "Invoice No. OV-77104 Balance payable 550.00" or "Due 2026-12-02 balance 550.00"
+  let a wrong total post. A tax id is the whole phrase, so with several words it counts only
+  as the matched vendor's tax id. The vendor name and the remit-to are whole phrases too and
+  keep claim 1: leaning on claim 4 alone for them would cost blind-2's 2 checked totals (vendor
+  name) and 5 of seed 23's held-for-the-right-reason (remit-to, on invoices whose vendor is
+  not in the ERP).
+- **Claim 2 compares whole amounts.** A word restates the total only when the money run it is
+  part of equals it: "500 500.00" reads 500,500.00 and explains nothing.
+- **Codes not in capitals.** "chf" or "Eur" counts when it touches digits, stands next to an
+  amount or follows "in" or "currency". Elsewhere such a word is English ("all", "try", "top"
+  are codes too). Known cost: "in all orders" or "All 3 boxes" still reads as a currency and
+  holds the invoice; no invoice in these sets prints one. On seed 21, "55 Pen, logo imprint"
+  reads PEN, and the vendor's PO line ("Pen, logo imprint") passes it over.
+
+Nothing moved: every report is byte-identical after the rerun.
+
+| File | SHA-256 |
+| --- | --- |
+| `docket/invoices/reader.py` | `d4ad5c2639a81315562f8018464ed1a0ad57e114839b948e8ede729d3d19abc7` |
+| `docket/invoices/controls.py` | `c5d04ca8be32931c19c3b62438f93c807e5723f9ecbcb51943b0c618c844fa27` |
+
 ## What the reader holds
 
 pdfminer.six handles three things the pypdf route does not (read from its source:

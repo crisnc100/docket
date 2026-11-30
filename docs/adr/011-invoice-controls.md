@@ -29,7 +29,9 @@ invoices:
   read is not enough either when another currency's sign or code is printed too ("CAD $550",
   "$" and "€", a "$" with letters before it such as "C$" or "HK$", though "US$" is the US
   dollar's own): the invoice holds as `fields_missing`. A code inside a run of words from the
-  vendor's PO line descriptions ("12 AWG") is part of an item, not a currency.
+  vendor's PO line descriptions ("12 AWG") is part of an item, not a currency. A code not in
+  capitals ("chf") counts beside an amount or after "in" or "currency"; elsewhere it is an
+  English word ("all", "top").
 - **The vendor needs two of three signals and no other vendor named:** the tax id, the name
   (a close spelling at 0.90 counts) and the record's remit-to address appearing in the text.
   The control matches from the invoice's own words; the reader's own vendor lookup, used only
@@ -42,8 +44,9 @@ invoices:
 
 **Every number on the page must be explained.** Outside the item table, a word with a digit
 keeps the total from `checked` unless one of six claims explains it:
-1. it is one of the words of a value the reader read;
-2. it equals the total;
+1. it is one of the words a value the reader read was parsed from: for a labelled invoice
+   number, PO or date, only the words its parse took, not the rest of the phrase;
+2. the whole amount it is part of equals the total, so "500 500.00" never restates 500.00;
 3. a typed parse took it whole: a date, a percentage, or labelled terms, page, routing or
    phone values; a page number no higher than the page count;
 4. it sits in a run of two or more words from the vendor's record (its phone and its PO lines'

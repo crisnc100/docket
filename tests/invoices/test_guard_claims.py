@@ -274,3 +274,24 @@ def test_claim_1_a_tax_id_of_several_words_counts_when_it_is_the_vendors():
     reading = _read(*TOTALS, (72, 700, "Tax ID 00 3359081"))
     assert reading.fields["tax_id"].value == "00 3359081"
     assert _checked(reading)
+
+
+# Claim 2 compares the whole amount a word is part of.
+
+
+@pytest.mark.parametrize(
+    "cells",
+    [
+        [(360, 524, "Balance payable"), (480, 524, "500 500.00")],
+        [(300, 524, "Balance payable 500 500.00")],
+    ],
+    ids=["own cell", "with its label"],
+)
+def test_claim_2_a_grouped_amount_that_only_ends_in_the_total_is_not_claimed(cells):
+    reading = _read(*WRONG_TOTAL, *cells)
+    assert reading.fields["total"].level == Level.READ
+    assert _unclaimed(reading) == ["500", "500.00"]
+
+
+def test_claim_2_the_total_restated_on_its_own_is_still_claimed():
+    assert _checked(_read(*TOTALS, (300, 700, "Amount due 500.00 by 30 December 2026")))

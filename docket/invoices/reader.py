@@ -1517,7 +1517,8 @@ def _source_line(found: Found, lines_by_page: dict[int, list[Line]]) -> Line | N
 # advisor-out-posting.md):
 #   1. it is one of the words a value the reader read was parsed from: for a labelled ID or
 #      date, only the words its parse took, never the rest of the phrase after its label;
-#   2. it equals the total;
+#   2. the whole amount it is part of equals the total, so "500 500.00" (500,500.00) does
+#      not restate a total of 500.00;
 #   3. a typed parse consumed it whole: a full date, an N% word, or a labelled terms, page,
 #      routing or phone value; a page number no higher than the document's page count;
 #   4. it sits in a run of two or more adjacent words from the matched vendor's record (its
@@ -1618,6 +1619,7 @@ def _unclaimed(
     for page in sorted(lines_by_page):
         for line in lines_by_page[page]:
             in_runs = _record_runs(line, known.records)
+            run_of = {id(word): amount for amount, words in _money_runs(line) for word in words}
             for word in line.words:
                 if not any(char.isdigit() for char in word.text):
                     continue
@@ -1629,8 +1631,10 @@ def _unclaimed(
                     continue
                 if id(word) in parsed:
                     continue
-                if total_value is not None and _word_amount(word.text) == total_value:
-                    continue
+                if total_value is not None:
+                    amount = run_of[id(word)] if id(word) in run_of else _word_amount(word.text)
+                    if amount == total_value:
+                        continue
                 unclaimed.append(
                     Found(word.text, Level.READ, UNCLAIMED_RULE, line.text, page, _box([word]))
                 )
@@ -1683,7 +1687,7 @@ def _compact(text: str) -> str:
 
 
 def _word_amount(text: str) -> Decimal | None:
-    """Claim 2: the word read as an amount, so "$317.09" and "317.09." both restate 317.09."""
+    """The word read as an amount, so "$317.09" and "317.09." both read 317.09."""
     return parse_amount(text.strip(",;:").rstrip("."))
 
 

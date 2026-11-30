@@ -30,6 +30,8 @@ def test_migration_matches_metadata_and_downgrades(postgres_engine):
         "beta_flags",
         "sandboxes",
         "sandbox_creations",
+        "upload_sends",
+        "upload_counts",
     }
     with postgres_engine.connect() as connection:
         assert compare_metadata(MigrationContext.configure(connection), Base.metadata) == []

@@ -48,6 +48,8 @@ SANDBOX_SCOPED = {
     ("POST", "/beta/samples"),
     ("GET", "/sandbox"),
     ("DELETE", "/sandbox"),
+    ("GET", "/sandbox/documents"),
+    ("POST", "/sandbox/documents"),
 }
 CLOSED = {("POST", "/documents"), ("POST", "/inbound")}
 BUILT = Path(__file__).parent.parent / "web" / "dist"
@@ -189,8 +191,10 @@ async def test_every_route_answers_as_its_pinned_class_without_a_sandbox(postgre
                 assert response.status_code == 403, route
                 assert response.headers["cache-control"] == "no-store"
             elif route in SANDBOX_SCOPED:
-                # Served, with nothing of anyone's: a document route finds no document.
-                assert response.status_code in {200, 404, 422}, (route, response.text)
+                # Served, with nothing of anyone's: a document route finds no document, and
+                # the upload route is refused while the uploads switch has no row.
+                served = {503} if route == ("POST", "/sandbox/documents") else {200, 404, 422}
+                assert response.status_code in served, (route, response.text)
                 assert response.headers["cache-control"] == "no-store"
                 if "{document_id}" in template:
                     assert response.json() == {"detail": "Unknown document"}, route

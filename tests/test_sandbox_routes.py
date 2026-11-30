@@ -165,6 +165,17 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
         }
         assert len({str(value) for value in options.values()}) == 1
 
+        # Uploads answer every visitor alike: off while the switch has no row, before any
+        # sandbox is looked up, and nothing reaches ingress.
+        for method in ("GET", "POST"):
+            uploads = {
+                token: seen(await call(method, "/sandbox/documents", token))
+                for token in (other_token, None, expired_token, owner_token)
+            }
+            assert len(set(map(str, uploads.values()))) == 1, uploads
+        assert uploads[owner_token][0][0] == 503
+        assert ingress.sandboxes == []
+
         posted = {}
         for token in (other_token, None, expired_token, owner_token):
             [posted[token]] = await call("POST", "/beta/samples", token)

@@ -65,6 +65,12 @@ The public front page is at [the root address](http://127.0.0.1:8010/) and needs
 It plays back recorded seed-11 results for four test documents; nothing is uploaded.
 `uv run python -m docket.front_demo` rebuilds its data, and a test fails if it drifts.
 
+Its "Vendor bills" section plays back four recorded [vendor bills](#vendor-bills): the PDF with a
+box on the values it read, the fields, the match to the purchase order, the decision and the bill
+it would send to the ERP. `uv run python -m docket.invoices.front_demo` rebuilds that data and the PDFs,
+and a test fails if they drift. The page draws the PDFs with PDF.js, whose pinned version
+`npm run build` in `web/` copies into the build.
+
 Upload with `POST /documents`, or send a signed email payload to `POST /inbound`.
 Both have a **10 MB limit (10 MiB, 10 × 1,024 × 1,024 bytes)** on the whole request,
 including upload or encoding overhead. Oversize requests return 413.

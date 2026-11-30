@@ -170,7 +170,7 @@ function markClues(pre, doc) {
 
 function setup(data) {
   const docs = new Map(data.documents.map(doc => [doc.id, doc]));
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const tabs = [...document.querySelectorAll('#demo [role="tab"]')];
   const panel = document.getElementById('run');
   const pre = panel.querySelector('[data-field="text"]');
   const filename = panel.querySelector('[data-field="filename"]');

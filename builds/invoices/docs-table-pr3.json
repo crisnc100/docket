@@ -1,0 +1,75 @@
+{
+ "rows": [
+  {
+   "behavior": "Vendor bills section plays recorded results for four bills",
+   "files": [
+    "docket/invoices/front_demo.py",
+    "web/public/home/bills.js",
+    "web/public/home/index.html"
+   ],
+   "docs": [
+    {
+     "path": "README.md",
+     "claims": [
+      {
+       "claim": "Front page has a Vendor bills section playing four recorded bills",
+       "at": "docket/invoices/front_demo.py:29"
+      },
+      {
+       "claim": "The python -m docket.invoices.front_demo command rebuilds the data and copies the PDFs",
+       "at": "docket/invoices/front_demo.py:172"
+      },
+      {
+       "claim": "The section shows the PDF with boxes on read values, fields, PO match, decision and ERP bill",
+       "at": "web/public/home/bills.js:182"
+      },
+      {
+       "claim": "Same section markup: fields, match table, ERP payload",
+       "at": "web/public/home/index.html:136"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "PDF.js copied into the build",
+   "files": [
+    "web/scripts/copy-pdfjs.mjs",
+    "web/package.json"
+   ],
+   "docs": [
+    {
+     "path": "README.md",
+     "claims": [
+      {
+       "claim": "npm run build in web/ copies the pinned PDF.js into the build",
+       "at": "web/package.json:7"
+      },
+      {
+       "claim": "The copy goes to dist/home/pdfjs",
+       "at": "web/scripts/copy-pdfjs.mjs:9"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "Property demo tabs scoped to #demo",
+   "files": [
+    "web/public/home/home.js"
+   ],
+   "none": "One-selector change with no doc claim; the property demo's README text is unaffected."
+  },
+  {
+   "behavior": "Recorded bill PDFs served by the section, and the browser test config that runs its spec on the local stack",
+   "files": [
+    "web/playwright.config.ts",
+    "web/public/home/bills/chrome-1.pdf",
+    "web/public/home/bills/inv-042-clean.pdf",
+    "web/public/home/bills/inv-068-price_over_tolerance.pdf",
+    "web/public/home/bills/inv-076-bank_details_changed.pdf"
+   ],
+   "none": "Copies of committed corpus PDFs written by the export module (covered by the README paragraph and the drift test) and test configuration"
+  }
+ ]
+}

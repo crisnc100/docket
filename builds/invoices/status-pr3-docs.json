@@ -1,0 +1,2 @@
+{"f1":{"status":"fixed","response":"real"},"f2":{"status":"fixed","response":"real"},
+ "x1":{"status":"deferred","reason":"Wording after the one fix check: 'a box on the values it read' still reads as all values, while SKUs and currency get no box. Docs only; the page itself shows which values are boxed.","fix":"Say 'a box on the header and line values it read (not SKUs or currency)'."}}

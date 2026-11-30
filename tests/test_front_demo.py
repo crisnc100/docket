@@ -223,36 +223,141 @@ def test_each_held_document_sits_in_the_row_the_workflow_facts_give():
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr"}
 
 
+# Tags a browser renders inside a line of text, so no space is added at their edges. Any
+# other tag (a block, a table cell, br) breaks the text.
+INLINE = {"b", "i", "em", "strong", "span", "a", "code", "small", "abbr"}
+
+
 class _VisibleText(HTMLParser):
-    """Collects text a visitor reads, minus data-fact elements (pinned by the test above) and
-    the demo's data-field placeholders, which home.js replaces with recorded corpus text."""
+    """Collects text a visitor reads, as a browser lays it out: nothing is added at inline tag
+    edges and a space is added at every other tag. Left out are data-fact elements (pinned by
+    the test above) and the demo's data-field placeholders, which home.js replaces with
+    recorded corpus text; each leaves a space, as the word it stands for would. A
+    data-bill-fact element whose text is exactly the value at its key in bills.json becomes a
+    marker (_marker), so the wording around it can be pinned; any other one keeps its text, so
+    the scans still see it, and is listed in bad_facts."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.skip, self.stack, self.parts = 0, [], []
+        self.bills = json.loads(BILLS.read_text())
+        self.fact: list | None = None
+        self.bad_facts: list[tuple[str | None, str]] = []
+
+    def _edge(self, tag: str, hidden: bool = False):
+        if not self.skip and (hidden or tag not in INLINE):
+            self.parts.append(" ")
 
     def handle_starttag(self, tag, attrs):
         if tag in VOID:
+            self._edge(tag)
             return
+        names = dict(attrs)
         hidden = tag in {"script", "style", "head"} or any(
             name in {"data-fact", "data-field"} for name, _ in attrs
         )
+        self._edge(tag, hidden)
+        if "data-bill-fact" in names and self.fact is None and not self.skip:
+            self.fact = [len(self.stack), names["data-bill-fact"], ""]
         self.stack.append(hidden)
         self.skip += hidden
 
     def handle_endtag(self, tag):
+        hidden = bool(self.stack) and self.stack[-1]
         if self.stack:
             self.skip -= self.stack.pop()
+        if self.fact is not None and len(self.stack) == self.fact[0]:
+            _, key, text = self.fact
+            self.fact = None
+            value = _bill_value(self.bills, key)
+            if value is not None and text == str(value):
+                text = _marker(key)
+            else:
+                self.bad_facts.append((key, text))
+            self.parts.append(text)
+        self._edge(tag, hidden)
 
     def handle_data(self, data):
-        if not self.skip:
+        if self.skip:
+            return
+        if self.fact is not None:
+            self.fact[2] += data
+        else:
             self.parts.append(data)
 
 
-def test_no_figure_on_the_page_escapes_the_data_fact_check():
+BILLS = Path("web/public/home/bills.json")
+# Private-use characters, which a page never contains (the scan fails if it does), so no page
+# text can pass for a marker.
+OPEN, CLOSE = "\ue000", "\ue001"
+
+
+def _marker(key: str | None) -> str:
+    return f"{OPEN}{key}{CLOSE}"
+
+
+def _bill_value(data, key: str | None):
+    """The value at a dotted key in bills.json, or None when the key is missing or empty."""
+    if not key:
+        return None
+    for part in key.split("."):
+        if isinstance(data, list) and part.isdigit() and int(part) < len(data):
+            data = data[int(part)]
+        elif isinstance(data, dict) and part in data:
+            data = data[part]
+        else:
+            return None
+    return data
+
+
+def _bill_phrases() -> list[str]:
+    """The exact wording each vendor-bills figure sits in. A figure outside these phrases, or
+    one of these phrases missing, fails the scans below."""
+    m = _marker
+    rows = json.loads(BILLS.read_text())["headline"]["rows"]
+    phrases = [
+        f"Then it runs {m('checks')} checks in a fixed order.",
+        f"{m('headline.wrong_postings')} wrong postings on {m('headline.invoices')} test bills "
+        f"in {m('headline.sets')} sets.",
+        f"All {m('checks')} checks",
+        *(m(f"documents.{index}.title") for index in range(4)),
+    ]
+    for index, row in enumerate(rows):
+        at = f"headline.rows.{index}"
+        held = (
+            f"{m(f'{at}.held_right')} of {m(f'{at}.should_hold')}"
+            if row["should_hold"]
+            else "none to hold"
+        )
+        phrases.append(
+            f"{m(f'{at}.name')}, {m(f'{at}.invoices')} bills {m(f'{at}.posted_right')} of "
+            f"{m(f'{at}.should_post')} {held} {m(f'{at}.wrong_postings')}"
+        )
+    return phrases
+
+
+def _visible_text() -> str:
+    """The page's visible text with every vendor-bills figure checked against bills.json and
+    its pinned phrase removed."""
+    page = PAGE.read_text()
+    assert OPEN not in page and CLOSE not in page, "the page holds a scan marker character"
     parser = _VisibleText()
-    parser.feed(PAGE.read_text())
-    text = " ".join(parser.parts)
+    parser.feed(page)
+    parser.close()
+    assert parser.bad_facts == [], f"data-bill-fact not equal to bills.json: {parser.bad_facts}"
+    # Only runs of whitespace are collapsed: a visible change such as a space before a full
+    # stop must still fail the pinned phrases.
+    text = re.sub(r"\s+", " ", "".join(parser.parts))
+    for phrase in _bill_phrases():
+        assert phrase in text, f"vendor-bills phrase not on the page: {phrase!r}"
+        text = text.replace(phrase, " ")
+    stray = re.findall(f"{OPEN}[^{CLOSE}]*{CLOSE}", text)
+    assert stray == [], f"vendor-bills figures outside their pinned wording: {stray}"
+    return text
+
+
+def test_no_figure_on_the_page_escapes_the_data_fact_check():
+    text = _visible_text()
     # A licence name and a model version, not measured figures.
     allowed = {"Apache-2.0.", "5.5"}
     stray = [word for word in re.findall(r"\S*\d\S*", text) if word not in allowed]
@@ -282,9 +387,7 @@ ALLOWED_NUMBER_PHRASES = {
 
 
 def test_no_number_word_escapes_the_data_fact_check():
-    parser = _VisibleText()
-    parser.feed(PAGE.read_text())
-    text = re.sub(r"\s+", " ", " ".join(parser.parts))
+    text = _visible_text()
     for phrase in ALLOWED_NUMBER_PHRASES:
         assert phrase in text, f"allowed phrase no longer on the page: {phrase!r}"
         text = text.replace(phrase, " ")

@@ -9,6 +9,7 @@
   <link rel="preload" href="/home/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/home/home.css">
   <script type="module" src="/home/home.js"></script>
+  <script type="module" src="/home/bills.js"></script>
 </head>
 <body>
   <a class="skip" href="#demo">Skip to the demo</a>
@@ -17,6 +18,7 @@
     <nav aria-label="Main">
       <ul>
         <li><a href="#how">How it works</a></li>
+        <li><a href="#bills">Vendor bills</a></li>
         <li><a href="#results">Results</a></li>
         <li><a data-review-link href="/reviewer">Review page</a></li>
         <li><a href="https://github.com/crisnc100/docket">Source</a></li>
@@ -72,6 +74,93 @@ Tend tax sit later talk couple sound little pass control land.</pre>
         <li>On held documents, the model's unit suggestions were less accurate than the rules' top pick. <a href="#suggestions">See the comparison</a></li>
         <li>All data is synthetic: <span data-fact="results.units">200</span> units and <span data-fact="results.documents">180</span> held-out test documents. The live test missed <span data-fact="gates.missed">2</span> of its <span data-fact="gates.total">4</span> gates. <a href="#missed">What it missed</a></li>
       </ul>
+    </section>
+
+    <section class="band" id="bills" aria-labelledby="bills-title">
+      <h2 id="bills-title">Vendor bills</h2>
+      <div class="prose">
+        <p>Docket also reads vendor bills: the invoices a business gets from its suppliers. It reads the PDF with rules only. It finds the vendor and the purchase order (PO), the order the business placed, in a small built-in ERP, the system where a business keeps its orders and bills. Then it runs <span data-bill-fact="checks">14</span> checks in a fixed order. A bill goes to the ERP only when all of them pass. Otherwise it waits for a person, with the reason in plain words.</p>
+      </div>
+      <p class="bills-headline"><b><span data-bill-fact="headline.wrong_postings">0</span> wrong postings</b> on <span data-bill-fact="headline.invoices">213</span> test bills in <span data-bill-fact="headline.sets">5</span> sets. A wrong posting is a bill that should wait for a person but posts, or a bill that posts with a wrong vendor, PO, invoice number, currency, total or line. <a href="#bills-results">Results by set</a></p>
+
+      <div class="bill-demo">
+        <div class="tabs" role="tablist" aria-label="Recorded vendor bills">
+          <button role="tab" id="tab-bill-inv-042-clean" aria-controls="bill-run" aria-selected="true" data-bill="inv-042-clean"><span data-bill-fact="documents.0.title">Matches its PO</span></button>
+          <button role="tab" id="tab-bill-inv-068-price_over_tolerance" aria-controls="bill-run" aria-selected="false" tabindex="-1" data-bill="inv-068-price_over_tolerance"><span data-bill-fact="documents.1.title">Price 4% over the PO</span></button>
+          <button role="tab" id="tab-bill-inv-076-bank_details_changed" aria-controls="bill-run" aria-selected="false" tabindex="-1" data-bill="inv-076-bank_details_changed"><span data-bill-fact="documents.2.title">Bank details changed</span></button>
+          <button role="tab" id="tab-bill-chrome-1" aria-controls="bill-run" aria-selected="false" tabindex="-1" data-bill="chrome-1"><span data-bill-fact="documents.3.title">Printed from Chrome</span></button>
+        </div>
+        <p class="demo-error" role="alert" data-bills-error hidden>The recorded vendor bills did not load. Reload the page to try again.</p>
+        <div class="bill-run" id="bill-run" role="tabpanel" aria-labelledby="tab-bill-inv-042-clean" data-bill-run>
+          <div class="verdict" data-bill-verdict aria-live="polite"></div>
+          <div class="bill-view">
+            <figure class="bill-pdf">
+              <figcaption><span>The PDF, with a box on each value read</span><span class="file" data-bill-file></span></figcaption>
+              <div class="bill-pages" data-bill-pages></div>
+              <p class="bill-pdf-note" data-bill-pdf-note hidden></p>
+            </figure>
+            <div class="bill-read">
+              <h3>What Docket read</h3>
+              <p class="bill-hint">Point at a value to find it on the PDF.</p>
+              <table class="bill-fields" data-bill-fields>
+                <thead><tr><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Level</th></tr></thead>
+                <tbody></tbody>
+              </table>
+              <h3>Line items</h3>
+              <div class="bill-scroll">
+                <table class="bill-lines" data-bill-lines>
+                  <thead><tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="bill-step">
+            <h3>Matched to the PO</h3>
+            <p class="bill-hint" data-bill-limits></p>
+            <div class="bill-scroll">
+              <table class="bill-match" data-bill-match>
+                <thead><tr><th scope="col">Line</th><th scope="col">PO line</th><th scope="col">Qty billed / open to bill</th><th scope="col">Unit price / PO price</th><th scope="col">Difference</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="bill-hint" data-bill-no-match hidden>No line was compared with a PO.</p>
+          </div>
+          <details class="fold bill-checks">
+            <summary>All <span data-bill-fact="checks">14</span> checks</summary>
+            <ol data-bill-checks></ol>
+          </details>
+          <div class="bill-step">
+            <h3>Sent to the ERP</h3>
+            <p class="bill-hint" data-bill-payload-note></p>
+            <pre class="bill-payload" data-bill-payload></pre>
+          </div>
+        </div>
+        <div class="demo-foot"><p>Recorded results, played back here. Nothing is uploaded or sent.</p></div>
+      </div>
+
+      <div class="cols bills-after">
+        <dl class="levels" aria-label="What each level means">
+          <dt><span class="level checked">Checked</span></dt><dd>Read at a known label and confirmed by something independent, such as the lines adding up to the total, or the PO existing for this vendor.</dd>
+          <dt><span class="level read">Read</span></dt><dd>Read at a known label, with nothing independent to confirm it, such as the invoice number or a date.</dd>
+          <dt><span class="level suggested">Suggested</span></dt><dd>Found by its pattern with no label. Never enough to post.</dd>
+          <dt><span class="level not_found">Not found</span></dt><dd>Not on the page, or not where Docket looks for it.</dd>
+        </dl>
+        <div>
+          <table class="compare split bills-results" id="bills-results">
+            <caption>Results on the test bills</caption>
+            <thead><tr><th scope="col">Set</th><th scope="col">Posted correctly</th><th scope="col">Held for the right first reason</th><th scope="col">Wrong postings</th></tr></thead>
+            <tbody>
+          <tr><th scope="row"><span data-bill-fact="headline.rows.0.name">Seed 23, layouts A to E</span>, <span data-bill-fact="headline.rows.0.invoices">140</span> bills</th><td data-label="Posted correctly"><span data-bill-fact="headline.rows.0.posted_right">58</span> of <span data-bill-fact="headline.rows.0.should_post">60</span></td><td data-label="Held for the right first reason"><span data-bill-fact="headline.rows.0.held_right">79</span> of <span data-bill-fact="headline.rows.0.should_hold">80</span></td><td data-label="Wrong postings" data-bill-fact="headline.rows.0.wrong_postings">0</td></tr>
+          <tr><th scope="row"><span data-bill-fact="headline.rows.1.name">Seed 23, layout F (dev set)</span>, <span data-bill-fact="headline.rows.1.invoices">20</span> bills</th><td data-label="Posted correctly"><span data-bill-fact="headline.rows.1.posted_right">18</span> of <span data-bill-fact="headline.rows.1.should_post">20</span></td><td data-label="Held for the right first reason">none to hold</td><td data-label="Wrong postings" data-bill-fact="headline.rows.1.wrong_postings">0</td></tr>
+          <tr><th scope="row"><span data-bill-fact="headline.rows.2.name">Wild set (dev set)</span>, <span data-bill-fact="headline.rows.2.invoices">13</span> bills</th><td data-label="Posted correctly"><span data-bill-fact="headline.rows.2.posted_right">8</span> of <span data-bill-fact="headline.rows.2.should_post">9</span></td><td data-label="Held for the right first reason"><span data-bill-fact="headline.rows.2.held_right">3</span> of <span data-bill-fact="headline.rows.2.should_hold">4</span></td><td data-label="Wrong postings" data-bill-fact="headline.rows.2.wrong_postings">0</td></tr>
+          <tr><th scope="row"><span data-bill-fact="headline.rows.3.name">Blind-1 (dev set)</span>, <span data-bill-fact="headline.rows.3.invoices">24</span> bills</th><td data-label="Posted correctly"><span data-bill-fact="headline.rows.3.posted_right">3</span> of <span data-bill-fact="headline.rows.3.should_post">16</span></td><td data-label="Held for the right first reason"><span data-bill-fact="headline.rows.3.held_right">3</span> of <span data-bill-fact="headline.rows.3.should_hold">8</span></td><td data-label="Wrong postings" data-bill-fact="headline.rows.3.wrong_postings">0</td></tr>
+          <tr><th scope="row"><span data-bill-fact="headline.rows.4.name">Blind-2, the 8 templates run now (dev set)</span>, <span data-bill-fact="headline.rows.4.invoices">16</span> bills</th><td data-label="Posted correctly"><span data-bill-fact="headline.rows.4.posted_right">0</span> of <span data-bill-fact="headline.rows.4.should_post">10</span></td><td data-label="Held for the right first reason"><span data-bill-fact="headline.rows.4.held_right">2</span> of <span data-bill-fact="headline.rows.4.should_hold">6</span></td><td data-label="Wrong postings" data-bill-fact="headline.rows.4.wrong_postings">0</td></tr>
+            </tbody>
+          </table>
+          <p class="prose bills-note">These test bills are harder than a real inbox: half of each generated set should wait for a person, on purpose. Only the first row's bills were never used to change the reader; the other sets were, so they are marked dev sets. Few bills post on the blind sets because Docket holds a bill when a required field sits under a label it does not know, or when a number on the page is not explained. <a href="https://github.com/crisnc100/docket#vendor-bills">The full results and their limits</a></p>
+        </div>
+      </div>
     </section>
 
     <section class="band" id="how" aria-labelledby="how-title">

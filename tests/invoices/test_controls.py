@@ -104,8 +104,9 @@ ERP = ErpData(
     ],
 )
 TEXT = ["Edgewater Fasteners LLC", "12 Pier Road, Suite 3", "Bayport, ME 04999"]
-# A currency printed in a form the reader does not read, so the vendor record's cannot stand in.
-MARKED = [*TEXT, "All amounts in GBP"]
+# The currency read is the one printed, with no other mark, so removing a field is the only
+# thing wrong; a printed sign also keeps the vendor record from standing in for the currency.
+PRINTED = [*TEXT, "Total $1,000.00"]
 
 
 def _found(value: str | None, level: Level = Level.READ) -> Found:
@@ -200,7 +201,9 @@ def test_a_page_the_reader_holds_is_unreadable_text():
     "name", ["invoice_number", "invoice_date", "currency", "subtotal", "total"]
 )
 def test_each_required_field_must_be_read(name):
-    assert _decide(_reading(**{name: _found(None)}), MARKED).reason == "fields_missing"
+    decision = _decide(_reading(**{name: _found(None)}), PRINTED)
+    assert decision.reason == "fields_missing"
+    assert decision.results[0].detail == f"not read at a known label: {name}"
 
 
 @pytest.mark.parametrize("name", ["invoice_date", "currency", "total"])
@@ -208,7 +211,9 @@ def test_a_suggested_required_field_is_not_enough(name):
     reading = _reading()
     found = reading.fields[name]
     reading.fields[name] = replace(found, level=Level.SUGGESTED)
-    assert _decide(reading, MARKED).reason == "fields_missing"
+    decision = _decide(reading, PRINTED)
+    assert decision.reason == "fields_missing"
+    assert decision.results[0].detail == f"not read at a known label: {name}"
 
 
 def test_no_line_items_read_holds():

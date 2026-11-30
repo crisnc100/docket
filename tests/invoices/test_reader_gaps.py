@@ -1,11 +1,13 @@
 import pytest
 
 from docket.invoices.erp_data import load_erp
+from docket.invoices.glyphs import lines, read_glyphs
 from docket.invoices.reader import (
     BY_POSITION_SUBTOTAL,
     BY_POSITION_TOTAL,
     Level,
     Reading,
+    _money_runs,
     parse_amount,
     read_invoice,
 )
@@ -24,6 +26,13 @@ def _invoice(*cells: tuple[float, float, str], size: float = 10) -> bytes:
         f"BT /F1 {size} Tf {x} {y} Td ({_escape(text)}) Tj ET" for x, y, text in cells
     ).encode("latin-1")
     return build([page(content)])
+
+
+def _money_on(pdf: bytes, start: str) -> list[tuple[str, list[str]]]:
+    """The amounts the reader's money parse finds on the line starting with start, each with
+    its words as printed."""
+    line = next(line for line in lines(read_glyphs(pdf).glyphs) if line.text.startswith(start))
+    return [(str(amount), [word.text for word in words]) for amount, words in _money_runs(line)]
 
 
 def _unclaimed_amounts(reading: Reading) -> list[str]:
@@ -481,24 +490,36 @@ WRONG_TOTAL = [(360, 556, "Subtotal"), (480, 556, "500.00")] + [
 ]
 
 
+# With no sign printed, the currency is the vendor record's, only suggested.
+NO_SIGN = ("USD", Level.SUGGESTED)
+
+
 @pytest.mark.parametrize(
-    "elsewhere",
+    ("elsewhere", "printed", "currency"),
     [
-        [
-            (360, 524, "Prices in Australian dollars"),
-            (360, 508, "GST 10%"),
-            (480, 508, "50.00"),
-            (360, 492, "Balance payable"),
-            (480, 492, "550.00"),
-        ],
-        [
-            (360, 440, "GST 10%"),
-            (480, 440, "50.00"),
-            (360, 424, "Balance payable"),
-            (480, 424, "550.00"),
-        ],
-        [(400, 700, "Amount due"), (480, 700, "$550.00")],
-        [(72, 400, "Pay $550.00 by 30 December 2026.")],
+        (
+            [
+                (360, 524, "Prices in Australian dollars"),
+                (360, 508, "GST 10%"),
+                (480, 508, "50.00"),
+                (360, 492, "Balance payable"),
+                (480, 492, "550.00"),
+            ],
+            "550.00",
+            NO_SIGN,
+        ),
+        (
+            [
+                (360, 440, "GST 10%"),
+                (480, 440, "50.00"),
+                (360, 424, "Balance payable"),
+                (480, 424, "550.00"),
+            ],
+            "550.00",
+            NO_SIGN,
+        ),
+        ([(400, 700, "Amount due"), (480, 700, "$550.00")], "$550.00", ("USD", Level.READ)),
+        ([(72, 400, "Pay $550.00 by 30 December 2026.")], "$550.00", ("USD", Level.READ)),
     ],
     ids=[
         "after a note line",
@@ -507,11 +528,15 @@ WRONG_TOTAL = [(360, 556, "Subtotal"), (480, 556, "500.00")] + [
         "in a sentence",
     ],
 )
-def test_a_total_from_the_wrong_row_is_not_checked_beside_money_no_field_took(elsewhere):
+def test_a_total_from_the_wrong_row_is_not_checked_beside_money_no_field_took(
+    elsewhere, printed, currency
+):
     reading = read_invoice(_invoice(*ITEM, *WRONG_TOTAL, *elsewhere), ERP)
     assert reading.fields["total"].value == "500.00"
     assert reading.fields["total"].level == Level.READ
     assert "550.00" in _unclaimed_amounts(reading)
+    assert printed in [found.value for found in reading.unclaimed]
+    assert (reading.fields["currency"].value, reading.fields["currency"].level) == currency
 
 
 def test_an_amount_due_box_restating_the_total_does_not_stop_it_being_checked():
@@ -579,25 +604,40 @@ def test_an_id_that_does_not_start_its_candidate_is_not_the_labels_value():
 
 
 @pytest.mark.parametrize(
-    "elsewhere",
+    ("elsewhere", "start", "money"),
     [
-        [
-            (360, 524, "GST"),
-            (480, 524, "50.00USD"),
-            (360, 508, "Balance payable"),
-            (480, 508, "550.00USD"),
-        ],
-        [(360, 524, "Balance payable"), (480, 524, "550.00 USD")],
-        [(400, 700, "Balance payable USD 550")],
-        [(72, 400, "Pay $550 by 30 December 2026.")],
+        (
+            [
+                (360, 524, "GST"),
+                (480, 524, "50.00USD"),
+                (360, 508, "Balance payable"),
+                (480, 508, "550.00USD"),
+            ],
+            "Balance payable",
+            ["550.00USD"],
+        ),
+        (
+            [(360, 524, "Balance payable"), (480, 524, "550.00 USD")],
+            "Balance payable",
+            ["550.00", "USD"],
+        ),
+        ([(400, 700, "Balance payable USD 550")], "Balance payable", ["USD", "550"]),
+        ([(72, 400, "Pay $550 by 30 December 2026.")], "Pay", ["$550"]),
     ],
     ids=["code after, no space", "code after a space", "code before, no cents", "sign, no cents"],
 )
-def test_money_with_a_currency_code_or_sign_counts_against_the_total(elsewhere):
-    reading = read_invoice(_invoice(*ITEM, *WRONG_TOTAL, *elsewhere), ERP)
+def test_money_with_a_currency_code_or_sign_counts_against_the_total(elsewhere, start, money):
+    pdf = _invoice(*ITEM, *WRONG_TOTAL, *elsewhere)
+    reading = read_invoice(pdf, ERP)
     assert reading.fields["total"].value == "500.00"
     assert reading.fields["total"].level == Level.READ
     assert "550.00" in _unclaimed_amounts(reading)
+    # Read as 550.00 in dollars, its sign or code part of the amount.
+    assert _money_on(pdf, start) == [("550.00", money)]
+    assert (reading.fields["currency"].value, reading.fields["currency"].level) == (
+        "USD",
+        Level.READ,
+    )
 
 
 def test_both_numbers_beside_a_sign_keep_the_total_unchecked():
@@ -607,9 +647,12 @@ def test_both_numbers_beside_a_sign_keep_the_total_unchecked():
         (360, 540, "Total"),
         (480, 540, "500.00"),
     ]
-    reading = read_invoice(_invoice(*ITEM, *totals, (72, 400, "Spare fuses 18 $ 88.50")), ERP)
+    pdf = _invoice(*ITEM, *totals, (72, 400, "Spare fuses 18 $ 88.50"))
+    reading = read_invoice(pdf, ERP)
     assert reading.fields["total"].level == Level.READ
     assert [found.value for found in reading.unclaimed] == ["18", "88.50"]
+    # The sign belongs to the number after it.
+    assert _money_on(pdf, "Spare fuses") == [("88.50", ["$", "88.50"])]
 
 
 def test_a_total_with_a_currency_code_after_it_is_placed_by_position():
@@ -674,22 +717,23 @@ def test_a_description_wrapped_below_its_numbers_stays_with_its_row():
 
 
 @pytest.mark.parametrize(
-    ("balance", "left"),
+    ("balance", "left", "words"),
     [
-        ("1 500.00USD", "1"),
-        ("1 500.00 USD", "1"),
-        ("USD 1 500.00", "1"),
-        ("$1 500.00", "$1"),
-        ("1 500.00", "1"),
+        ("1 500.00USD", ["1", "500.00USD"], ["1", "500.00USD"]),
+        ("1 500.00 USD", ["1", "500.00"], ["1", "500.00", "USD"]),
+        ("USD 1 500.00", ["1", "500.00"], ["USD", "1", "500.00"]),
+        ("$1 500.00", ["$1", "500.00"], ["$1", "500.00"]),
+        ("1 500.00", ["1", "500.00"], ["1", "500.00"]),
     ],
 )
-def test_an_amount_grouped_with_spaces_keeps_the_total_unchecked(balance, left):
-    # "500.00" restates the wrong total read from "Total before tax", so it is claimed; the
-    # thousands group in front of it is not.
-    elsewhere = [(360, 524, "Balance payable"), (480, 524, balance)]
-    reading = read_invoice(_invoice(*ITEM, *WRONG_TOTAL, *elsewhere), ERP)
+def test_an_amount_grouped_with_spaces_keeps_the_total_unchecked(balance, left, words):
+    # One amount, 1500.00: "500.00" alone would restate the wrong total read from "Total
+    # before tax", but it is part of the larger amount, so neither group is explained.
+    pdf = _invoice(*ITEM, *WRONG_TOTAL, (360, 524, "Balance payable"), (480, 524, balance))
+    reading = read_invoice(pdf, ERP)
     assert reading.fields["total"].level == Level.READ
-    assert [found.value for found in reading.unclaimed] == [left]
+    assert [found.value for found in reading.unclaimed] == left
+    assert _money_on(pdf, "Balance payable") == [("1500.00", words)]
 
 
 @pytest.mark.parametrize("label_apart", [True, False], ids=["own cell", "with its label"])
@@ -834,22 +878,35 @@ def test_two_gaps_equally_wide_mark_no_border():
 
 
 @pytest.mark.parametrize(
-    ("cells", "listed"),
+    ("cells", "listed", "money", "currency"),
     [
-        ([(420, 524, "USD"), (480, 524, "550")], "550"),
-        ([(420, 524, "550"), (480, 524, "USD")], "550"),
-        ([(440, 524, "$"), (480, 524, "550")], "550"),
-        ([(420, 524, "EUR"), (480, 524, "550")], "550"),
-        ([(420, 524, "550"), (480, 524, "EUR")], "550"),
-        ([(420, 524, "USD"), (480, 524, "1 500.00")], "1"),
+        ([(420, 524, "USD"), (480, 524, "550")], ["550"], ("550.00", ["USD", "550"]), "USD"),
+        ([(420, 524, "550"), (480, 524, "USD")], ["550"], ("550.00", ["550", "USD"]), "USD"),
+        ([(440, 524, "$"), (480, 524, "550")], ["550"], ("550.00", ["$", "550"]), "USD"),
+        ([(420, 524, "EUR"), (480, 524, "550")], ["550"], ("550.00", ["EUR", "550"]), "EUR"),
+        ([(420, 524, "550"), (480, 524, "EUR")], ["550"], ("550.00", ["550", "EUR"]), "EUR"),
+        (
+            [(420, 524, "USD"), (480, 524, "1 500.00")],
+            ["1", "500.00"],
+            ("1500.00", ["USD", "1", "500.00"]),
+            "USD",
+        ),
     ],
     ids=["USD | 550", "550 | USD", "$ | 550", "EUR | 550", "550 | EUR", "USD | 1 500.00"],
 )
-def test_a_number_beside_a_sign_or_code_in_its_own_cell_keeps_the_total_unchecked(cells, listed):
-    balance = [(300, 524, "Balance payable"), *cells]
-    reading = read_invoice(_invoice(*ITEM, *WRONG_TOTAL, *balance), ERP)
+def test_a_number_beside_a_sign_or_code_in_its_own_cell_keeps_the_total_unchecked(
+    cells, listed, money, currency
+):
+    pdf = _invoice(*ITEM, *WRONG_TOTAL, (300, 524, "Balance payable"), *cells)
+    reading = read_invoice(pdf, ERP)
     assert reading.fields["total"].level == Level.READ
-    assert [found.value for found in reading.unclaimed] == [listed]
+    assert [found.value for found in reading.unclaimed] == listed
+    # The sign or code in its own cell is part of the amount, and names its currency.
+    assert _money_on(pdf, "Balance payable") == [money]
+    assert (reading.fields["currency"].value, reading.fields["currency"].level) == (
+        currency,
+        Level.READ,
+    )
 
 
 def test_a_total_with_its_code_in_its_own_cell_is_placed_by_position():

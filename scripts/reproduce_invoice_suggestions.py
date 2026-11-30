@@ -20,7 +20,7 @@ from docket.invoices.suggest import (
     invoice_gateway,
 )
 from docket.llm.archive import check_live_archive, pack_live
-from docket.llm.budget import load_prices
+from docket.llm.budget import load_prices, money
 from docket.llm.errors import GatewayError
 from docket.llm.gateway import Gateway, Mode
 from docket.llm.replay import ReplayStore
@@ -164,7 +164,7 @@ def markdown(report: dict) -> str:
     lines = [
         "# Invoice model suggestions",
         "",
-        "| Set | Held | Missing required fields | Fields found (rules → model) | "
+        "| Set | Held | Invoices with missing fields | Fields found (rules → model) | "
         "All missing fields correct (rules → model) | Wrong suggestions (rules → model) | "
         "Wrong postings (rules → model) |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -259,6 +259,7 @@ def main() -> None:
             args.budget is not None
             and args.budget.is_finite()
             and 0 < args.budget < MAX_RECORDING_COST
+            and money(args.budget) < MAX_RECORDING_COST
         ):
             parser.error("Record mode needs --budget greater than 0 and below 0.05.")
         if args.mode == "replay" and args.budget is not None:

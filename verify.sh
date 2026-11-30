@@ -23,6 +23,7 @@ web() {
 eval_replay() {
   uv run python scripts/reproduce_eval.py
   uv run python scripts/reproduce_invoice_eval.py
+  uv run python scripts/reproduce_invoice_suggestions.py
 }
 
 secret_scan() {

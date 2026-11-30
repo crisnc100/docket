@@ -12,6 +12,8 @@ from detect_secrets.settings import default_settings
 from docket.llm.archive import load_archive, load_live_archive
 from docket.llm.exchange import PendingRequest
 
+LIVE_ARCHIVES = ("anthropic-exchange.jsonl.gz", "invoice-fields-anthropic-exchange.jsonl.gz")
+
 
 def remaining_findings(results: dict, pending: Path) -> tuple[dict, int]:
     public_digests = set()
@@ -19,10 +21,11 @@ def remaining_findings(results: dict, pending: Path) -> tuple[dict, int]:
     if archive.exists():
         for key in load_archive(archive):
             public_digests.add(hashlib.sha1(key.encode()).hexdigest())
-    live = pending.parent / "recordings/anthropic-exchange.jsonl.gz"
-    if live.exists():
-        for key in load_live_archive(live):
-            public_digests.add(hashlib.sha1(key.encode()).hexdigest())
+    for name in LIVE_ARCHIVES:
+        live = pending.parent / "recordings" / name
+        if live.exists():
+            for key in load_live_archive(live):
+                public_digests.add(hashlib.sha1(key.encode()).hexdigest())
     for path in pending.glob("*.json"):
         request = PendingRequest.model_validate_json(path.read_text())
         request.verify_key()
@@ -69,9 +72,10 @@ def live_archived_findings(archive: Path) -> dict:
 def main():
     results = json.loads(Path(sys.argv[1]).read_text())["results"]
     results.update(archived_findings(Path("evals/history/simulated/exchange.jsonl.gz")))
-    live = Path("evals/recordings/anthropic-exchange.jsonl.gz")
-    if live.exists():
-        results.update(live_archived_findings(live))
+    for name in LIVE_ARCHIVES:
+        live = Path("evals/recordings") / name
+        if live.exists():
+            results.update(live_archived_findings(live))
     remaining, count = remaining_findings(results, Path("evals/pending"))
     print("detect-secrets:", remaining)
     if count:

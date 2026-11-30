@@ -25,27 +25,27 @@
    "should_post": 60,
    "should_hold": 80,
    "posted_right": {
-    "right": 60,
+    "right": 58,
     "total": 60,
-    "rate": 1.0,
+    "rate": 0.9667,
     "wilson_95": [
-     0.9398,
-     1.0
+     0.8864,
+     0.9908
     ]
    },
    "held_right": {
-    "right": 80,
+    "right": 79,
     "total": 80,
-    "rate": 1.0,
+    "rate": 0.9875,
     "wilson_95": [
-     0.9542,
-     1.0
+     0.9325,
+     0.9978
     ]
    },
-   "held_wrong_reason": 0,
-   "held_should_post": 0,
+   "held_wrong_reason": 1,
+   "held_should_post": 2,
    "wrong_postings": 0,
-   "posted_with_a_description_differing": 3,
+   "posted_with_a_description_differing": 2,
    "always_held": {
     "right": 22,
     "total": 22,
@@ -55,20 +55,22 @@
      1.0
     ]
    },
-   "reasons_holding_postable": {},
-   "totals_checked": 128
+   "reasons_holding_postable": {
+    "total_unconfirmed": 2
+   },
+   "totals_checked": 124
   },
   "F": {
    "invoices": 20,
    "should_post": 20,
    "should_hold": 0,
    "posted_right": {
-    "right": 0,
+    "right": 18,
     "total": 20,
-    "rate": 0.0,
+    "rate": 0.9,
     "wilson_95": [
-     0.0,
-     0.1611
+     0.699,
+     0.9721
     ]
    },
    "held_right": {
@@ -78,7 +80,7 @@
     "wilson_95": null
    },
    "held_wrong_reason": 0,
-   "held_should_post": 20,
+   "held_should_post": 2,
    "wrong_postings": 0,
    "posted_with_a_description_differing": 0,
    "always_held": {
@@ -88,14 +90,14 @@
     "wilson_95": null
    },
    "reasons_holding_postable": {
-    "total_unconfirmed": 20
+    "total_unconfirmed": 2
    },
-   "totals_checked": 0
+   "totals_checked": 18
   }
  },
  "headline": {
-  "A-E": "Seed 23, layouts A to E, 140 invoices: posts 60 of the 60 that should post; holds 80 of the 80 that should be held for the right first reason; 0 wrong postings.",
-  "F": "Seed 23, layout F (dev set), 20 invoices: posts none of the 20 that should post; 0 wrong postings."
+  "A-E": "Seed 23, layouts A to E, 140 invoices: posts 58 of the 60 that should post; holds 79 of the 80 that should be held for the right first reason; 0 wrong postings.",
+  "F": "Seed 23, layout F (dev set), 20 invoices: posts 18 of the 20 that should post; 0 wrong postings."
  },
  "invoices": [
   {
@@ -131,15 +133,13 @@
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-004-vendor_not_in_erp.pdf",
@@ -176,15 +176,13 @@
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-007-totals_dont_add_up.pdf",
@@ -320,15 +318,13 @@
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-017-partial_delivery.pdf",
@@ -507,15 +503,13 @@
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-030-po_other_vendor.pdf",
@@ -596,15 +590,13 @@
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-036-clean.pdf",
@@ -999,13 +991,15 @@
    "group": "A-E",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "post",
-   "reason": null,
-   "failures": [],
-   "outcome": "posted_right",
+   "decision": "hold",
+   "reason": "total_unconfirmed",
+   "failures": [
+    "total_unconfirmed"
+   ],
+   "outcome": "held_should_post",
    "wrong": [],
    "description_differs": [],
-   "total_checked": true
+   "total_checked": false
   },
   {
    "file": "inv-064-currency_mismatch.pdf",
@@ -1040,30 +1034,26 @@
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-067-tax_and_shipping.pdf",
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-068-price_over_tolerance.pdf",
@@ -1100,15 +1090,13 @@
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-071-duplicate.pdf",
@@ -1203,15 +1191,13 @@
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-078-price_over_tolerance.pdf",
@@ -1511,15 +1497,13 @@
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-100-clean.pdf",
@@ -1780,15 +1764,13 @@
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-119-bank_details_changed.pdf",
@@ -1796,14 +1778,15 @@
    "expected": "held",
    "expected_reason": "bank_details_changed",
    "decision": "hold",
-   "reason": "bank_details_changed",
+   "reason": "total_unconfirmed",
    "failures": [
+    "total_unconfirmed",
     "bank_details_changed"
    ],
-   "outcome": "held_right",
+   "outcome": "held_wrong_reason",
    "wrong": [],
    "description_differs": [],
-   "total_checked": true
+   "total_checked": false
   },
   {
    "file": "inv-120-price_over_tolerance.pdf",
@@ -1912,15 +1895,13 @@
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-128-totals_dont_add_up.pdf",
@@ -1970,45 +1951,39 @@
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-132-clean.pdf",
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-133-vendor_name_variant.pdf",
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-134-vendor_name_variant.pdf",
@@ -2056,45 +2031,39 @@
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-138-price_within_tolerance.pdf",
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-139-multi_page.pdf",
    "group": "F",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "inv-140-multi_page.pdf",
@@ -2225,15 +2194,15 @@
    "group": "A-E",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "post",
-   "reason": null,
-   "failures": [],
-   "outcome": "posted_right",
-   "wrong": [],
-   "description_differs": [
-    18
+   "decision": "hold",
+   "reason": "total_unconfirmed",
+   "failures": [
+    "total_unconfirmed"
    ],
-   "total_checked": true
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
   },
   {
    "file": "inv-150-no_po.pdf",
@@ -2334,7 +2303,7 @@
    "outcome": "held_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": true
+   "total_checked": false
   },
   {
    "file": "inv-157-price_over_tolerance.pdf",

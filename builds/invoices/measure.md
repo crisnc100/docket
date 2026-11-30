@@ -695,11 +695,10 @@ keep that wrong total at `read`: a bare "550", "550AUD", "AUD550", "CHF 550", "5
 550", "550 | AUD", "550,-", "550.-", "550 | 00" and "(550)". Each form, and each claim at its
 edge, has a test that builds its PDF (`tests/invoices/test_totals_guard.py`).
 
-**Known limit, not fixed:** a line the item table takes as part of a row's description is
-inside the table, so the guard does not see it. Reproduced: "Balance payable 550" in the
-description column directly under the last item, above "Total before tax 500.00", joins that
-item's description, and 500.00 reaches `checked`. Closing it changes how the table hands lines
-to the guard, which is outside this change.
+**Known limit, closed in the next round:** a line the item table takes as part of a row's
+description is inside the table, so this guard does not see it. Reproduced: "Balance payable
+550" in the description column directly under the last item, above "Total before tax 500.00",
+joins that item's description, and 500.00 reaches `checked`.
 
 Digests after the change:
 
@@ -709,6 +708,120 @@ Digests after the change:
 | `docket/invoices/reader.py` | `e77f948732567e3ecea04f12b9aef5b69213f844c9064339a23b24eff599a0af` |
 | `docket/invoices/erp_data.py` | `c25f5ece2691126a892e552d48c2a3e9815bf23ff6d5822b49a45d35ce7ec8ae` |
 | `docket/invoices/field_eval.py` | `723b45d89cabe582fefea79e767d58744db63372bcd8cbdd35a9b703f101bd67` |
+
+### PR 2: claims by record, and the table's end at its last priced row
+
+From `advisor-out-posting.md` (the advisor's verdict on which claims are safe), built as the
+lead set it out. Each new claim checks a word against the matched vendor's ERP record or a value
+read at a label, never against its shape:
+
+- **Claim 4** adds the vendor's phone and the descriptions on its PO lines to the record runs.
+  A phone is never claimed by its shape: "(550)" is one of the 11 money forms.
+- **Claim 5:** a word equal to one of the vendor's PO numbers or PO line SKUs, or, right after a
+  customer or client label, the record's customer number.
+- **Claim 6:** a word equal to the invoice number read at a label, when that number has a
+  letter, "-" or "/" between its first and last digit. "550", "USD550" and "AR-48026" never
+  qualify.
+- **Claim 3, tightened:** a page number above the page count is not one. Before, a bare "550"
+  under or beside "Page" was claimed, and a wrong total reached `checked`.
+- **The table ends at its last priced row** for the guard. Description lines given to that row
+  from below face the guard, with the PO line descriptions as claim-4 records. Lines held
+  between rows are not routed: routing every wrapped line costs A-E 6 and F 4 postings in the
+  advisor's prototype.
+- **The vendor's currency (controls 1 and 8)** stands in when the invoice prints no currency
+  sign (any Unicode currency symbol) and no ISO 4217 code anywhere, the PO read at a label is
+  the vendor's, and both currencies agree. "£" or "All amounts in CHF" keeps it out. The bill
+  says when its currency came from the record, and the outcome eval now counts a wrong currency
+  as a wrong posting.
+
+**Data added, from what the invoices print:**
+- `config/erp/vendors.csv` gains `customer_number` and `phone`. Every demo vendor's customer
+  number is DEMO-0042: layout F prints "Customer ID: DEMO-0042" for every vendor
+  (`docket/invoices/layouts.py`). Phones, from the wild set's vendor blocks: V-1001 (555)
+  010-4417 (chrome-1, -5), V-1003 (555) 010-7731 (chrome-3, libreoffice-6), V-1005 (555)
+  010-2268 (quartz-1), V-1006 (555) 010-5584 (quartz-2), V-1008 (555) 010-3390
+  (libreoffice-3). The other seven print none.
+- `corpus/invoices/wild/erp_records.json` gets the same fields, since it mirrors the demo ERP
+  (`test_erp_seed.py` compares them). Wild chrome-3 prints "Customer account DDC-0042",
+  addressed to the wild set's buyer; the record holds DEMO-0042, so that word stays
+  unexplained (the invoice is held for its price anyway).
+- Blind-1 and blind-2 records: nothing added. Their invoices print no phone and no customer
+  number; blind-2 was read from its 8 run-now templates only. Blind-1's "AR-48026" is a payment
+  reference that changes with each invoice, not a customer number.
+
+**Outcomes**, before (c8718b0) and after, with 0 wrong postings on every set both times:
+
+| Set | Posted correctly | Held for the right first reason | Totals at `checked` |
+| --- | --- | --- | --- |
+| Seed 23, A to E | 60/60 -> 58/60 | 80/80 -> 79/80 | 128 -> 124 |
+| Layout F (dev set) | 0/20 -> 18/20 | none to hold | 0 -> 18 |
+| Wild set (dev set) | 3/9 -> 8/9 | 1/4 -> 3/4 | 6 -> 11 |
+| Blind-1 (dev set) | 2/16 -> 3/16 | 2/8 -> 3/8 | 9 -> 12 |
+| Blind-2 (dev set) | 0/10 -> 0/10 | 2/6 -> 2/6 | 2 -> 2 |
+
+The postings are the advisor's prototype figures. The seed-23 floors hold: 58 of 60 posted (96.7%,
+floor 90%), 79 of 80 held for the right reason (98.75%, floor 95%), 22 of 22 duplicates, bank
+changes, currency mismatches and scans held.
+
+What moved:
+- **Layout F:** 18 post, by the customer number. inv-028 and inv-080 stay held: a wrapped
+  description line under the last row, "packed in cartons of 12", is on no PO line.
+- **Wild:**
+  - chrome-1 and -5 post by the vendor's phone, and chrome-4 by its invoice number printed
+    again;
+  - quartz-1 and libreoffice-4 post in the vendor's currency, which is their PO's, with no
+    currency printed;
+  - quartz-2 and libreoffice-3 are now held for their own reasons (quantity, no PO), since the
+    vendor's phone no longer holds them first.
+  - libreoffice-2 stays held: the "Pos." numbers left of the table, "30 days" with no terms
+    label, and "HRB 00418".
+- **Blind-1:**
+  - quartz-g-1 posts by its SKUs;
+  - quartz-g-2 now holds as `line_not_on_po`, the merged-titles table limit;
+  - quartz-g-3 is held for its own reason (PO closed).
+- **The table's end costs**:
+  - seed 23 A-E: inv-063 and inv-149, which held for "packed in cartons of 12" and "batch 7587,";
+  - inv-119, held first for an unexplained "100" ahead of its bank change;
+  - inv-156, which is still held for its arithmetic;
+  - seed 21: 9 totals, all from the same wrapped lines.
+
+Posted bills whose line description differs from the label, counted apart: 2 on seed 23 (cut
+at a page break) and 1 on blind-1 (quartz-g-1, two descriptions missing their first word, the
+monospace merged-titles limit; matched by SKU, with the PO lines, quantities and prices right).
+
+**Field reports**, rerun in place: only level counts change, no value is wrong at `checked`
+on any set, and the first-run reports and recorded crops are untouched. Values at `checked`,
+before (c8718b0) and after:
+
+| Set | Totals | Tax | Shipping |
+| --- | --- | --- | --- |
+| Seed 21, A to E | 148 -> 139 | 8 -> 8 | 37 -> 36 |
+| Seed 23, A to E | 128 -> 124 | 6 -> 6 | 40 -> 40 |
+| Layout F (dev set) | 0 -> 18 | 0 -> 2 | 0 -> 6 |
+| Wild set (dev set) | 6 -> 11 | 6 -> 11 | 5 -> 10 |
+| Blind-1 (dev set) | 9 -> 12 | 6 -> 6 | 6 -> 9 |
+| Blind-2 (dev set) | 2 -> 2 | 2 -> 2 | 0 -> 0 |
+
+So the guard now keeps 21 of the 188 totals the PR 1 reader checked on seed 23, wild, blind-1
+and blind-2 from `checked` (11%; it was 43):
+- 6 unknown-labels and 4 table-end on seed 23 A-E, and 2 table-end on F;
+- chrome-3 and libreoffice-2 on wild;
+- chrome-a's payment reference on blind-1;
+- quartz-m's two-digit-year dates and quartz-p's unread "Invoice reference" on blind-2.
+
+The 11 money forms still keep a wrong total at `read`. Each new claim has a test at its edge
+(`tests/invoices/test_guard_claims.py`), and so does the vendor currency
+(`tests/invoices/test_controls.py`).
+
+Digests after the change:
+
+| File | SHA-256 |
+| --- | --- |
+| `docket/invoices/glyphs.py` | `bf049c06a9dc98fdf775dbefe43a4d0b0ce91d3b075c25581a9651e1ed2839c2` |
+| `docket/invoices/reader.py` | `4aecc6941d2cc714486f4ea15b23e4605d256ecb6a0b9245435fde693672acc5` |
+| `docket/invoices/erp_data.py` | `825de2a5208feda122ddca918b99662a6f0a02e9a0e1fa4191ad796cebad763e` |
+| `docket/invoices/controls.py` | `f0b99e09c099544ea24e709b43c8e8939852c1c4cdc460de11ec9cfc5ea925bc` |
+| `config/erp/vendors.csv` | `b846aa103d38a5dd0551c1bfef8c1d81d9b9d44b1554c2309532141b9526594f` |
 
 ## What the reader holds
 

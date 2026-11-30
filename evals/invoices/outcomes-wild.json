@@ -25,25 +25,25 @@
    "should_post": 9,
    "should_hold": 4,
    "posted_right": {
-    "right": 3,
+    "right": 8,
     "total": 9,
-    "rate": 0.3333,
+    "rate": 0.8889,
     "wilson_95": [
-     0.1206,
-     0.6458
+     0.565,
+     0.9801
     ]
    },
    "held_right": {
-    "right": 1,
+    "right": 3,
     "total": 4,
-    "rate": 0.25,
+    "rate": 0.75,
     "wilson_95": [
-     0.0456,
-     0.6994
+     0.3006,
+     0.9544
     ]
    },
-   "held_wrong_reason": 3,
-   "held_should_post": 6,
+   "held_wrong_reason": 1,
+   "held_should_post": 1,
    "wrong_postings": 0,
    "posted_with_a_description_differing": 0,
    "always_held": {
@@ -56,14 +56,13 @@
     ]
    },
    "reasons_holding_postable": {
-    "fields_missing": 2,
-    "total_unconfirmed": 4
+    "total_unconfirmed": 1
    },
-   "totals_checked": 6
+   "totals_checked": 11
   }
  },
  "headline": {
-  "wild": "Wild set (dev set), 13 invoices: posts 3 of the 9 that should post; holds 1 of the 4 that should be held for the right first reason; 0 wrong postings."
+  "wild": "Wild set (dev set), 13 invoices: posts 8 of the 9 that should post; holds 3 of the 4 that should be held for the right first reason; 0 wrong postings."
  },
  "invoices": [
   {
@@ -71,15 +70,13 @@
    "group": "wild",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "chrome-2.pdf",
@@ -115,42 +112,36 @@
    "group": "wild",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "chrome-5.pdf",
    "group": "wild",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "total_unconfirmed",
-   "failures": [
-    "total_unconfirmed"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "quartz-1.pdf",
    "group": "wild",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "fields_missing",
-   "failures": [
-    "fields_missing"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
    "total_checked": true
@@ -161,15 +152,14 @@
    "expected": "held",
    "expected_reason": "qty_exceeds_received",
    "decision": "hold",
-   "reason": "total_unconfirmed",
+   "reason": "qty_exceeds_received",
    "failures": [
-    "total_unconfirmed",
     "qty_exceeds_received"
    ],
-   "outcome": "held_wrong_reason",
+   "outcome": "held_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "libreoffice-1.pdf",
@@ -205,27 +195,24 @@
    "expected": "held",
    "expected_reason": "no_po",
    "decision": "hold",
-   "reason": "total_unconfirmed",
+   "reason": "no_po",
    "failures": [
-    "total_unconfirmed",
     "no_po"
    ],
-   "outcome": "held_wrong_reason",
+   "outcome": "held_right",
    "wrong": [],
    "description_differs": [],
-   "total_checked": false
+   "total_checked": true
   },
   {
    "file": "libreoffice-4.pdf",
    "group": "wild",
    "expected": "posted",
    "expected_reason": null,
-   "decision": "hold",
-   "reason": "fields_missing",
-   "failures": [
-    "fields_missing"
-   ],
-   "outcome": "held_should_post",
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
    "wrong": [],
    "description_differs": [],
    "total_checked": true

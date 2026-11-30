@@ -208,7 +208,8 @@ uv run docket invoice check corpus/invoices/seed-23/inv-001-clean.pdf --as-of 20
 uv run docket invoice outcomes --set seed-23
 ```
 
-None of these needs a service or a model key. The results, from the reports for
+None of these needs a service or a model key. (`docket invoice check --suggestions` does: see
+[Model suggestions](#model-suggestions-for-missing-fields).) The results, from the reports for
 [seed 23](evals/invoices/outcomes-seed-23.md), [the wild set](evals/invoices/outcomes-wild.md),
 [blind-1](evals/invoices/outcomes-blind.md) and [blind-2](evals/invoices/outcomes-blind-2.md):
 
@@ -240,6 +241,36 @@ Eight more blind-2 templates stay sealed for a later run.
   only after a phone label or as the record's own. So an unknown reference number, or a
   wrapped description line under the last item that is on no PO line, holds the invoice. That
   costs 21 of the 188 totals the reader checked on these sets.
+
+### Model suggestions for missing fields
+
+When the rules cannot read a required field (the invoice number, date, currency, subtotal,
+total or the line items), the invoice is held. `docket invoice check --suggestions` then asks
+a model once, and shows the values it found next to the decision. Each value comes with a box
+on the PDF, so a person can see where it was read and confirm it. The model only suggests: the
+decision is always the rules' decision, and a suggestion never posts an invoice. An invoice
+the rules read in full makes no model call and costs nothing.
+
+A suggestion is dropped unless its words are found on the line it names, so none appears
+without a box. It is marked *Checked* only when the existing arithmetic or PO checks agree
+with it (a subtotal or total, or a currency that matches the PO). Every other suggestion
+stays *Suggested*.
+
+On the two blind sets, the model's suggestions had no wrong values and caused no wrong
+postings. Counts come from [the report](evals/invoices/model-suggestions.md):
+
+| Set | Held | Fields filled | Held invoices with every missing field correct |
+| --- | --- | --- | --- |
+| Blind-1 | 21 | 34 | 12 of 21 (57.1%) |
+| Blind-2 | 16 | 31 | 6 of 16 (37.5%) |
+
+The rules alone fill none of these fields. The other sets gave 0 wrong suggestions and 0
+wrong postings too, but few invoices there were missing a field (seed 23 A to E: 3 of 82
+held invoices filled; seed 21: 3 of 88). Held invoices that fail another control still need a
+person. All 42 model answers came from claude-haiku-5-5 and cost $0.0187 in all, at most
+$0.0006 each. `docket invoice check --suggestions` needs `ANTHROPIC_API_KEY`;
+[Recording and replaying](docs/rerecord.md#invoice-suggestion-answers) explains how the
+answers were saved and replayed.
 
 ## Limits
 

@@ -463,6 +463,13 @@ the model's record suggestion does not affect its score, tier or filing decision
   answer sends the document to review; `no_answer` or `maybe_billed` ends it failed.
 - **Refusal category.** When the API's safety filter refuses, it names a category,
   such as `bio`. The recording, the classify event and the report keep it.
+- **Invoice suggestions.** `docket invoice check --suggestions` uses this gateway live, with
+  the Anthropic provider only. It uses `DOCKET_RUN_BUDGET_USD` as its run cap, and a daily cap
+  of $1.00 or `DOCKET_DAILY_BUDGET_USD` if that is lower. It needs Postgres for the daily cap.
+  A budget, no-answer or maybe-billed failure leaves the suggestions empty with the error's
+  name, and the rules' decision is shown as usual. An answer that cannot be read does the
+  same, with the reason. Recorded answers are in
+  [Recording and replaying](rerecord.md#invoice-suggestion-answers).
 
 `docket spike-models` checks that the configured model keeps to a different list
 of allowed ids on each call. It makes two real calls, so it needs the provider's

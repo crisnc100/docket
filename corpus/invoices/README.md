@@ -23,8 +23,9 @@ the plan's table (`builds/invoices/plan.md`, "The generated corpus"). The mix is
 a real accounts-payable inbox on purpose, so the share posted is not a forecast for real mail.
 
 Each invoice is built so that its expected reason is the first control, in the plan's order,
-that fails. The controls themselves arrive in PR 2; until then the test checks the generator's
-promise against the ERP records.
+that fails. `tests/invoices/test_invoice_corpus.py` checks that promise on the gold values
+against the ERP records. The outcome eval (`docket invoice outcomes`) checks what the controls
+decide on what the reader reads, and writes `evals/invoices/outcomes-<set>.md`.
 
 ## Labels
 
@@ -56,3 +57,7 @@ Scans are drawn as grey bars with no text. Half of them carry an invisible OCR l
 blind set is kept beside its current report as `<set>-first-run.md`. The wild and blind sets
 are judged by the text poppler finds inside each box (recorded in `evals/invoices/*-crops.json`,
 so CI needs no poppler); the generated seeds are judged against their gold boxes.
+
+`evals/invoices/outcomes-<set>.md` reports what the controls decide for the same four sets:
+posted correctly, held for the right first reason, and wrong postings.
+`docket invoice outcomes --set <name>` rewrites it, and `verify.sh` replays it with the rest.

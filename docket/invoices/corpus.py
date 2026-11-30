@@ -1,9 +1,9 @@
 """Generated vendor invoices with gold labels, built against the demo ERP's records.
 
 Each case is built so that its expected reason is the first control (in the plan's order) that
-fails, and every earlier control passes. The controls arrive in PR 2; until then the expected
-outcome is a label the generator promises, and test_invoice_corpus checks the promise against
-the ERP records.
+fails, and every earlier control passes. test_invoice_corpus checks that promise on the gold
+values against the ERP records; the outcome eval (evaluate.py) checks what the controls decide
+on what the reader reads.
 """
 
 import hashlib
@@ -17,6 +17,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 
+from docket.invoices.controls import normalize_number
 from docket.invoices.erp_data import ErpData, OrderLine, PurchaseOrder, Vendor, load_erp
 from docket.invoices.layouts import LAYOUTS, Draft, Layout, draw, money
 
@@ -167,12 +168,6 @@ class Invoice:
 
 def _cents(value: Decimal) -> Decimal:
     return value.quantize(CENT, ROUND_HALF_UP)
-
-
-def normalize_number(number: str) -> str:
-    """The duplicate control's normal form: case, spaces, dashes and leading zeros ignored."""
-    compact = re.sub(r"[\s\-]", "", number.upper())
-    return re.sub(r"(?<!\d)0+(?=\d)", "", compact)
 
 
 class _Builder:

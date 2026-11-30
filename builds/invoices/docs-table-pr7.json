@@ -1,0 +1,209 @@
+{
+ "rows": [
+  {
+   "behavior": "Model suggestions for missing invoice fields",
+   "files": [
+    "docket/invoices/suggest.py",
+    "docket/invoices/controls.py",
+    "docket/prompts.py",
+    "docket/invoice_cli.py"
+   ],
+   "docs": [
+    {
+     "path": "README.md",
+     "claims": [
+      {
+       "claim": "A call is made only when a required field is missing, once per invoice; a fully read invoice makes none",
+       "at": "docket/invoices/suggest.py:240"
+      },
+      {
+       "claim": "The decision returned is the rules' decision",
+       "at": "docket/invoices/suggest.py:239"
+      },
+      {
+       "claim": "The model gets numbered text lines and the missing fields",
+       "at": "docket/invoices/suggest.py:244"
+      },
+      {
+       "claim": "A suggestion is dropped unless its quote is whole on the line it names, which gives it a box",
+       "at": "docket/invoices/suggest.py:97"
+      },
+      {
+       "claim": "Suggested level and a box from the matched span",
+       "at": "docket/invoices/suggest.py:109"
+      },
+      {
+       "claim": "Subtotal and total reach Checked only through the arithmetic check",
+       "at": "docket/invoices/suggest.py:224"
+      },
+      {
+       "claim": "Currency reaches Checked only when it matches the PO",
+       "at": "docket/invoices/suggest.py:207"
+      },
+      {
+       "claim": "Missing required fields are the ones control 1 lists, plus line items",
+       "at": "docket/invoices/controls.py:213"
+      },
+      {
+       "claim": "--suggestions option",
+       "at": "docket/invoice_cli.py:66"
+      },
+      {
+       "claim": "Suggestions are added to the check output",
+       "at": "docket/invoice_cli.py:115"
+      },
+      {
+       "claim": "Fields filled blind-1 34 and blind-2 31; held 21 and 16; 12 of 21 and 6 of 16 correct",
+       "at": "evals/invoices/model-suggestions.md:9"
+      },
+      {
+       "claim": "seed 23 A-E 3 of 82 and seed 21 3 of 88",
+       "at": "evals/invoices/model-suggestions.md:7"
+      },
+      {
+       "claim": "0 wrong suggestions and 0 wrong postings on every set",
+       "at": "evals/invoices/model-suggestions.md:5"
+      },
+      {
+       "claim": "42 answers, claude-haiku-5-5, cost $0.0186591, highest $0.0005786",
+       "at": "evals/invoices/model-suggestions.md:22"
+      },
+      {
+       "claim": "Needs a key and the Anthropic provider",
+       "at": "docket/invoices/suggest.py:267"
+      }
+     ]
+    },
+    {
+     "path": "docs/adr/011-invoice-controls.md",
+     "claims": [
+      {
+       "claim": "One call per invoice with a missing field, none otherwise",
+       "at": "docket/invoices/suggest.py:240"
+      },
+      {
+       "claim": "Prompt asks for a verbatim quote from one numbered line",
+       "at": "docket/prompts.py:42"
+      },
+      {
+       "claim": "Quote must parse as its field and match whole on the line",
+       "at": "docket/invoices/suggest.py:97"
+      },
+      {
+       "claim": "Dropped quotes leave the field empty",
+       "at": "docket/invoices/suggest.py:107"
+      },
+      {
+       "claim": "Only subtotal, total and currency can reach Checked; the rest stay Suggested",
+       "at": "docket/invoices/suggest.py:200"
+      },
+      {
+       "claim": "The result carries the rules-only decision",
+       "at": "docket/invoices/suggest.py:260"
+      },
+      {
+       "claim": "The replay check fails if suggestions change the rules' reading or decision",
+       "at": "scripts/reproduce_invoice_suggestions.py:74"
+      },
+      {
+       "claim": "Table of sets, held counts, fields and shares",
+       "at": "evals/invoices/model-suggestions.md:5"
+      },
+      {
+       "claim": "Wild and layout F had no invoice with a missing field",
+       "at": "evals/invoices/model-suggestions.md:19"
+      },
+      {
+       "claim": "Cost and highest answer",
+       "at": "evals/invoices/model-suggestions.md:22"
+      },
+      {
+       "claim": "The replay script fails on any wrong posting",
+       "at": "scripts/reproduce_invoice_suggestions.py:215"
+      }
+     ]
+    },
+    {
+     "path": "docs/operations.md",
+     "claims": [
+      {
+       "claim": "Anthropic provider only",
+       "at": "docket/invoices/suggest.py:267"
+      },
+      {
+       "claim": "Run cap from DOCKET_RUN_BUDGET_USD in the CLI",
+       "at": "docket/invoice_cli.py:102"
+      },
+      {
+       "claim": "Daily cap is the lower of $1.00 and the setting; it needs an engine on the database",
+       "at": "docket/invoices/suggest.py:284"
+      },
+      {
+       "claim": "Budget, no-answer and maybe-billed errors in live mode leave suggestions empty with the error name",
+       "at": "docket/invoices/suggest.py:253"
+      },
+      {
+       "claim": "An unreadable answer leaves suggestions empty with its reason",
+       "at": "docket/invoices/suggest.py:251"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "Recording and replaying the suggestion answers; verify.sh replay; secret scan of the new archive",
+   "files": [
+    "scripts/reproduce_invoice_suggestions.py",
+    "scripts/check_secrets.py",
+    "verify.sh",
+    "evals/recordings/invoice-fields-anthropic.jsonl",
+    "evals/recordings/invoice-fields-anthropic-exchange.jsonl.gz",
+    "evals/invoices/model-suggestions.json",
+    "evals/invoices/model-suggestions.md"
+   ],
+   "docs": [
+    {
+     "path": "docs/rerecord.md",
+     "claims": [
+      {
+       "claim": "Record mode needs a budget above 0 and below 0.05",
+       "at": "scripts/reproduce_invoice_suggestions.py:258"
+      },
+      {
+       "claim": "Default mode is replay",
+       "at": "scripts/reproduce_invoice_suggestions.py:254"
+      },
+      {
+       "claim": "Record mode saves answers, packs the archive and writes the report",
+       "at": "scripts/reproduce_invoice_suggestions.py:233"
+      },
+      {
+       "claim": "Replay fails when the report differs",
+       "at": "scripts/reproduce_invoice_suggestions.py:246"
+      },
+      {
+       "claim": "Fails on wrong postings, recording cost of $0.05, answer cost of $0.0006",
+       "at": "scripts/reproduce_invoice_suggestions.py:212"
+      },
+      {
+       "claim": "verify.sh runs the replay",
+       "at": "verify.sh:26"
+      },
+      {
+       "claim": "The secret scan also reads the new archive",
+       "at": "scripts/check_secrets.py:15"
+      },
+      {
+       "claim": "Recording path",
+       "at": "docket/invoices/suggest.py:49"
+      },
+      {
+       "claim": "42 answers recorded on 2026-11-30",
+       "at": "evals/invoices/model-suggestions.md:21"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

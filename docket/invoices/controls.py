@@ -22,7 +22,7 @@ from docket.invoices.erp_data import ErpData, PurchaseOrder, Vendor
 from docket.invoices.glyphs import read_glyphs
 from docket.invoices.lookup import ErpLookup, ShippedErp
 from docket.invoices.match import LineMatch, VendorMatch, match_lines, match_vendor, page_text
-from docket.invoices.reader import Found, Level, Reading, read_layer
+from docket.invoices.reader import Found, Level, Reading, money_runs, read_layer
 
 POLICY = Path("config/invoice_controls.json")
 CENT = Decimal("0.01")
@@ -423,17 +423,19 @@ def _currency_marks(text: list[str], records: list[list[str]] | None = None) -> 
     for line in text:
         marks += [char for char in line if unicodedata.category(char) == "Sc"]
         marks += re.findall(r"[A-Za-z]+\$", line)
-        words = [word for word in (_bare(token) for token in line.split()) if word]
         tokens = [token for token in line.split() if _bare(token)]
+        words = [_bare(token) for token in tokens]
+        runs: set[int] | None = None
         for at, token in enumerate(tokens):
-            codes = [
-                code.upper()
-                for code in re.findall(r"(?<![A-Za-z])[A-Za-z]{3}(?![A-Za-z])", token)
-                if code.upper() in ISO_4217
-                and (
-                    code.isupper() or code.upper() not in WORD_CODES or _by_money(tokens, at, code)
-                )
-            ]
+            codes = []
+            for code in re.findall(r"(?<![A-Za-z])[A-Za-z]{3}(?![A-Za-z])", token):
+                if code.upper() not in ISO_4217:
+                    continue
+                if not code.isupper() and code.upper() in WORD_CODES:
+                    runs = _beside_runs(line) if runs is None else runs
+                    if not (_by_money(tokens, at, code) or at in runs or _cued(words, at)):
+                        continue
+                codes.append(code.upper())
             if codes and not (records and _in_run(words, at, records)):
                 marks += codes
     return marks
@@ -441,7 +443,8 @@ def _currency_marks(text: list[str], records: list[list[str]] | None = None) -> 
 
 # ISO 4217 codes that are also common English words or first names ("all", "try", "top",
 # "Bob"). Written in capitals they count anywhere, like every code; otherwise only touching
-# or next to money, since "Available in all sizes" names no currency.
+# or next to money, or right after "currency" or "amounts in", since "Available in all
+# sizes" names no currency.
 WORD_CODES = frozenset("ALL BOB COP CUP GEL LAK MAD MOP NAD PEN RON RUB SOS TND TOP TRY".split())
 _MONEY = re.compile(r"([A-Za-z]{0,3})(\W?)(\d[\d.,']*)?(\W?)([A-Za-z]{0,3})")
 
@@ -451,6 +454,40 @@ def _by_money(tokens: list[str], at: int, code: str) -> bool:
     after it is money ("Total all 550.00", "550.00 try")."""
     beside = [tokens[other] for other in (at - 1, at + 1) if 0 <= other < len(tokens)]
     return any(_is_money(text) for text in [tokens[at].replace(code, "", 1), *beside])
+
+
+@dataclass
+class _Piece:
+    text: str
+
+
+def _beside_runs(line: str) -> set[int]:
+    """Indices, among the line's tokens, of those right before or after money as the reader
+    finds it, so an amount grouped with spaces ("Total try 1 000,00") or a sign apart from
+    its amount ("Total try $ 1000") is one run. A piece with no letter, digit or currency
+    sign, such as "|", is passed over."""
+    pieces = [
+        _Piece(piece)
+        for piece in line.split()
+        if _bare(piece) or any(unicodedata.category(char) == "Sc" for char in piece)
+    ]
+    token_at: dict[int, int] = {}
+    for rank, piece in enumerate(pieces):
+        if _bare(piece.text):
+            token_at[rank] = len(token_at)
+    rank_of = {id(piece): rank for rank, piece in enumerate(pieces)}
+    beside: set[int] = set()
+    for _, run in money_runs([pieces]):
+        for rank in (rank_of[id(run[0])] - 1, rank_of[id(run[-1])] + 1):
+            if rank in token_at:
+                beside.add(token_at[rank])
+    return beside
+
+
+def _cued(words: list[str], at: int) -> bool:
+    """Whether the code follows "currency" ("Currency: try") or "amounts in" ("All amounts in
+    try"). "in" alone is no cue: "Available in all sizes" names no currency."""
+    return words[at - 1 : at] == ["currency"] or words[max(at - 2, 0) : at] == ["amounts", "in"]
 
 
 def _is_money(token: str) -> bool:

@@ -32,8 +32,11 @@ invoices:
   vendor's PO line descriptions ("12 AWG") is part of an item, not a currency. A code counts
   in any case, anywhere ("Currency code: chf"), except the sixteen that are also common
   English words or names ("all", "try", "top", "Bob"): not in capitals, one of those counts
-  only touching or next to money ("Total all 550.00"), so "Available in all sizes" and "All 3
-  boxes" name no currency.
+  only touching or next to money as the reader reads it, a grouped amount ("Total try 1
+  000,00") or a sign apart from its amount ("try $ 1000") included, or right after "currency"
+  or "amounts in". So "Available in all sizes" and "All 3 boxes" name no currency. Known
+  limit: such a code in a column header ("Unit price (try)"), or with its amount on another
+  line, is not seen.
 - **The vendor needs two of three signals and no other vendor named:** the tax id, the name
   (a close spelling at 0.90 counts) and the record's remit-to address appearing in the text.
   The control matches from the invoice's own words; the reader's own vendor lookup, used only

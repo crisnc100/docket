@@ -863,7 +863,8 @@ not, nor does "US$" with USD read; "12 AWG" holds unless it is on one of the ven
 ### PR 2: review fixes to the guard and the currency marks
 
 From the PR review (records `reviews/2026-11-30-01-42-16-1f1a6f` and `-fe6f59`) and its fix
-checks (`fix-1796004137879-44880a`, `fix-1796003900121-d89b6a`):
+checks (`fix-1796004137879-44880a`, `fix-1796003900121-d89b6a`) and the tip review
+(`2026-11-30-10-16-09-1f8ba1`):
 
 - **Claim 1 takes only the parsed words.** A labelled invoice number or PO is the first token
   of the phrase after its label, and a labelled date its start; the whole phrase's words were
@@ -881,8 +882,12 @@ checks (`fix-1796004137879-44880a`, `fix-1796003900121-d89b6a`):
   currency mark anywhere on the page, in capitals or not ("Currency code: chf"). Sixteen codes
   are also common English words or first names (`WORD_CODES` in `controls.py`: ALL, BOB, COP,
   CUP, GEL, LAK, MAD, MOP, NAD, PEN, RON, RUB, SOS, TND, TOP, TRY). Not in capitals, one of
-  those counts only touching or next to money: an amount with cents, a currency sign or a code
-  ("Total all 550.00", "550.00 try"). "Available in all sizes" and "All 3 boxes" post. Checked
+  those counts only touching or next to money, or right after "currency" or "amounts in".
+  Money is a token with cents, a currency sign or a code ("Total all 550.00", "550.00 try"),
+  or a money run as the reader builds it (`money_runs`, shared with the controls), so a
+  grouped amount ("Total try 1 000,00") or a sign apart from its amount ("Total try $ 1000")
+  counts; the controls see each line as one phrase. "in" alone is no cue, so "Available in all
+  sizes" posts, as does "All 3 boxes". Checked
   against `/usr/share/dict/words` (web2) and `propernames`: their everyday matches are all on
   the list; web2's rare ones (bam, cad, che, dop, gip, mru, sar, yer, zar) are not, so they
   count anywhere and a doubtful one holds.
@@ -891,6 +896,11 @@ checks (`fix-1796004137879-44880a`, `fix-1796003900121-d89b6a`):
   "svc", "scr", "mnt", "php" in a web address); in capitals every code counts anywhere, "ALL
   SALES FINAL" included. On seed 21, "55 Pen, logo imprint" is a count beside PEN, not money,
   and the vendor's PO line passes it over as well.
+  Known limit, on the posting side: a word code in a column header ("Unit price (try)"), with
+  its amount on another line, or after a cue other than "currency" or "amounts in" ("Prices
+  in try") is not seen. Counting word codes everywhere would close it, at the cost of seed
+  23's held-for-the-right-reason floor: A-E held right falls from 79/80 to 75/80, and posted
+  from 58/60 to 57/60.
 - **The vendor record's new columns are optional.** A `vendors.csv` without
   `customer_number` or `phone` loads, with both empty.
 
@@ -899,8 +909,8 @@ unclaimed words or decision changed on seed 21, seed 23, wild, blind or blind-2.
 
 | File | SHA-256 |
 | --- | --- |
-| `docket/invoices/reader.py` | `db373100adf8f16c120a26c7d96e90380f8b70a4bd6d29742facb28693a34631` |
-| `docket/invoices/controls.py` | `65c82fd893cca5718907d68b664736ba18a9a199748b4802aa48ec9a7a115b1f` |
+| `docket/invoices/reader.py` | `597d6d2d4f5f7b70a639d704afda0a2eed46bd5edcaae35dc617de20ac955868` |
+| `docket/invoices/controls.py` | `cd4849d0fe73733f6c8183abfc541f662e375c065d69a1d7102ed5cf2be9c3f9` |
 | `docket/invoices/erp_data.py` | `4b73a07393d415e065ee55b321d923d7577eea50f1ca994b741bcc2c45e97f2c` |
 
 ## What the reader holds

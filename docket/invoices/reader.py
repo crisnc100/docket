@@ -20,7 +20,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from enum import StrEnum
 from itertools import permutations
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from docket.invoices.erp_data import Buyer, ErpData, PurchaseOrder, Vendor
 from docket.invoices.glyphs import Line, TextLayer, Word, lines, normalize, read_glyphs
@@ -1361,9 +1361,20 @@ def _money_runs(line: Line) -> list[tuple[Decimal, list[Word]]]:
     number grouped with spaces ("1 500.00"); numbers in different cells stay apart. A sign or
     code belongs to the number beside it, in its own cell or not ("USD | 550"), and to the
     number after it when it sits between two ("18 € 88,50")."""
-    words = line.words
-    phrase_of = {id(word): index for index, phrase in enumerate(_phrases(line)) for word in phrase}
-    units: list[list[Word]] = []
+    return money_runs(_phrases(line))
+
+
+class Texted(Protocol):
+    @property
+    def text(self) -> str: ...
+
+
+def money_runs[T: Texted](phrases: Sequence[Sequence[T]]) -> list[tuple[Decimal, list[T]]]:
+    """_money_runs over phrases of any pieces of text, so the controls, which see a page's
+    lines as plain text, find money the way the reader does."""
+    words = [word for phrase in phrases for word in phrase]
+    phrase_of = {id(word): index for index, phrase in enumerate(phrases) for word in phrase}
+    units: list[list[T]] = []
     index = 0
     while index < len(words):
         word = words[index]
@@ -1388,7 +1399,7 @@ def _money_runs(line: Line) -> list[tuple[Decimal, list[Word]]]:
         else:
             units.append([])
         index += 1
-    runs: list[tuple[Decimal, list[Word]]] = []
+    runs: list[tuple[Decimal, list[T]]] = []
     start = 0
     while start < len(units):
         stop = start
@@ -1402,7 +1413,7 @@ def _money_runs(line: Line) -> list[tuple[Decimal, list[Word]]]:
             stop += 1
         for end in range(stop, start, -1):
             joined = [word for unit in units[start:end] for word in unit]
-            amount = _money_value(_text(joined))
+            amount = _money_value(" ".join(word.text for word in joined))
             if amount is not None:
                 runs.append((amount, joined))
                 start = end

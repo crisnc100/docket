@@ -694,3 +694,41 @@ def test_a_code_that_is_an_english_word_beside_no_money_is_not_a_currency(printe
     decision = _decide(_reading(currency=_found(None)), [*TEXT, printed])
     assert decision.post
     assert (decision.bill or {})["currency_from_record"]
+
+
+@pytest.mark.parametrize(
+    ("printed", "code"),
+    [
+        ("Total try 1 000,00", "TRY"),
+        ("1 000,00 try", "TRY"),
+        ("Total try $ 1000", "TRY"),
+        ("Amount due try 1 500.00", "TRY"),
+        ("Total Rub 1 500.00", "RUB"),
+        ("Currency: try", "TRY"),
+        ("Currency try", "TRY"),
+        ("All amounts in try", "TRY"),
+    ],
+    ids=[
+        "before a grouped amount",
+        "after a grouped amount",
+        "before a sign apart",
+        "grouped with cents",
+        "mixed case",
+        "after currency and a colon",
+        "after currency",
+        "after amounts in",
+    ],
+)
+def test_a_code_that_is_an_english_word_counts_beside_money_as_the_reader_reads_it(printed, code):
+    decision = _decide(_reading(), [*TEXT, printed])
+    assert decision.reason == "fields_missing"
+    assert code in decision.results[0].detail
+    assert _decide(_reading(currency=_found(None)), [*TEXT, printed]).reason == "fields_missing"
+
+
+@pytest.mark.parametrize("printed", ["All 2 500 units packed", "Shipped in all 3 cartons"])
+def test_a_grouped_count_or_in_alone_does_not_make_an_english_word_a_currency(printed):
+    assert _decide(_reading(), [*TEXT, printed]).post
+    decision = _decide(_reading(currency=_found(None)), [*TEXT, printed])
+    assert decision.post
+    assert (decision.bill or {})["currency_from_record"]

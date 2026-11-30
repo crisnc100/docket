@@ -248,3 +248,29 @@ def test_claim_5_a_customer_number_that_reads_as_an_amount_is_not_claimed():
     reading = _read_with(erp, *WRONG_TOTAL, (72, 700, "Customer 550"))
     assert reading.fields["total"].level == Level.READ
     assert _unclaimed(reading) == ["550"]
+
+
+# Claim 1 takes only the words a value was parsed from, not the rest of its phrase.
+
+TRAILING = {
+    "invoice number": ("Invoice No. OV-77104 Balance payable 550.00", ["550.00"]),
+    "PO number": ("PO Number PO-24031 balance 550.00", ["550.00"]),
+    "date": ("Due 2026-12-02 balance 550.00", ["550.00"]),
+    "month-name date": ("Invoice date: Nov 20, 2026 550.00", ["550.00"]),
+    # A tax id is the whole phrase after its label; with a balance in it, it is not the
+    # vendor's, so none of its words counts.
+    "tax id": ("Tax ID 00-3359081 balance 550", ["00-3359081", "550"]),
+}
+
+
+@pytest.mark.parametrize(("line", "left"), TRAILING.values(), ids=TRAILING.keys())
+def test_claim_1_a_balance_after_a_labelled_value_in_its_phrase_is_not_claimed(line, left):
+    reading = _read(*WRONG_TOTAL, (72, 700, line))
+    assert reading.fields["total"].level == Level.READ
+    assert _unclaimed(reading) == left
+
+
+def test_claim_1_a_tax_id_of_several_words_counts_when_it_is_the_vendors():
+    reading = _read(*TOTALS, (72, 700, "Tax ID 00 3359081"))
+    assert reading.fields["tax_id"].value == "00 3359081"
+    assert _checked(reading)

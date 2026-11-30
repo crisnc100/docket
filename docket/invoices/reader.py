@@ -1276,11 +1276,13 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
         _bare(vendor.customer_number) if vendor and vendor.customer_number else None,
         _repeatable_number(fields["invoice_number"]),
         layer.page_count,
+        locale,
+        _compact(vendor.tax_id) if vendor else None,
     )
     # A PO number found with no label is one of the vendor's PO numbers, so claim 5 decides
     # its word, not claim 1.
     values = [
-        found
+        (name, found)
         for name, found in fields.items()
         if name != "po_number" or found.level != Level.SUGGESTED
     ]
@@ -1294,7 +1296,12 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
         items,
         wording,
         bank_accounts,
-        _unclaimed(guarded, [*values, *bank_accounts], fields["total"], known),
+        _unclaimed(
+            guarded,
+            [*values, *(("bank_account", found) for found in bank_accounts)],
+            fields["total"],
+            known,
+        ),
     )
     _check(reading, erp, vendor)
     return reading
@@ -1508,7 +1515,8 @@ def _source_line(found: Found, lines_by_page: dict[int, list[Line]]) -> Line | N
 # The totals guard. Page-wide, outside the item table, every word holding a digit keeps the
 # total from checked unless one of six claims explains it (plan, PR 2; advisor-out-guard.md,
 # advisor-out-posting.md):
-#   1. it lies inside the box of a value the reader read, and is one of that value's words;
+#   1. it is one of the words a value the reader read was parsed from: for a labelled ID or
+#      date, only the words its parse took, never the rest of the phrase after its label;
 #   2. it equals the total;
 #   3. a typed parse consumed it whole: a full date, an N% word, or a labelled terms, page,
 #      routing or phone value; a page number no higher than the document's page count;
@@ -1589,20 +1597,20 @@ class _Known:
     customer_number: str | None
     invoice_number: str | None
     page_count: int
+    locale: str | None = None
+    tax_id: str | None = None
 
 
 def _unclaimed(
     lines_by_page: dict[int, list[Line]],
-    values: Sequence[Found],
+    values: Sequence[tuple[str, Found]],
     total: Found,
     known: _Known,
 ) -> list[Found]:
     """The words holding a digit that no claim explains, in reading order."""
-    boxed = [
-        (found.page, found.box, {_bare(token) for token in found.text.split()})
-        for found in values
-        if found.value is not None and found.box is not None and found.text
-    ]
+    parsed: set[int] = set()
+    for name, found in values:
+        parsed |= _value_words(lines_by_page, name, found, known)
     total_value = Decimal(total.value) if total.value is not None else None
     claimed = _typed_words(lines_by_page, known.page_count)
     claimed |= _customer_words(lines_by_page, known.customer_number)
@@ -1619,7 +1627,7 @@ def _unclaimed(
                     continue
                 if _bare(word.text) == known.invoice_number:
                     continue
-                if _inside_value(word, boxed):
+                if id(word) in parsed:
                     continue
                 if total_value is not None and _word_amount(word.text) == total_value:
                     continue
@@ -1634,17 +1642,44 @@ def _bare(text: str) -> str:
     return re.sub(r"^\W+|\W+$", "", text.lower())
 
 
-def _inside_value(word: Word, boxed: list[tuple[int | None, Box, set[str]]]) -> bool:
-    """Claim 1. The word must be one of the value's own words as well as inside its box: a
-    box joining several address lines may cover other text between them."""
+def _value_words(
+    lines_by_page: dict[int, list[Line]], name: str, found: Found, known: _Known
+) -> set[int]:
+    """Claim 1: ids of the words a value was parsed from. Each lies inside the value's box and
+    is one of its own words, since a box joining several address lines may cover other text
+    between them. A labelled invoice number or PO is the first token of the phrase after its
+    label, and a labelled date its start, so only those words count. A tax id is the whole
+    phrase, so with more than one word it counts only as the matched vendor's tax id."""
+    if found.value is None or found.box is None or found.page is None or not found.text:
+        return set()
+    tokens = {_bare(token) for token in found.text.split()}
+    words = [
+        word
+        for line in lines_by_page.get(found.page, [])
+        for word in line.words
+        if _in_box(word, found.box) and _bare(word.text) in tokens
+    ]
+    labelled = found.rule.startswith("label ")
+    if labelled and name in ("invoice_number", "po_number"):
+        first = next((word for word in words if word.text.strip(",;:()") == found.value), None)
+        return {id(first)} if first else set()
+    if labelled and name in ("invoice_date", "due_date"):
+        _, _, where = _find_date(found.text, known.locale)
+        if where is None or _text(words) != found.text:
+            return set()
+        return _consumed(words, *where)
+    if name == "tax_id" and len(words) > 1 and _compact(found.value) != known.tax_id:
+        return set()
+    return {id(word) for word in words}
+
+
+def _in_box(word: Word, box: Box) -> bool:
     middle_x, middle_y = (word.x0 + word.x1) / 2, (word.y0 + word.y1) / 2
-    return any(
-        page == word.page
-        and box[0] <= middle_x <= box[2]
-        and box[1] <= middle_y <= box[3]
-        and _bare(word.text) in tokens
-        for page, box, tokens in boxed
-    )
+    return box[0] <= middle_x <= box[2] and box[1] <= middle_y <= box[3]
+
+
+def _compact(text: str) -> str:
+    return re.sub(r"[\s\-.]", "", text).upper()
 
 
 def _word_amount(text: str) -> Decimal | None:

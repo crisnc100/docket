@@ -1,0 +1,3 @@
+{"f1":{"status":"fixed","response":"real"},"f2":{"status":"fixed","response":"real"},"s1":{"status":"fixed","response":"real"},
+ "x1":{"status":"deferred","reason":"Fixed after the fix check in fc52ebd (space-grouped numbers compared as one amount; tests in test_guard_claims.py), reviewed as tip slice 2026-11-30-10-16-09-1f8ba1 and its fix check.","fix":"Already fixed in fc52ebd."},
+ "x2":{"status":"deferred","reason":"Fixed after the fix check in fc52ebd (customer_number and phone optional; old-header test in test_erp_seed.py), reviewed as tip slice 2026-11-30-10-16-09-1f8ba1 and its fix check.","fix":"Already fixed in fc52ebd."}}

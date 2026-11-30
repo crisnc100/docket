@@ -187,6 +187,54 @@ Steps may run again. Database uniqueness and repeat-safe storage writes prevent 
 The suite does not measure outages longer than the retry window or production failover.
 See [ADR 007](docs/adr/007-temporal-recovery.md) for the measured scope.
 
+## Vendor bills
+
+A second flow reads accounts-payable invoices, called vendor bills, so the name stays apart from
+the property flow's "invoice" category. It reads the PDF with rules only and matches the vendor
+and the purchase order in a small built-in ERP. Then it runs 14 controls in a fixed order. An
+invoice posts only when all 14 pass. Otherwise it waits for a person, with the first failing
+reason in plain words. A wrong posting is the worst outcome, so anything unsure is held.
+[ADR 011](docs/adr/011-invoice-controls.md) records the choice and its cost.
+
+```sh
+uv run docket invoice read corpus/invoices/seed-23/inv-001-clean.pdf
+uv run docket invoice check corpus/invoices/seed-23/inv-001-clean.pdf --as-of 2026-11-30
+uv run docket invoice outcomes --set seed-23
+```
+
+None of these needs a service or a model key. The results, from the reports for
+[seed 23](evals/invoices/outcomes-seed-23.md), [the wild set](evals/invoices/outcomes-wild.md),
+[blind-1](evals/invoices/outcomes-blind.md) and [blind-2](evals/invoices/outcomes-blind-2.md):
+
+| Set | Posted correctly | Held for the right first reason | Wrong postings |
+| --- | --- | --- | --- |
+| Seed 23, layouts A to E, 140 invoices | 58 of 60 | 79 of 80 | 0 |
+| Layout F, 20 invoices (dev set) | 18 of 20 | none to hold | 0 |
+| Wild set, 13 invoices (dev set) | 8 of 9 | 3 of 4 | 0 |
+| Blind-1, 24 invoices (dev set) | 3 of 16 | 3 of 8 | 0 |
+| Blind-2, 16 invoices run now (dev set) | 0 of 10 | 2 of 6 | 0 |
+
+A wrong posting is a held invoice that posts, or a posted bill with a wrong vendor, PO, invoice
+number, currency, total, PO line, quantity, unit price or amount. Three bills post with a line
+description that differs from the label, from known reader limits: two on seed 23 cut at a page
+break, and one on blind-1 missing a first word. The reports list them.
+
+**These test invoices are harder than a real inbox.** Half of each generated seed should be
+held, one case for each control, so the share posted is not a forecast for real mail.
+
+**Only seed 23's layouts A to E were never used to change the reader.** The reader was changed
+after its results on layout F, the wild set and both blind sets were read, so those are dev sets.
+Eight more blind-2 templates stay sealed for a later run.
+
+**Few invoices post on the blind sets, for two reasons:**
+- Labels outside the reader's lists ("Issued", "Invoice reference", Dutch and German labels)
+  leave required fields unread.
+- The total is checked only when every number on the page is explained. A customer number,
+  PO number or SKU counts only when it equals the vendor's record in the ERP, and a phone
+  only after a phone label or as the record's own. So an unknown reference number, or a
+  wrapped description line under the last item that is on no PO line, holds the invoice. That
+  costs 21 of the 188 totals the reader checked on these sets.
+
 ## Limits
 
 - Deduplication uses exact bytes. Near-duplicates with different bytes remain separate documents.

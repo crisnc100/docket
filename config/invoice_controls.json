@@ -1,0 +1,11 @@
+{
+ "required_fields": ["invoice_number", "invoice_date", "currency", "subtotal", "total"],
+ "vendor_name_ratio": "0.90",
+ "line_description_ratio": "0.85",
+ "possible_duplicate_days": 14,
+ "price_tolerance": "0.02",
+ "price_line_excess": "50.00",
+ "freight_without_po_line": "25.00",
+ "invoice_max_age_days": 365,
+ "approval_limit": "10000.00"
+}

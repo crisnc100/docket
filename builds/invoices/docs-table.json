@@ -1,0 +1,262 @@
+{
+ "rows": [
+  {
+   "behavior": "14 controls in a fixed order, post or hold with the first failing reason, tolerances from config",
+   "files": [
+    "docket/invoices/controls.py",
+    "docket/invoices/match.py",
+    "docket/invoices/lookup.py"
+   ],
+   "docs": [
+    {
+     "path": "docs/adr/011-invoice-controls.md",
+     "claims": [
+      {
+       "claim": "14 controls run in a fixed order (readable ... approval); every control that can run does",
+       "at": "docket/invoices/controls.py:191"
+      },
+      {
+       "claim": "Price tolerance 2% and 50.00 over on the line",
+       "at": "docket/invoices/controls.py:594"
+      },
+      {
+       "claim": "Shipping up to the PO's freight line, or 25.00 when it has none",
+       "at": "docket/invoices/controls.py:358"
+      },
+      {
+       "claim": "Approval from a person at 10,000.00",
+       "at": "docket/invoices/controls.py:378"
+      },
+      {
+       "claim": "Vendor needs two of three signals and no other vendor named",
+       "at": "docket/invoices/match.py:70"
+      },
+      {
+       "claim": "Line match by SKU, or by description only at the PO's unit price",
+       "at": "docket/invoices/match.py:93"
+      }
+     ]
+    },
+    {
+     "path": "README.md",
+     "claims": [
+      {
+       "claim": "An invoice posts only when all 14 pass, otherwise it is held with the first failing reason",
+       "at": "docket/invoices/controls.py:383"
+      }
+     ]
+    },
+    {
+     "path": "docs/adr/README.md",
+     "claims": [
+      {
+       "claim": "Index row for ADR 011",
+       "at": "docs/adr/README.md:16"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "Structural totals guard and its six claims; reading.unclaimed; description lines below the last priced row",
+   "files": [
+    "docket/invoices/reader.py"
+   ],
+   "docs": [
+    {
+     "path": "docs/adr/011-invoice-controls.md",
+     "claims": [
+      {
+       "claim": "Claim 1: words a value was parsed from; labelled invoice number or PO only the first token",
+       "at": "docket/invoices/reader.py:1700"
+      },
+      {
+       "claim": "Claim 2: the whole amount equals the total",
+       "at": "docket/invoices/reader.py:1667"
+      },
+      {
+       "claim": "Claim 3: typed parses (date, percent, labelled terms, page, routing, phone); page number no higher than page count",
+       "at": "docket/invoices/reader.py:1725"
+      },
+      {
+       "claim": "Claim 4: run of two or more words from vendor record, PO descriptions, phone, buyer name and addresses",
+       "at": "docket/invoices/reader.py:1818"
+      },
+      {
+       "claim": "Claim 5: vendor PO numbers and SKUs, or customer number after a customer label, never a word that reads as an amount",
+       "at": "docket/invoices/reader.py:1659"
+      },
+      {
+       "claim": "Claim 6: invoice number read at a label with a letter, - or / inside",
+       "at": "docket/invoices/reader.py:1842"
+      },
+      {
+       "claim": "Item table ends at its last priced row; description lines under it face the guard",
+       "at": "docket/invoices/reader.py:1857"
+      },
+      {
+       "claim": "A total is checked only when nothing is unclaimed",
+       "at": "docket/invoices/reader.py:1975"
+      }
+     ]
+    },
+    {
+     "path": "README.md",
+     "claims": [
+      {
+       "claim": "Total is checked only when every number on the page is explained; customer number, PO number, SKU by record; phone after a label or as the record's own",
+       "at": "docket/invoices/reader.py:1659"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "total_unconfirmed hold when the total is not checked",
+   "files": [
+    "docket/invoices/controls.py"
+   ],
+   "docs": [
+    {
+     "path": "docs/adr/011-invoice-controls.md",
+     "claims": [
+      {
+       "claim": "An invoice whose arithmetic adds up but whose total is not checked is held as total_unconfirmed, with the unexplained words listed",
+       "at": "docket/invoices/controls.py:233"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "Currency marks, vendor-currency fallback, word codes",
+   "files": [
+    "docket/invoices/controls.py"
+   ],
+   "docs": [
+    {
+     "path": "docs/adr/011-invoice-controls.md",
+     "claims": [
+      {
+       "claim": "Vendor's currency used only when no sign or ISO code is printed and the PO is in the same currency",
+       "at": "docket/invoices/controls.py:410"
+      },
+      {
+       "claim": "Another currency's sign or code makes the invoice hold as fields_missing",
+       "at": "docket/invoices/controls.py:408"
+      },
+      {
+       "claim": "Sixteen codes that are also English words or names count not in capitals only beside money or after currency or amounts in",
+       "at": "docket/invoices/controls.py:449"
+      },
+      {
+       "claim": "Cue words 'currency' and 'amounts in'",
+       "at": "docket/invoices/controls.py:488"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "ERP data: buyer record, optional customer_number and phone, ErpLookup",
+   "files": [
+    "docket/invoices/erp_data.py",
+    "docket/invoices/lookup.py",
+    "docket/invoices/field_eval.py"
+   ],
+   "docs": [
+    {
+     "path": "docs/adr/011-invoice-controls.md",
+     "claims": [
+      {
+       "claim": "The buyer's addresses are given, not learned: config buyer plus a per-set buyer.json",
+       "at": "docket/invoices/field_eval.py:256"
+      },
+      {
+       "claim": "Customer number and phone are optional vendor record fields",
+       "at": "docket/invoices/erp_data.py:34"
+      },
+      {
+       "claim": "Phone after a phone label counts by shape (claim 3)",
+       "at": "docket/invoices/reader.py:1582"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "Outcome eval: scoring, wrong postings, description differences, floors, reports",
+   "files": [
+    "docket/invoices/evaluate.py",
+    "scripts/reproduce_invoice_eval.py"
+   ],
+   "docs": [
+    {
+     "path": "docs/adr/011-invoice-controls.md",
+     "claims": [
+      {
+       "claim": "A wrong posting is a held invoice that posts or a posted bill with a wrong field",
+       "at": "docket/invoices/evaluate.py:120"
+      },
+      {
+       "claim": "Reports count and list bills posted with a differing description",
+       "at": "docket/invoices/evaluate.py:172"
+      },
+      {
+       "claim": "Floors from the plan on seed 23",
+       "at": "docket/invoices/evaluate.py:29"
+      },
+      {
+       "claim": "The reproduce script rebuilds every report and fails on any wrong posting",
+       "at": "scripts/reproduce_invoice_eval.py:45"
+      }
+     ]
+    },
+    {
+     "path": "README.md",
+     "claims": [
+      {
+       "claim": "A wrong posting definition and the three posted bills with a differing description",
+       "at": "docket/invoices/evaluate.py:172"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "docket invoice check and docket invoice outcomes commands",
+   "files": [
+    "docket/invoice_cli.py"
+   ],
+   "docs": [
+    {
+     "path": "README.md",
+     "claims": [
+      {
+       "claim": "docket invoice check reads, decides and takes --as-of",
+       "at": "docket/invoice_cli.py:61"
+      },
+      {
+       "claim": "docket invoice outcomes --set runs the outcome eval",
+       "at": "docket/invoice_cli.py:100"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "Generator keeps normalize_number from controls",
+   "files": [
+    "docket/invoices/corpus.py"
+   ],
+   "none": "Internal import move and docstring; no doc states it."
+  },
+  {
+   "behavior": "Demo ERP vendor records gain customer_number and phone, used by the totals guard's record claims",
+   "files": [
+    "config/erp/vendors.csv"
+   ],
+   "none": "Data file; the fields and how the guard uses them are described in docs/adr/011-invoice-controls.md and measure.md"
+  }
+ ]
+}

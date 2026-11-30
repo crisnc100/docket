@@ -1,0 +1,249 @@
+{
+ "schema": "docket.invoice-outcome-eval.v1",
+ "set": "wild",
+ "as_of": "2026-11-30",
+ "policy": {
+  "required_fields": [
+   "invoice_number",
+   "invoice_date",
+   "currency",
+   "subtotal",
+   "total"
+  ],
+  "vendor_name_ratio": "0.90",
+  "line_description_ratio": "0.85",
+  "possible_duplicate_days": 14,
+  "price_tolerance": "0.02",
+  "price_line_excess": "50.00",
+  "freight_without_po_line": "25.00",
+  "invoice_max_age_days": 365,
+  "approval_limit": "10000.00"
+ },
+ "groups": {
+  "wild": {
+   "invoices": 13,
+   "should_post": 9,
+   "should_hold": 4,
+   "posted_right": {
+    "right": 8,
+    "total": 9,
+    "rate": 0.8889,
+    "wilson_95": [
+     0.565,
+     0.9801
+    ]
+   },
+   "held_right": {
+    "right": 3,
+    "total": 4,
+    "rate": 0.75,
+    "wilson_95": [
+     0.3006,
+     0.9544
+    ]
+   },
+   "held_wrong_reason": 1,
+   "held_should_post": 1,
+   "wrong_postings": 0,
+   "posted_with_a_description_differing": 0,
+   "always_held": {
+    "right": 1,
+    "total": 1,
+    "rate": 1.0,
+    "wilson_95": [
+     0.2065,
+     1.0
+    ]
+   },
+   "reasons_holding_postable": {
+    "total_unconfirmed": 1
+   },
+   "totals_checked": 11
+  }
+ },
+ "headline": {
+  "wild": "Wild set (dev set), 13 invoices: posts 8 of the 9 that should post; holds 3 of the 4 that should be held for the right first reason; 0 wrong postings."
+ },
+ "invoices": [
+  {
+   "file": "chrome-1.pdf",
+   "group": "wild",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "chrome-2.pdf",
+   "group": "wild",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "chrome-3.pdf",
+   "group": "wild",
+   "expected": "held",
+   "expected_reason": "price_variance",
+   "decision": "hold",
+   "reason": "total_unconfirmed",
+   "failures": [
+    "total_unconfirmed",
+    "price_variance"
+   ],
+   "outcome": "held_wrong_reason",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "chrome-4.pdf",
+   "group": "wild",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "chrome-5.pdf",
+   "group": "wild",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "quartz-1.pdf",
+   "group": "wild",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "quartz-2.pdf",
+   "group": "wild",
+   "expected": "held",
+   "expected_reason": "qty_exceeds_received",
+   "decision": "hold",
+   "reason": "qty_exceeds_received",
+   "failures": [
+    "qty_exceeds_received"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "libreoffice-1.pdf",
+   "group": "wild",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "libreoffice-2.pdf",
+   "group": "wild",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "total_unconfirmed",
+   "failures": [
+    "total_unconfirmed"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "libreoffice-3.pdf",
+   "group": "wild",
+   "expected": "held",
+   "expected_reason": "no_po",
+   "decision": "hold",
+   "reason": "no_po",
+   "failures": [
+    "no_po"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "libreoffice-4.pdf",
+   "group": "wild",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "libreoffice-5.pdf",
+   "group": "wild",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "libreoffice-6.pdf",
+   "group": "wild",
+   "expected": "held",
+   "expected_reason": "bank_details_changed",
+   "decision": "hold",
+   "reason": "bank_details_changed",
+   "failures": [
+    "bank_details_changed"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  }
+ ]
+}

@@ -142,17 +142,62 @@ def test_values_in_a_row_of_labels_are_read_below_them():
 def test_labels_the_reader_does_not_know_are_not_claimed(name):
     # The invoice number's label is unknown, so it is not read and the invoice still ends as
     # fields_missing (control 1: every required field at least read). The total's label is
-    # unknown too, but its place among the totals finds it, and arithmetic checks it.
+    # unknown too, but its place among the totals finds it. The unread number is a word with a
+    # digit that nothing explains, so the totals guard keeps the total at suggested.
     label = LABELS[name]
     reading = read_invoice(SEED / name, ERP)
     assert (label["expected"], label["reason"]) == ("held", "fields_missing")
     assert reading.fields["invoice_number"].level == Level.NOT_FOUND
     total = reading.fields["total"]
-    assert (total.value, total.level) == (label["fields"]["total"]["value"], Level.CHECKED)
-    # Found by its place, not by a label, and checked by arithmetic, as the eval requires of
-    # a value whose label the reader does not know.
+    assert (total.value, total.level) == (label["fields"]["total"]["value"], Level.SUGGESTED)
+    # Found by its place, not by a label.
+    assert (total.rule or "").startswith(BY_POSITION_TOTAL), total.rule
+    assert not checked_by_arithmetic(total)
+    assert [found.value for found in reading.unclaimed] == [
+        label["fields"]["invoice_number"]["printed"]
+    ]
+
+
+@pytest.mark.parametrize(
+    ("quantity", "price", "amount", "total", "value"),
+    [
+        ("40", "12.50", "500.00", [(360, 540, "Please remit"), (480, 540, "500.00")], "500.00"),
+        (
+            "3",
+            "2,990.90",
+            "8,972.70",
+            [(360, 540, "Please pay"), (480, 540, "$8,972.70")],
+            "8972.70",
+        ),
+    ],
+    ids=["printed as its value", "printed with a sign and separator"],
+)
+def test_a_total_placed_by_position_is_checked_by_arithmetic_when_every_number_is_explained(
+    quantity, price, amount, total, value
+):
+    # The unknown-labels invoices above stay at suggested only for their unread number; with
+    # nothing unexplained, the same placement reaches checked through arithmetic.
+    cells = [
+        (72, 740, "Orrin & Vale Electrical Supply"),
+        (50, 600, "Description"),
+        (300, 600, "Qty"),
+        (380, 600, "Price"),
+        (480, 600, "Amount"),
+        (50, 584, "Breaker, 20 A single pole"),
+        (300, 584, quantity),
+        (380, 584, price),
+        (480, 584, amount),
+        (360, 556, "Subtotal"),
+        (480, 556, amount),
+        *total,
+    ]
+    content = " ".join(f"BT /F1 10 Tf {x} {y} Td ({text}) Tj ET" for x, y, text in cells)
+    reading = read_invoice(build([page(content.encode("latin-1"))]), ERP)
+    total = reading.fields["total"]
+    assert (total.value, total.level) == (value, Level.CHECKED)
     assert (total.rule or "").startswith(BY_POSITION_TOTAL), total.rule
     assert checked_by_arithmetic(total)
+    assert reading.unclaimed == []
 
 
 def test_read_command_needs_no_services_and_no_model_key(monkeypatch):

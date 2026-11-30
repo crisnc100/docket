@@ -1,0 +1,333 @@
+{
+ "schema": "docket.invoice-outcome-eval.v1",
+ "set": "blind-2",
+ "as_of": "2026-11-30",
+ "policy": {
+  "required_fields": [
+   "invoice_number",
+   "invoice_date",
+   "currency",
+   "subtotal",
+   "total"
+  ],
+  "vendor_name_ratio": "0.90",
+  "line_description_ratio": "0.85",
+  "possible_duplicate_days": 14,
+  "price_tolerance": "0.02",
+  "price_line_excess": "50.00",
+  "freight_without_po_line": "25.00",
+  "invoice_max_age_days": 365,
+  "approval_limit": "10000.00"
+ },
+ "groups": {
+  "blind-2": {
+   "invoices": 16,
+   "should_post": 10,
+   "should_hold": 6,
+   "posted_right": {
+    "right": 0,
+    "total": 10,
+    "rate": 0.0,
+    "wilson_95": [
+     0.0,
+     0.2775
+    ]
+   },
+   "held_right": {
+    "right": 2,
+    "total": 6,
+    "rate": 0.3333,
+    "wilson_95": [
+     0.0968,
+     0.7
+    ]
+   },
+   "held_wrong_reason": 4,
+   "held_should_post": 10,
+   "wrong_postings": 0,
+   "posted_with_a_description_differing": 0,
+   "always_held": {
+    "right": 1,
+    "total": 1,
+    "rate": 1.0,
+    "wilson_95": [
+     0.2065,
+     1.0
+    ]
+   },
+   "reasons_holding_postable": {
+    "fields_missing": 9,
+    "totals_dont_add_up": 1
+   },
+   "totals_checked": 2
+  }
+ },
+ "headline": {
+  "blind-2": "Blind-2, the 8 templates run now (dev set), 16 invoices: posts none of the 10 that should post; holds 2 of the 6 that should be held for the right first reason; 0 wrong postings."
+ },
+ "invoices": [
+  {
+   "file": "chrome-e-1.pdf",
+   "group": "blind-2",
+   "expected": "held",
+   "expected_reason": "fields_missing",
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "no_po"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "chrome-e-2.pdf",
+   "group": "blind-2",
+   "expected": "held",
+   "expected_reason": "fields_missing",
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "no_po"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "chrome-f-1.pdf",
+   "group": "blind-2",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "no_po"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "chrome-f-2.pdf",
+   "group": "blind-2",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "no_po"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "libreoffice-g-1.pdf",
+   "group": "blind-2",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "total_unconfirmed",
+    "no_po"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "libreoffice-g-2.pdf",
+   "group": "blind-2",
+   "expected": "held",
+   "expected_reason": "price_variance",
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "total_unconfirmed",
+    "no_po"
+   ],
+   "outcome": "held_wrong_reason",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "libreoffice-h-1.pdf",
+   "group": "blind-2",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "bank_details_changed",
+    "line_not_on_po"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "libreoffice-h-2.pdf",
+   "group": "blind-2",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "bank_details_changed",
+    "line_not_on_po"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "libreoffice-k-1.pdf",
+   "group": "blind-2",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "vendor_uncertain"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "libreoffice-k-2.pdf",
+   "group": "blind-2",
+   "expected": "held",
+   "expected_reason": "line_not_on_po",
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "vendor_uncertain"
+   ],
+   "outcome": "held_wrong_reason",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "quartz-l-1.pdf",
+   "group": "blind-2",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "totals_dont_add_up",
+   "failures": [
+    "totals_dont_add_up"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "quartz-l-2.pdf",
+   "group": "blind-2",
+   "expected": "held",
+   "expected_reason": "unplanned_freight",
+   "decision": "hold",
+   "reason": "totals_dont_add_up",
+   "failures": [
+    "totals_dont_add_up"
+   ],
+   "outcome": "held_wrong_reason",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "quartz-m-1.pdf",
+   "group": "blind-2",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "total_unconfirmed",
+    "line_not_on_po"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "quartz-m-2.pdf",
+   "group": "blind-2",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "total_unconfirmed",
+    "line_not_on_po"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "quartz-p-1.pdf",
+   "group": "blind-2",
+   "expected": "held",
+   "expected_reason": "bank_details_changed",
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "total_unconfirmed",
+    "bank_details_changed",
+    "line_not_on_po"
+   ],
+   "outcome": "held_wrong_reason",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "quartz-p-2.pdf",
+   "group": "blind-2",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "total_unconfirmed",
+    "line_not_on_po"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  }
+ ]
+}

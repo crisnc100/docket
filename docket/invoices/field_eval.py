@@ -22,6 +22,7 @@ from pypdf import PdfReader
 
 from docket.evaluation import wilson
 from docket.invoices.erp_data import (
+    Buyer,
     ErpData,
     OrderLine,
     PurchaseOrder,
@@ -241,7 +242,27 @@ def with_records(erp: ErpData, path: Path) -> ErpData:
         purchase_orders=[*erp.purchase_orders, *orders],
         receipts=[*erp.receipts, *receipts],
         bills=list(erp.bills),
+        buyer=erp.buyer,
     )
+
+
+def set_erp(name: str) -> ErpData:
+    """The ERP a set is judged against: the demo ERP, plus the set's own vendors and POs
+    (OWN_RECORDS), with the set's own buyer when its invoices are addressed to another one."""
+    folder = SETS[name]
+    erp = load_erp()
+    if name in OWN_RECORDS:
+        erp = with_records(erp, folder / "erp_records.json")
+    buyer = folder / "buyer.json"
+    if buyer.exists():
+        erp = ErpData(
+            vendors=erp.vendors,
+            purchase_orders=erp.purchase_orders,
+            receipts=erp.receipts,
+            bills=erp.bills,
+            buyer=Buyer.model_validate_json(buyer.read_text()),
+        )
+    return erp
 
 
 def _group(invoice: dict[str, Any], name: str) -> str:
@@ -253,9 +274,7 @@ def _group(invoice: dict[str, Any], name: str) -> str:
 def evaluate(name: str, erp: ErpData | None = None, crops: str = "replay") -> dict[str, Any]:
     folder = SETS[name]
     if erp is None:
-        erp = load_erp()
-        if name in OWN_RECORDS:
-            erp = with_records(erp, folder / "erp_records.json")
+        erp = set_erp(name)
     labels = json.loads((folder / "labels.json").read_text())
     digests = json.loads((folder / "digests.json").read_text())
     wild = name in HAND_LABELLED

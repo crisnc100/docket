@@ -351,8 +351,9 @@
   "tax_id:checked": 107,
   "tax_id:not_found": 44,
   "tax_id:read": 5,
-  "total:checked": 154,
-  "total:read": 2,
+  "total:checked": 142,
+  "total:read": 8,
+  "total:suggested": 6,
   "vendor_name:read": 156
  },
  "unreadable_triggers": {},

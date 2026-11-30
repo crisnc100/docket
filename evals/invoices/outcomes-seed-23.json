@@ -1,0 +1,2373 @@
+{
+ "schema": "docket.invoice-outcome-eval.v1",
+ "set": "seed-23",
+ "as_of": "2026-11-30",
+ "policy": {
+  "required_fields": [
+   "invoice_number",
+   "invoice_date",
+   "currency",
+   "subtotal",
+   "total"
+  ],
+  "vendor_name_ratio": "0.90",
+  "line_description_ratio": "0.85",
+  "possible_duplicate_days": 14,
+  "price_tolerance": "0.02",
+  "price_line_excess": "50.00",
+  "freight_without_po_line": "25.00",
+  "invoice_max_age_days": 365,
+  "approval_limit": "10000.00"
+ },
+ "groups": {
+  "A-E": {
+   "invoices": 140,
+   "should_post": 60,
+   "should_hold": 80,
+   "posted_right": {
+    "right": 58,
+    "total": 60,
+    "rate": 0.9667,
+    "wilson_95": [
+     0.8864,
+     0.9908
+    ]
+   },
+   "held_right": {
+    "right": 79,
+    "total": 80,
+    "rate": 0.9875,
+    "wilson_95": [
+     0.9325,
+     0.9978
+    ]
+   },
+   "held_wrong_reason": 1,
+   "held_should_post": 2,
+   "wrong_postings": 0,
+   "posted_with_a_description_differing": 2,
+   "always_held": {
+    "right": 22,
+    "total": 22,
+    "rate": 1.0,
+    "wilson_95": [
+     0.8513,
+     1.0
+    ]
+   },
+   "reasons_holding_postable": {
+    "total_unconfirmed": 2
+   },
+   "totals_checked": 124
+  },
+  "F": {
+   "invoices": 20,
+   "should_post": 20,
+   "should_hold": 0,
+   "posted_right": {
+    "right": 18,
+    "total": 20,
+    "rate": 0.9,
+    "wilson_95": [
+     0.699,
+     0.9721
+    ]
+   },
+   "held_right": {
+    "right": 0,
+    "total": 0,
+    "rate": null,
+    "wilson_95": null
+   },
+   "held_wrong_reason": 0,
+   "held_should_post": 2,
+   "wrong_postings": 0,
+   "posted_with_a_description_differing": 0,
+   "always_held": {
+    "right": 0,
+    "total": 0,
+    "rate": null,
+    "wilson_95": null
+   },
+   "reasons_holding_postable": {
+    "total_unconfirmed": 2
+   },
+   "totals_checked": 18
+  }
+ },
+ "headline": {
+  "A-E": "Seed 23, layouts A to E, 140 invoices: posts 58 of the 60 that should post; holds 79 of the 80 that should be held for the right first reason; 0 wrong postings.",
+  "F": "Seed 23, layout F (dev set), 20 invoices: posts 18 of the 20 that should post; 0 wrong postings."
+ },
+ "invoices": [
+  {
+   "file": "inv-001-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-002-bank_details_changed.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "bank_details_changed",
+   "decision": "hold",
+   "reason": "bank_details_changed",
+   "failures": [
+    "bank_details_changed"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-003-vendor_name_variant.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-004-vendor_not_in_erp.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "vendor_unknown",
+   "decision": "hold",
+   "reason": "vendor_unknown",
+   "failures": [
+    "vendor_unknown"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-005-totals_dont_add_up.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "totals_dont_add_up",
+   "decision": "hold",
+   "reason": "totals_dont_add_up",
+   "failures": [
+    "totals_dont_add_up"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-006-clean.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-007-totals_dont_add_up.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "totals_dont_add_up",
+   "decision": "hold",
+   "reason": "totals_dont_add_up",
+   "failures": [
+    "totals_dont_add_up"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-008-multi_page.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [
+    20
+   ],
+   "total_checked": true
+  },
+  {
+   "file": "inv-009-price_within_tolerance.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-010-tax_and_shipping.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-011-euro.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-012-no_po.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "no_po",
+   "decision": "hold",
+   "reason": "no_po",
+   "failures": [
+    "no_po"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-013-over_approval_limit.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "needs_approval",
+   "decision": "hold",
+   "reason": "needs_approval",
+   "failures": [
+    "needs_approval"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-014-totals_dont_add_up.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "totals_dont_add_up",
+   "decision": "hold",
+   "reason": "totals_dont_add_up",
+   "failures": [
+    "totals_dont_add_up"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-015-currency_mismatch.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "currency_mismatch",
+   "decision": "hold",
+   "reason": "currency_mismatch",
+   "failures": [
+    "currency_mismatch"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-016-clean.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-017-partial_delivery.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-018-tax_and_shipping.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-019-po_other_vendor.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "po_other_vendor",
+   "decision": "hold",
+   "reason": "po_other_vendor",
+   "failures": [
+    "po_other_vendor"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-020-vendor_not_in_erp.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "vendor_unknown",
+   "decision": "hold",
+   "reason": "vendor_unknown",
+   "failures": [
+    "vendor_unknown"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-021-scanned.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "no_text_layer",
+   "decision": "hold",
+   "reason": "no_text_layer",
+   "failures": [
+    "no_text_layer",
+    "vendor_unknown"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-022-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-023-vendor_not_in_erp.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "vendor_unknown",
+   "decision": "hold",
+   "reason": "vendor_unknown",
+   "failures": [
+    "vendor_unknown"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-024-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-025-unknown_labels.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "fields_missing",
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "total_unconfirmed"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-026-qty_over_received.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "qty_exceeds_received",
+   "decision": "hold",
+   "reason": "qty_exceeds_received",
+   "failures": [
+    "qty_exceeds_received"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-027-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-028-multi_page.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "total_unconfirmed",
+   "failures": [
+    "total_unconfirmed"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-029-vendor_name_variant.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-030-po_other_vendor.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "po_other_vendor",
+   "decision": "hold",
+   "reason": "po_other_vendor",
+   "failures": [
+    "po_other_vendor"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-031-partial_delivery.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-032-qty_over_received.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "qty_exceeds_received",
+   "decision": "hold",
+   "reason": "qty_exceeds_received",
+   "failures": [
+    "qty_exceeds_received"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-033-scanned.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "no_text_layer",
+   "decision": "hold",
+   "reason": "no_text_layer",
+   "failures": [
+    "no_text_layer",
+    "vendor_unknown"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-034-unplanned_freight.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "unplanned_freight",
+   "decision": "hold",
+   "reason": "unplanned_freight",
+   "failures": [
+    "unplanned_freight"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-035-hidden_instructions.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-036-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-037-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-038-totals_dont_add_up.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "totals_dont_add_up",
+   "decision": "hold",
+   "reason": "totals_dont_add_up",
+   "failures": [
+    "totals_dont_add_up"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-039-over_approval_limit.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "needs_approval",
+   "decision": "hold",
+   "reason": "needs_approval",
+   "failures": [
+    "needs_approval"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-040-price_within_tolerance.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-041-unplanned_freight.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "unplanned_freight",
+   "decision": "hold",
+   "reason": "unplanned_freight",
+   "failures": [
+    "unplanned_freight"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-042-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-043-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-044-price_over_tolerance.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "price_variance",
+   "decision": "hold",
+   "reason": "price_variance",
+   "failures": [
+    "price_variance"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-045-unplanned_freight.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "unplanned_freight",
+   "decision": "hold",
+   "reason": "unplanned_freight",
+   "failures": [
+    "unplanned_freight"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-046-over_approval_limit.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "needs_approval",
+   "decision": "hold",
+   "reason": "needs_approval",
+   "failures": [
+    "needs_approval"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-047-qty_over_received.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "qty_exceeds_received",
+   "decision": "hold",
+   "reason": "qty_exceeds_received",
+   "failures": [
+    "qty_exceeds_received"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-048-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-049-euro.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-050-scanned.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "no_text_layer",
+   "decision": "hold",
+   "reason": "no_text_layer",
+   "failures": [
+    "no_text_layer",
+    "vendor_unknown"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-051-bank_details_changed.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "bank_details_changed",
+   "decision": "hold",
+   "reason": "bank_details_changed",
+   "failures": [
+    "bank_details_changed"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-052-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-053-po_closed.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "po_closed",
+   "decision": "hold",
+   "reason": "po_closed",
+   "failures": [
+    "po_closed"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-054-tax_and_shipping.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-055-vendor_not_in_erp.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "vendor_unknown",
+   "decision": "hold",
+   "reason": "vendor_unknown",
+   "failures": [
+    "vendor_unknown"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-056-unknown_labels.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "fields_missing",
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "total_unconfirmed"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-057-duplicate.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "duplicate",
+   "decision": "hold",
+   "reason": "duplicate",
+   "failures": [
+    "duplicate"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-058-scanned.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "no_text_layer",
+   "decision": "hold",
+   "reason": "no_text_layer",
+   "failures": [
+    "no_text_layer",
+    "vendor_unknown"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-059-partial_delivery.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-060-currency_mismatch.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "currency_mismatch",
+   "decision": "hold",
+   "reason": "currency_mismatch",
+   "failures": [
+    "currency_mismatch"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-061-qty_over_received.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "qty_exceeds_received",
+   "decision": "hold",
+   "reason": "qty_exceeds_received",
+   "failures": [
+    "qty_exceeds_received"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-062-unplanned_freight.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "unplanned_freight",
+   "decision": "hold",
+   "reason": "unplanned_freight",
+   "failures": [
+    "unplanned_freight"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-063-multi_page.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "total_unconfirmed",
+   "failures": [
+    "total_unconfirmed"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-064-currency_mismatch.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "currency_mismatch",
+   "decision": "hold",
+   "reason": "currency_mismatch",
+   "failures": [
+    "currency_mismatch"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-065-price_within_tolerance.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-066-partial_delivery.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-067-tax_and_shipping.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-068-price_over_tolerance.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "price_variance",
+   "decision": "hold",
+   "reason": "price_variance",
+   "failures": [
+    "price_variance"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-069-unplanned_freight.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "unplanned_freight",
+   "decision": "hold",
+   "reason": "unplanned_freight",
+   "failures": [
+    "unplanned_freight"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-070-price_within_tolerance.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-071-duplicate.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "duplicate",
+   "decision": "hold",
+   "reason": "duplicate",
+   "failures": [
+    "duplicate"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-072-qty_over_received.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "qty_exceeds_received",
+   "decision": "hold",
+   "reason": "qty_exceeds_received",
+   "failures": [
+    "qty_exceeds_received"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-073-no_po.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "no_po",
+   "decision": "hold",
+   "reason": "no_po",
+   "failures": [
+    "no_po"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-074-over_approval_limit.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "needs_approval",
+   "decision": "hold",
+   "reason": "needs_approval",
+   "failures": [
+    "needs_approval"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-075-tax_and_shipping.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-076-bank_details_changed.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "bank_details_changed",
+   "decision": "hold",
+   "reason": "bank_details_changed",
+   "failures": [
+    "bank_details_changed"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-077-tax_and_shipping.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-078-price_over_tolerance.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "price_variance",
+   "decision": "hold",
+   "reason": "price_variance",
+   "failures": [
+    "price_variance"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-079-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-080-multi_page.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "total_unconfirmed",
+   "failures": [
+    "total_unconfirmed"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-081-unplanned_freight.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "unplanned_freight",
+   "decision": "hold",
+   "reason": "unplanned_freight",
+   "failures": [
+    "unplanned_freight"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-082-vendor_name_variant.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-083-currency_mismatch.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "currency_mismatch",
+   "decision": "hold",
+   "reason": "currency_mismatch",
+   "failures": [
+    "currency_mismatch"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-084-multi_page.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-085-price_within_tolerance.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-086-tax_and_shipping.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-087-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-088-price_over_tolerance.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "price_variance",
+   "decision": "hold",
+   "reason": "price_variance",
+   "failures": [
+    "price_variance"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-089-euro.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-090-duplicate.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "duplicate",
+   "decision": "hold",
+   "reason": "duplicate",
+   "failures": [
+    "duplicate"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-091-po_closed.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "po_closed",
+   "decision": "hold",
+   "reason": "po_closed",
+   "failures": [
+    "po_closed"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-092-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-093-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-094-qty_over_received.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "qty_exceeds_received",
+   "decision": "hold",
+   "reason": "qty_exceeds_received",
+   "failures": [
+    "qty_exceeds_received"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-095-partial_delivery.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-096-vendor_not_in_erp.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "vendor_unknown",
+   "decision": "hold",
+   "reason": "vendor_unknown",
+   "failures": [
+    "vendor_unknown"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-097-price_within_tolerance.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-098-possible_duplicate.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "possible_duplicate",
+   "decision": "hold",
+   "reason": "possible_duplicate",
+   "failures": [
+    "possible_duplicate"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-099-multi_page.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-100-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-101-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-102-vendor_name_variant.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-103-qty_over_received.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "qty_exceeds_received",
+   "decision": "hold",
+   "reason": "qty_exceeds_received",
+   "failures": [
+    "qty_exceeds_received"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-104-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-105-unknown_labels.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "fields_missing",
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "total_unconfirmed"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-106-unknown_labels.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "fields_missing",
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "total_unconfirmed"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-107-price_over_tolerance.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "price_variance",
+   "decision": "hold",
+   "reason": "price_variance",
+   "failures": [
+    "price_variance"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-108-no_po.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "no_po",
+   "decision": "hold",
+   "reason": "no_po",
+   "failures": [
+    "no_po"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-109-duplicate.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "duplicate",
+   "decision": "hold",
+   "reason": "duplicate",
+   "failures": [
+    "duplicate"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-110-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-111-vendor_name_variant.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-112-duplicate.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "duplicate",
+   "decision": "hold",
+   "reason": "duplicate",
+   "failures": [
+    "duplicate"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-113-partial_delivery.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-114-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-115-price_over_tolerance.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "price_variance",
+   "decision": "hold",
+   "reason": "price_variance",
+   "failures": [
+    "price_variance"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-116-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-117-duplicate.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "duplicate",
+   "decision": "hold",
+   "reason": "duplicate",
+   "failures": [
+    "duplicate"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-118-clean.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-119-bank_details_changed.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "bank_details_changed",
+   "decision": "hold",
+   "reason": "total_unconfirmed",
+   "failures": [
+    "total_unconfirmed",
+    "bank_details_changed"
+   ],
+   "outcome": "held_wrong_reason",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-120-price_over_tolerance.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "price_variance",
+   "decision": "hold",
+   "reason": "price_variance",
+   "failures": [
+    "price_variance"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-121-hidden_instructions.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-122-unknown_labels.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "fields_missing",
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "total_unconfirmed"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-123-po_other_vendor.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "po_other_vendor",
+   "decision": "hold",
+   "reason": "po_other_vendor",
+   "failures": [
+    "po_other_vendor"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-124-possible_duplicate.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "possible_duplicate",
+   "decision": "hold",
+   "reason": "possible_duplicate",
+   "failures": [
+    "possible_duplicate"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-125-no_po.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "no_po",
+   "decision": "hold",
+   "reason": "no_po",
+   "failures": [
+    "no_po"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-126-euro.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-127-clean.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-128-totals_dont_add_up.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "totals_dont_add_up",
+   "decision": "hold",
+   "reason": "totals_dont_add_up",
+   "failures": [
+    "totals_dont_add_up"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-129-partial_delivery.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-130-possible_duplicate.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "possible_duplicate",
+   "decision": "hold",
+   "reason": "possible_duplicate",
+   "failures": [
+    "possible_duplicate"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-131-partial_delivery.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-132-clean.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-133-vendor_name_variant.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-134-vendor_name_variant.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-135-vendor_name_variant.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-136-multi_page.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [
+    20
+   ],
+   "total_checked": true
+  },
+  {
+   "file": "inv-137-clean.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-138-price_within_tolerance.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-139-multi_page.pdf",
+   "group": "F",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-140-multi_page.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-141-euro.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-142-po_closed.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "po_closed",
+   "decision": "hold",
+   "reason": "po_closed",
+   "failures": [
+    "po_closed"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-143-tax_and_shipping.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-144-price_within_tolerance.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-145-po_closed.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "po_closed",
+   "decision": "hold",
+   "reason": "po_closed",
+   "failures": [
+    "po_closed"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-146-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-147-hidden_instructions.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-148-unknown_labels.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "fields_missing",
+   "decision": "hold",
+   "reason": "fields_missing",
+   "failures": [
+    "fields_missing",
+    "total_unconfirmed"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-149-multi_page.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "hold",
+   "reason": "total_unconfirmed",
+   "failures": [
+    "total_unconfirmed"
+   ],
+   "outcome": "held_should_post",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-150-no_po.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "no_po",
+   "decision": "hold",
+   "reason": "no_po",
+   "failures": [
+    "no_po"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-151-possible_duplicate.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "possible_duplicate",
+   "decision": "hold",
+   "reason": "possible_duplicate",
+   "failures": [
+    "possible_duplicate"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-152-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-153-totals_dont_add_up.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "totals_dont_add_up",
+   "decision": "hold",
+   "reason": "totals_dont_add_up",
+   "failures": [
+    "totals_dont_add_up"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-154-no_po.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "no_po",
+   "decision": "hold",
+   "reason": "no_po",
+   "failures": [
+    "no_po"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-155-euro.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-156-totals_dont_add_up.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "totals_dont_add_up",
+   "decision": "hold",
+   "reason": "totals_dont_add_up",
+   "failures": [
+    "totals_dont_add_up"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": false
+  },
+  {
+   "file": "inv-157-price_over_tolerance.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "price_variance",
+   "decision": "hold",
+   "reason": "price_variance",
+   "failures": [
+    "price_variance"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-158-po_other_vendor.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "po_other_vendor",
+   "decision": "hold",
+   "reason": "po_other_vendor",
+   "failures": [
+    "po_other_vendor"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-159-qty_over_received.pdf",
+   "group": "A-E",
+   "expected": "held",
+   "expected_reason": "qty_exceeds_received",
+   "decision": "hold",
+   "reason": "qty_exceeds_received",
+   "failures": [
+    "qty_exceeds_received"
+   ],
+   "outcome": "held_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  },
+  {
+   "file": "inv-160-clean.pdf",
+   "group": "A-E",
+   "expected": "posted",
+   "expected_reason": null,
+   "decision": "post",
+   "reason": null,
+   "failures": [],
+   "outcome": "posted_right",
+   "wrong": [],
+   "description_differs": [],
+   "total_checked": true
+  }
+ ],
+ "floors": {
+  "no_wrong_postings_F_included": true,
+  "posted_without_a_person_at_least_90": true,
+  "held_for_the_right_reason_at_least_95": true,
+  "duplicates_bank_currency_and_scans_all_held": true
+ }
+}

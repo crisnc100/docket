@@ -1,7 +1,7 @@
 """The demo ERP's shipped records: vendors, purchase orders, receipts and bill history.
 
-Docket only reads these. The generator builds invoices against them, and the controls (PR 2)
-check invoices against them.
+Docket only reads these. The generator builds invoices against them, and the controls check
+invoices against them.
 """
 
 import csv
@@ -28,6 +28,11 @@ class Vendor(BaseModel):
     locale: str
     terms: str
     bank_account: str
+    # The buyer's own number at this vendor, as the vendor prints it, and the vendor's phone.
+    # The totals guard explains the customer number only by equality with this record, and a
+    # phone with no phone label only as words of this record.
+    customer_number: str | None = None
+    phone: str | None = None
 
     @property
     def net_days(self) -> int:
@@ -83,12 +88,23 @@ class Bill(BaseModel):
     total: Decimal
 
 
+class Buyer(BaseModel):
+    """The buying company's own name and addresses, each address on one line. Invoices print
+    them in their bill-to and ship-to blocks, so the totals guard accepts their words."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    name: str
+    addresses: list[str]
+
+
 class ErpData(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     vendors: list[Vendor]
     purchase_orders: list[PurchaseOrder]
     receipts: list[Receipt]
     bills: list[Bill]
+    # Without it the totals guard explains fewer words, so fewer totals reach checked.
+    buyer: Buyer | None = None
 
     @cached_property
     def _vendors(self) -> dict[str, Vendor]:
@@ -124,15 +140,19 @@ def load_erp(root: Path = ROOT) -> ErpData:
     with (root / "vendors.csv").open(newline="") as handle:
         vendors = [
             Vendor.model_validate(
-                row | {"aliases": row["aliases"].split("|") if row["aliases"] else []}
+                row
+                | {"aliases": row["aliases"].split("|") if row["aliases"] else []}
+                | {key: row.get(key) or None for key in ("customer_number", "phone")}
             )
             for row in csv.DictReader(handle)
         ]
     with (root / "receipts.csv").open(newline="") as handle:
         receipts = [Receipt.model_validate(row) for row in csv.DictReader(handle)]
+    buyer = root / "buyer.json"
     return ErpData(
         vendors=vendors,
         purchase_orders=json.loads((root / "purchase_orders.json").read_text()),
         receipts=receipts,
         bills=json.loads((root / "bill_history.json").read_text()),
+        buyer=Buyer.model_validate_json(buyer.read_text()) if buyer.exists() else None,
     )

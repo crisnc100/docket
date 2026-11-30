@@ -1,0 +1,3 @@
+{"f1":{"status":"fixed","response":"real"},
+ "x1":{"status":"deferred","reason":"Test-scanner edge case after the one fix check: inline tags outside the scanner's list (mark, wbr) still insert or mask a space. The page uses none of them, so today's page text is scanned as rendered.","fix":"Treat every phrasing-content element as inline, or render the page in the browser test and compare its innerText."},
+ "x2":{"status":"deferred","reason":"Test-scanner edge case after the one fix check: a <br> inside a checked fact ('1<br>4') still matches the fact's value. The page has no markup inside fact elements.","fix":"Compare a fact's value against its laid-out text, not its concatenated text."}}

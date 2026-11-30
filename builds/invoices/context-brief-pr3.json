@@ -1,0 +1,13 @@
+{
+ "mode": "pr",
+ "purpose": "Give visitors to Docket's front page a first, visible look at the invoice work: a 'Vendor bills' section that plays recorded results for four invoices, so a first-time viewer sees in seconds what Docket does with a vendor bill and why it is safe.",
+ "mechanism": "docket/invoices/front_demo.py runs the real reader and controls on four committed invoices (seed 23 inv-042 clean, inv-068 price over tolerance, inv-076 bank details changed, wild chrome-1) and writes web/public/home/bills.json plus copies of the PDFs; a drift test (tests/test_invoice_front_demo.py) fails if the committed data no longer matches what the code produces, and checks each decision against the committed outcome report. web/public/home/bills.js renders tabs, the PDF via PDF.js with boxes on read values (hover a field to light its box and the reverse), the fields with levels, the PO match table, the decision in plain words and the ERP payload JSON, plus the results table from the outcome reports. pdfjs-dist is pinned exactly in web/package.json and copied into the build by web/scripts/copy-pdfjs.mjs during npm run build; it runs under the front page's default-src 'self' policy with useWasm false. home.js scopes the property demo's tabs to #demo. tests/test_front_demo.py checks every data-bill-fact figure against bills.json inside pinned phrases. builds/invoices/pdfjs.md records the PDF.js findings for PR 5.",
+ "decisions": "Recorded playback, no pipeline at page time (like the property demo). PDF.js copied at build time instead of committed, so package-lock is the only record of the version and the minified files stay out of the secret scan. useWasm false instead of the removed isEvalSupported option, so no 'wasm-unsafe-eval' is needed. Plain styling: the /impeccable redesign comes later.",
+ "readers": "README → visitors and evaluators; front page text → first-time visitors; comments → the next maintainer; builds/invoices/pdfjs.md → whoever builds PR 5.",
+ "base": "origin/main",
+ "docMap": [
+  {"behavior": "Vendor bills section on the front page", "docs": ["README.md"]},
+  {"behavior": "PDF.js bundle copied at build time", "docs": ["README.md"]}
+ ],
+ "untouchable": ["builds/**", "evals/**", "corpus/**", "tests/**", "config/**", "web/public/home/bills.json"]
+}

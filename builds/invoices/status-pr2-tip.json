@@ -1,0 +1,2 @@
+{"f1":{"status":"fixed","response":"real"},
+ "x1":{"status":"deferred","reason":"Holding side only: with no currency printed, the vendor-currency fallback treats any mark, including AWG in a PO line description, as blocking, so that invoice holds as fields_missing. It can never post a wrong invoice. The fallback was kept strict on purpose (no exemption on the no-currency path).","fix":"Apply the PO-description exemption on the no-currency path too, and measure (the advisor's run showed it recovers wild libreoffice-4)."}}

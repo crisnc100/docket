@@ -166,6 +166,14 @@ services:
     restart: unless-stopped
     mem_limit: 768m
     cpus: 1.0
+    # The worker runs the parser's children on visitors' PDFs. A code-execution bug in pypdf
+    # would still reach the internal network (ADR 012); these keep it from forking without
+    # end, gaining privileges or writing anywhere but /tmp.
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
     logging: *logging
     healthcheck:
       test: ["CMD", "python", "-c", "from pathlib import Path; assert Path('/tmp/docket-worker-ready').is_file()"]

@@ -73,7 +73,7 @@ def problems(config: dict, secrets: dict[str, str]) -> list[str]:
         for setting in environment:
             if setting in {"DOCKET_REVIEW_TOKEN", "ANTHROPIC_BASE_URL", "OPENROUTER_API_KEY"}:
                 found.append(f"{name} sets {setting}")
-            if setting.startswith("DOCKET_FAILPOINT"):
+            if setting.startswith("DOCKET_FAILPOINT") or setting == "ANTHROPIC_LOG":
                 found.append(f"{name} sets {setting}")
         if name in DOCKET and environment.get("DOCKET_ENV") != "beta":
             found.append(f"{name} does not run with DOCKET_ENV=beta")
@@ -84,8 +84,16 @@ def problems(config: dict, secrets: dict[str, str]) -> list[str]:
         for secret, value in secrets.items():
             if value and value in visible:
                 found.append(f"{name} has {secret} on its command line")
-    if not services.get("worker", {}).get("environment", {}).get("ANTHROPIC_API_KEY"):
+    worker = services.get("worker", {})
+    if not worker.get("environment", {}).get("ANTHROPIC_API_KEY"):
         found.append("the worker has no model key")
+    if (
+        not worker.get("pids_limit")
+        or worker.get("cap_drop") != ["ALL"]
+        or "no-new-privileges:true" not in worker.get("security_opt", [])
+        or worker.get("read_only") is not True
+    ):
+        found.append("the worker, which parses uploads, is not hardened")
     total = sum(int(services[name].get("mem_limit", 0)) for name in LONG_RUNNING & set(services))
     if total > TOTAL_LIMIT:
         found.append("the long-running services' memory limits add up to more than 3.3 GB")
@@ -113,7 +121,7 @@ def main() -> None:
     print(
         f"OK: {len(config['services'])} services. Only the API is published, on 127.0.0.1. "
         "Every service has memory and CPU limits and log rotation. Only the worker gets "
-        "the model key. No secret is on a command line."
+        "the model key, and it is hardened. No secret is on a command line."
     )
 
 

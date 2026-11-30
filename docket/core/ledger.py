@@ -53,6 +53,8 @@ TRANSITIONS: dict[Status, frozenset[Status]] = {
 }
 REJECTION_REASONS = frozenset(
     {"no_attachment", "unsupported_type", "zero_byte", "encrypted", "too_large", "corrupt"}
+    # The contained parser's reasons, for uploads (docket/parser.py).
+    | {"parse_limit", "too_many_pages"}
 )
 
 

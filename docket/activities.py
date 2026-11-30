@@ -4,6 +4,7 @@ import uuid
 from dataclasses import asdict
 from decimal import Decimal
 
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 from temporalio import activity
@@ -14,15 +15,25 @@ from docket.activities_schema import choice_schema as choice_schema
 from docket.config import Category, Signal, load_records
 from docket.core.candidates import Candidate, CandidateResult
 from docket.core.candidates import shortlist as build_shortlist
-from docket.core.extraction import DocumentRejection, Rejected, extract_document
+from docket.core.extraction import (
+    DocumentRejection,
+    Rejected,
+    extract_document,
+    truncate_for_llm,
+)
 from docket.core.ledger import TERMINAL_STATUSES, append_event, transition
 from docket.core.scoring import load_scoring_config, score_choice
 from docket.core.storage import StorageConflict, build_key
-from docket.db import Document, FiledDocument
+from docket.db import Document, Event, FiledDocument
 from docket.failpoints import fire
 from docket.llm.errors import UnreadableAnswer
+from docket.parser import LIMITS, PARSE_LIMIT, Parsed, ParseQueue, ParserBusy, contained_parse
 from docket.prompts import choose_request, classify_request
 from docket.runtime import Runtime
+from docket.workflows import activity_timeout
+
+# A queued upload must leave room for its own parse inside the extract step's deadline.
+PARSE_QUEUE_WAIT = activity_timeout("extract").total_seconds() - LIMITS.wall_seconds - 3
 
 
 # Blocking work must run in a thread: a blocked event loop stops these beats, and
@@ -47,6 +58,7 @@ async def heartbeats():
 class Activities:
     def __init__(self, runtime: Runtime):
         self.runtime = runtime
+        self.parse_queue = ParseQueue()
 
     def event(self, stage: dict, step: str, detail: dict) -> None:
         with Session(self.runtime.engine) as session, session.begin():
@@ -55,6 +67,8 @@ class Activities:
     @activity.defn(name="extract")
     async def extract(self, stage: dict) -> dict:
         async with heartbeats():
+            if stage["request"].get("source") == "upload":
+                return await self.extract_upload(stage)
 
             def work():
                 with Session(self.runtime.engine) as session, session.begin():
@@ -67,9 +81,11 @@ class Activities:
                 try:
                     result = extract_document(self.runtime.read(stage["request"]["raw_key"]))
                 except DocumentRejection as exc:
+                    # pypdf's own message can quote the file's bytes, so it is not chained
+                    # into the failure Temporal stores and the worker logs.
                     raise ApplicationError(
                         str(exc), exc.reason.value, type="DocumentRejected", non_retryable=True
-                    ) from exc
+                    ) from None
                 if isinstance(result, Rejected):
                     stage["rejected"] = result.reason.value
                 else:
@@ -83,12 +99,52 @@ class Activities:
 
             return await asyncio.to_thread(work)
 
+    async def extract_upload(self, stage: dict) -> dict:
+        """A visitor's PDF, read once by the contained parser. The parse_started event is
+        written before the child starts, so an attempt that finds it knows an earlier one
+        died mid-parse, perhaps killed by that very file, and refuses it unread."""
+        document_id = uuid.UUID(stage["request"]["document_id"])
+
+        def begin() -> bool:
+            with Session(self.runtime.engine) as session, session.begin():
+                transition(session, document_id, "processing", "workflow_started")
+                return (
+                    session.scalar(
+                        select(Event.id).where(Event.idem_key == f"{document_id}:parse_started")
+                    )
+                    is not None
+                )
+
+        if await asyncio.to_thread(begin):
+            result = None
+        else:
+            try:
+                async with self.parse_queue.slot(PARSE_QUEUE_WAIT):
+                    content = await asyncio.to_thread(
+                        self.runtime.read, stage["request"]["raw_key"]
+                    )
+                    await asyncio.to_thread(self.event, stage, "parse_started", {})
+                    result = await contained_parse(content)
+            except ParserBusy:
+                # Nothing was parsed, so a retry only queues again.
+                raise ApplicationError("Every parse slot is busy", type="ParserBusy") from None
+        if isinstance(result, Parsed):
+            stage.update(text=result.text, llm_text=truncate_for_llm(result.text))
+            detail = {"rejected": None, "characters": len(result.text), "pages": result.pages}
+        else:
+            stage["rejected"] = result.reason if result is not None else PARSE_LIMIT
+            detail = {"rejected": stage["rejected"], "characters": 0, "pages": None}
+        await asyncio.to_thread(self.event, stage, "extract", detail)
+        return stage
+
     @activity.defn(name="shortlist")
     async def shortlist(self, stage: dict) -> dict:
         async with heartbeats():
 
             def work():
-                records = load_records()
+                # An upload is matched against the visitor's own units only, and PR 2 has
+                # none yet: the sample units belong to the samples.
+                records = [] if stage["request"].get("source") == "upload" else load_records()
                 result = build_shortlist(
                     records, text=stage["text"], filename=stage["request"]["filename"]
                 )

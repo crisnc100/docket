@@ -66,8 +66,8 @@ It plays back recorded seed-11 results for four test documents; nothing is uploa
 `uv run python -m docket.front_demo` rebuilds its data, and a test fails if it drifts.
 
 Its "Vendor bills" section plays back four recorded [vendor bills](#vendor-bills): the PDF with a
-box on each value read, the fields, the match to the purchase order, the decision and the bill
-sent to the ERP. `uv run python -m docket.invoices.front_demo` rebuilds that data and the PDFs,
+box on the values it read, the fields, the match to the purchase order, the decision and the bill
+it would send to the ERP. `uv run python -m docket.invoices.front_demo` rebuilds that data and the PDFs,
 and a test fails if they drift. The page draws the PDFs with PDF.js, whose pinned version
 `npm run build` in `web/` copies into the build.
 

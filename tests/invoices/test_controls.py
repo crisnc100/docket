@@ -570,3 +570,14 @@ def test_the_same_code_on_none_of_the_vendors_po_lines_holds():
     decision = _decide(_reading(), text)
     assert decision.reason == "fields_missing"
     assert "AWG" in decision.results[0].detail
+
+
+@pytest.mark.parametrize(
+    ("printed", "mark"), [("Total C$550.00", "C$"), ("Total HK$ 1,000.00", "HK$")]
+)
+def test_a_dollar_with_letters_before_it_is_another_currency(printed, mark):
+    decision = _decide(_reading(), [*TEXT, printed])
+    assert decision.reason == "fields_missing"
+    assert mark in decision.results[0].detail
+    fallback = _decide(_reading(currency=_found(None)), [*TEXT, printed])
+    assert fallback.reason == "fields_missing"

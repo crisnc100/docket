@@ -415,12 +415,14 @@ def _currency(reading: Reading, text: list[str], vendor: Vendor | None, lookup: 
 
 
 def _currency_marks(text: list[str], records: list[list[str]] | None = None) -> list[str]:
-    """Every currency sign, and every ISO 4217 code standing apart from other letters
-    ("CHF", "550CHF", "USD550"), in the text. A code in a word that is part of a run of two
-    or more words adjacent in one of the records is passed over."""
+    """Every currency sign, every "$" with letters right before it ("C$", "HK$"), which
+    names another dollar, and every ISO 4217 code standing apart from other letters ("CHF",
+    "550CHF", "USD550"), in the text. A code in a word that is part of a run of two or more
+    words adjacent in one of the records is passed over."""
     marks = []
     for line in text:
         marks += [char for char in line if unicodedata.category(char) == "Sc"]
+        marks += re.findall(r"[A-Za-z]+\$", line)
         words = [word for word in (_bare(token) for token in line.split()) if word]
         tokens = [token for token in line.split() if _bare(token)]
         for at, token in enumerate(tokens):

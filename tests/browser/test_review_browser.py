@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 import shutil
 import subprocess
 import uuid
@@ -86,7 +87,9 @@ async def test_playwright_compose_replay_review_and_xss(runtime):
             copy_error = str(exc)
         assert result.returncode == 0, result.stdout + result.stderr + copy_error
         assert not copy_error, copy_error
-        assert "14 passed" in result.stdout and "skipped" not in result.stdout, result.stdout
+        # The exact count, so "114 passed" cannot satisfy it.
+        assert re.findall(r"\b(\d+) passed\b", result.stdout) == ["14"], result.stdout
+        assert "skipped" not in result.stdout, result.stdout
         print(result.stdout)
     finally:
         for name in names:

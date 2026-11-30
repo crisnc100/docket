@@ -230,9 +230,10 @@ Eight more blind-2 templates stay sealed for a later run.
 - Labels outside the reader's lists ("Issued", "Invoice reference", Dutch and German labels)
   leave required fields unread.
 - The total is checked only when every number on the page is explained. A customer number,
-  phone, PO number or SKU counts only when it equals the vendor's record in the ERP, so an
-  unknown reference number, or a wrapped description line under the last item that is on no PO
-  line, holds the invoice. That costs 21 of the 188 totals the reader checked on these sets.
+  PO number or SKU counts only when it equals the vendor's record in the ERP, and a phone
+  only after a phone label or as the record's own. So an unknown reference number, or a
+  wrapped description line under the last item that is on no PO line, holds the invoice. That
+  costs 21 of the 188 totals the reader checked on these sets.
 
 ## Limits
 

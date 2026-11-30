@@ -56,17 +56,17 @@ keeps the total from `checked` unless one of six claims explains it:
 3. a typed parse took it whole: a date, a percentage, or labelled terms, page, routing or
    phone values; a page number no higher than the page count;
 4. it sits in a run of two or more words from the vendor's record (its phone and its PO lines'
-   descriptions included) or the buyer's own addresses;
+   descriptions included) or the buyer's own name and addresses;
 5. it equals one of the vendor's PO numbers or PO line SKUs, or, right after a customer or
    client label, the customer number on the vendor's record, and it does not read as an amount,
    so an all-digit SKU equal to a balance explains nothing;
 6. it equals the invoice number read at a label, when that number has a letter, "-" or "/"
    between its first and last digit, so "550", "USD550" and "AR-48026" never qualify.
 
-Nothing is claimed by its shape: "DEMO-0042" has the shape of "USD-550", and "(550)" that of
-a phone area code. The item table ends at its last priced row: description lines under it face
-the rule too, with the PO lines' descriptions as records, so a balance set in the description
-column cannot hide there.
+Beyond claim 3's typed values, nothing is claimed by its shape: "DEMO-0042" has the shape of
+"USD-550", and "(550)" that of a phone area code. The item table ends at its last priced row:
+description lines under it face the rule too, with the PO lines' descriptions as records, so a
+balance set in the description column cannot hide there.
 
 An invoice whose arithmetic adds up but whose total is not `checked` is held as
 `total_unconfirmed`, with the unexplained words listed. The rule came from the advisor
@@ -110,15 +110,16 @@ total from `checked`, and each has a test.
 - **Checking every wrapped description line, between rows too:** not done. It costs 6 postings
   on layouts A to E and 4 on layout F in the advisor's prototype, and only the lines under the
   last item can hold a balance below the table.
-- **Claims by shape (any ID after a reference label, any phone-shaped number):** not done. A
-  balance can take either shape, so each claim must match a record.
+- **Claims by shape (any ID after a reference label, any phone-shaped number with no phone
+  label):** not done. A balance can take either shape, so each claim must match a record.
 - **A description that differs from the label.** The reader drops the tail of a description
   that wraps at a page break while the table goes on (`measure.md`, the tip review), and a
   monospace table with merged titles loses a description's first word. Two seed-23 bills and one
   blind-1 bill post with such a description; their vendor, PO, PO lines, quantities, prices and
   totals are right. Descriptions are not part of the wrong-posting count (Cristian's lead,
   2026-11-29); the reports count and list bills posted with one that differs.
-- **A customer number or phone counts only when the vendor's record holds it.** The demo ERP
+- **A customer number counts only when the vendor's record holds it, and so does a phone
+  with no phone label.** A phone after a phone label counts by its shape (claim 3). The demo ERP
   holds the generator buyer's customer number for every vendor, and the phones the wild set
   prints. A real ERP holds both on the vendor record.
 - **The buyer's addresses are given, not learned.** `config/erp/buyer.json` holds the demo

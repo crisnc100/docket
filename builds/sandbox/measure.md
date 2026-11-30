@@ -103,6 +103,11 @@ under 0.3 s). `text-ops-990k-x20-pages` counts 20 pages, so it passes a 20-page 
 
 Page count only: every public file in 0.27 to 0.36 s and at most 68 MiB.
 
+Added in phase 2, measured the same way: `irs-p4681-dense-18-pages` (1.34 MB, 18 pages)
+took 0.79 s of wall clock and 0.77 s of CPU, at 67 MiB resident and 74 MiB of address
+space, and finished with 129,395 characters. It is the dense file of 20 pages or fewer
+that U2 reads.
+
 Python start and the pypdf import take about 0.27 s and 65 MiB of each figure above. The
 dense document costs about 32 ms of CPU and 7,000 characters a page, so twenty dense pages
 would take about 0.9 s here, and nine of them already pass the 64,000-character cap.
@@ -116,6 +121,14 @@ would take about 0.9 s here, and nine of them already pass the 64,000-character 
 | Wall clock (parent kill) | about 12 s | **12 s** | The worker has one CPU. With two children both busy, each gets half of it, so a hostile child reaches 12 s of wall clock at about 6 s of CPU and is killed by the wall clock first. A real file needs under 1 s of CPU, so it finishes in under 2 s even beside a hostile one. |
 | Parses at once | 2 | **2** | Fits the memory sum above. Samples do not use the child, so they never wait in this queue. If the worker's running size turns out above about 250 MiB, drop to 1: a third parse waits at most one 12 s slot either way. |
 | Page cap | 20 | **20**, kept for text size, not cost | Counting is cheap and safe (under 0.45 s for every file). It does not limit cost: one 10 KB page costs 15 s. The CPU limit is the guard. |
+
+## On the compose stack (phase 4)
+
+`tests/browser/test_upload_stack.py` runs the worker as `compose.prod.yaml` does (768 MiB,
+one CPU, the hardening flags) with the limits above. Five crafted uploads at once, with a
+sample beside them, ended four `parse_limit` and one `too_many_pages`; the worker idled at
+224 MiB, peaked at 488 MiB (cgroup `memory.current` and `memory.peak`) and never
+restarted. 224 MiB is under the 250 MiB line, so two parses at once stand.
 
 ## What these numbers contradict in the plan
 

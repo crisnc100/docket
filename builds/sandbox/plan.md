@@ -592,7 +592,8 @@ cleanup in step 4 can never delete a new sandbox.
 **PR 2:**
 1. Back up the Caddyfile:
    `sudo cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak-$(date +%Y%m%d-%H%M%S)`. Print the
-   live Docket block and compare it with `README.md:249-254`. If it differs, stop and ask.
+   live Docket block and compare it with the block in the previous release's README (`git show
+   <previous release>:README.md`, "Run the hosted beta", step 5). If it differs, stop and ask.
 2. `compose up -d --build --wait`. Uploads stay off.
 3. Replace the Docket block. Each request matches exactly one `handle`:
 

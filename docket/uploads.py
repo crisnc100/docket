@@ -31,6 +31,7 @@ DAILY_LIMIT = 100
 HOUR = timedelta(hours=1)
 DAY = UPLOAD_WINDOW
 UPLOAD_FILENAME = "upload.pdf"
+UPLOAD_SENDER = "Your upload"
 
 UPLOADS_OFF = "Uploads are turned off right now."
 HOURLY_CAPPED = "You have sent as many uploads as Docket takes for now. Try again later."

@@ -2,7 +2,7 @@
 so a crafted file can cost one parse slot for a few seconds and nothing more.
 
 The limits come from measuring pypdf 7.0.0 in the app image (builds/sandbox/measure.md):
-real files of 20 pages or fewer peak at 73 MiB of address space and 0.45 s of CPU, while
+real files of 20 pages or fewer peak at 74 MiB of address space and 0.77 s of CPU, while
 a 10 KB crafted page costs 15 s of CPU. CPU, not memory, is what an attacker controls
 cheaply, and the page cap limits text size, not cost. Samples never come here.
 """

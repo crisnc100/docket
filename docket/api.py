@@ -69,6 +69,7 @@ from docket.sweep import (
 from docket.uploads import (
     UPLOAD_ENDING,
     UPLOAD_FILENAME,
+    UPLOAD_SENDER,
     UPLOADS_OFF,
     BodyRefused,
     BodySlots,
@@ -538,6 +539,7 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
                 content,
                 UPLOAD_FILENAME,
                 source="upload",
+                sender=UPLOAD_SENDER,
                 sandbox=target.sandbox_id,
             )
             kept = True

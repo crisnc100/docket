@@ -277,6 +277,10 @@ answers were saved and replayed.
 - Deduplication uses exact bytes. Near-duplicates with different bytes remain separate documents.
 - There is no optical character recognition (OCR), which reads text from page images.
   Scans without a text layer go to review.
+- The hosted beta reads uploaded PDFs of up to 20 pages and 3 MB. AES-encrypted PDFs can't
+  be read, because Docket does not ship the `cryptography` package; a PDF with only an
+  owner password opens. In this version an upload is matched against no units, so it is
+  always held for review.
 - Documents are synthetic. The live figures measure Haiku 5.5 on this test set, not on real mail.
 - Haiku's safety filter refuses the synthetic `very_long` documents (category `bio`), so the
   live pass missed its unreadable-answer and recall gates. Those documents go to review.
@@ -320,7 +324,8 @@ the first missing setting.
    included. The API key is the beta's own, with a monthly spend limit set at the provider.
 2. **Check the settings.** `python3 scripts/check_prod_compose.py .env.beta` prints
    `OK: 8 services.` and what it checked: only the API is published, on 127.0.0.1;
-   every service has limits and log rotation; only the worker gets the model key; no
+   every service has limits and log rotation; only the worker gets the model key, and it
+   is hardened (a process limit, no capabilities, no new privileges, a read-only root); no
    secret is on a command line. It never prints a value. It stops if one of the settings
    is also set in the shell, because compose would use the shell's value.
 3. **Start.** `docker compose -f compose.prod.yaml --env-file .env.beta up -d --build --wait --remove-orphans`
@@ -337,15 +342,27 @@ the first missing setting.
 
    ```
    docket.cristianortega.dev {
-       request_body {
-           max_size 32KB
+       handle /sandbox/documents {
+           request_body {
+               max_size 4MB
+           }
+           reverse_proxy 127.0.0.1:8001
        }
-       reverse_proxy 127.0.0.1:8001
+       handle {
+           request_body {
+               max_size 32KB
+           }
+           reverse_proxy 127.0.0.1:8001
+       }
    }
    ```
 
-   `max_size` stops a large body at Caddy. It sits above Docket's own 16 KB limit, so
-   Docket's refusal is the one visitors see. Caddy appends the client address to
+   Each request matches exactly one `handle`. `max_size` stops a large body at Caddy. Each
+   sits above Docket's own limit, 3 MiB for uploads and 16 KB for everything else, so
+   Docket's refusal is the one visitors see. Caddy's path match ignores case, so
+   `/SANDBOX/DOCUMENTS` gets the 4 MB allowance too, but Docket's gate matches the route
+   exactly and gives any other spelling its 16 KB rules. Caddy 2.6.2 refuses an oversize
+   body with an empty 502, not 413. Caddy appends the client address to
    `X-Forwarded-For`, which `DOCKET_TRUST_PROXY=1` reads.
 
    ```sh
@@ -383,9 +400,14 @@ Day to day:
 - **Live answers off and on.** `compose exec -T api docket beta-switch off` prints
   `Live answers are off.`, and `... beta-switch on` prints `Live answers are on.` Samples
   get 503 while it is off. No restart is needed.
+- **Uploads off and on.** Uploads are off until turned on: with no row for the switch,
+  `POST /sandbox/documents` gets 503 and the page shows no upload panel.
+  `compose exec -T api docket beta-switch uploads on` prints `Uploads are on.`, and
+  `... beta-switch uploads off` prints `Uploads are off.` No restart is needed.
 - **Status.** `compose exec -T api docket beta-status` prints how long ago the last
   complete sweep ran, the sandboxes live and waiting for the sweep, the last hour's new
-  sandboxes and samples with how many addresses are at each limit, and the day's spend.
+  sandboxes and samples with how many addresses are at each limit, the day's spend, and
+  the uploads switch with the last hour's and the day's uploads.
 - **Sweep by hand.** `compose run --rm --no-deps sweep docket beta-sweep` runs the three
   passes once, prints `Sweep: {...}`, and exits 1 unless all three finished.
 - **Delete everything.** Maintenance only, never day to day: `beta-sweep --all` deletes every

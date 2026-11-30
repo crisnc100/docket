@@ -216,6 +216,18 @@ def test_a_suggested_required_field_is_not_enough(name):
     assert decision.results[0].detail == f"not read at a known label: {name}"
 
 
+@pytest.mark.parametrize("level", [Level.NOT_FOUND, Level.SUGGESTED])
+def test_a_code_printed_with_no_sign_keeps_the_vendors_usd_out(level):
+    reading = _reading()
+    if level == Level.NOT_FOUND:
+        reading = _reading(currency=_found(None))
+    else:
+        reading.fields["currency"] = replace(reading.fields["currency"], level=level)
+    decision = _decide(reading, [*TEXT, "All amounts in GBP"])
+    assert decision.reason == "fields_missing"
+    assert decision.results[0].detail == "not read at a known label: currency"
+
+
 def test_no_line_items_read_holds():
     reading = _reading(lines=[], subtotal=_found("1000.00", Level.READ), total=_found("1000.00"))
     decision = _decide(reading)

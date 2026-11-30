@@ -490,12 +490,34 @@ WRONG_TOTAL = [(360, 556, "Subtotal"), (480, 556, "500.00")] + [
 ]
 
 
+# The item, subtotal and total priced so the total is the given amount: a balance printed
+# beside them restates the total, and claim 2 explains it.
+PRICED = {
+    "550.00": ("40", "13.75", "550.00"),
+    "88.50": ("6", "14.75", "88.50"),
+    "1500.00": ("40", "37.50", "1,500.00"),
+}
+
+
+def _matching(total: str) -> list[tuple[float, float, str]]:
+    quantity, price, amount = PRICED[total]
+    numbers = [(300, 584, quantity), (380, 584, price), (480, 584, amount)]
+    totals = [(360, 556, "Subtotal"), (480, 556, amount), (360, 540, "Total"), (480, 540, amount)]
+    return [*ITEM[:-3], *numbers, *totals]
+
+
+def _restated(total: str, *cells: tuple[float, float, str]) -> Reading:
+    reading = read_invoice(_invoice(*_matching(total), *cells), ERP)
+    assert reading.fields["total"].value == total
+    return reading
+
+
 # With no sign printed, the currency is the vendor record's, only suggested.
 NO_SIGN = ("USD", Level.SUGGESTED)
 
 
 @pytest.mark.parametrize(
-    ("elsewhere", "printed", "currency"),
+    ("elsewhere", "left", "currency"),
     [
         (
             [
@@ -505,7 +527,7 @@ NO_SIGN = ("USD", Level.SUGGESTED)
                 (360, 492, "Balance payable"),
                 (480, 492, "550.00"),
             ],
-            "550.00",
+            ["50.00", "550.00"],
             NO_SIGN,
         ),
         (
@@ -515,11 +537,11 @@ NO_SIGN = ("USD", Level.SUGGESTED)
                 (360, 424, "Balance payable"),
                 (480, 424, "550.00"),
             ],
-            "550.00",
+            ["50.00", "550.00"],
             NO_SIGN,
         ),
-        ([(400, 700, "Amount due"), (480, 700, "$550.00")], "$550.00", ("USD", Level.READ)),
-        ([(72, 400, "Pay $550.00 by 30 December 2026.")], "$550.00", ("USD", Level.READ)),
+        ([(400, 700, "Amount due"), (480, 700, "$550.00")], ["$550.00"], ("USD", Level.READ)),
+        ([(72, 400, "Pay $550.00 by 30 December 2026.")], ["$550.00"], ("USD", Level.READ)),
     ],
     ids=[
         "after a note line",
@@ -529,13 +551,12 @@ NO_SIGN = ("USD", Level.SUGGESTED)
     ],
 )
 def test_a_total_from_the_wrong_row_is_not_checked_beside_money_no_field_took(
-    elsewhere, printed, currency
+    elsewhere, left, currency
 ):
     reading = read_invoice(_invoice(*ITEM, *WRONG_TOTAL, *elsewhere), ERP)
     assert reading.fields["total"].value == "500.00"
     assert reading.fields["total"].level == Level.READ
-    assert "550.00" in _unclaimed_amounts(reading)
-    assert printed in [found.value for found in reading.unclaimed]
+    assert [found.value for found in reading.unclaimed] == left
     assert (reading.fields["currency"].value, reading.fields["currency"].level) == currency
 
 
@@ -604,7 +625,7 @@ def test_an_id_that_does_not_start_its_candidate_is_not_the_labels_value():
 
 
 @pytest.mark.parametrize(
-    ("elsewhere", "start", "money"),
+    ("elsewhere", "start", "money", "left_beside_a_match"),
     [
         (
             [
@@ -615,18 +636,22 @@ def test_an_id_that_does_not_start_its_candidate_is_not_the_labels_value():
             ],
             "Balance payable",
             ["550.00USD"],
+            ["50.00USD"],
         ),
         (
             [(360, 524, "Balance payable"), (480, 524, "550.00 USD")],
             "Balance payable",
             ["550.00", "USD"],
+            [],
         ),
-        ([(400, 700, "Balance payable USD 550")], "Balance payable", ["USD", "550"]),
-        ([(72, 400, "Pay $550 by 30 December 2026.")], "Pay", ["$550"]),
+        ([(400, 700, "Balance payable USD 550")], "Balance payable", ["USD", "550"], []),
+        ([(72, 400, "Pay $550 by 30 December 2026.")], "Pay", ["$550"], []),
     ],
     ids=["code after, no space", "code after a space", "code before, no cents", "sign, no cents"],
 )
-def test_money_with_a_currency_code_or_sign_counts_against_the_total(elsewhere, start, money):
+def test_money_with_a_currency_code_or_sign_counts_against_the_total(
+    elsewhere, start, money, left_beside_a_match
+):
     pdf = _invoice(*ITEM, *WRONG_TOTAL, *elsewhere)
     reading = read_invoice(pdf, ERP)
     assert reading.fields["total"].value == "500.00"
@@ -638,6 +663,9 @@ def test_money_with_a_currency_code_or_sign_counts_against_the_total(elsewhere, 
         "USD",
         Level.READ,
     )
+    # Beside a total of 550.00, the same money restates it and is explained.
+    restated = _restated("550.00", *elsewhere)
+    assert [found.value for found in restated.unclaimed] == left_beside_a_match
 
 
 def test_both_numbers_beside_a_sign_keep_the_total_unchecked():
@@ -653,6 +681,10 @@ def test_both_numbers_beside_a_sign_keep_the_total_unchecked():
     assert [found.value for found in reading.unclaimed] == ["18", "88.50"]
     # The sign belongs to the number after it.
     assert _money_on(pdf, "Spare fuses") == [("88.50", ["$", "88.50"])]
+    # Beside a total of 88.50, "$ 88.50" restates it; "18" is still unexplained.
+    restated = _restated("88.50", (72, 400, "Spare fuses 18 $ 88.50"))
+    assert restated.fields["total"].level == Level.READ
+    assert [found.value for found in restated.unclaimed] == ["18"]
 
 
 def test_a_total_with_a_currency_code_after_it_is_placed_by_position():
@@ -734,6 +766,10 @@ def test_an_amount_grouped_with_spaces_keeps_the_total_unchecked(balance, left, 
     assert reading.fields["total"].level == Level.READ
     assert [found.value for found in reading.unclaimed] == left
     assert _money_on(pdf, "Balance payable") == [("1500.00", words)]
+    # Beside a total of 1,500.00, both groups restate it together.
+    restated = _restated("1500.00", (360, 524, "Balance payable"), (480, 524, balance))
+    assert restated.fields["total"].level == Level.CHECKED
+    assert restated.unclaimed == []
 
 
 @pytest.mark.parametrize("label_apart", [True, False], ids=["own cell", "with its label"])
@@ -907,6 +943,10 @@ def test_a_number_beside_a_sign_or_code_in_its_own_cell_keeps_the_total_unchecke
         currency,
         Level.READ,
     )
+    # Beside a total equal to that amount, the same cells restate it.
+    restated = _restated(money[0], (300, 524, "Balance payable"), *cells)
+    assert restated.fields["total"].level == Level.CHECKED
+    assert restated.unclaimed == []
 
 
 def test_a_total_with_its_code_in_its_own_cell_is_placed_by_position():

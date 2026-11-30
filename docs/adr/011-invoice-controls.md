@@ -5,7 +5,8 @@ floors were written in the plan before any run; no other prediction was committe
 
 ## Choice
 
-Rules decide whether a vendor bill posts. The model, when it comes (plan, PR 7), only suggests.
+Rules decide whether a vendor bill posts. The model only suggests: it can fill in a field the
+rules could not read, and a person confirms it. It never changes the decision.
 
 **The controls.** Every invoice goes through 14 controls in a fixed order: readable, arithmetic,
 vendor, bank details, duplicate, possible duplicate, purchase order, currency, line match,
@@ -73,6 +74,21 @@ An invoice whose arithmetic adds up but whose total is not `checked` is held as
 (`builds/invoices/advisor-out-guard.md`). It replaces a guard that looked only for money, after
 each review round found a money form that guard did not recognise.
 
+**Model suggestions.** When control 1 finds a required field missing (or no line items), the
+invoice is held as before. `docket invoice check --suggestions` then makes one model call for
+that invoice, and none for an invoice the rules read in full. The call sends the invoice's
+numbered text lines and asks for each missing field as a quote from one line.
+- **Grounding:** a quote counts only when its words appear whole on the line it names and
+  parse as that field (a date, an amount, an ID). That gives it a box on the PDF. Any other
+  quote is dropped and the field stays empty.
+- **Levels:** a suggestion is *Suggested*. It becomes *Checked* only through an existing
+  rule: a subtotal or total that the arithmetic confirms, or a currency that matches the PO.
+  Invoice numbers, dates and line items stay *Suggested*.
+- **The decision is untouched.** The result carries the rules-only decision. The replay check
+  fails if suggestions change the rules' reading or decision on any measured invoice.
+- **Why a quote:** a value with no box would ask a person to trust the model. A quote with a
+  box lets them check it in a glance.
+
 ## Measurement
 
 The [outcome reports](../../evals/invoices/) give each figure. Each invoice is judged against
@@ -102,6 +118,23 @@ from `checked` (`builds/invoices/measure.md`):
 Eleven money forms the old guard missed ("550", "CHF 550", "550,-" and more) each keep a wrong
 total from `checked`, and each has a test.
 
+**Model suggestions** ([report](../../evals/invoices/model-suggestions.md)), 42 answers from
+claude-haiku-5-5 recorded on 2026-11-30. The model was called only on invoices with a missing
+required field. Every set had 0 wrong suggestions and 0 wrong postings, with and without the
+model:
+
+| Set | Held | Fields filled (rules, then model) | Held invoices with every missing field correct |
+| --- | --- | --- | --- |
+| Seed 23, layouts A to E | 82 | 0, then 7 | 3 of 82 (3.7%) |
+| Seed 21 | 88 | 0, then 6 | 3 of 88 (3.4%) |
+| Blind-1 (dev set) | 21 | 0, then 34 | 12 of 21 (57.1%) |
+| Blind-2 (dev set) | 16 | 0, then 31 | 6 of 16 (37.5%) |
+
+The wild set and layout F had no invoice with a missing field, so the model made no call
+there. The share counts a held invoice only when every missing field has a correct
+suggestion. Other failed controls (a duplicate, a bank change) still need a person. The
+whole recording cost $0.0187 and no answer cost more than $0.0006.
+
 ## Alternatives and limits
 
 - **Holding every unchecked total costs postings.** That cost was accepted (Cristian,
@@ -126,6 +159,9 @@ total from `checked`, and each has a test.
   buyer's. Each hand-labelled set has its own, written from the bill-to and ship-to blocks it
   prints. The sealed blind-2 templates will need theirs when they run; without one, more totals
   stay unchecked, never fewer.
+- **Suggestions help little where fields are rarely missing.** On the generated seeds only
+  6 and 7 invoices were missing a field, so the model's gain there is small. The blind sets
+  are where it shows, and they are dev sets.
 - **Zero wrong postings on these sets is not a guarantee on real mail.** The generated seeds
   are synthetic, and the hand-made sets were written by two builders.
 
@@ -139,3 +175,6 @@ total from `checked`, and each has a test.
 - [Outcome eval tests](../../tests/invoices/test_outcome_eval.py): a report built with other
   tolerances fails, and `docket invoice check` runs with no services.
 - `scripts/reproduce_invoice_eval.py` rebuilds every report and fails on any wrong posting.
+- `scripts/reproduce_invoice_suggestions.py` replays the saved model answers, rebuilds the
+  suggestion report and fails on any wrong posting. [Tests](../../tests/invoices/test_suggestions.py)
+  cover the suggestion rules.

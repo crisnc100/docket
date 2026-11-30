@@ -86,6 +86,26 @@ Continuous integration runs this check through `verify.sh`.
 A changed archive or scoring config needs new reports.
 Tune on seed 7 only. Do not tune on seed 11.
 
+## Invoice suggestion answers
+
+The model's suggestions for vendor bills are recorded apart from the document answers, in
+`evals/recordings/invoice-fields-anthropic.jsonl`. Its requests are packed into
+`evals/recordings/invoice-fields-anthropic-exchange.jsonl.gz`. The 42 answers were recorded
+on 2026-11-30 with claude-haiku-5-5. The key goes in `ANTHROPIC_API_KEY`, as above.
+
+```sh
+uv run python scripts/reproduce_invoice_suggestions.py --mode record --budget 0.04
+uv run python scripts/reproduce_invoice_suggestions.py
+```
+
+The first command calls the model, saves its answers to the recording and the archive, and rewrites the report
+(`evals/invoices/model-suggestions.json` and `.md`). Its budget must be above 0 and below
+$0.05. The second is the default replay: it needs no key, and fails when the replayed report
+differs from the saved one, when any measured invoice has a wrong posting, when the whole
+recording costs $0.05 or more, or when one answer costs $0.0006 or more. `verify.sh` runs it,
+and its secret scan also reads the new archive.
+[ADR 011](adr/011-invoice-controls.md) gives the results.
+
 ## Workflow histories
 
 ```sh

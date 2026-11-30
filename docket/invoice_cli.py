@@ -63,9 +63,10 @@ def check(
     pdf: str = typer.Argument(..., help="The invoice PDF."),
     erp: str = typer.Option("config/erp", help="Folder holding the demo ERP's records."),
     as_of: str | None = typer.Option(None, help="Judge the invoice date as of this day (ISO)."),
+    suggestions: bool = typer.Option(False, help="Ask the model to fill missing required fields."),
 ) -> None:
     """Read an invoice, match its vendor and PO, run the 14 controls and decide: post, or hold
-    with the first failing reason. No services, no model."""
+    with the first failing reason. Suggestions use the model and the shared budget ledger."""
     import json
     from datetime import date
     from pathlib import Path
@@ -82,7 +83,38 @@ def check(
         day = date.fromisoformat(as_of) if as_of else date.today()
     except ValueError as exc:
         raise typer.BadParameter("a date such as 2026-11-30", param_hint="--as-of") from exc
-    reading, decision = check_invoice(data, load_erp(Path(erp)), day)
+    records = load_erp(Path(erp))
+    review = {}
+    if suggestions:
+        import asyncio
+        from decimal import Decimal
+
+        from anthropic import APIStatusError
+
+        from docket.invoices.suggest import RECORDINGS, check_with_suggestions, invoice_gateway
+        from docket.llm.gateway import Mode
+        from docket.llm.replay import ReplayStore
+        from docket.settings import Settings
+
+        settings = Settings()
+
+        def gateway():
+            budget = Decimal(str(settings.docket_run_budget_usd))
+            return invoice_gateway(settings, Mode.LIVE, ReplayStore(RECORDINGS), budget)
+
+        try:
+            reading, decision, result = asyncio.run(
+                check_with_suggestions(data, records, day, gateway)
+            )
+        except APIStatusError as exc:
+            typer.echo(f"Invoice model request failed (HTTP {exc.status_code}).", err=True)
+            raise typer.Exit(1) from None
+        except (KeyError, ValueError) as exc:
+            typer.echo(str(exc), err=True)
+            raise typer.Exit(1) from None
+        review = {"suggestions": result.to_json()}
+    else:
+        reading, decision = check_invoice(data, records, day)
     typer.echo(
         json.dumps(
             {
@@ -90,6 +122,7 @@ def check(
                 "as_of": day.isoformat(),
                 **decision.to_json(),
                 "reading": reading.to_json(),
+                **review,
             },
             indent=1,
             ensure_ascii=False,

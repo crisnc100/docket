@@ -19,7 +19,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict
 
 from docket.invoices.erp_data import ErpData, PurchaseOrder, Vendor
-from docket.invoices.glyphs import read_glyphs
+from docket.invoices.glyphs import TextLayer, read_glyphs
 from docket.invoices.lookup import ErpLookup, ShippedErp
 from docket.invoices.match import LineMatch, VendorMatch, match_lines, match_vendor, page_text
 from docket.invoices.reader import Found, Level, Reading, money_runs, read_layer
@@ -141,6 +141,7 @@ class Decision:
     rows: list[MatchRow] = field(default_factory=list)
     # The bill an ERP receives; built only when the invoice posts.
     bill: dict[str, Any] | None = None
+    missing_fields: tuple[str, ...] = ()
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -169,7 +170,16 @@ def check_invoice(
 ) -> tuple[Reading, Decision]:
     """Reads an invoice and decides it. The reader gets the ERP's records only to know how the
     vendor writes numbers and dates; the controls read the ERP through lookup."""
-    layer = read_glyphs(source)
+    return check_layer(read_glyphs(source), erp, as_of, lookup, policy)
+
+
+def check_layer(
+    layer: TextLayer,
+    erp: ErpData,
+    as_of: date,
+    lookup: ErpLookup | None = None,
+    policy: Policy | None = None,
+) -> tuple[Reading, Decision]:
     reading = read_layer(layer, erp)
     decision = decide(reading, page_text(layer, reading), lookup or ShippedErp(erp), as_of, policy)
     return reading, decision
@@ -188,6 +198,8 @@ def decide(
     vendor = match.vendor
     fields = reading.fields | {"currency": _currency(reading, text, vendor, lookup)}
 
+    missing_fields: list[str] = []
+
     # 1. Readable
     if reading.status == "unreadable_text":
         held = [p.reason or "" for p in reading.pages if p.status == "unreadable_text"]
@@ -195,9 +207,13 @@ def decide(
     elif reading.status == "no_text_layer":
         run.fail(1, "no_text_layer", "a page has no text layer")
     else:
-        missing = [_missing(name, fields[name]) for name in policy.required_fields]
-        missing = [name for name in missing if name]
+        missing = []
+        for name in policy.required_fields:
+            if detail := _missing(name, fields[name]):
+                missing_fields.append(name)
+                missing.append(detail)
         if not reading.lines:
+            missing_fields.append("line_items")
             missing.append("line items")
         if missing:
             run.fail(1, "fields_missing", f"not read at a known label: {', '.join(missing)}")
@@ -382,7 +398,14 @@ def decide(
 
     failures = [result for result in run.results if result.status == "fail"]
     post = not failures and all(result.status == "pass" for result in run.results)
-    decision = Decision(post, failures[0].code if failures else None, run.results, match, rows)
+    decision = Decision(
+        post,
+        failures[0].code if failures else None,
+        run.results,
+        match,
+        rows,
+        missing_fields=tuple(missing_fields),
+    )
     if post and vendor is not None and order is not None and invoice_date is not None:
         decision.bill = _bill(reading, fields, vendor, order, rows, invoice_date)
     return decision

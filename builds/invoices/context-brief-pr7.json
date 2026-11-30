@@ -1,0 +1,14 @@
+{
+ "mode": "pr",
+ "purpose": "Let a model help on invoices the rules can't fully read: when a required field is missing, Docket asks the model once for suggestions so a person can confirm a held invoice in one click, without ever letting a suggestion post an invoice on its own. The comparison is published whatever it shows.",
+ "mechanism": "docket/invoices/controls.py records which required fields control 1 found missing (Decision.missing_fields) and exposes check_layer. docket/invoices/suggest.py makes one call per invoice with missing required fields through the gateway with the new invoice-fields-v1 prompt (docket/prompts.py); each value must be found in the invoice text, which gives it a box, or it is dropped; a value reaches Checked only through an existing arithmetic or PO check, others stay Suggested; check_with_suggestions always returns the rules-only decision. docket invoice check --suggestions shows them. Live answers are recorded in evals/recordings/invoice-fields-anthropic.jsonl and its archive; scripts/reproduce_invoice_suggestions.py replays them in verify.sh and checks evals/invoices/model-suggestions.json/.md; scripts/check_secrets.py also reads the new archive.",
+ "decisions": "Suggestions never change the decision: the rules decide, the model only fills in fields for the person. Grounding by text span so no value appears without a box. One call only when a required field is missing, so invoices the rules read fully cost nothing.",
+ "readers": "README and docs/adr → evaluators and users; evals/invoices/model-suggestions.md → people checking the numbers; comments → the next maintainer.",
+ "base": "origin/main",
+ "docMap": [
+  {"behavior": "Model suggestions for missing invoice fields", "docs": ["README.md", "docs/adr/011-invoice-controls.md", "docs/rerecord.md", "docs/operations.md"]},
+  {"behavior": "docket invoice check --suggestions", "docs": ["README.md"]},
+  {"behavior": "Suggestion replay in verify.sh and the secret scan", "docs": ["docs/rerecord.md"]}
+ ],
+ "untouchable": ["builds/**", "evals/**", "corpus/**", "tests/**", "config/**"]
+}

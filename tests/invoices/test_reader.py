@@ -142,17 +142,20 @@ def test_values_in_a_row_of_labels_are_read_below_them():
 def test_labels_the_reader_does_not_know_are_not_claimed(name):
     # The invoice number's label is unknown, so it is not read and the invoice still ends as
     # fields_missing (control 1: every required field at least read). The total's label is
-    # unknown too, but its place among the totals finds it, and arithmetic checks it.
+    # unknown too, but its place among the totals finds it. The unread number is a word with a
+    # digit that nothing explains, so the totals guard keeps the total at suggested.
     label = LABELS[name]
     reading = read_invoice(SEED / name, ERP)
     assert (label["expected"], label["reason"]) == ("held", "fields_missing")
     assert reading.fields["invoice_number"].level == Level.NOT_FOUND
     total = reading.fields["total"]
-    assert (total.value, total.level) == (label["fields"]["total"]["value"], Level.CHECKED)
-    # Found by its place, not by a label, and checked by arithmetic, as the eval requires of
-    # a value whose label the reader does not know.
+    assert (total.value, total.level) == (label["fields"]["total"]["value"], Level.SUGGESTED)
+    # Found by its place, not by a label.
     assert (total.rule or "").startswith(BY_POSITION_TOTAL), total.rule
-    assert checked_by_arithmetic(total)
+    assert not checked_by_arithmetic(total)
+    assert [found.value for found in reading.unclaimed] == [
+        label["fields"]["invoice_number"]["printed"]
+    ]
 
 
 def test_read_command_needs_no_services_and_no_model_key(monkeypatch):

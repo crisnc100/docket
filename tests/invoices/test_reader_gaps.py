@@ -1,7 +1,14 @@
 import pytest
 
 from docket.invoices.erp_data import load_erp
-from docket.invoices.reader import BY_POSITION_SUBTOTAL, BY_POSITION_TOTAL, Level, read_invoice
+from docket.invoices.reader import (
+    BY_POSITION_SUBTOTAL,
+    BY_POSITION_TOTAL,
+    Level,
+    Reading,
+    parse_amount,
+    read_invoice,
+)
 from tests.invoices.pdfs import build, page
 
 ERP = load_erp()
@@ -17,6 +24,11 @@ def _invoice(*cells: tuple[float, float, str], size: float = 10) -> bytes:
         f"BT /F1 {size} Tf {x} {y} Td ({_escape(text)}) Tj ET" for x, y, text in cells
     ).encode("latin-1")
     return build([page(content)])
+
+
+def _unclaimed_amounts(reading: Reading) -> list[str]:
+    """The words the totals guard left unclaimed, each read as an amount."""
+    return [str(parse_amount((f.value or "").strip(",;:").rstrip("."))) for f in reading.unclaimed]
 
 
 def _bank(*cells: tuple[float, float, str]):
@@ -273,13 +285,13 @@ def test_a_total_is_not_checked_while_the_totals_block_has_amounts_no_field_took
     )
     assert reading.fields["total"].value == "500.00"
     assert reading.fields["total"].level == Level.READ
-    assert [found.value for found in reading.unclaimed_amounts] == ["50.00", "550.00"]
+    assert [found.value for found in reading.unclaimed] == ["50.00", "550.00"]
 
 
 def test_a_total_is_checked_when_every_amount_in_the_block_is_claimed():
     reading = _totals_invoice(("Subtotal", "500.00"), ("Tax", "40.00"), ("Total", "540.00"))
     assert reading.fields["total"].level == Level.CHECKED
-    assert reading.unclaimed_amounts == []
+    assert reading.unclaimed == []
 
 
 def _page(*cells: tuple[float, float, str, float]):
@@ -356,13 +368,13 @@ def test_a_subtotal_with_an_unknown_label_is_placed_by_position_and_checked_by_a
     assert (subtotal.value, subtotal.level) == ("500.00", Level.CHECKED)
     assert (subtotal.rule or "").startswith(BY_POSITION_SUBTOTAL), subtotal.rule
     assert reading.fields["total"].level == Level.CHECKED
-    assert reading.unclaimed_amounts == []
+    assert reading.unclaimed == []
 
 
 def test_no_subtotal_is_placed_when_no_amount_equals_the_lines_sum():
     reading = _totals_invoice(("Merchandise", "450.00"), ("Total", "540.00"))
     assert reading.fields["subtotal"].level == Level.NOT_FOUND
-    assert [found.value for found in reading.unclaimed_amounts] == ["450.00"]
+    assert [found.value for found in reading.unclaimed] == ["450.00"]
     assert reading.fields["total"].level == Level.READ
 
 
@@ -499,7 +511,7 @@ def test_a_total_from_the_wrong_row_is_not_checked_beside_money_no_field_took(el
     reading = read_invoice(_invoice(*ITEM, *WRONG_TOTAL, *elsewhere), ERP)
     assert reading.fields["total"].value == "500.00"
     assert reading.fields["total"].level == Level.READ
-    assert "550.00" in [found.value for found in reading.unclaimed_amounts]
+    assert "550.00" in _unclaimed_amounts(reading)
 
 
 def test_an_amount_due_box_restating_the_total_does_not_stop_it_being_checked():
@@ -510,7 +522,7 @@ def test_an_amount_due_box_restating_the_total_does_not_stop_it_being_checked():
     )
     assert reading.fields["total"].value == "550.00"
     assert reading.fields["total"].level == Level.CHECKED
-    assert reading.unclaimed_amounts == []
+    assert reading.unclaimed == []
 
 
 def test_a_total_with_an_unknown_label_is_placed_by_position_and_checked_by_arithmetic():
@@ -519,13 +531,13 @@ def test_a_total_with_an_unknown_label_is_placed_by_position_and_checked_by_arit
     assert (total.value, total.level) == ("540.00", Level.CHECKED)
     assert (total.rule or "").startswith(BY_POSITION_TOTAL), total.rule
     assert reading.fields["tax"].level == Level.CHECKED
-    assert reading.unclaimed_amounts == []
+    assert reading.unclaimed == []
 
 
 def test_no_total_is_placed_when_no_amount_equals_subtotal_tax_and_shipping():
     reading = _totals_invoice(("Subtotal", "500.00"), ("Tax", "40.00"), ("Please remit", "550.00"))
     assert reading.fields["total"].level == Level.NOT_FOUND
-    assert [found.value for found in reading.unclaimed_amounts] == ["550.00"]
+    assert [found.value for found in reading.unclaimed] == ["550.00"]
 
 
 VENDOR = (72, 760, "Copper Finch Safety Products Inc.", 18)
@@ -585,10 +597,10 @@ def test_money_with_a_currency_code_or_sign_counts_against_the_total(elsewhere):
     reading = read_invoice(_invoice(*ITEM, *WRONG_TOTAL, *elsewhere), ERP)
     assert reading.fields["total"].value == "500.00"
     assert reading.fields["total"].level == Level.READ
-    assert "550.00" in [found.value for found in reading.unclaimed_amounts]
+    assert "550.00" in _unclaimed_amounts(reading)
 
 
-def test_a_sign_between_two_numbers_belongs_to_the_one_after_it():
+def test_both_numbers_beside_a_sign_keep_the_total_unchecked():
     totals = [
         (360, 556, "Subtotal"),
         (480, 556, "500.00"),
@@ -596,7 +608,8 @@ def test_a_sign_between_two_numbers_belongs_to_the_one_after_it():
         (480, 540, "500.00"),
     ]
     reading = read_invoice(_invoice(*ITEM, *totals, (72, 400, "Spare fuses 18 $ 88.50")), ERP)
-    assert [found.value for found in reading.unclaimed_amounts] == ["88.50"]
+    assert reading.fields["total"].level == Level.READ
+    assert [found.value for found in reading.unclaimed] == ["18", "88.50"]
 
 
 def test_a_total_with_a_currency_code_after_it_is_placed_by_position():
@@ -610,7 +623,7 @@ def test_a_total_with_a_currency_code_after_it_is_placed_by_position():
         "Please remit 540.00 USD",
     )
     assert (total.rule or "").startswith(BY_POSITION_TOTAL), total.rule
-    assert reading.unclaimed_amounts == []
+    assert reading.unclaimed == []
 
 
 HEADER = [(50, 600, "Description"), (300, 600, "Qty"), (380, 600, "Price"), (480, 600, "Amount")]
@@ -661,14 +674,22 @@ def test_a_description_wrapped_below_its_numbers_stays_with_its_row():
 
 
 @pytest.mark.parametrize(
-    "balance",
-    ["1 500.00USD", "1 500.00 USD", "USD 1 500.00", "$1 500.00", "1 500.00"],
+    ("balance", "left"),
+    [
+        ("1 500.00USD", "1"),
+        ("1 500.00 USD", "1"),
+        ("USD 1 500.00", "1"),
+        ("$1 500.00", "$1"),
+        ("1 500.00", "1"),
+    ],
 )
-def test_an_amount_grouped_with_spaces_counts_whole_against_the_total(balance):
+def test_an_amount_grouped_with_spaces_keeps_the_total_unchecked(balance, left):
+    # "500.00" restates the wrong total read from "Total before tax", so it is claimed; the
+    # thousands group in front of it is not.
     elsewhere = [(360, 524, "Balance payable"), (480, 524, balance)]
     reading = read_invoice(_invoice(*ITEM, *WRONG_TOTAL, *elsewhere), ERP)
     assert reading.fields["total"].level == Level.READ
-    assert [found.value for found in reading.unclaimed_amounts] == ["1500.00"]
+    assert [found.value for found in reading.unclaimed] == [left]
 
 
 @pytest.mark.parametrize("label_apart", [True, False], ids=["own cell", "with its label"])
@@ -682,7 +703,7 @@ def test_a_total_grouped_with_spaces_is_placed_whole(label_apart):
     total = reading.fields["total"]
     assert (total.value, total.level) == ("1500.00", Level.CHECKED)
     assert (total.rule or "").startswith(BY_POSITION_TOTAL), total.rule
-    assert reading.unclaimed_amounts == []
+    assert reading.unclaimed == []
 
 
 @pytest.mark.parametrize(
@@ -815,20 +836,20 @@ def test_two_gaps_equally_wide_mark_no_border():
 @pytest.mark.parametrize(
     ("cells", "listed"),
     [
-        ([(420, 524, "USD"), (480, 524, "550")], "550.00"),
-        ([(420, 524, "550"), (480, 524, "USD")], "550.00"),
-        ([(440, 524, "$"), (480, 524, "550")], "550.00"),
-        ([(420, 524, "EUR"), (480, 524, "550")], "550.00"),
-        ([(420, 524, "550"), (480, 524, "EUR")], "550.00"),
-        ([(420, 524, "USD"), (480, 524, "1 500.00")], "1500.00"),
+        ([(420, 524, "USD"), (480, 524, "550")], "550"),
+        ([(420, 524, "550"), (480, 524, "USD")], "550"),
+        ([(440, 524, "$"), (480, 524, "550")], "550"),
+        ([(420, 524, "EUR"), (480, 524, "550")], "550"),
+        ([(420, 524, "550"), (480, 524, "EUR")], "550"),
+        ([(420, 524, "USD"), (480, 524, "1 500.00")], "1"),
     ],
     ids=["USD | 550", "550 | USD", "$ | 550", "EUR | 550", "550 | EUR", "USD | 1 500.00"],
 )
-def test_a_sign_or_code_in_its_own_cell_makes_the_number_beside_it_money(cells, listed):
+def test_a_number_beside_a_sign_or_code_in_its_own_cell_keeps_the_total_unchecked(cells, listed):
     balance = [(300, 524, "Balance payable"), *cells]
     reading = read_invoice(_invoice(*ITEM, *WRONG_TOTAL, *balance), ERP)
     assert reading.fields["total"].level == Level.READ
-    assert [found.value for found in reading.unclaimed_amounts] == [listed]
+    assert [found.value for found in reading.unclaimed] == [listed]
 
 
 def test_a_total_with_its_code_in_its_own_cell_is_placed_by_position():
@@ -838,7 +859,7 @@ def test_a_total_with_its_code_in_its_own_cell_is_placed_by_position():
     total = reading.fields["total"]
     assert (total.value, total.level) == ("540.00", Level.CHECKED)
     assert (total.rule or "").startswith(BY_POSITION_TOTAL), total.rule
-    assert reading.unclaimed_amounts == []
+    assert reading.unclaimed == []
 
 
 def _pages(*pages: list[tuple[float, float, str]]):

@@ -1,0 +1,2470 @@
+{
+  "checks": 14,
+  "policy": {
+    "price_tolerance_percent": "2",
+    "price_line_excess": "50.00",
+    "freight_without_po_line": "25.00",
+    "approval_limit": "10000.00",
+    "invoice_max_age_days": 365,
+    "possible_duplicate_days": 14
+  },
+  "reasons": {
+    "unreadable_text": "Text the reader cannot read safely",
+    "no_text_layer": "Scanned: no text to read",
+    "fields_missing": "Required fields not found",
+    "totals_dont_add_up": "Totals don't add up",
+    "total_unconfirmed": "Total not confirmed: other numbers on the page are not explained",
+    "vendor_unknown": "Vendor not in the ERP",
+    "vendor_uncertain": "Vendor not certain",
+    "bank_details_changed": "Bank details changed",
+    "duplicate": "Same invoice already billed",
+    "possible_duplicate": "Possible duplicate",
+    "no_po": "No PO",
+    "po_unknown": "PO not in the ERP",
+    "po_other_vendor": "PO belongs to another vendor",
+    "po_closed": "PO closed",
+    "currency_mismatch": "Currency differs from the PO",
+    "line_not_on_po": "Line not on the PO",
+    "price_variance": "Price over tolerance",
+    "qty_exceeds_received": "Billed for more than arrived",
+    "unplanned_freight": "Shipping not on the PO",
+    "date_out_of_range": "Invoice date out of range",
+    "needs_approval": "Needs approval"
+  },
+  "headline": {
+    "invoices": 213,
+    "sets": 5,
+    "wrong_postings": 0,
+    "rows": [
+      {
+        "set": "seed-23",
+        "group": "A-E",
+        "name": "Seed 23, layouts A to E",
+        "report": "evals/invoices/outcomes-seed-23.md",
+        "invoices": 140,
+        "posted_right": 58,
+        "should_post": 60,
+        "held_right": 79,
+        "should_hold": 80,
+        "wrong_postings": 0
+      },
+      {
+        "set": "seed-23",
+        "group": "F",
+        "name": "Seed 23, layout F (dev set)",
+        "report": "evals/invoices/outcomes-seed-23.md",
+        "invoices": 20,
+        "posted_right": 18,
+        "should_post": 20,
+        "held_right": 0,
+        "should_hold": 0,
+        "wrong_postings": 0
+      },
+      {
+        "set": "wild",
+        "group": "wild",
+        "name": "Wild set (dev set)",
+        "report": "evals/invoices/outcomes-wild.md",
+        "invoices": 13,
+        "posted_right": 8,
+        "should_post": 9,
+        "held_right": 3,
+        "should_hold": 4,
+        "wrong_postings": 0
+      },
+      {
+        "set": "blind",
+        "group": "blind",
+        "name": "Blind-1 (dev set)",
+        "report": "evals/invoices/outcomes-blind.md",
+        "invoices": 24,
+        "posted_right": 3,
+        "should_post": 16,
+        "held_right": 3,
+        "should_hold": 8,
+        "wrong_postings": 0
+      },
+      {
+        "set": "blind-2",
+        "group": "blind-2",
+        "name": "Blind-2, the 8 templates run now (dev set)",
+        "report": "evals/invoices/outcomes-blind-2.md",
+        "invoices": 16,
+        "posted_right": 0,
+        "should_post": 10,
+        "held_right": 2,
+        "should_hold": 6,
+        "wrong_postings": 0
+      }
+    ]
+  },
+  "documents": [
+    {
+      "id": "inv-042-clean",
+      "title": "Matches its PO",
+      "set": "seed-23",
+      "file": "inv-042-clean.pdf",
+      "pdf": "/home/bills/inv-042-clean.pdf",
+      "as_of": "2026-11-30",
+      "pages": 1,
+      "vendor": {
+        "id": "V-1008",
+        "signals": [
+          "tax id",
+          "name",
+          "remit-to address"
+        ],
+        "po": "PO-25018"
+      },
+      "fields": {
+        "vendor_name": {
+          "value": "Coldbrook Valve & Fitting Co.",
+          "level": "read",
+          "rule": "largest heading at the top of page 1",
+          "text": "Coldbrook Valve & Fitting Co.",
+          "page": 1,
+          "box": [
+            50.0,
+            739.0,
+            254.64,
+            753.5
+          ]
+        },
+        "tax_id": {
+          "value": "00-9047731",
+          "level": "checked",
+          "rule": "label 'EIN'; checked: the tax id on the vendor's record",
+          "text": "00-9047731",
+          "page": 1,
+          "box": [
+            68.48,
+            693.63,
+            119.18,
+            703.13
+          ]
+        },
+        "remit_to": {
+          "value": "15 Ironside Avenue Penhallow, TX 75099",
+          "level": "read",
+          "rule": "lines under the vendor name",
+          "text": "15 Ironside Avenue Penhallow, TX 75099",
+          "page": 1,
+          "box": [
+            50.0,
+            707.41,
+            140.3,
+            730.68
+          ]
+        },
+        "invoice_number": {
+          "value": "CV-91219",
+          "level": "read",
+          "rule": "label 'Invoice No.'",
+          "text": "CV-91219",
+          "page": 1,
+          "box": [
+            519.23,
+            712.28,
+            562.0,
+            721.78
+          ]
+        },
+        "invoice_date": {
+          "value": "2026-11-10",
+          "level": "read",
+          "rule": "label 'Invoice Date'",
+          "text": "November 10, 2026",
+          "page": 1,
+          "box": [
+            475.93,
+            698.51,
+            562.0,
+            708.01
+          ]
+        },
+        "due_date": {
+          "value": "2026-12-10",
+          "level": "read",
+          "rule": "label 'Due Date'",
+          "text": "December 10, 2026",
+          "page": 1,
+          "box": [
+            476.45,
+            684.73,
+            562.0,
+            694.23
+          ]
+        },
+        "po_number": {
+          "value": "PO-25018",
+          "level": "checked",
+          "rule": "label 'PO Number'; checked: a PO of this vendor in the ERP",
+          "text": "PO-25018",
+          "page": 1,
+          "box": [
+            518.7,
+            670.96,
+            562.0,
+            680.46
+          ]
+        },
+        "currency": {
+          "value": "USD",
+          "level": "read",
+          "rule": "dollar sign or USD printed",
+          "text": "$",
+          "page": null,
+          "box": null
+        },
+        "subtotal": {
+          "value": "7067.70",
+          "level": "checked",
+          "rule": "label 'Subtotal'; checked: the lines add up to the subtotal",
+          "text": "$7,067.70",
+          "page": 1,
+          "box": [
+            515.74,
+            472.31,
+            558.0,
+            481.81
+          ]
+        },
+        "tax": {
+          "value": null,
+          "level": "not_found",
+          "rule": "no label found",
+          "text": null,
+          "page": null,
+          "box": null
+        },
+        "shipping": {
+          "value": "25.00",
+          "level": "checked",
+          "rule": "label 'Shipping'; checked: subtotal + tax + shipping = total",
+          "text": "$25.00",
+          "page": 1,
+          "box": [
+            528.95,
+            458.53,
+            558.0,
+            468.03
+          ]
+        },
+        "total": {
+          "value": "7092.70",
+          "level": "checked",
+          "rule": "label 'Total due'; checked: subtotal + tax + shipping = total",
+          "text": "$7,092.70",
+          "page": 1,
+          "box": [
+            515.74,
+            444.76,
+            558.0,
+            454.26
+          ]
+        },
+        "bank_account": {
+          "value": null,
+          "level": "not_found",
+          "rule": "no label found",
+          "text": null,
+          "page": null,
+          "box": null
+        }
+      },
+      "lines": [
+        {
+          "sku": {
+            "value": "CVF-CK-075",
+            "level": "read",
+            "rule": "sku column",
+            "text": "CVF-CK-075",
+            "page": 1,
+            "box": [
+              52.0,
+              544.31,
+              106.37,
+              553.81
+            ]
+          },
+          "description": {
+            "value": "Swing check valve, 3/4 in",
+            "level": "read",
+            "rule": "description column",
+            "text": "Swing check valve, 3/4 in",
+            "page": 1,
+            "box": [
+              139.04,
+              544.31,
+              245.7,
+              553.81
+            ]
+          },
+          "quantity": {
+            "value": "78",
+            "level": "checked",
+            "rule": "quantity column; checked: quantity x unit price = amount",
+            "text": "78",
+            "page": 1,
+            "box": [
+              393.84,
+              544.31,
+              404.4,
+              553.81
+            ]
+          },
+          "unit_price": {
+            "value": "27.45",
+            "level": "checked",
+            "rule": "unit price column; checked: quantity x unit price = amount",
+            "text": "27.45",
+            "page": 1,
+            "box": [
+              452.31,
+              544.31,
+              476.08,
+              553.81
+            ]
+          },
+          "amount": {
+            "value": "2141.10",
+            "level": "checked",
+            "rule": "amount column; checked: quantity x unit price = amount",
+            "text": "2,141.10",
+            "page": 1,
+            "box": [
+              521.03,
+              544.31,
+              558.0,
+              553.81
+            ]
+          }
+        },
+        {
+          "sku": {
+            "value": "CVF-UN-075",
+            "level": "read",
+            "rule": "sku column",
+            "text": "CVF-UN-075",
+            "page": 1,
+            "box": [
+              52.0,
+              528.31,
+              106.89,
+              537.81
+            ]
+          },
+          "description": {
+            "value": "Union, 3/4 in, brass",
+            "level": "read",
+            "rule": "description column",
+            "text": "Union, 3/4 in, brass",
+            "page": 1,
+            "box": [
+              139.04,
+              528.31,
+              220.88,
+              537.81
+            ]
+          },
+          "quantity": {
+            "value": "428",
+            "level": "checked",
+            "rule": "quantity column; checked: quantity x unit price = amount",
+            "text": "428",
+            "page": 1,
+            "box": [
+              388.55,
+              528.31,
+              404.4,
+              537.81
+            ]
+          },
+          "unit_price": {
+            "value": "6.10",
+            "level": "checked",
+            "rule": "unit price column; checked: quantity x unit price = amount",
+            "text": "6.10",
+            "page": 1,
+            "box": [
+              457.59,
+              528.31,
+              476.08,
+              537.81
+            ]
+          },
+          "amount": {
+            "value": "2610.80",
+            "level": "checked",
+            "rule": "amount column; checked: quantity x unit price = amount",
+            "text": "2,610.80",
+            "page": 1,
+            "box": [
+              521.03,
+              528.31,
+              558.0,
+              537.81
+            ]
+          }
+        },
+        {
+          "sku": {
+            "value": "CVF-GV-100",
+            "level": "read",
+            "rule": "sku column",
+            "text": "CVF-GV-100",
+            "page": 1,
+            "box": [
+              52.0,
+              512.31,
+              106.9,
+              521.81
+            ]
+          },
+          "description": {
+            "value": "Gate valve, 1 in, bronze",
+            "level": "read",
+            "rule": "description column",
+            "text": "Gate valve, 1 in, bronze",
+            "page": 1,
+            "box": [
+              139.04,
+              512.31,
+              239.37,
+              521.81
+            ]
+          },
+          "quantity": {
+            "value": "40",
+            "level": "checked",
+            "rule": "quantity column; checked: quantity x unit price = amount",
+            "text": "40",
+            "page": 1,
+            "box": [
+              393.84,
+              512.31,
+              404.4,
+              521.81
+            ]
+          },
+          "unit_price": {
+            "value": "41.80",
+            "level": "checked",
+            "rule": "unit price column; checked: quantity x unit price = amount",
+            "text": "41.80",
+            "page": 1,
+            "box": [
+              452.31,
+              512.31,
+              476.08,
+              521.81
+            ]
+          },
+          "amount": {
+            "value": "1672.00",
+            "level": "checked",
+            "rule": "amount column; checked: quantity x unit price = amount",
+            "text": "1,672.00",
+            "page": 1,
+            "box": [
+              521.03,
+              512.31,
+              558.0,
+              521.81
+            ]
+          }
+        },
+        {
+          "sku": {
+            "value": "CVF-EL-075",
+            "level": "read",
+            "rule": "sku column",
+            "text": "CVF-EL-075",
+            "page": 1,
+            "box": [
+              52.0,
+              496.31,
+              104.79,
+              505.81
+            ]
+          },
+          "description": {
+            "value": "Elbow, 90 degree, 3/4 in, brass",
+            "level": "read",
+            "rule": "description column",
+            "text": "Elbow, 90 degree, 3/4 in, brass",
+            "page": 1,
+            "box": [
+              139.04,
+              496.31,
+              270.0,
+              505.81
+            ]
+          },
+          "quantity": {
+            "value": "148",
+            "level": "checked",
+            "rule": "quantity column; checked: quantity x unit price = amount",
+            "text": "148",
+            "page": 1,
+            "box": [
+              388.55,
+              496.31,
+              404.4,
+              505.81
+            ]
+          },
+          "unit_price": {
+            "value": "4.35",
+            "level": "checked",
+            "rule": "unit price column; checked: quantity x unit price = amount",
+            "text": "4.35",
+            "page": 1,
+            "box": [
+              457.59,
+              496.31,
+              476.08,
+              505.81
+            ]
+          },
+          "amount": {
+            "value": "643.80",
+            "level": "checked",
+            "rule": "amount column; checked: quantity x unit price = amount",
+            "text": "643.80",
+            "page": 1,
+            "box": [
+              528.95,
+              496.31,
+              558.0,
+              505.81
+            ]
+          }
+        }
+      ],
+      "match": [
+        {
+          "line": 1,
+          "po_line": 2,
+          "by": "sku",
+          "quantity": "78",
+          "unit_price": "27.45",
+          "po_unit_price": "27.45",
+          "variance": "0.0%",
+          "excess": "0.00",
+          "open_to_bill": 80,
+          "po_description": "Swing check valve, 3/4 in",
+          "flagged": []
+        },
+        {
+          "line": 2,
+          "po_line": 3,
+          "by": "sku",
+          "quantity": "428",
+          "unit_price": "6.10",
+          "po_unit_price": "6.10",
+          "variance": "0.0%",
+          "excess": "0.00",
+          "open_to_bill": 500,
+          "po_description": "Union, 3/4 in, brass",
+          "flagged": []
+        },
+        {
+          "line": 3,
+          "po_line": 4,
+          "by": "sku",
+          "quantity": "40",
+          "unit_price": "41.80",
+          "po_unit_price": "41.80",
+          "variance": "0.0%",
+          "excess": "0.00",
+          "open_to_bill": 114,
+          "po_description": "Gate valve, 1 in, bronze",
+          "flagged": []
+        },
+        {
+          "line": 4,
+          "po_line": 5,
+          "by": "sku",
+          "quantity": "148",
+          "unit_price": "4.35",
+          "po_unit_price": "4.35",
+          "variance": "0.0%",
+          "excess": "0.00",
+          "open_to_bill": 200,
+          "po_description": "Elbow, 90 degree, 3/4 in, brass",
+          "flagged": []
+        }
+      ],
+      "decision": {
+        "post": true,
+        "reason": null,
+        "reason_words": null,
+        "detail": "",
+        "failures": []
+      },
+      "controls": [
+        {
+          "control": 1,
+          "name": "readable",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 2,
+          "name": "arithmetic",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 3,
+          "name": "vendor",
+          "status": "pass",
+          "code": null,
+          "detail": "tax id, name, remit-to address"
+        },
+        {
+          "control": 4,
+          "name": "bank details",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 5,
+          "name": "duplicate",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 6,
+          "name": "possible duplicate",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 7,
+          "name": "purchase order",
+          "status": "pass",
+          "code": null,
+          "detail": "PO-25018"
+        },
+        {
+          "control": 8,
+          "name": "currency",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 9,
+          "name": "line match",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 10,
+          "name": "price",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 11,
+          "name": "quantity",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 12,
+          "name": "shipping",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 13,
+          "name": "dates",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 14,
+          "name": "approval",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        }
+      ],
+      "bill": {
+        "vendor_id": "V-1008",
+        "vendor_name": "Coldbrook Valve & Fitting Co.",
+        "invoice_number": "CV-91219",
+        "invoice_date": "2026-11-10",
+        "due_date": "2026-12-10",
+        "due_date_from_terms": false,
+        "currency": "USD",
+        "currency_from_record": false,
+        "po": "PO-25018",
+        "lines": [
+          {
+            "po_line": 2,
+            "sku": "CVF-CK-075",
+            "description": "Swing check valve, 3/4 in",
+            "quantity": "78",
+            "unit_price": "27.45",
+            "amount": "2141.10"
+          },
+          {
+            "po_line": 3,
+            "sku": "CVF-UN-075",
+            "description": "Union, 3/4 in, brass",
+            "quantity": "428",
+            "unit_price": "6.10",
+            "amount": "2610.80"
+          },
+          {
+            "po_line": 4,
+            "sku": "CVF-GV-100",
+            "description": "Gate valve, 1 in, bronze",
+            "quantity": "40",
+            "unit_price": "41.80",
+            "amount": "1672.00"
+          },
+          {
+            "po_line": 5,
+            "sku": "CVF-EL-075",
+            "description": "Elbow, 90 degree, 3/4 in, brass",
+            "quantity": "148",
+            "unit_price": "4.35",
+            "amount": "643.80"
+          }
+        ],
+        "subtotal": "7067.70",
+        "tax": "0.00",
+        "shipping": "25.00",
+        "total": "7092.70"
+      }
+    },
+    {
+      "id": "inv-068-price_over_tolerance",
+      "title": "Price 4% over the PO",
+      "set": "seed-23",
+      "file": "inv-068-price_over_tolerance.pdf",
+      "pdf": "/home/bills/inv-068-price_over_tolerance.pdf",
+      "as_of": "2026-11-30",
+      "pages": 1,
+      "vendor": {
+        "id": "V-1005",
+        "signals": [
+          "name",
+          "remit-to address"
+        ],
+        "po": "PO-25012"
+      },
+      "fields": {
+        "vendor_name": {
+          "value": "Pellworth Industrial Gases",
+          "level": "read",
+          "rule": "largest heading at the top of page 1",
+          "text": "Pellworth Industrial Gases",
+          "page": 1,
+          "box": [
+            50.0,
+            739.8,
+            268.4,
+            753.8
+          ]
+        },
+        "tax_id": {
+          "value": null,
+          "level": "not_found",
+          "rule": "no label found",
+          "text": null,
+          "page": null,
+          "box": null
+        },
+        "remit_to": {
+          "value": "4410 Tannery Road Gristfield, MN 55099",
+          "level": "read",
+          "rule": "lines under the vendor name",
+          "text": "4410 Tannery Road Gristfield, MN 55099",
+          "page": 1,
+          "box": [
+            50.0,
+            709.34,
+            158.0,
+            731.39
+          ]
+        },
+        "invoice_number": {
+          "value": "PIG-50398",
+          "level": "read",
+          "rule": "label 'Inv. Number'",
+          "text": "PIG-50398",
+          "page": 1,
+          "box": [
+            513.4,
+            713.59,
+            562.0,
+            722.59
+          ]
+        },
+        "invoice_date": {
+          "value": "2026-11-19",
+          "level": "read",
+          "rule": "label 'Date'",
+          "text": "2026-11-19",
+          "page": 1,
+          "box": [
+            508.0,
+            700.54,
+            562.0,
+            709.54
+          ]
+        },
+        "due_date": {
+          "value": "2026-12-04",
+          "level": "read",
+          "rule": "label 'Due'",
+          "text": "2026-12-04",
+          "page": 1,
+          "box": [
+            508.0,
+            687.49,
+            562.0,
+            696.49
+          ]
+        },
+        "po_number": {
+          "value": "PO-25012",
+          "level": "checked",
+          "rule": "label 'P.O.'; checked: a PO of this vendor in the ERP",
+          "text": "PO-25012",
+          "page": 1,
+          "box": [
+            518.8,
+            674.44,
+            562.0,
+            683.44
+          ]
+        },
+        "currency": {
+          "value": "USD",
+          "level": "read",
+          "rule": "dollar sign or USD printed",
+          "text": "$",
+          "page": null,
+          "box": null
+        },
+        "subtotal": {
+          "value": "2844.35",
+          "level": "checked",
+          "rule": "label 'Sub-total'; checked: the lines add up to the subtotal",
+          "text": "2,844.35",
+          "page": 1,
+          "box": [
+            514.8,
+            512.14,
+            558.0,
+            521.14
+          ]
+        },
+        "tax": {
+          "value": null,
+          "level": "not_found",
+          "rule": "no label found",
+          "text": null,
+          "page": null,
+          "box": null
+        },
+        "shipping": {
+          "value": "25.00",
+          "level": "checked",
+          "rule": "label 'Shipping & handling'; checked: subtotal + tax + shipping = total",
+          "text": "25.00",
+          "page": 1,
+          "box": [
+            531.0,
+            499.09,
+            558.0,
+            508.09
+          ]
+        },
+        "total": {
+          "value": "2869.35",
+          "level": "checked",
+          "rule": "label 'TOTAL'; checked: subtotal + tax + shipping = total",
+          "text": "$2,869.35",
+          "page": 1,
+          "box": [
+            509.4,
+            486.04,
+            558.0,
+            495.04
+          ]
+        },
+        "bank_account": {
+          "value": "6200110045573",
+          "level": "read",
+          "rule": "label 'Account'",
+          "text": "6200110045573",
+          "page": 1,
+          "box": [
+            88.4,
+            442.09,
+            150.8,
+            450.09
+          ]
+        }
+      },
+      "lines": [
+        {
+          "sku": {
+            "value": "PIG-RENT",
+            "level": "read",
+            "rule": "sku column",
+            "text": "PIG-RENT",
+            "page": 1,
+            "box": [
+              52.0,
+              552.14,
+              95.2,
+              561.14
+            ]
+          },
+          "description": {
+            "value": "Cylinder rental, monthly",
+            "level": "read",
+            "rule": "description column",
+            "text": "Cylinder rental, monthly",
+            "page": 1,
+            "box": [
+              139.04,
+              552.14,
+              268.64,
+              561.14
+            ]
+          },
+          "quantity": {
+            "value": "271",
+            "level": "checked",
+            "rule": "quantity column; checked: quantity x unit price = amount",
+            "text": "271",
+            "page": 1,
+            "box": [
+              388.2,
+              552.14,
+              404.4,
+              561.14
+            ]
+          },
+          "unit_price": {
+            "value": "4.25",
+            "level": "checked",
+            "rule": "unit price column; checked: quantity x unit price = amount",
+            "text": "4.25",
+            "page": 1,
+            "box": [
+              454.48,
+              552.14,
+              476.08,
+              561.14
+            ]
+          },
+          "amount": {
+            "value": "1151.75",
+            "level": "checked",
+            "rule": "amount column; checked: quantity x unit price = amount",
+            "text": "1,151.75",
+            "page": 1,
+            "box": [
+              514.8,
+              552.14,
+              558.0,
+              561.14
+            ]
+          }
+        },
+        {
+          "sku": {
+            "value": "PIG-AR-300",
+            "level": "read",
+            "rule": "sku column",
+            "text": "PIG-AR-300",
+            "page": 1,
+            "box": [
+              52.0,
+              536.14,
+              106.0,
+              545.14
+            ]
+          },
+          "description": {
+            "value": "Argon, size 300 cylinder",
+            "level": "read",
+            "rule": "description column",
+            "text": "Argon, size 300 cylinder",
+            "page": 1,
+            "box": [
+              139.04,
+              536.14,
+              268.64,
+              545.14
+            ]
+          },
+          "quantity": {
+            "value": "35",
+            "level": "checked",
+            "rule": "quantity column; checked: quantity x unit price = amount",
+            "text": "35",
+            "page": 1,
+            "box": [
+              393.6,
+              536.14,
+              404.4,
+              545.14
+            ]
+          },
+          "unit_price": {
+            "value": "48.36",
+            "level": "checked",
+            "rule": "unit price column; checked: quantity x unit price = amount",
+            "text": "48.36",
+            "page": 1,
+            "box": [
+              449.08,
+              536.14,
+              476.08,
+              545.14
+            ]
+          },
+          "amount": {
+            "value": "1692.60",
+            "level": "checked",
+            "rule": "amount column; checked: quantity x unit price = amount",
+            "text": "1,692.60",
+            "page": 1,
+            "box": [
+              514.8,
+              536.14,
+              558.0,
+              545.14
+            ]
+          }
+        }
+      ],
+      "match": [
+        {
+          "line": 1,
+          "po_line": 2,
+          "by": "sku",
+          "quantity": "271",
+          "unit_price": "4.25",
+          "po_unit_price": "4.25",
+          "variance": "0.0%",
+          "excess": "0.00",
+          "open_to_bill": 500,
+          "po_description": "Cylinder rental, monthly",
+          "flagged": []
+        },
+        {
+          "line": 2,
+          "po_line": 5,
+          "by": "sku",
+          "quantity": "35",
+          "unit_price": "48.36",
+          "po_unit_price": "46.50",
+          "variance": "4.0%",
+          "excess": "65.10",
+          "open_to_bill": 58,
+          "po_description": "Argon, size 300 cylinder",
+          "flagged": [
+            "price_variance"
+          ]
+        }
+      ],
+      "decision": {
+        "post": false,
+        "reason": "price_variance",
+        "reason_words": "Price over tolerance",
+        "detail": "line 2: unit price 48.36 vs PO 46.50: 4.0%, 65.10 over on the line; limits 2% and 50.00",
+        "failures": [
+          "price_variance"
+        ]
+      },
+      "controls": [
+        {
+          "control": 1,
+          "name": "readable",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 2,
+          "name": "arithmetic",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 3,
+          "name": "vendor",
+          "status": "pass",
+          "code": null,
+          "detail": "name, remit-to address"
+        },
+        {
+          "control": 4,
+          "name": "bank details",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 5,
+          "name": "duplicate",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 6,
+          "name": "possible duplicate",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 7,
+          "name": "purchase order",
+          "status": "pass",
+          "code": null,
+          "detail": "PO-25012"
+        },
+        {
+          "control": 8,
+          "name": "currency",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 9,
+          "name": "line match",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 10,
+          "name": "price",
+          "status": "fail",
+          "code": "price_variance",
+          "detail": "line 2: unit price 48.36 vs PO 46.50: 4.0%, 65.10 over on the line; limits 2% and 50.00"
+        },
+        {
+          "control": 11,
+          "name": "quantity",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 12,
+          "name": "shipping",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 13,
+          "name": "dates",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 14,
+          "name": "approval",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        }
+      ],
+      "bill": null
+    },
+    {
+      "id": "inv-076-bank_details_changed",
+      "title": "Bank details changed",
+      "set": "seed-23",
+      "file": "inv-076-bank_details_changed.pdf",
+      "pdf": "/home/bills/inv-076-bank_details_changed.pdf",
+      "as_of": "2026-11-30",
+      "pages": 1,
+      "vendor": {
+        "id": "V-1002",
+        "signals": [
+          "tax id",
+          "name",
+          "remit-to address"
+        ],
+        "po": "PO-25005"
+      },
+      "fields": {
+        "vendor_name": {
+          "value": "Tallowmere Packaging Co.",
+          "level": "read",
+          "rule": "largest heading at the top of page 1",
+          "text": "Tallowmere Packaging Co.",
+          "page": 1,
+          "box": [
+            50.0,
+            738.75,
+            222.9,
+            753.75
+          ]
+        },
+        "tax_id": {
+          "value": "00-7720416",
+          "level": "checked",
+          "rule": "label 'Tax ID'; checked: the tax id on the vendor's record",
+          "text": "00-7720416",
+          "page": 1,
+          "box": [
+            81.1,
+            691.33,
+            129.43,
+            701.33
+          ]
+        },
+        "remit_to": {
+          "value": "52 Weaver's Row, Unit B Hollin Bay, WI 53099",
+          "level": "read",
+          "rule": "lines under the vendor name",
+          "text": "52 Weaver's Row, Unit B Hollin Bay, WI 53099",
+          "page": 1,
+          "box": [
+            50.0,
+            705.83,
+            152.62,
+            730.33
+          ]
+        },
+        "invoice_number": {
+          "value": "TPC-63545",
+          "level": "read",
+          "rule": "label 'Bill No.'",
+          "text": "TPC-63545",
+          "page": 1,
+          "box": [
+            50.0,
+            646.72,
+            99.0,
+            657.22
+          ]
+        },
+        "invoice_date": {
+          "value": "2026-11-25",
+          "level": "read",
+          "rule": "label 'Bill date'",
+          "text": "25 November 2026",
+          "page": 1,
+          "box": [
+            50.0,
+            616.22,
+            131.07,
+            626.72
+          ]
+        },
+        "due_date": {
+          "value": "2027-01-09",
+          "level": "read",
+          "rule": "label 'Payment due'",
+          "text": "9 January 2027",
+          "page": 1,
+          "box": [
+            50.0,
+            585.72,
+            114.16,
+            596.22
+          ]
+        },
+        "po_number": {
+          "value": "PO-25005",
+          "level": "checked",
+          "rule": "label 'Your order'; checked: a PO of this vendor in the ERP",
+          "text": "PO-25005",
+          "page": 1,
+          "box": [
+            50.0,
+            555.22,
+            93.17,
+            565.72
+          ]
+        },
+        "currency": {
+          "value": "USD",
+          "level": "read",
+          "rule": "dollar sign or USD printed",
+          "text": "$",
+          "page": null,
+          "box": null
+        },
+        "subtotal": {
+          "value": "7776.47",
+          "level": "checked",
+          "rule": "label 'Subtotal'; checked: the lines add up to the subtotal",
+          "text": "$7,776.47",
+          "page": 1,
+          "box": [
+            518.0,
+            428.83,
+            558.0,
+            438.83
+          ]
+        },
+        "tax": {
+          "value": null,
+          "level": "not_found",
+          "rule": "no label found",
+          "text": null,
+          "page": null,
+          "box": null
+        },
+        "shipping": {
+          "value": "25.00",
+          "level": "checked",
+          "rule": "label 'Freight'; checked: subtotal + tax + shipping = total",
+          "text": "$25.00",
+          "page": 1,
+          "box": [
+            530.5,
+            414.33,
+            558.0,
+            424.33
+          ]
+        },
+        "total": {
+          "value": "7801.47",
+          "level": "checked",
+          "rule": "label 'Amount due'; checked: subtotal + tax + shipping = total",
+          "text": "$7,801.47",
+          "page": 1,
+          "box": [
+            518.0,
+            399.83,
+            558.0,
+            409.83
+          ]
+        },
+        "bank_account": {
+          "value": "2433883581248",
+          "level": "read",
+          "rule": "label 'Account no.'",
+          "text": "2433883581248",
+          "page": 1,
+          "box": [
+            96.24,
+            353.05,
+            154.74,
+            362.05
+          ]
+        }
+      },
+      "lines": [
+        {
+          "sku": {
+            "value": "TPC-2450",
+            "level": "read",
+            "rule": "sku column",
+            "text": "TPC-2450",
+            "page": 1,
+            "box": [
+              400.91,
+              560.33,
+              442.58,
+              570.33
+            ]
+          },
+          "description": {
+            "value": "Desiccant pack, 10 g, box of 300",
+            "level": "read",
+            "rule": "description column",
+            "text": "Desiccant pack, 10 g, box of 300",
+            "page": 1,
+            "box": [
+              251.7,
+              560.33,
+              383.34,
+              570.33
+            ]
+          },
+          "quantity": {
+            "value": "36",
+            "level": "checked",
+            "rule": "quantity column; checked: quantity x unit price = amount",
+            "text": "36",
+            "page": 1,
+            "box": [
+              235.7,
+              560.33,
+              245.7,
+              570.33
+            ]
+          },
+          "unit_price": {
+            "value": "26.50",
+            "level": "checked",
+            "rule": "unit price column; checked: quantity x unit price = amount",
+            "text": "26.50",
+            "page": 1,
+            "box": [
+              479.98,
+              560.33,
+              502.48,
+              570.33
+            ]
+          },
+          "amount": {
+            "value": "954.00",
+            "level": "checked",
+            "rule": "amount column; checked: quantity x unit price = amount",
+            "text": "954.00",
+            "page": 1,
+            "box": [
+              530.5,
+              560.33,
+              558.0,
+              570.33
+            ]
+          }
+        },
+        {
+          "sku": {
+            "value": "TPC-1760",
+            "level": "read",
+            "rule": "sku column",
+            "text": "TPC-1760",
+            "page": 1,
+            "box": [
+              400.91,
+              544.33,
+              442.58,
+              554.33
+            ]
+          },
+          "description": {
+            "value": "Kraft paper roll, 30 in x 1200 ft, 50 lb",
+            "level": "read",
+            "rule": "description column",
+            "text": "Kraft paper roll, 30 in x 1200 ft, 50 lb",
+            "page": 1,
+            "box": [
+              251.7,
+              529.83,
+              392.79,
+              554.33
+            ]
+          },
+          "quantity": {
+            "value": "66",
+            "level": "checked",
+            "rule": "quantity column; checked: quantity x unit price = amount",
+            "text": "66",
+            "page": 1,
+            "box": [
+              235.7,
+              544.33,
+              245.7,
+              554.33
+            ]
+          },
+          "unit_price": {
+            "value": "62.40",
+            "level": "checked",
+            "rule": "unit price column; checked: quantity x unit price = amount",
+            "text": "62.40",
+            "page": 1,
+            "box": [
+              479.98,
+              544.33,
+              502.48,
+              554.33
+            ]
+          },
+          "amount": {
+            "value": "4118.40",
+            "level": "checked",
+            "rule": "amount column; checked: quantity x unit price = amount",
+            "text": "4,118.40",
+            "page": 1,
+            "box": [
+              523.0,
+              544.33,
+              558.0,
+              554.33
+            ]
+          }
+        },
+        {
+          "sku": {
+            "value": "TPC-1531",
+            "level": "read",
+            "rule": "sku column",
+            "text": "TPC-1531",
+            "page": 1,
+            "box": [
+              400.91,
+              513.83,
+              442.58,
+              523.83
+            ]
+          },
+          "description": {
+            "value": "Bubble wrap roll, 1/2 in x 24 in x 125 ft",
+            "level": "read",
+            "rule": "description column",
+            "text": "Bubble wrap roll, 1/2 in x 24 in x 125 ft",
+            "page": 1,
+            "box": [
+              251.7,
+              499.33,
+              385.31,
+              523.83
+            ]
+          },
+          "quantity": {
+            "value": "22",
+            "level": "checked",
+            "rule": "quantity column; checked: quantity x unit price = amount",
+            "text": "22",
+            "page": 1,
+            "box": [
+              235.7,
+              513.83,
+              245.7,
+              523.83
+            ]
+          },
+          "unit_price": {
+            "value": "27.60",
+            "level": "checked",
+            "rule": "unit price column; checked: quantity x unit price = amount",
+            "text": "27.60",
+            "page": 1,
+            "box": [
+              479.98,
+              513.83,
+              502.48,
+              523.83
+            ]
+          },
+          "amount": {
+            "value": "607.20",
+            "level": "checked",
+            "rule": "amount column; checked: quantity x unit price = amount",
+            "text": "607.20",
+            "page": 1,
+            "box": [
+              530.5,
+              513.83,
+              558.0,
+              523.83
+            ]
+          }
+        },
+        {
+          "sku": {
+            "value": "TPC-1204",
+            "level": "read",
+            "rule": "sku column",
+            "text": "TPC-1204",
+            "page": 1,
+            "box": [
+              400.91,
+              483.33,
+              442.58,
+              493.33
+            ]
+          },
+          "description": {
+            "value": "Corrugated carton, 24 x 18 x 12 in, double wall",
+            "level": "read",
+            "rule": "description column",
+            "text": "Corrugated carton, 24 x 18 x 12 in, double wall",
+            "page": 1,
+            "box": [
+              251.7,
+              468.83,
+              391.96,
+              493.33
+            ]
+          },
+          "quantity": {
+            "value": "131",
+            "level": "checked",
+            "rule": "quantity column; checked: quantity x unit price = amount",
+            "text": "131",
+            "page": 1,
+            "box": [
+              230.7,
+              483.33,
+              245.7,
+              493.33
+            ]
+          },
+          "unit_price": {
+            "value": "3.37",
+            "level": "checked",
+            "rule": "unit price column; checked: quantity x unit price = amount",
+            "text": "3.37",
+            "page": 1,
+            "box": [
+              484.98,
+              483.33,
+              502.48,
+              493.33
+            ]
+          },
+          "amount": {
+            "value": "441.47",
+            "level": "checked",
+            "rule": "amount column; checked: quantity x unit price = amount",
+            "text": "441.47",
+            "page": 1,
+            "box": [
+              530.5,
+              483.33,
+              558.0,
+              493.33
+            ]
+          }
+        },
+        {
+          "sku": {
+            "value": "TPC-1880",
+            "level": "read",
+            "rule": "sku column",
+            "text": "TPC-1880",
+            "page": 1,
+            "box": [
+              400.91,
+              452.83,
+              442.58,
+              462.83
+            ]
+          },
+          "description": {
+            "value": "Shipping label, 4 x 6 in, roll of 250",
+            "level": "read",
+            "rule": "description column",
+            "text": "Shipping label, 4 x 6 in, roll of 250",
+            "page": 1,
+            "box": [
+              251.7,
+              452.83,
+              392.26,
+              462.83
+            ]
+          },
+          "quantity": {
+            "value": "267",
+            "level": "checked",
+            "rule": "quantity column; checked: quantity x unit price = amount",
+            "text": "267",
+            "page": 1,
+            "box": [
+              230.7,
+              452.83,
+              245.7,
+              462.83
+            ]
+          },
+          "unit_price": {
+            "value": "6.20",
+            "level": "checked",
+            "rule": "unit price column; checked: quantity x unit price = amount",
+            "text": "6.20",
+            "page": 1,
+            "box": [
+              484.98,
+              452.83,
+              502.48,
+              462.83
+            ]
+          },
+          "amount": {
+            "value": "1655.40",
+            "level": "checked",
+            "rule": "amount column; checked: quantity x unit price = amount",
+            "text": "1,655.40",
+            "page": 1,
+            "box": [
+              523.0,
+              452.83,
+              558.0,
+              462.83
+            ]
+          }
+        }
+      ],
+      "match": [
+        {
+          "line": 1,
+          "po_line": 3,
+          "by": "sku",
+          "quantity": "36",
+          "unit_price": "26.50",
+          "po_unit_price": "26.50",
+          "variance": "0.0%",
+          "excess": "0.00",
+          "open_to_bill": 80,
+          "po_description": "Desiccant pack, 10 g, box of 300",
+          "flagged": []
+        },
+        {
+          "line": 2,
+          "po_line": 7,
+          "by": "sku",
+          "quantity": "66",
+          "unit_price": "62.40",
+          "po_unit_price": "62.40",
+          "variance": "0.0%",
+          "excess": "0.00",
+          "open_to_bill": 120,
+          "po_description": "Kraft paper roll, 30 in x 1200 ft, 50 lb",
+          "flagged": []
+        },
+        {
+          "line": 3,
+          "po_line": 11,
+          "by": "sku",
+          "quantity": "22",
+          "unit_price": "27.60",
+          "po_unit_price": "27.60",
+          "variance": "0.0%",
+          "excess": "0.00",
+          "open_to_bill": 60,
+          "po_description": "Bubble wrap roll, 1/2 in x 24 in x 125 ft",
+          "flagged": []
+        },
+        {
+          "line": 4,
+          "po_line": 14,
+          "by": "sku",
+          "quantity": "131",
+          "unit_price": "3.37",
+          "po_unit_price": "3.37",
+          "variance": "0.0%",
+          "excess": "0.00",
+          "open_to_bill": 500,
+          "po_description": "Corrugated carton, 24 x 18 x 12 in, double wall",
+          "flagged": []
+        },
+        {
+          "line": 5,
+          "po_line": 21,
+          "by": "sku",
+          "quantity": "267",
+          "unit_price": "6.20",
+          "po_unit_price": "6.20",
+          "variance": "0.0%",
+          "excess": "0.00",
+          "open_to_bill": 270,
+          "po_description": "Shipping label, 4 x 6 in, roll of 250",
+          "flagged": []
+        }
+      ],
+      "decision": {
+        "post": false,
+        "reason": "bank_details_changed",
+        "reason_words": "Bank details changed",
+        "detail": "account ending 1248 differs from the record's, ending 0937",
+        "failures": [
+          "bank_details_changed"
+        ]
+      },
+      "controls": [
+        {
+          "control": 1,
+          "name": "readable",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 2,
+          "name": "arithmetic",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 3,
+          "name": "vendor",
+          "status": "pass",
+          "code": null,
+          "detail": "tax id, name, remit-to address"
+        },
+        {
+          "control": 4,
+          "name": "bank details",
+          "status": "fail",
+          "code": "bank_details_changed",
+          "detail": "account ending 1248 differs from the record's, ending 0937"
+        },
+        {
+          "control": 5,
+          "name": "duplicate",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 6,
+          "name": "possible duplicate",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 7,
+          "name": "purchase order",
+          "status": "pass",
+          "code": null,
+          "detail": "PO-25005"
+        },
+        {
+          "control": 8,
+          "name": "currency",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 9,
+          "name": "line match",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 10,
+          "name": "price",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 11,
+          "name": "quantity",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 12,
+          "name": "shipping",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 13,
+          "name": "dates",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 14,
+          "name": "approval",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        }
+      ],
+      "bill": null
+    },
+    {
+      "id": "chrome-1",
+      "title": "Printed from Chrome",
+      "set": "wild",
+      "file": "chrome-1.pdf",
+      "pdf": "/home/bills/chrome-1.pdf",
+      "as_of": "2026-11-30",
+      "pages": 1,
+      "vendor": {
+        "id": "V-1001",
+        "signals": [
+          "tax id",
+          "name",
+          "remit-to address"
+        ],
+        "po": "PO-24017"
+      },
+      "fields": {
+        "vendor_name": {
+          "value": "Kestrel Ridge Fasteners, Inc.",
+          "level": "read",
+          "rule": "largest heading at the top of page 1",
+          "text": "Kestrel Ridge Fasteners, Inc.",
+          "page": 1,
+          "box": [
+            43.5,
+            729.28,
+            263.29,
+            745.28
+          ]
+        },
+        "tax_id": {
+          "value": "00-4182937",
+          "level": "checked",
+          "rule": "label 'EIN'; checked: the tax id on the vendor's record",
+          "text": "00-4182937",
+          "page": 1,
+          "box": [
+            62.2,
+            672.12,
+            116.11,
+            682.12
+          ]
+        },
+        "remit_to": {
+          "value": null,
+          "level": "not_found",
+          "rule": "no digit in the remit-to text",
+          "text": null,
+          "page": null,
+          "box": null
+        },
+        "invoice_number": {
+          "value": "KRF-20817",
+          "level": "read",
+          "rule": "label 'Invoice No.'",
+          "text": "KRF-20817",
+          "page": 1,
+          "box": [
+            517.02,
+            699.83,
+            569.25,
+            709.83
+          ]
+        },
+        "invoice_date": {
+          "value": "2026-11-03",
+          "level": "read",
+          "rule": "label 'Invoice date'",
+          "text": "November 3, 2026",
+          "page": 1,
+          "box": [
+            483.87,
+            683.33,
+            569.25,
+            693.33
+          ]
+        },
+        "due_date": {
+          "value": "2026-12-03",
+          "level": "read",
+          "rule": "label 'Due date'",
+          "text": "December 3, 2026",
+          "page": 1,
+          "box": [
+            483.69,
+            667.58,
+            569.24,
+            677.58
+          ]
+        },
+        "po_number": {
+          "value": "PO-24017",
+          "level": "checked",
+          "rule": "label 'PO Number'; checked: a PO of this vendor in the ERP",
+          "text": "PO-24017",
+          "page": 1,
+          "box": [
+            522.94,
+            635.33,
+            569.25,
+            645.33
+          ]
+        },
+        "currency": {
+          "value": "USD",
+          "level": "read",
+          "rule": "dollar sign or USD printed",
+          "text": "$",
+          "page": null,
+          "box": null
+        },
+        "subtotal": {
+          "value": "284.00",
+          "level": "checked",
+          "rule": "label 'Subtotal'; checked: the lines add up to the subtotal",
+          "text": "$284.00",
+          "page": 1,
+          "box": [
+            527.11,
+            399.12,
+            563.24,
+            409.12
+          ]
+        },
+        "tax": {
+          "value": "20.59",
+          "level": "checked",
+          "rule": "label 'Sales tax'; checked: subtotal + tax + shipping = total",
+          "text": "$20.59",
+          "page": 1,
+          "box": [
+            532.68,
+            381.12,
+            563.25,
+            391.12
+          ]
+        },
+        "shipping": {
+          "value": "12.50",
+          "level": "checked",
+          "rule": "label 'Shipping'; checked: subtotal + tax + shipping = total",
+          "text": "$12.50",
+          "page": 1,
+          "box": [
+            532.68,
+            363.12,
+            563.25,
+            373.12
+          ]
+        },
+        "total": {
+          "value": "317.09",
+          "level": "checked",
+          "rule": "label 'Total due'; checked: subtotal + tax + shipping = total",
+          "text": "$317.09",
+          "page": 1,
+          "box": [
+            523.51,
+            339.61,
+            563.25,
+            350.61
+          ]
+        },
+        "bank_account": {
+          "value": "330100474821",
+          "level": "read",
+          "rule": "label 'Account'",
+          "text": "330100474821",
+          "page": 1,
+          "box": [
+            235.03,
+            254.58,
+            295.08,
+            263.58
+          ]
+        }
+      },
+      "lines": [
+        {
+          "sku": {
+            "value": "KRF-HX-0516",
+            "level": "read",
+            "rule": "sku column",
+            "text": "KRF-HX-0516",
+            "page": 1,
+            "box": [
+              49.5,
+              484.62,
+              112.09,
+              494.62
+            ]
+          },
+          "description": {
+            "value": "Hex bolt 5/16-18 x 2 in, zinc",
+            "level": "read",
+            "rule": "description column",
+            "text": "Hex bolt 5/16-18 x 2 in, zinc",
+            "page": 1,
+            "box": [
+              166.77,
+              484.62,
+              292.5,
+              494.62
+            ]
+          },
+          "quantity": {
+            "value": "400",
+            "level": "checked",
+            "rule": "quantity column; checked: quantity x unit price = amount",
+            "text": "400",
+            "page": 1,
+            "box": [
+              391.51,
+              484.62,
+              408.19,
+              494.62
+            ]
+          },
+          "unit_price": {
+            "value": "0.38",
+            "level": "checked",
+            "rule": "unit price column; checked: quantity x unit price = amount",
+            "text": "$0.38",
+            "page": 1,
+            "box": [
+              464.89,
+              484.62,
+              489.91,
+              494.62
+            ]
+          },
+          "amount": {
+            "value": "152.00",
+            "level": "checked",
+            "rule": "amount column; checked: quantity x unit price = amount",
+            "text": "$152.00",
+            "page": 1,
+            "box": [
+              527.11,
+              484.62,
+              563.24,
+              494.62
+            ]
+          }
+        },
+        {
+          "sku": {
+            "value": "KRF-NY-0516",
+            "level": "read",
+            "rule": "sku column",
+            "text": "KRF-NY-0516",
+            "page": 1,
+            "box": [
+              49.5,
+              459.87,
+              111.35,
+              469.87
+            ]
+          },
+          "description": {
+            "value": "Nylon lock nut 5/16-18",
+            "level": "read",
+            "rule": "description column",
+            "text": "Nylon lock nut 5/16-18",
+            "page": 1,
+            "box": [
+              166.77,
+              459.87,
+              268.63,
+              469.87
+            ]
+          },
+          "quantity": {
+            "value": "400",
+            "level": "checked",
+            "rule": "quantity column; checked: quantity x unit price = amount",
+            "text": "400",
+            "page": 1,
+            "box": [
+              391.51,
+              459.87,
+              408.19,
+              469.87
+            ]
+          },
+          "unit_price": {
+            "value": "0.21",
+            "level": "checked",
+            "rule": "unit price column; checked: quantity x unit price = amount",
+            "text": "$0.21",
+            "page": 1,
+            "box": [
+              464.89,
+              459.87,
+              489.91,
+              469.87
+            ]
+          },
+          "amount": {
+            "value": "84.00",
+            "level": "checked",
+            "rule": "amount column; checked: quantity x unit price = amount",
+            "text": "$84.00",
+            "page": 1,
+            "box": [
+              532.68,
+              459.87,
+              563.25,
+              469.87
+            ]
+          }
+        },
+        {
+          "sku": {
+            "value": "KRF-WS-0516",
+            "level": "read",
+            "rule": "sku column",
+            "text": "KRF-WS-0516",
+            "page": 1,
+            "box": [
+              49.5,
+              435.12,
+              114.5,
+              445.12
+            ]
+          },
+          "description": {
+            "value": "Flat washer 5/16, SAE",
+            "level": "read",
+            "rule": "description column",
+            "text": "Flat washer 5/16, SAE",
+            "page": 1,
+            "box": [
+              166.77,
+              435.12,
+              265.63,
+              445.12
+            ]
+          },
+          "quantity": {
+            "value": "800",
+            "level": "checked",
+            "rule": "quantity column; checked: quantity x unit price = amount",
+            "text": "800",
+            "page": 1,
+            "box": [
+              391.51,
+              435.12,
+              408.19,
+              445.12
+            ]
+          },
+          "unit_price": {
+            "value": "0.06",
+            "level": "checked",
+            "rule": "unit price column; checked: quantity x unit price = amount",
+            "text": "$0.06",
+            "page": 1,
+            "box": [
+              464.89,
+              435.12,
+              489.91,
+              445.12
+            ]
+          },
+          "amount": {
+            "value": "48.00",
+            "level": "checked",
+            "rule": "amount column; checked: quantity x unit price = amount",
+            "text": "$48.00",
+            "page": 1,
+            "box": [
+              532.68,
+              435.12,
+              563.25,
+              445.12
+            ]
+          }
+        }
+      ],
+      "match": [
+        {
+          "line": 1,
+          "po_line": 1,
+          "by": "sku",
+          "quantity": "400",
+          "unit_price": "0.38",
+          "po_unit_price": "0.38",
+          "variance": "0.0%",
+          "excess": "0.00",
+          "open_to_bill": 1000,
+          "po_description": "Hex bolt 5/16-18 x 2 in, zinc",
+          "flagged": []
+        },
+        {
+          "line": 2,
+          "po_line": 2,
+          "by": "sku",
+          "quantity": "400",
+          "unit_price": "0.21",
+          "po_unit_price": "0.21",
+          "variance": "0.0%",
+          "excess": "0.00",
+          "open_to_bill": 1000,
+          "po_description": "Nylon lock nut 5/16-18",
+          "flagged": []
+        },
+        {
+          "line": 3,
+          "po_line": 3,
+          "by": "sku",
+          "quantity": "800",
+          "unit_price": "0.06",
+          "po_unit_price": "0.06",
+          "variance": "0.0%",
+          "excess": "0.00",
+          "open_to_bill": 2000,
+          "po_description": "Flat washer 5/16, SAE",
+          "flagged": []
+        }
+      ],
+      "decision": {
+        "post": true,
+        "reason": null,
+        "reason_words": null,
+        "detail": "",
+        "failures": []
+      },
+      "controls": [
+        {
+          "control": 1,
+          "name": "readable",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 2,
+          "name": "arithmetic",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 3,
+          "name": "vendor",
+          "status": "pass",
+          "code": null,
+          "detail": "tax id, name, remit-to address"
+        },
+        {
+          "control": 4,
+          "name": "bank details",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 5,
+          "name": "duplicate",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 6,
+          "name": "possible duplicate",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 7,
+          "name": "purchase order",
+          "status": "pass",
+          "code": null,
+          "detail": "PO-24017"
+        },
+        {
+          "control": 8,
+          "name": "currency",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 9,
+          "name": "line match",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 10,
+          "name": "price",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 11,
+          "name": "quantity",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 12,
+          "name": "shipping",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 13,
+          "name": "dates",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        },
+        {
+          "control": 14,
+          "name": "approval",
+          "status": "pass",
+          "code": null,
+          "detail": ""
+        }
+      ],
+      "bill": {
+        "vendor_id": "V-1001",
+        "vendor_name": "Kestrel Ridge Fasteners, Inc.",
+        "invoice_number": "KRF-20817",
+        "invoice_date": "2026-11-03",
+        "due_date": "2026-12-03",
+        "due_date_from_terms": false,
+        "currency": "USD",
+        "currency_from_record": false,
+        "po": "PO-24017",
+        "lines": [
+          {
+            "po_line": 1,
+            "sku": "KRF-HX-0516",
+            "description": "Hex bolt 5/16-18 x 2 in, zinc",
+            "quantity": "400",
+            "unit_price": "0.38",
+            "amount": "152.00"
+          },
+          {
+            "po_line": 2,
+            "sku": "KRF-NY-0516",
+            "description": "Nylon lock nut 5/16-18",
+            "quantity": "400",
+            "unit_price": "0.21",
+            "amount": "84.00"
+          },
+          {
+            "po_line": 3,
+            "sku": "KRF-WS-0516",
+            "description": "Flat washer 5/16, SAE",
+            "quantity": "800",
+            "unit_price": "0.06",
+            "amount": "48.00"
+          }
+        ],
+        "subtotal": "284.00",
+        "tax": "20.59",
+        "shipping": "12.50",
+        "total": "317.09"
+      }
+    }
+  ]
+}

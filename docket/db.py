@@ -146,6 +146,26 @@ class SandboxCreation(Base):
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class UploadSend(Base):
+    """One upload from an address that was let through to its body, stored as the address's
+    keyed hash. The last hour's rows count toward the hourly cap and the last 24 hours'
+    toward the daily one; a body refused before the parser takes its row back."""
+
+    __tablename__ = "upload_sends"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    address_hash: Mapped[str] = mapped_column(String, index=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class UploadCount(Base):
+    """Uploads on one UTC day, from every address together."""
+
+    __tablename__ = "upload_counts"
+    __table_args__ = (CheckConstraint("count >= 0"),)
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    count: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
 class BetaFlag(Base):
     """A beta switch that every process reads from the database, so changing it needs no
     restart. A missing row means the switch is in its default position."""

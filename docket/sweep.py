@@ -26,7 +26,7 @@ from temporalio.api.workflowservice.v1 import DeleteWorkflowExecutionRequest
 from temporalio.client import Client
 from temporalio.service import RPCError, RPCStatusCode
 
-from docket.db import BetaFlag, Document, SampleSend, Sandbox, SandboxCreation
+from docket.db import BetaFlag, Document, SampleSend, Sandbox, SandboxCreation, UploadSend
 from docket.sandbox import lock_key, token_hash
 
 if TYPE_CHECKING:
@@ -41,6 +41,8 @@ LOCK_TIMEOUT_MS = 10_000
 BATCH = 1000
 # The counters' rows older than this no longer count toward any limit.
 COUNTER_WINDOW = timedelta(hours=1)
+# Uploads count per address over a day (docket/uploads.py).
+UPLOAD_WINDOW = timedelta(hours=24)
 # The flag's updated_at is when the last run whose three passes all finished ended.
 SWEPT = "sweep_complete"
 CATCHING_UP = "Docket is catching up. Try again in a few minutes."
@@ -189,6 +191,7 @@ def postgres_pass(engine: Engine, deadline: Deadline, everything: bool = False) 
     with Session(engine) as session, session.begin():
         session.execute(delete(SandboxCreation).where(SandboxCreation.at <= window_start))
         session.execute(delete(SampleSend).where(SampleSend.at <= window_start))
+        session.execute(delete(UploadSend).where(UploadSend.at <= func.now() - UPLOAD_WINDOW))
     return finished, deleted
 
 

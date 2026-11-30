@@ -8,10 +8,22 @@ from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
 from docket.beta_samples import ADDRESS_LIMIT, DAILY_LIMIT, live_answers_on
-from docket.db import BudgetLedger, Document, SampleCount, SampleSend, Sandbox, SandboxCreation
+from docket.db import (
+    BudgetLedger,
+    Document,
+    SampleCount,
+    SampleSend,
+    Sandbox,
+    SandboxCreation,
+    UploadCount,
+    UploadSend,
+)
 from docket.sandbox import CREATION_LIMIT, CREATION_WINDOW
 from docket.settings import Settings
 from docket.sweep import STALE_AFTER, sweep_age
+from docket.uploads import DAILY_LIMIT as UPLOAD_DAILY_LIMIT
+from docket.uploads import HOURLY_LIMIT as UPLOAD_HOURLY_LIMIT
+from docket.uploads import uploads_on
 
 
 def _at_limit(session: Session, table, limit: int) -> tuple[int, int]:
@@ -52,6 +64,8 @@ def status_lines(engine: Engine, settings: Settings) -> list[str]:
         created, creation_capped = _at_limit(session, SandboxCreation, CREATION_LIMIT)
         sent, sample_capped = _at_limit(session, SampleSend, ADDRESS_LIMIT)
         day_count = session.scalar(select(SampleCount.count).where(SampleCount.day == today))
+        uploaded, upload_capped = _at_limit(session, UploadSend, UPLOAD_HOURLY_LIMIT)
+        upload_day = session.scalar(select(UploadCount.count).where(UploadCount.day == today))
         spent = session.scalar(select(BudgetLedger.spent_usd).where(BudgetLedger.day == today))
     expired_for = (
         f"; the oldest expired {timedelta(seconds=int(oldest))} ago" if oldest is not None else ""
@@ -67,4 +81,7 @@ def status_lines(engine: Engine, settings: Settings) -> list[str]:
         f"{sample_capped}; today: {day_count or 0} of {DAILY_LIMIT}",
         f"Live answers: {'on' if live_answers_on(engine) else 'off'}; "
         f"spent today: ${spent or Decimal(0):.4f} of ${budget:.2f}",
+        f"Uploads: {'on' if uploads_on(engine) else 'off'}; in the last hour: {uploaded}; "
+        f"addresses at the limit of {UPLOAD_HOURLY_LIMIT}: {upload_capped}; "
+        f"today: {upload_day or 0} of {UPLOAD_DAILY_LIMIT}",
     ]

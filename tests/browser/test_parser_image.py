@@ -31,7 +31,9 @@ def in_image(script: str, *mounts: str) -> list[dict]:
 
 # U2
 
-PUBLIC_RUN = """
+PUBLIC_RUN = (
+    f"DENSE = {DENSE!r}\n"
+    + """
 import asyncio, json, resource, time
 from pathlib import Path
 from docket.parser import LIMITS, Limits, Parsed, contained_parse
@@ -49,7 +51,7 @@ def cpu():
 async def main():
     for path in sorted(Path("/pdfs").glob("*.pdf")):
         # The 142-page file runs with the real limits: the cap must refuse it fast.
-        limits = LIMITS if path.name == "%s" else HALF
+        limits = LIMITS if path.name == DENSE else HALF
         before, started = cpu(), time.monotonic()
         result = await contained_parse(path.read_bytes(), limits)
         print(json.dumps({
@@ -62,7 +64,8 @@ async def main():
         }))
 
 asyncio.run(main())
-""" % DENSE
+"""
+)
 
 
 def test_every_public_pdf_of_twenty_pages_or_fewer_is_read_within_half_of_each_limit():
@@ -130,23 +133,26 @@ print(json.dumps({"pages": 0, "text": json.dumps(report)}))
 
 
 def probe_run(undumpable: bool) -> str:
-    return """
+    return (
+        f"PROBE = {PROBE!r}\nUNDUMPABLE = {undumpable!r}\n"
+        + """
 import asyncio, os
 from pathlib import Path
 from docket.parser import contained_parse
 from docket.worker import undumpable
 
-Path("/tmp/probe.py").write_text(%r)
+Path("/tmp/probe.py").write_text(PROBE)
 os.environ["DOCKET_PROBE_VALUE"] = "worker-only"
-if %r:
+if UNDUMPABLE:
     undumpable()
 
 async def main():
-    result = await contained_parse(b"%%PDF-", child=Path("/tmp/probe.py"))
+    result = await contained_parse(b"%PDF-", child=Path("/tmp/probe.py"))
     print(result.text)
 
 asyncio.run(main())
-""" % (PROBE, undumpable)
+"""
+    )
 
 
 def test_the_child_has_an_empty_environment_its_limits_and_no_way_into_the_worker():

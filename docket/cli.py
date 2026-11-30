@@ -265,14 +265,22 @@ def status(document_id: str = typer.Argument(...), api_url: str = "http://127.0.
 
 
 @app.command("beta-switch")
-def beta_switch(position: str = typer.Argument(..., metavar="on|off")) -> None:
-    """Turn the hosted beta's live model answers on or off. Running processes read the switch
-    before every live call, so no restart is needed."""
+def beta_switch(
+    first: str = typer.Argument(..., metavar="[uploads] on|off"),
+    second: str | None = typer.Argument(None, hidden=True),
+) -> None:
+    """Turn the hosted beta's live model answers on or off, or with "uploads", visitors'
+    uploads. Running processes read the switches from the database, so no restart is
+    needed. Uploads stay off until they are turned on."""
     from sqlalchemy import create_engine
 
     from docket.beta_samples import set_live_answers
     from docket.settings import Settings
+    from docket.uploads import set_uploads
 
+    switch, position = ("uploads", second) if first == "uploads" else ("live", first)
+    if second is not None and switch != "uploads":
+        raise typer.BadParameter("Use on, off, or uploads on|off.", param_hint="position")
     if position not in {"on", "off"}:
         raise typer.BadParameter("Use on or off.", param_hint="position")
     settings = Settings()
@@ -281,10 +289,10 @@ def beta_switch(position: str = typer.Argument(..., metavar="on|off")) -> None:
         raise typer.Exit(1)
     engine = create_engine(settings.database_url)
     try:
-        set_live_answers(engine, position == "on")
+        (set_uploads if switch == "uploads" else set_live_answers)(engine, position == "on")
     finally:
         engine.dispose()
-    typer.echo(f"Live answers are {position}.")
+    typer.echo(f"{'Uploads' if switch == 'uploads' else 'Live answers'} are {position}.")
 
 
 @app.command("beta-sweep")

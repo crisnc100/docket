@@ -28,6 +28,10 @@ class Vendor(BaseModel):
     locale: str
     terms: str
     bank_account: str
+    # The buyer's own number at this vendor, as the vendor prints it, and the vendor's phone.
+    # The totals guard accepts either on the page only by equality with this record.
+    customer_number: str | None = None
+    phone: str | None = None
 
     @property
     def net_days(self) -> int:
@@ -135,7 +139,9 @@ def load_erp(root: Path = ROOT) -> ErpData:
     with (root / "vendors.csv").open(newline="") as handle:
         vendors = [
             Vendor.model_validate(
-                row | {"aliases": row["aliases"].split("|") if row["aliases"] else []}
+                row
+                | {"aliases": row["aliases"].split("|") if row["aliases"] else []}
+                | {key: row[key] or None for key in ("customer_number", "phone")}
             )
             for row in csv.DictReader(handle)
         ]

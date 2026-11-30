@@ -470,3 +470,54 @@ def test_open_to_bill_counts_bills_posted_since_the_shipped_history():
     posted = [replace_bill(invoice_number="EF-4000", lines=ERP.bills[0].lines * 2)]
     assert ShippedErp(ERP).open_to_bill("PO-90001", 1) == 250
     assert ShippedErp(ERP, posted).open_to_bill("PO-90001", 1) == 150
+
+
+# 8. Currency taken from the vendor record
+
+
+def test_with_no_currency_printed_the_vendors_currency_is_taken_when_it_is_the_pos():
+    decision = _decide(_reading(currency=_found(None)))
+    assert decision.post, decision.results
+    bill = decision.bill or {}
+    assert (bill["currency"], bill["currency_from_record"]) == ("USD", True)
+    assert "vendor record" in decision.results[7].detail
+
+
+def test_a_printed_currency_is_not_marked_as_taken_from_the_record():
+    bill = _decide(_reading()).bill or {}
+    assert (bill["currency"], bill["currency_from_record"]) == ("USD", False)
+
+
+@pytest.mark.parametrize(
+    "printed", ["Total £1,000.00", "All amounts in CHF", "Total 1000.00CHF", "JPY 1000", "¥1000"]
+)
+def test_any_currency_sign_or_code_printed_keeps_the_vendor_currency_out(printed):
+    reading = _reading(currency=Found.missing("no currency printed"))
+    decision = _decide(reading, [*TEXT, printed])
+    assert decision.reason == "fields_missing"
+    assert "currency" in decision.results[0].detail
+
+
+def test_the_vendors_currency_is_not_taken_when_the_po_is_in_another():
+    decision = _decide(_reading(currency=_found(None), po_number=_found("PO-90004")))
+    assert decision.reason == "fields_missing"
+    assert "currency" in decision.results[0].detail
+
+
+def test_the_vendors_currency_is_not_taken_from_another_vendors_po():
+    decision = _decide(_reading(currency=_found(None), po_number=_found("PO-90002")))
+    assert decision.reason == "fields_missing"
+
+
+def test_the_vendors_currency_needs_a_po_read_at_a_label():
+    reading = _reading(currency=_found(None), po_number=_found("PO-90001", Level.SUGGESTED))
+    assert _decide(reading).reason == "fields_missing"
+
+
+def test_the_vendors_currency_needs_a_matched_vendor():
+    reading = _reading(
+        currency=_found(None), vendor_name=_found("Unknown Supply Co."), tax_id=_found(None)
+    )
+    decision = _decide(reading, ["Unknown Supply Co."])
+    assert decision.reason == "fields_missing"
+    assert "currency" in decision.results[0].detail

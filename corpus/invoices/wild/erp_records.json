@@ -8,7 +8,9 @@
       "currency": "USD",
       "locale": "en-US",
       "terms": "Net 30",
-      "bank_account": "330100474821"
+      "bank_account": "330100474821",
+      "customer_number": "DEMO-0042",
+      "phone": "(555) 010-4417"
     },
     {
       "id": "V-1002",
@@ -18,7 +20,8 @@
       "currency": "USD",
       "locale": "en-US",
       "terms": "Net 45",
-      "bank_account": "7712009300937"
+      "bank_account": "7712009300937",
+      "customer_number": "DEMO-0042"
     },
     {
       "id": "V-1003",
@@ -28,7 +31,9 @@
       "currency": "USD",
       "locale": "en-US",
       "terms": "Net 30",
-      "bank_account": "5050221166650"
+      "bank_account": "5050221166650",
+      "customer_number": "DEMO-0042",
+      "phone": "(555) 010-7731"
     },
     {
       "id": "V-1004",
@@ -38,7 +43,8 @@
       "currency": "USD",
       "locale": "en-US",
       "terms": "Net 30",
-      "bank_account": "4100387702216"
+      "bank_account": "4100387702216",
+      "customer_number": "DEMO-0042"
     },
     {
       "id": "V-1005",
@@ -48,7 +54,9 @@
       "currency": "USD",
       "locale": "en-US",
       "terms": "Net 15",
-      "bank_account": "6200110045573"
+      "bank_account": "6200110045573",
+      "customer_number": "DEMO-0042",
+      "phone": "(555) 010-2268"
     },
     {
       "id": "V-1006",
@@ -58,7 +66,9 @@
       "currency": "USD",
       "locale": "en-US",
       "terms": "Net 30",
-      "bank_account": "2900664401189"
+      "bank_account": "2900664401189",
+      "customer_number": "DEMO-0042",
+      "phone": "(555) 010-5584"
     },
     {
       "id": "V-1007",
@@ -68,7 +78,8 @@
       "currency": "USD",
       "locale": "en-US",
       "terms": "Net 30",
-      "bank_account": "8800215570034"
+      "bank_account": "8800215570034",
+      "customer_number": "DEMO-0042"
     },
     {
       "id": "V-1008",
@@ -78,7 +89,9 @@
       "currency": "USD",
       "locale": "en-US",
       "terms": "Net 30",
-      "bank_account": "3120007741902"
+      "bank_account": "3120007741902",
+      "customer_number": "DEMO-0042",
+      "phone": "(555) 010-3390"
     },
     {
       "id": "V-1009",
@@ -88,7 +101,8 @@
       "currency": "USD",
       "locale": "en-US",
       "terms": "Net 15",
-      "bank_account": "6610049902275"
+      "bank_account": "6610049902275",
+      "customer_number": "DEMO-0042"
     },
     {
       "id": "V-1010",
@@ -98,7 +112,8 @@
       "currency": "USD",
       "locale": "en-US",
       "terms": "Net 30",
-      "bank_account": "1407733008816"
+      "bank_account": "1407733008816",
+      "customer_number": "DEMO-0042"
     },
     {
       "id": "V-1011",
@@ -108,7 +123,8 @@
       "currency": "EUR",
       "locale": "de-DE",
       "terms": "Net 30",
-      "bank_account": "DE00500100000099123044"
+      "bank_account": "DE00500100000099123044",
+      "customer_number": "DEMO-0042"
     }
   ],
   "purchase_orders": [

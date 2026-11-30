@@ -85,3 +85,14 @@ def test_a_different_description_is_listed_apart_and_a_different_number_is_a_wro
     for column in ("po_line", "quantity", "unit_price", "amount"):
         changed = _posted(invoice, **{column: "999"})
         assert evaluate._bill_differences(invoice, changed), column
+
+
+def test_a_posted_bill_in_another_currency_is_a_wrong_posting():
+    labels = json.loads((SEED / "labels.json").read_text())
+    invoice = next(
+        i for i in labels["invoices"] if i["expected"] == "posted" and len(i["lines"]) == 1
+    )
+    bill = _posted(invoice) | {"currency": invoice["fields"]["currency"]["value"]}
+    assert evaluate._bill_differences(invoice, bill) == []
+    other = "EUR" if bill["currency"] == "USD" else "USD"
+    assert evaluate._bill_differences(invoice, bill | {"currency": other}) == ["currency"]

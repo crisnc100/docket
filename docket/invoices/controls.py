@@ -8,6 +8,7 @@ The tolerances are business policy in config/invoice_controls.json, not tuned to
 
 import json
 import re
+import unicodedata
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
@@ -67,6 +68,24 @@ REASONS = {
     "date_out_of_range": "Invoice date out of range",
     "needs_approval": "Needs approval",
 }
+
+
+# ISO 4217 alphabetic codes in use, and those withdrawn since 2020. Any of them printed means
+# the invoice states a currency, so the vendor record's is never taken in its place.
+ISO_4217 = frozenset(
+    """
+    AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BOV BRL BSD
+    BTN BWP BYN BZD CAD CDF CHE CHF CHW CLF CLP CNY COP COU CRC CUC CUP CVE CZK DJF DKK DOP
+    DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HRK HTG HUF IDR ILS
+    INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD
+    MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR
+    PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SLL SOS
+    SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW
+    UZS VED VES VND VUV WST XAF XAG XAU XBA XBB XBC XBD XCD XCG XDR XOF XPD XPF XPT XSU XTS
+    XUA XXX YER ZAR ZMW ZWG ZWL
+    """.split()
+)
+VENDOR_CURRENCY_RULE = "vendor record, the same as the PO's; no currency printed"
 
 
 class Policy(BaseModel):
@@ -162,7 +181,9 @@ def decide(
 ) -> Decision:
     policy = policy or load_policy()
     run = _Run()
-    fields = reading.fields
+    match = match_vendor(reading, text, list(lookup.vendors()), policy.vendor_name_ratio)
+    vendor = match.vendor
+    fields = reading.fields | {"currency": _currency(reading, text, vendor, lookup)}
 
     # 1. Readable
     if reading.status == "unreadable_text":
@@ -212,8 +233,6 @@ def decide(
             run.ok(2)
 
     # 3. Vendor
-    match = match_vendor(reading, text, list(lookup.vendors()), policy.vendor_name_ratio)
-    vendor = match.vendor
     if vendor is None:
         run.fail(3, match.code or "vendor_unknown", match.detail)
     else:
@@ -305,7 +324,7 @@ def decide(
     elif currency.value != order.currency:
         run.fail(8, "currency_mismatch", f"invoice {currency.value}, PO {order.currency}")
     else:
-        run.ok(8)
+        run.ok(8, currency.rule if currency.rule == VENDOR_CURRENCY_RULE else "")
 
     # 9 to 11. The lines against the PO
     rows: list[MatchRow] = []
@@ -361,8 +380,33 @@ def decide(
     post = not failures and all(result.status == "pass" for result in run.results)
     decision = Decision(post, failures[0].code if failures else None, run.results, match, rows)
     if post and vendor is not None and order is not None and invoice_date is not None:
-        decision.bill = _bill(reading, vendor, order, rows, invoice_date)
+        decision.bill = _bill(reading, fields, vendor, order, rows, invoice_date)
     return decision
+
+
+def _currency(reading: Reading, text: list[str], vendor: Vendor | None, lookup: ErpLookup) -> Found:
+    """The currency printed, or else the matched vendor's when it is also the currency of
+    the vendor's PO read on the invoice and the invoice prints no currency sign or ISO 4217
+    code anywhere."""
+    printed = reading.fields["currency"]
+    if _read(printed) or vendor is None or _currency_marks(text):
+        return printed
+    po = reading.fields["po_number"]
+    order = lookup.purchase_order(po.value or "") if _read(po) else None
+    if order is None or order.vendor_id != vendor.id or order.currency != vendor.currency:
+        return printed
+    return Found(vendor.currency, Level.READ, VENDOR_CURRENCY_RULE)
+
+
+def _currency_marks(text: list[str]) -> list[str]:
+    """Every currency sign, and every ISO 4217 code standing apart from other letters
+    ("CHF", "550CHF", "USD550"), in the text."""
+    marks = []
+    for line in text:
+        marks += [char for char in line if unicodedata.category(char) == "Sc"]
+        codes = re.findall(r"(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])", line)
+        marks += [code for code in codes if code in ISO_4217]
+    return marks
 
 
 def normalize_number(number: str) -> str:
@@ -455,12 +499,12 @@ def _quantity(
 
 def _bill(
     reading: Reading,
+    fields: dict[str, Found],
     vendor: Vendor,
     order: PurchaseOrder,
     rows: list[MatchRow],
     invoice_date: date,
 ) -> dict[str, Any]:
-    fields = reading.fields
     due = _date(fields["due_date"]) or invoice_date + timedelta(days=vendor.net_days)
     return {
         "vendor_id": vendor.id,
@@ -470,6 +514,7 @@ def _bill(
         "due_date": due.isoformat(),
         "due_date_from_terms": _date(fields["due_date"]) is None,
         "currency": fields["currency"].value,
+        "currency_from_record": fields["currency"].rule == VENDOR_CURRENCY_RULE,
         "po": order.number,
         "lines": [
             {

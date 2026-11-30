@@ -3,8 +3,8 @@ and never post wrongly?
 
 Each invoice is decided against the set's shipped ERP state alone; nothing carries over from
 one invoice to the next. A wrong posting is either a held invoice that posted, or a posted one
-whose vendor, PO, invoice number, total or any line (its PO line, quantity, unit price or
-amount) differs from the label. It is the measure that must stay at 0. A posted line whose
+whose vendor, PO, invoice number, currency, total or any line (its PO line, quantity, unit
+price or amount) differs from the label. It is the measure that must stay at 0. A posted line whose
 description differs from the label is counted apart and listed: descriptions only ever reach
 `read`, and the reader drops the tail of one cut by a page break (measure.md).
 """
@@ -126,6 +126,8 @@ def _bill_differences(invoice: dict[str, Any], bill: dict[str, Any]) -> list[str
         differences.append("po")
     if _clean(bill.get("invoice_number")) != _clean(fields["invoice_number"]["value"]):
         differences.append("invoice_number")
+    if bill.get("currency") != fields["currency"]["value"]:
+        differences.append("currency")
     if bill.get("total") != fields["total"]["value"]:
         differences.append("total")
     lines = bill.get("lines", [])

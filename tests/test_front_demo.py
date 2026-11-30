@@ -226,15 +226,17 @@ VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "met
 class _VisibleText(HTMLParser):
     """Collects text a visitor reads, minus data-fact elements (pinned by the test above) and
     the demo's data-field placeholders, which home.js replaces with recorded corpus text. A
-    data-bill-fact element whose text is exactly the value at its key in bills.json becomes
-    the placeholder [[key]], so the wording around it can be pinned; any other one keeps its
-    text, so the scans still see it, and is listed in bad_facts."""
+    data-bill-fact element whose text is exactly the value at its key in bills.json becomes a
+    marker (_marker), so the wording around it can be pinned; any other one keeps its text, so
+    the scans still see it, and is listed in bad_facts. Text with no tag between it is kept as
+    one part, so a marker sits in its sentence exactly as the visitor reads it."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.skip, self.stack, self.parts = 0, [], []
         self.bills = json.loads(BILLS.read_text())
         self.fact: list | None = None
+        self.adjacent = False
         self.bad_facts: list[tuple[str | None, str]] = []
 
     def handle_starttag(self, tag, attrs):
@@ -242,7 +244,8 @@ class _VisibleText(HTMLParser):
             return
         names = dict(attrs)
         if "data-bill-fact" in names and self.fact is None and not self.skip:
-            self.fact = [len(self.stack), names["data-bill-fact"], ""]
+            self.fact = [len(self.stack), names["data-bill-fact"], "", self.adjacent]
+        self.adjacent = False
         hidden = tag in {"script", "style", "head"} or any(
             name in {"data-fact", "data-field"} for name, _ in attrs
         )
@@ -250,17 +253,19 @@ class _VisibleText(HTMLParser):
         self.skip += hidden
 
     def handle_endtag(self, tag):
+        self.adjacent = False
         if self.stack:
             self.skip -= self.stack.pop()
         if self.fact is not None and len(self.stack) == self.fact[0]:
-            _, key, text = self.fact
+            _, key, text, adjacent = self.fact
             self.fact = None
             value = _bill_value(self.bills, key)
             if value is not None and text == str(value):
-                self.parts.append(f" [[{key}]] ")
+                text = _marker(key)
             else:
                 self.bad_facts.append((key, text))
-                self.parts.append(text)
+            self._add(text, adjacent)
+            self.adjacent = True
 
     def handle_data(self, data):
         if self.skip:
@@ -268,10 +273,24 @@ class _VisibleText(HTMLParser):
         if self.fact is not None:
             self.fact[2] += data
         else:
-            self.parts.append(data)
+            self._add(data, self.adjacent)
+            self.adjacent = True
+
+    def _add(self, text: str, adjacent: bool):
+        if adjacent and self.parts:
+            self.parts[-1] += text
+        else:
+            self.parts.append(text)
 
 
 BILLS = Path("web/public/home/bills.json")
+# Private-use characters, which a page never contains (the scan fails if it does), so no page
+# text can pass for a marker.
+OPEN, CLOSE = "\ue000", "\ue001"
+
+
+def _marker(key: str | None) -> str:
+    return f"{OPEN}{key}{CLOSE}"
 
 
 def _bill_value(data, key: str | None):
@@ -291,22 +310,25 @@ def _bill_value(data, key: str | None):
 def _bill_phrases() -> list[str]:
     """The exact wording each vendor-bills figure sits in. A figure outside these phrases, or
     one of these phrases missing, fails the scans below."""
+    m = _marker
     rows = json.loads(BILLS.read_text())["headline"]["rows"]
     phrases = [
-        "Then it runs [[checks]] checks in a fixed order.",
-        "[[headline.wrong_postings]] wrong postings on [[headline.invoices]] test bills in "
-        "[[headline.sets]] sets.",
-        "All [[checks]] checks",
-        *(f"[[documents.{index}.title]]" for index in range(4)),
+        f"Then it runs {m('checks')} checks in a fixed order.",
+        f"{m('headline.wrong_postings')} wrong postings on {m('headline.invoices')} test bills "
+        f"in {m('headline.sets')} sets.",
+        f"All {m('checks')} checks",
+        *(m(f"documents.{index}.title") for index in range(4)),
     ]
     for index, row in enumerate(rows):
         at = f"headline.rows.{index}"
         held = (
-            f"[[{at}.held_right]] of [[{at}.should_hold]]" if row["should_hold"] else "none to hold"
+            f"{m(f'{at}.held_right')} of {m(f'{at}.should_hold')}"
+            if row["should_hold"]
+            else "none to hold"
         )
         phrases.append(
-            f"[[{at}.name]], [[{at}.invoices]] bills [[{at}.posted_right]] of "
-            f"[[{at}.should_post]] {held} [[{at}.wrong_postings]]"
+            f"{m(f'{at}.name')}, {m(f'{at}.invoices')} bills {m(f'{at}.posted_right')} of "
+            f"{m(f'{at}.should_post')} {held} {m(f'{at}.wrong_postings')}"
         )
     return phrases
 
@@ -314,16 +336,19 @@ def _bill_phrases() -> list[str]:
 def _visible_text() -> str:
     """The page's visible text with every vendor-bills figure checked against bills.json and
     its pinned phrase removed."""
+    page = PAGE.read_text()
+    assert OPEN not in page and CLOSE not in page, "the page holds a scan marker character"
     parser = _VisibleText()
-    parser.feed(PAGE.read_text())
+    parser.feed(page)
     parser.close()
     assert parser.bad_facts == [], f"data-bill-fact not equal to bills.json: {parser.bad_facts}"
+    # Only runs of whitespace are collapsed: a visible change such as a space before a full
+    # stop must still fail the pinned phrases.
     text = re.sub(r"\s+", " ", " ".join(parser.parts))
-    text = re.sub(r" ([,.;])", r"\1", text)
     for phrase in _bill_phrases():
         assert phrase in text, f"vendor-bills phrase not on the page: {phrase!r}"
         text = text.replace(phrase, " ")
-    stray = re.findall(r"\[\[[^\]]*\]\]", text)
+    stray = re.findall(f"{OPEN}[^{CLOSE}]*{CLOSE}", text)
     assert stray == [], f"vendor-bills figures outside their pinned wording: {stray}"
     return text
 

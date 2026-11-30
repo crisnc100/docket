@@ -596,7 +596,7 @@ def test_us_dollar_written_us_dollar_sign_is_the_usds_own_mark():
     assert "US$" in decision.results[0].detail
 
 
-# A code not in capitals counts beside an amount or after a currency cue.
+# A code not in capitals counts anywhere, unless it is an English word and away from money.
 
 
 @pytest.mark.parametrize(

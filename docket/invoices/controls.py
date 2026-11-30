@@ -417,8 +417,8 @@ def _currency(reading: Reading, text: list[str], vendor: Vendor | None, lookup: 
 def _currency_marks(text: list[str], records: list[list[str]] | None = None) -> list[str]:
     """Every currency sign, every "$" with letters right before it ("C$", "HK$"), which
     names another dollar, and every ISO 4217 code standing apart from other letters ("CHF",
-    "550CHF", "USD550"), in the text. A code in a word that is part of a run of two or more
-    words adjacent in one of the records is passed over."""
+    "550CHF", "USD550"), in the text, codes in capitals. A code in a word that is part of a
+    run of two or more words adjacent in one of the records is passed over."""
     marks = []
     for line in text:
         marks += [char for char in line if unicodedata.category(char) == "Sc"]
@@ -428,9 +428,34 @@ def _currency_marks(text: list[str], records: list[list[str]] | None = None) -> 
         for at, token in enumerate(tokens):
             codes = re.findall(r"(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])", token)
             codes = [code for code in codes if code in ISO_4217]
+            codes += _lowercase_codes(tokens, words, at)
             if codes and not (records and _in_run(words, at, records)):
                 marks += codes
     return marks
+
+
+# Words after which a code names the currency ("All amounts in chf", "Currency: eur").
+CURRENCY_CUES = {"in", "currency"}
+_AMOUNT_TOKEN = re.compile(r"[$€£]?[-(]?\d[\d.,']*\)?")
+
+
+def _lowercase_codes(tokens: list[str], words: list[str], at: int) -> list[str]:
+    """A code not in capitals ("chf", "Eur"), in capitals, when it touches digits, stands
+    next to an amount, or follows a currency cue. Elsewhere it is an English word: "all",
+    "try" and "top" are codes too."""
+    token = tokens[at]
+    codes = re.findall(r"(?<![A-Za-z])[A-Za-z]{3}(?![A-Za-z])", token)
+    codes = [code.upper() for code in codes if code != code.upper() and code.upper() in ISO_4217]
+    if not codes:
+        return []
+    touching = re.search(r"\d[A-Za-z]{3}(?![A-Za-z])|(?<![A-Za-z])[A-Za-z]{3}\d", token)
+    beside = any(
+        0 <= other < len(tokens)
+        and _AMOUNT_TOKEN.fullmatch(tokens[other].strip(",;:").rstrip(".")) is not None
+        for other in (at - 1, at + 1)
+    )
+    cued = at > 0 and words[at - 1] in CURRENCY_CUES
+    return codes if touching or beside or cued else []
 
 
 def _in_run(words: list[str], at: int, records: list[list[str]]) -> bool:

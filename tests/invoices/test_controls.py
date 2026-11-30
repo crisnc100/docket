@@ -589,3 +589,30 @@ def test_us_dollar_written_us_dollar_sign_is_the_usds_own_mark():
     decision = _decide(reading, [*TEXT, "Total EUR 1.000,00 (US$ 1,080.00)"])
     assert decision.reason == "fields_missing"
     assert "US$" in decision.results[0].detail
+
+
+# A code not in capitals counts beside an amount or after a currency cue.
+
+
+@pytest.mark.parametrize(
+    ("printed", "code"),
+    [
+        ("All amounts in chf", "CHF"),
+        ("Balance 550.00 chf", "CHF"),
+        ("Balance Chf 550", "CHF"),
+        ("Total eur 1.000,00", "EUR"),
+    ],
+)
+def test_a_lowercase_code_beside_an_amount_or_after_a_cue_is_a_currency(printed, code):
+    decision = _decide(_reading(), [*TEXT, printed])
+    assert decision.reason == "fields_missing"
+    assert code in decision.results[0].detail
+    assert _decide(_reading(currency=_found(None)), [*TEXT, printed]).reason == "fields_missing"
+
+
+def test_all_try_and_top_in_ordinary_text_are_not_currencies():
+    text = [*TEXT, "We try to ship all orders from the top shelf.", "Thank you, all the best"]
+    assert _decide(_reading(), text).post
+    decision = _decide(_reading(currency=_found(None)), text)
+    assert decision.post
+    assert (decision.bill or {})["currency_from_record"]

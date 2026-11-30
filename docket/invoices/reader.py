@@ -22,7 +22,7 @@ from itertools import permutations
 from pathlib import Path
 from typing import Any
 
-from docket.invoices.erp_data import ErpData, Vendor
+from docket.invoices.erp_data import Buyer, ErpData, Vendor
 from docket.invoices.glyphs import Line, TextLayer, Word, lines, normalize, read_glyphs
 
 # A page with fewer visible characters than this has no text layer (plan, "Scans").
@@ -218,10 +218,10 @@ class Reading:
     # was read, and compares every account read, not only the first.
     bank_wording: list[str] = dataclass_field(default_factory=list)
     bank_accounts: list[Found] = dataclass_field(default_factory=list)
-    # Money outside the item table that no totals field took ("GST 10% 50.00" when no tax
-    # label is known). The total is checked only when each of these restates it, and then
-    # the list is emptied; PR 2 holds on what is left.
-    unclaimed_amounts: list[Found] = dataclass_field(default_factory=list)
+    # Words holding a digit, outside the item table, that no claim explains (_unclaimed). While
+    # any is left the total is not checked: it may be the real balance, or money the reader
+    # cannot see as money ("550", "CHF 550", "550,-").
+    unclaimed: list[Found] = dataclass_field(default_factory=list)
 
     @property
     def status(self) -> str:
@@ -246,7 +246,7 @@ class Reading:
                 "wording": self.bank_wording,
                 "accounts": [_found_json(found) for found in self.bank_accounts],
             },
-            "unclaimed_amounts": [_found_json(found) for found in self.unclaimed_amounts],
+            "unclaimed": [_found_json(found) for found in self.unclaimed],
         }
 
 
@@ -1269,6 +1269,7 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
 
     wording = _bank_wording(all_lines, rows)
     _place_totals(_totals_block(lines_by_page, rows, fields), fields, items, lines_by_page)
+    records = _record_words(vendor, erp.buyer if erp else None)
     reading = Reading(
         statuses,
         vendor.id if vendor else None,
@@ -1276,7 +1277,7 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
         items,
         wording,
         bank_accounts,
-        _unclaimed(lines_by_page, fields),
+        _unclaimed(lines_by_page, [*fields.values(), *bank_accounts], fields["total"], records),
     )
     _check(reading, erp, vendor)
     return reading
@@ -1487,42 +1488,204 @@ def _source_line(found: Found, lines_by_page: dict[int, list[Line]]) -> Line | N
     return None
 
 
-def _unclaimed(lines_by_page: dict[int, list[Line]], fields: dict[str, Found]) -> list[Found]:
-    """Money outside the item table that no totals field took: every amount a line prints as
-    money (_money_runs), wherever it is printed, unless its digits sit inside a totals
-    field's box."""
-    taken = [
-        (fields[name].page, fields[name].box)
-        for name in TOTAL_FIELDS
-        if fields[name].box is not None
+# The totals guard. Page-wide, outside the item table, every word holding a digit keeps the
+# total from checked unless one of four claims explains it (plan, PR 2; advisor-out-guard.md):
+#   1. it lies inside the box of a value the reader read, and is one of that value's words;
+#   2. it equals the total;
+#   3. a typed parse consumed it whole: a full date, an N% word, or a labelled terms, page,
+#      routing or phone value;
+#   4. it sits in a run of two or more adjacent words from the matched vendor's record or the
+#      buyer's own name and addresses.
+# Nothing is claimed by the line, zone or shape it sits in: each money form the reader did not
+# recognise as money was a way past the earlier guard, and a word with a digit covers them all.
+
+# Typed values, each found after its own label. These labels are not field labels: adding them
+# to LABELS would change where other fields' values stop.
+TYPED_LABELS: dict[str, list[str]] = {
+    "terms": ["terms", "payment terms", "terms of payment"],
+    "page": ["page", "pg.", "pg"],
+    "routing": [
+        "routing",
+        "routing no.",
+        "routing number",
+        "routing #",
+        "aba",
+        "aba no.",
+        "aba routing",
+    ],
+    "phone": ["phone", "tel", "tel.", "telephone", "fax", "ph", "ph.", "mobile"],
+}
+TYPED_VALUES: dict[str, re.Pattern[str]] = {
+    "terms": re.compile(r"(?:net\s?\d{1,3}(?:\s+days?)?|\d{1,3}\s+days?(?:\s+net)?)(?!\w)", re.I),
+    "page": re.compile(r"\d{1,3}(?:\s*(?:of|/)\s*\d{1,3})?(?!\w)", re.I),
+    "routing": re.compile(r"\d{9}(?!\w)"),
+    "phone": re.compile(
+        r"(?:\+?1[\s.\-]?)?(?:\(\d{3}\)\s?|\d{3}[\s.\-])\d{3}[\s.\-]\d{4}(?!\w)"
+        r"|\+\d{1,3}(?:[\s.\-]\d{1,4}){2,5}(?!\w)"
+    ),
+}
+_TYPED_LABEL_WORDS = {
+    kind: sorted((tuple(_key(label).split()) for label in labels), key=len, reverse=True)
+    for kind, labels in TYPED_LABELS.items()
+}
+_PERCENT = re.compile(r"[(\[]?[-+]?\d+(?:[.,]\d+)?%[)\]]?[,;:.]?")
+UNCLAIMED_RULE = "a word with a digit outside the item table that nothing explains"
+
+
+def _unclaimed(
+    lines_by_page: dict[int, list[Line]],
+    values: Sequence[Found],
+    total: Found,
+    records: list[tuple[str, ...]],
+) -> list[Found]:
+    """The words holding a digit that no claim explains, in reading order."""
+    boxed = [
+        (found.page, found.box, {_bare(token) for token in found.text.split()})
+        for found in values
+        if found.value is not None and found.box is not None and found.text
     ]
+    total_value = Decimal(total.value) if total.value is not None else None
+    claimed = _typed_words(lines_by_page)
     unclaimed = []
     for page in sorted(lines_by_page):
         for line in lines_by_page[page]:
-            for amount, words in _money_runs(line):
-                digits = [word for word in words if not _is_currency_mark(word.text)]
-                if all(_inside_any(word, page, taken) for word in digits):
+            in_runs = _record_runs(line, records)
+            for word in line.words:
+                if not any(char.isdigit() for char in word.text):
+                    continue
+                if id(word) in claimed or id(word) in in_runs:
+                    continue
+                if _inside_value(word, boxed):
+                    continue
+                if total_value is not None and _word_amount(word.text) == total_value:
                     continue
                 unclaimed.append(
-                    Found(
-                        _money(amount),
-                        Level.READ,
-                        "money outside the item table that no totals field took",
-                        line.text,
-                        page,
-                        _box(digits),
-                    )
+                    Found(word.text, Level.READ, UNCLAIMED_RULE, line.text, page, _box([word]))
                 )
     return unclaimed
 
 
-def _inside_any(word: Word, page: int, taken: list[tuple[int | None, Box | None]]) -> bool:
+def _bare(text: str) -> str:
+    """A word without the punctuation around it, so "Inc.," and "Inc" are one word."""
+    return re.sub(r"^\W+|\W+$", "", text.lower())
+
+
+def _inside_value(word: Word, boxed: list[tuple[int | None, Box, set[str]]]) -> bool:
+    """Claim 1. The word must be one of the value's own words as well as inside its box: a
+    box joining several address lines may cover other text between them."""
     middle_x, middle_y = (word.x0 + word.x1) / 2, (word.y0 + word.y1) / 2
     return any(
-        on == page and box[0] <= middle_x <= box[2] and box[1] <= middle_y <= box[3]
-        for on, box in taken
-        if box is not None
+        page == word.page
+        and box[0] <= middle_x <= box[2]
+        and box[1] <= middle_y <= box[3]
+        and _bare(word.text) in tokens
+        for page, box, tokens in boxed
     )
+
+
+def _word_amount(text: str) -> Decimal | None:
+    """Claim 2: the word read as an amount, so "$317.09" and "317.09." both restate 317.09."""
+    return parse_amount(text.strip(",;:").rstrip("."))
+
+
+def _typed_words(lines_by_page: dict[int, list[Line]]) -> set[int]:
+    """Claim 3: ids of the words a typed parse consumed whole."""
+    claimed: set[int] = set()
+    for page_lines in lines_by_page.values():
+        for line in page_lines:
+            for phrase in _phrases(line):
+                text = _text(phrase)
+                for start, end in _date_spans(text):
+                    claimed.update(_consumed(phrase, start, end))
+                claimed.update(id(word) for word in phrase if _PERCENT.fullmatch(word.text))
+            for label in _typed_labels(line):
+                for words in _value_candidates(label, lines_by_page):
+                    match = TYPED_VALUES[label.field].match(_text(words))
+                    if match:
+                        claimed.update(_consumed(words, match.start(), match.end()))
+                        break
+    return claimed
+
+
+def _date_spans(text: str) -> list[tuple[int, int]]:
+    """Every full date in the text, each found once: a found date is blanked out and the
+    search runs again, since _find_date tries its formats in turn, not left to right."""
+    spans = []
+    while True:
+        value, ambiguous, where = _find_date(text, None)
+        if where is None or not (value or ambiguous):
+            return spans
+        spans.append(where)
+        text = text[: where[0]] + " " * (where[1] - where[0]) + text[where[1] :]
+
+
+def _consumed(words: Sequence[Word], start: int, end: int) -> set[int]:
+    """The words of _text(words) whose letters and digits all lie between start and end."""
+    consumed = set()
+    offset = 0
+    for word in words:
+        text = word.text
+        inner = [offset + i for i, char in enumerate(text) if char.isalnum()]
+        if inner and start <= inner[0] and inner[-1] < end:
+            consumed.add(id(word))
+        offset += len(text) + 1
+    return consumed
+
+
+def _typed_labels(line: Line) -> list[_Label]:
+    found = []
+    for phrase_index, phrase in enumerate(_phrases(line)):
+        keys = [_key(word.text) for word in phrase]
+        position = 0
+        while position < len(keys):
+            best: tuple[int, str] | None = None
+            for kind, options in _TYPED_LABEL_WORDS.items():
+                for option in options:
+                    if tuple(keys[position : position + len(option)]) == option and (
+                        best is None or len(option) > best[0]
+                    ):
+                        best = (len(option), kind)
+            if best:
+                found.append(_Label(best[1], line, phrase_index, position, position + best[0]))
+                position += best[0]
+            else:
+                position += 1
+    return found
+
+
+def _record_words(vendor: Vendor | None, buyer: Buyer | None) -> list[tuple[str, ...]]:
+    """Claim 4's sources, each as its bare words: the matched vendor's record and the buyer's
+    name and addresses."""
+    texts: list[str] = []
+    if vendor is not None:
+        texts += [vendor.legal_name, *vendor.aliases, vendor.remit_to, vendor.tax_id]
+        texts += [vendor.terms, vendor.bank_account]
+    if buyer is not None:
+        texts += [buyer.name, *buyer.addresses]
+    records = [tuple(word for word in map(_bare, text.split()) if word) for text in texts]
+    return [record for record in records if record]
+
+
+def _record_runs(line: Line, records: list[tuple[str, ...]]) -> set[int]:
+    """Claim 4: ids of the line's words in a run of two or more adjacent words that also stand
+    next to each other in one record. Words with no letter or digit ("·", "|") are passed over
+    on the page, as they are dropped from the records."""
+    words = [(word, _bare(word.text)) for word in line.words]
+    words = [(word, bare) for word, bare in words if bare]
+    claimed: set[int] = set()
+    for record in records:
+        for start in range(len(words)):
+            for at in range(len(record)):
+                length = 0
+                while (
+                    start + length < len(words)
+                    and at + length < len(record)
+                    and words[start + length][1] == record[at + length]
+                ):
+                    length += 1
+                if length >= 2:
+                    claimed.update(id(word) for word, _ in words[start : start + length])
+    return claimed
 
 
 def _is_currency_mark(text: str) -> bool:
@@ -1603,24 +1766,16 @@ def _check(reading: Reading, erp: ErpData | None, vendor: Vendor | None) -> None
     ):
         _raise(fields["subtotal"], SUBTOTAL_ARITHMETIC)
     total = fields["total"].value
-    # Every money amount outside the item table must be accounted for, so a total read from
-    # the wrong row ("Total before tax") is not checked beside an amount no field took. An
-    # amount equal to the total restates it (an "Amount due" box, a remittance stub); if the
-    # wrong total was read, the restated true amount differs and still holds it.
-    restated = [
-        found
-        for found in reading.unclaimed_amounts
-        if total and Decimal(found.value or 0) == Decimal(total)
-    ]
-    if subtotal and total and len(restated) == len(reading.unclaimed_amounts):
+    # A total read from the wrong row ("Total before tax") still adds up, so it is checked only
+    # when every number around it is explained (_unclaimed). An amount equal to the total
+    # restates it; if the wrong total was read, the true balance differs and stays unclaimed.
+    if subtotal and total and not reading.unclaimed:
         extras = [fields[name] for name in ("tax", "shipping") if fields[name].value]
         if Decimal(subtotal) + sum((Decimal(f.value or 0) for f in extras), Decimal(0)) == Decimal(
             total
         ):
             for found in [fields["total"], *extras]:
                 _raise(found, TOTAL_ARITHMETIC)
-            if fields["total"].level == Level.CHECKED:
-                reading.unclaimed_amounts = []
     if erp and vendor:
         po = fields["po_number"].value
         if po and fields["po_number"].level == Level.READ:

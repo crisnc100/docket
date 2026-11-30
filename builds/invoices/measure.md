@@ -841,8 +841,9 @@ The lead's follow-up, checked by the advisor:
   hold as `fields_missing` instead of `no_po`.
 - **A "$" with letters right before it** ("C$", "A$", "HK$", "NZ$", "S$", "R$", "MX$") names
   another dollar. It counts as another currency's mark: with USD read it holds the invoice as
-  `fields_missing`, and it keeps the vendor's currency out. "US$" counts too, so an invoice
-  printing it holds; no invoice in these sets prints a "$" with letters before it.
+  `fields_missing`, and it keeps the vendor's currency out. "US$" is the US dollar's own mark:
+  with USD read it does not hold, with EUR read it does. No invoice in these sets prints a "$"
+  with letters before it.
 - **Known limit:** a local abbreviation that is neither a sign nor an ISO 4217 code ("kr",
   "Fr.", "zł", "Rs") is not seen as a currency mark. With nothing else printed, the vendor's
   currency stands in for it when the vendor's PO is in that currency.
@@ -851,12 +852,12 @@ Nothing moved: every field and outcome report is byte-identical after the rerun,
 figures in the round above stand. Tests: an all-digit SKU, "USD550", an all-digit PO number and
 an all-digit customer number each stay unexplained (`test_guard_claims.py`). "CAD $550", "$"
 with "€", "£", "C$550" and "HK$ 1,000.00" each hold; the read currency's own sign and code do
-not; "12 AWG" holds unless it is on one of the vendor's PO lines (`test_controls.py`).
+not, nor does "US$" with USD read; "12 AWG" holds unless it is on one of the vendor's PO lines (`test_controls.py`).
 
 | File | SHA-256 |
 | --- | --- |
 | `docket/invoices/reader.py` | `cea652ae98a55f6dbc4cbe6aee099a93c62a1a24dc472077119eb18a8027f6d6` |
-| `docket/invoices/controls.py` | `a58ee0e5310130d9b639e02a223eb34da8728bec14d4aec5471e1b4c2086dfd7` |
+| `docket/invoices/controls.py` | `b61bd1522e073ce635ef8f615dff84e2ee243cbd22d09baa74f38226d7ce5a1d` |
 | `docket/invoices/lookup.py` | `2c17b013b97c73fe6db757be40cba64d0e4ef464aa0af36ffb8293d1c642a98c` |
 
 ## What the reader holds

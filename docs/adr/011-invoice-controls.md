@@ -27,8 +27,8 @@ invoices:
   read on the invoice is in the same currency. Any sign or code printed keeps the record out,
   even one the reader does not read ("£", "All amounts in CHF"). The bill says so. A currency
   read is not enough either when another currency's sign or code is printed too ("CAD $550",
-  "$" and "€", a "$" with letters before it such as "C$" or "HK$"): the invoice holds as
-  `fields_missing`. A code inside a run of words from the
+  "$" and "€", a "$" with letters before it such as "C$" or "HK$", though "US$" is the US
+  dollar's own): the invoice holds as `fields_missing`. A code inside a run of words from the
   vendor's PO line descriptions ("12 AWG") is part of an item, not a currency.
 - **The vendor needs two of three signals and no other vendor named:** the tax id, the name
   (a close spelling at 0.90 counts) and the record's remit-to address appearing in the text.

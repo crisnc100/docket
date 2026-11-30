@@ -250,6 +250,13 @@
     "docket/invoices/corpus.py"
    ],
    "none": "Internal import move and docstring; no doc states it."
+  },
+  {
+   "behavior": "Demo ERP vendor records gain customer_number and phone, used by the totals guard's record claims",
+   "files": [
+    "config/erp/vendors.csv"
+   ],
+   "none": "Data file; the fields and how the guard uses them are described in docs/adr/011-invoice-controls.md and measure.md"
   }
  ]
 }

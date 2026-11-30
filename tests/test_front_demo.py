@@ -223,49 +223,59 @@ def test_each_held_document_sits_in_the_row_the_workflow_facts_give():
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr"}
 
 
+# Tags a browser renders inside a line of text, so no space is added at their edges. Any
+# other tag (a block, a table cell, br) breaks the text.
+INLINE = {"b", "i", "em", "strong", "span", "a", "code", "small", "abbr"}
+
+
 class _VisibleText(HTMLParser):
-    """Collects text a visitor reads, minus data-fact elements (pinned by the test above) and
-    the demo's data-field placeholders, which home.js replaces with recorded corpus text. A
+    """Collects text a visitor reads, as a browser lays it out: nothing is added at inline tag
+    edges and a space is added at every other tag. Left out are data-fact elements (pinned by
+    the test above) and the demo's data-field placeholders, which home.js replaces with
+    recorded corpus text; each leaves a space, as the word it stands for would. A
     data-bill-fact element whose text is exactly the value at its key in bills.json becomes a
     marker (_marker), so the wording around it can be pinned; any other one keeps its text, so
-    the scans still see it, and is listed in bad_facts. Text with no tag between it is kept as
-    one part, so a marker sits in its sentence exactly as the visitor reads it."""
+    the scans still see it, and is listed in bad_facts."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.skip, self.stack, self.parts = 0, [], []
         self.bills = json.loads(BILLS.read_text())
         self.fact: list | None = None
-        self.adjacent = False
         self.bad_facts: list[tuple[str | None, str]] = []
+
+    def _edge(self, tag: str, hidden: bool = False):
+        if not self.skip and (hidden or tag not in INLINE):
+            self.parts.append(" ")
 
     def handle_starttag(self, tag, attrs):
         if tag in VOID:
+            self._edge(tag)
             return
         names = dict(attrs)
-        if "data-bill-fact" in names and self.fact is None and not self.skip:
-            self.fact = [len(self.stack), names["data-bill-fact"], "", self.adjacent]
-        self.adjacent = False
         hidden = tag in {"script", "style", "head"} or any(
             name in {"data-fact", "data-field"} for name, _ in attrs
         )
+        self._edge(tag, hidden)
+        if "data-bill-fact" in names and self.fact is None and not self.skip:
+            self.fact = [len(self.stack), names["data-bill-fact"], ""]
         self.stack.append(hidden)
         self.skip += hidden
 
     def handle_endtag(self, tag):
-        self.adjacent = False
+        hidden = bool(self.stack) and self.stack[-1]
         if self.stack:
             self.skip -= self.stack.pop()
         if self.fact is not None and len(self.stack) == self.fact[0]:
-            _, key, text, adjacent = self.fact
+            _, key, text = self.fact
             self.fact = None
             value = _bill_value(self.bills, key)
             if value is not None and text == str(value):
                 text = _marker(key)
             else:
                 self.bad_facts.append((key, text))
-            self._add(text, adjacent)
-            self.adjacent = True
+            self.parts.append(text)
+        self._edge(tag, hidden)
 
     def handle_data(self, data):
         if self.skip:
@@ -273,14 +283,7 @@ class _VisibleText(HTMLParser):
         if self.fact is not None:
             self.fact[2] += data
         else:
-            self._add(data, self.adjacent)
-            self.adjacent = True
-
-    def _add(self, text: str, adjacent: bool):
-        if adjacent and self.parts:
-            self.parts[-1] += text
-        else:
-            self.parts.append(text)
+            self.parts.append(data)
 
 
 BILLS = Path("web/public/home/bills.json")
@@ -344,7 +347,7 @@ def _visible_text() -> str:
     assert parser.bad_facts == [], f"data-bill-fact not equal to bills.json: {parser.bad_facts}"
     # Only runs of whitespace are collapsed: a visible change such as a space before a full
     # stop must still fail the pinned phrases.
-    text = re.sub(r"\s+", " ", " ".join(parser.parts))
+    text = re.sub(r"\s+", " ", "".join(parser.parts))
     for phrase in _bill_phrases():
         assert phrase in text, f"vendor-bills phrase not on the page: {phrase!r}"
         text = text.replace(phrase, " ")

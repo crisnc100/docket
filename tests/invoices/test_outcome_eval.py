@@ -68,6 +68,7 @@ def _posted(invoice, **line_changes):
         "vendor_id": invoice["vendor_id"],
         "po": invoice["po"],
         "invoice_number": invoice["fields"]["invoice_number"]["value"],
+        "currency": invoice["fields"]["currency"]["value"],
         "total": invoice["fields"]["total"]["value"],
         "lines": [{"po_line": gold["po_line"], **line, **line_changes}],
     }

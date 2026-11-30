@@ -22,6 +22,8 @@ def test_seed_holds_every_record_the_wild_set_names():
         vendor = ERP.vendor(record["id"])
         for key in ("legal_name", "tax_id", "remit_to", "currency", "locale", "terms"):
             assert getattr(vendor, key) == record[key], (record["id"], key)
+        for key in ("customer_number", "phone"):
+            assert getattr(vendor, key) == record.get(key), (record["id"], key)
         assert vendor.bank_account == record["bank_account"]
     for record in WILD["purchase_orders"]:
         order = ERP.order(record["number"])

@@ -58,9 +58,9 @@ def test_the_total_is_checked_when_every_word_with_a_digit_is_explained():
 
 
 def test_a_word_with_a_digit_that_nothing_explains_keeps_the_total_unchecked():
-    reading = _read(*TOTALS, (72, 700, "Customer ID: DEMO-0042"))
+    reading = _read(*TOTALS, (72, 700, "Customer ID: DEMO-0099"))
     assert reading.fields["total"].level == Level.READ
-    assert [found.value for found in reading.unclaimed] == ["DEMO-0042"]
+    assert [found.value for found in reading.unclaimed] == ["DEMO-0099"]
 
 
 def test_words_in_the_item_table_never_count():

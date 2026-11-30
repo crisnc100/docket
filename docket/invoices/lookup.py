@@ -1,6 +1,6 @@
 """ErpLookup: the one interface through which the controls read the ERP.
 
-An adapter for a real ERP implements the same four calls. ShippedErp answers them from the demo
+An adapter for a real ERP implements the same five calls. ShippedErp answers them from the demo
 ERP's shipped records, plus any bills posted since (a sandbox's own bills, from PR 4 on).
 """
 
@@ -16,6 +16,10 @@ class ErpLookup(Protocol):
         ...
 
     def purchase_order(self, number: str) -> PurchaseOrder | None: ...
+
+    def purchase_orders(self, vendor_id: str) -> Sequence[PurchaseOrder]:
+        """The vendor's purchase orders, open or closed."""
+        ...
 
     def open_to_bill(self, po: str, line: int) -> int:
         """Received minus billed on one PO line."""
@@ -37,6 +41,9 @@ class ShippedErp:
 
     def purchase_order(self, number: str) -> PurchaseOrder | None:
         return self._orders.get(number)
+
+    def purchase_orders(self, vendor_id: str) -> Sequence[PurchaseOrder]:
+        return [order for order in self.data.purchase_orders if order.vendor_id == vendor_id]
 
     def open_to_bill(self, po: str, line: int) -> int:
         billed = sum(

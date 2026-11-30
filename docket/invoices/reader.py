@@ -1272,10 +1272,18 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
     orders = [o for o in erp.purchase_orders if vendor and o.vendor_id == vendor.id] if erp else []
     known = _Known(
         _record_words(vendor, erp.buyer if erp else None, orders),
-        _vouched(orders, fields["invoice_number"]),
+        _vouched(orders),
         _bare(vendor.customer_number) if vendor and vendor.customer_number else None,
+        _repeatable_number(fields["invoice_number"]),
         layer.page_count,
     )
+    # A PO number found with no label is one of the vendor's PO numbers, so claim 5 decides
+    # its word, not claim 1.
+    values = [
+        found
+        for name, found in fields.items()
+        if name != "po_number" or found.level != Level.SUGGESTED
+    ]
     guarded: dict[int, list[Line]] = {}
     for line in _unused(all_lines, used - _below_last_row(rows, all_lines)):
         guarded.setdefault(line.page, []).append(line)
@@ -1286,7 +1294,7 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
         items,
         wording,
         bank_accounts,
-        _unclaimed(guarded, [*fields.values(), *bank_accounts], fields["total"], known),
+        _unclaimed(guarded, [*values, *bank_accounts], fields["total"], known),
     )
     _check(reading, erp, vendor)
     return reading
@@ -1507,7 +1515,8 @@ def _source_line(found: Found, lines_by_page: dict[int, list[Line]]) -> Line | N
 #   4. it sits in a run of two or more adjacent words from the matched vendor's record (its
 #      phone and its PO lines' descriptions included) or the buyer's own name and addresses;
 #   5. it equals one of the matched vendor's PO numbers or PO line SKUs in the ERP, or, right
-#      after a customer or client label, the vendor record's customer number;
+#      after a customer or client label, the vendor record's customer number, and it does not
+#      read as an amount, so an all-digit SKU equal to a balance never explains it;
 #   6. it equals the invoice number read at a label, when that number has a letter, "-" or "/"
 #      between its first and last digit, so a bare amount ("550", "USD550") never is one.
 # Nothing is claimed by the line, zone or shape it sits in: each money form the reader did not
@@ -1578,6 +1587,7 @@ class _Known:
     records: list[tuple[str, ...]]
     vouched: set[str]
     customer_number: str | None
+    invoice_number: str | None
     page_count: int
 
 
@@ -1605,7 +1615,9 @@ def _unclaimed(
                     continue
                 if id(word) in claimed or id(word) in in_runs:
                     continue
-                if _bare(word.text) in known.vouched:
+                if _bare(word.text) in known.vouched and _word_amount(word.text) is None:
+                    continue
+                if _bare(word.text) == known.invoice_number:
                     continue
                 if _inside_value(word, boxed):
                     continue
@@ -1677,8 +1689,11 @@ def _customer_words(lines_by_page: dict[int, list[Line]], customer_number: str |
         for line in page_lines:
             for label in _typed_labels(line, _CUSTOMER_LABEL_WORDS):
                 candidates = _value_candidates(label, lines_by_page)
-                if candidates and _bare(candidates[0][0].text) == customer_number:
-                    claimed.add(id(candidates[0][0]))
+                if not candidates:
+                    continue
+                word = candidates[0][0]
+                if _bare(word.text) == customer_number and _word_amount(word.text) is None:
+                    claimed.add(id(word))
     return claimed
 
 
@@ -1747,16 +1762,20 @@ def _record_words(
     return [record for record in records if record]
 
 
-def _vouched(orders: list[PurchaseOrder], invoice_number: Found) -> set[str]:
-    """Claims 5 and 6, as bare words: the matched vendor's PO numbers and PO line SKUs, and
-    the invoice number when it was read at a label and has a letter, "-" or "/" between its
-    first and last digit."""
+def _vouched(orders: list[PurchaseOrder]) -> set[str]:
+    """Claim 5, as bare words: the matched vendor's PO numbers and PO line SKUs."""
     words = {_bare(order.number) for order in orders}
     words |= {_bare(line.sku) for order in orders for line in order.lines}
+    return {word for word in words if word}
+
+
+def _repeatable_number(invoice_number: Found) -> str | None:
+    """Claim 6, as a bare word: the invoice number when it was read at a label and has a
+    letter, "-" or "/" between its first and last digit."""
     number = invoice_number.value
     if number and invoice_number.rule.startswith("label ") and _marked_inside(number):
-        words.add(_bare(number))
-    return {word for word in words if word}
+        return _bare(number) or None
+    return None
 
 
 def _marked_inside(number: str) -> bool:

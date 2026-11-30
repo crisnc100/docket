@@ -25,7 +25,10 @@ invoices:
   The currency has one exception, as AP practice has it: when the invoice prints no currency
   sign and no ISO 4217 code anywhere, the matched vendor's currency is used if the vendor's PO
   read on the invoice is in the same currency. Any sign or code printed keeps the record out,
-  even one the reader does not read ("£", "All amounts in CHF"). The bill says so.
+  even one the reader does not read ("£", "All amounts in CHF"). The bill says so. A currency
+  read is not enough either when another currency's sign or code is printed too ("CAD $550",
+  "$" and "€"): the invoice holds as `fields_missing`. A code inside a run of words from the
+  vendor's PO line descriptions ("12 AWG") is part of an item, not a currency.
 - **The vendor needs two of three signals and no other vendor named:** the tax id, the name
   (a close spelling at 0.90 counts) and the record's remit-to address appearing in the text.
   The control matches from the invoice's own words; the reader's own vendor lookup, used only
@@ -45,7 +48,8 @@ keeps the total from `checked` unless one of six claims explains it:
 4. it sits in a run of two or more words from the vendor's record (its phone and its PO lines'
    descriptions included) or the buyer's own addresses;
 5. it equals one of the vendor's PO numbers or PO line SKUs, or, right after a customer or
-   client label, the customer number on the vendor's record;
+   client label, the customer number on the vendor's record, and it does not read as an amount,
+   so an all-digit SKU equal to a balance explains nothing;
 6. it equals the invoice number read at a label, when that number has a letter, "-" or "/"
    between its first and last digit, so "550", "USD550" and "AR-48026" never qualify.
 

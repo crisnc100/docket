@@ -823,6 +823,35 @@ Digests after the change:
 | `docket/invoices/controls.py` | `f0b99e09c099544ea24e709b43c8e8939852c1c4cdc460de11ec9cfc5ea925bc` |
 | `config/erp/vendors.csv` | `b846aa103d38a5dd0551c1bfef8c1d81d9b9d44b1554c2309532141b9526594f` |
 
+### PR 2: two guards on the claims by record
+
+The lead's follow-up, checked by the advisor:
+
+- **Claim 5 never explains a word that reads as an amount** (`parse_amount`, punctuation
+  stripped as claim 2 does). An all-digit SKU or PO number equal to a balance, or "USD550", is
+  refused. A PO number found with no label (suggested) was also explained by claim 1, as a
+  value's own word. It is now left to claim 5, so the same refusal covers it.
+- **A second currency's mark holds the invoice:** with a currency read, any currency sign or
+  ISO 4217 code of another currency printed anywhere holds it as `fields_missing`, naming the
+  marks. A code inside a run of two or more words from the matched vendor's PO line descriptions
+  is passed over, by claim 4's test: "12 AWG" on a wire line is not the Aruban florin.
+  `ErpLookup` gains a fifth call, `purchase_orders(vendor_id)`, for those descriptions. They
+  come from all the vendor's POs, not only the one read: with no PO read, seed-23 inv-073 (a
+  `no_po` invoice that prints "12 AWG") would have no descriptions to exempt the code, and would
+  hold as `fields_missing` instead of `no_po`.
+
+Nothing moved: every field and outcome report is byte-identical after the rerun, so the
+figures in the round above stand. Tests: an all-digit SKU, "USD550", an all-digit PO number and
+an all-digit customer number each stay unexplained (`test_guard_claims.py`). "CAD $550", "$"
+with "€", and "£" each hold; the read currency's own sign and code do not; "12 AWG" holds
+unless it is on one of the vendor's PO lines (`test_controls.py`).
+
+| File | SHA-256 |
+| --- | --- |
+| `docket/invoices/reader.py` | `cea652ae98a55f6dbc4cbe6aee099a93c62a1a24dc472077119eb18a8027f6d6` |
+| `docket/invoices/controls.py` | `ba63eae232864ad26fde1d13f007ed23cbf8fc036d20cc4c3507ff8645fa46fe` |
+| `docket/invoices/lookup.py` | `2c17b013b97c73fe6db757be40cba64d0e4ef464aa0af36ffb8293d1c642a98c` |
+
 ## What the reader holds
 
 pdfminer.six handles three things the pypdf route does not (read from its source:

@@ -86,6 +86,9 @@ ISO_4217 = frozenset(
     """.split()
 )
 VENDOR_CURRENCY_RULE = "vendor record, the same as the PO's; no currency printed"
+MIXED_CURRENCY_RULE = "another currency is printed too"
+# The signs and codes that name each currency the reader reads.
+OWN_MARKS = {"USD": {"$", "USD"}, "EUR": {"€", "EUR"}}
 
 
 class Policy(BaseModel):
@@ -192,7 +195,8 @@ def decide(
     elif reading.status == "no_text_layer":
         run.fail(1, "no_text_layer", "a page has no text layer")
     else:
-        missing = [name for name in policy.required_fields if not _read(fields[name])]
+        missing = [_missing(name, fields[name]) for name in policy.required_fields]
+        missing = [name for name in missing if name]
         if not reading.lines:
             missing.append("line items")
         if missing:
@@ -385,28 +389,82 @@ def decide(
 
 
 def _currency(reading: Reading, text: list[str], vendor: Vendor | None, lookup: ErpLookup) -> Found:
-    """The currency printed, or else the matched vendor's when it is also the currency of
-    the vendor's PO read on the invoice and the invoice prints no currency sign or ISO 4217
-    code anywhere."""
+    """The currency printed, unless a sign or code of another currency is printed too; or
+    else the matched vendor's, when it is also the currency of the vendor's PO read on the
+    invoice and the invoice prints no currency sign or ISO 4217 code anywhere."""
     printed = reading.fields["currency"]
-    if _read(printed) or vendor is None or _currency_marks(text):
-        return printed
     po = reading.fields["po_number"]
     order = lookup.purchase_order(po.value or "") if _read(po) else None
-    if order is None or order.vendor_id != vendor.id or order.currency != vendor.currency:
+    if order is not None and (vendor is None or order.vendor_id != vendor.id):
+        order = None
+    if _read(printed):
+        # A code inside a run from the vendor's PO line descriptions is part of an item
+        # ("12 AWG"), by claim 4's test in the totals guard.
+        orders = lookup.purchase_orders(vendor.id) if vendor else []
+        records = [_bare_words(line.description) for o in orders for line in o.lines]
+        own = OWN_MARKS.get(printed.value or "", set())
+        others = sorted({mark for mark in _currency_marks(text, records) if mark not in own})
+        if others:
+            return Found(None, Level.NOT_FOUND, MIXED_CURRENCY_RULE, ", ".join(others))
+        return printed
+    if vendor is None or order is None or _currency_marks(text):
+        return printed
+    if order.currency != vendor.currency:
         return printed
     return Found(vendor.currency, Level.READ, VENDOR_CURRENCY_RULE)
 
 
-def _currency_marks(text: list[str]) -> list[str]:
+def _currency_marks(text: list[str], records: list[list[str]] | None = None) -> list[str]:
     """Every currency sign, and every ISO 4217 code standing apart from other letters
-    ("CHF", "550CHF", "USD550"), in the text."""
+    ("CHF", "550CHF", "USD550"), in the text. A code in a word that is part of a run of two
+    or more words adjacent in one of the records is passed over."""
     marks = []
     for line in text:
         marks += [char for char in line if unicodedata.category(char) == "Sc"]
-        codes = re.findall(r"(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])", line)
-        marks += [code for code in codes if code in ISO_4217]
+        words = [word for word in (_bare(token) for token in line.split()) if word]
+        tokens = [token for token in line.split() if _bare(token)]
+        for at, token in enumerate(tokens):
+            codes = re.findall(r"(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])", token)
+            codes = [code for code in codes if code in ISO_4217]
+            if codes and not (records and _in_run(words, at, records)):
+                marks += codes
     return marks
+
+
+def _in_run(words: list[str], at: int, records: list[list[str]]) -> bool:
+    """Whether words[at] is in a run of two or more words that also stand next to each other
+    in one record."""
+    for record in records:
+        for start in range(at + 1):
+            for offset in range(len(record)):
+                length = 0
+                while (
+                    start + length < len(words)
+                    and offset + length < len(record)
+                    and words[start + length] == record[offset + length]
+                ):
+                    length += 1
+                if length >= 2 and start <= at < start + length:
+                    return True
+    return False
+
+
+def _bare(token: str) -> str:
+    return re.sub(r"^\W+|\W+$", "", token.lower())
+
+
+def _bare_words(text: str) -> list[str]:
+    return [word for word in map(_bare, text.split()) if word]
+
+
+def _missing(name: str, found: Found) -> str | None:
+    """A required field's name when it is not read, with the reason when another currency
+    is printed too."""
+    if _read(found):
+        return None
+    if found.rule == MIXED_CURRENCY_RULE:
+        return f"{name} ({found.rule}: {found.text})"
+    return name
 
 
 def normalize_number(number: str) -> str:

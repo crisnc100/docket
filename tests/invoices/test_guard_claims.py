@@ -3,8 +3,11 @@ table's end at its last priced row. Orrin & Vale (V-1003) is the matched vendor:
 holds the customer number DEMO-0042 and the phone (555) 010-7731, and its POs include
 PO-24031 and PO-24066 with SKU OV-BRK-20."""
 
+from decimal import Decimal
+
 import pytest
 
+from docket.invoices.erp_data import ErpData, OrderLine, PurchaseOrder
 from docket.invoices.reader import Level, Reading, read_invoice
 from tests.invoices.pdfs import build, page
 from tests.invoices.test_totals_guard import (
@@ -179,3 +182,69 @@ def test_a_wrapped_description_that_is_on_no_po_line_faces_the_guard():
     reading = _read(*TOTALS, (50, 572, "14 AWG, 250 ft spool"), table=WIRE)
     assert reading.lines[0]["description"].value == "THHN wire 14 AWG, 250 ft spool"
     assert _unclaimed(reading) == ["14", "250"]
+
+
+# Claim 5 never explains a word that reads as an amount.
+
+ALL_DIGIT_ERP = ErpData(
+    vendors=ERP.vendors,
+    purchase_orders=[
+        *ERP.purchase_orders,
+        PurchaseOrder(
+            number="4500550",
+            vendor_id="V-1003",
+            currency="USD",
+            status="open",
+            freight=None,
+            lines=[
+                OrderLine(
+                    line=1, sku="550", description="Cable tie", unit_price=Decimal(1), quantity=1
+                ),
+                OrderLine(
+                    line=2, sku="USD550", description="Cable", unit_price=Decimal(1), quantity=1
+                ),
+            ],
+        ),
+    ],
+    receipts=ERP.receipts,
+    bills=ERP.bills,
+    buyer=ERP.buyer,
+)
+
+
+def _read_with(erp: ErpData, *cells: Cell) -> Reading:
+    content = " ".join(
+        f"BT /F1 10 Tf {x} {y} Td ({_escape(text)}) Tj ET"
+        for x, y, text in [VENDOR, *TABLE, *cells]
+    ).encode("latin-1")
+    return read_invoice(build([page(content)]), erp)
+
+
+@pytest.mark.parametrize("balance", ["550", "USD550", "4500550"])
+def test_claim_5_a_sku_or_po_number_that_reads_as_an_amount_is_not_claimed(balance):
+    reading = _read_with(
+        ALL_DIGIT_ERP, *WRONG_TOTAL, (360, 524, "Balance payable"), (480, 524, balance)
+    )
+    assert reading.fields["total"].level == Level.READ
+    assert _unclaimed(reading) == [balance]
+
+
+def test_claim_5_still_claims_an_identifier_from_the_same_erp():
+    assert _checked(_read_with(ALL_DIGIT_ERP, *TOTALS, (72, 650, "Stock OV-BRK-20")))
+
+
+def test_claim_5_a_customer_number_that_reads_as_an_amount_is_not_claimed():
+    vendors = [
+        vendor.model_copy(update={"customer_number": "550"}) if vendor.id == "V-1003" else vendor
+        for vendor in ERP.vendors
+    ]
+    erp = ErpData(
+        vendors=vendors,
+        purchase_orders=ERP.purchase_orders,
+        receipts=ERP.receipts,
+        bills=ERP.bills,
+        buyer=ERP.buyer,
+    )
+    reading = _read_with(erp, *WRONG_TOTAL, (72, 700, "Customer 550"))
+    assert reading.fields["total"].level == Level.READ
+    assert _unclaimed(reading) == ["550"]

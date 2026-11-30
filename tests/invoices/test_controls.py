@@ -523,3 +523,50 @@ def test_the_vendors_currency_needs_a_matched_vendor():
     decision = _decide(reading, ["Unknown Supply Co."])
     assert decision.reason == "fields_missing"
     assert "currency" in decision.results[0].detail
+
+
+# 1. Readable: a second currency printed beside the one read
+
+WIRE = OrderLine(
+    line=3,
+    sku="EF-300",
+    description="THHN wire 12 AWG, 500 ft spool",
+    unit_price=Decimal("64.00"),
+    quantity=10,
+)
+WIRE_ERP = ErpData(
+    vendors=ERP.vendors,
+    purchase_orders=[*ERP.purchase_orders, _order("PO-90006", lines=[BOLT, WASHER, WIRE])],
+    receipts=[*ERP.receipts, Receipt(po="PO-90006", line=1, quantity=300, date=date(2026, 11, 2))],
+    bills=ERP.bills,
+)
+
+
+@pytest.mark.parametrize(
+    ("printed", "other"),
+    [("Total CAD $1,000.00", "CAD"), ("Total $1,000.00 (€920.00)", "€"), ("Paid in £", "£")],
+)
+def test_another_currencys_sign_or_code_beside_the_one_read_holds(printed, other):
+    decision = _decide(_reading(), [*TEXT, printed])
+    assert decision.reason == "fields_missing"
+    assert other in decision.results[0].detail
+
+
+def test_the_read_currencys_own_sign_and_code_do_not_hold():
+    assert _decide(_reading(), [*TEXT, "Total USD $1,000.00"]).post
+    reading = _reading(currency=_found("EUR"), po_number=_found("PO-90004", Level.CHECKED))
+    assert _decide(reading, [*TEXT, "Total EUR €1.000,00"]).post
+
+
+def test_a_code_inside_a_po_line_description_is_not_a_currency():
+    text = [*TEXT, "THHN wire 12 AWG, 500 ft spool", "Total $1,000.00"]
+    reading = _reading(po_number=_found("PO-90006", Level.CHECKED))
+    decision = _decide(reading, text, ShippedErp(WIRE_ERP))
+    assert decision.post, decision.results
+
+
+def test_the_same_code_on_none_of_the_vendors_po_lines_holds():
+    text = [*TEXT, "THHN wire 12 AWG, 500 ft spool", "Total $1,000.00"]
+    decision = _decide(_reading(), text)
+    assert decision.reason == "fields_missing"
+    assert "AWG" in decision.results[0].detail

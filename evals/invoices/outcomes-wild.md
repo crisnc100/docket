@@ -14,6 +14,8 @@ Wild set (dev set), 13 invoices: posts 3 of the 9 that should post; holds 1 of t
 
 Wrong postings: 0. Held for another first reason: 3. Should post but held: 6. Totals at `checked`: 6 of 13.
 
+Posted correctly but with a line description that differs from the label: 0.
+
 Why invoices that should post were held:
 
 - `fields_missing` (Required fields not found): 2

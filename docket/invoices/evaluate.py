@@ -3,8 +3,10 @@ and never post wrongly?
 
 Each invoice is decided against the set's shipped ERP state alone; nothing carries over from
 one invoice to the next. A wrong posting is either a held invoice that posted, or a posted one
-whose vendor, PO, invoice number, total or any line (its PO line, description, quantity, unit
-price or amount) differs from the label. It is the measure that must stay at 0.
+whose vendor, PO, invoice number, total or any line (its PO line, quantity, unit price or
+amount) differs from the label. It is the measure that must stay at 0. A posted line whose
+description differs from the label is counted apart and listed: descriptions only ever reach
+`read`, and the reader drops the tail of one cut by a page break (measure.md).
 """
 
 import hashlib
@@ -87,9 +89,11 @@ def _score(
     invoice: dict[str, Any], reading: Reading, decision: Decision, group: str
 ) -> dict[str, Any]:
     wrong: list[str] = []
+    descriptions: list[int] = []
     if invoice["expected"] == "posted":
         if decision.post:
             wrong = _bill_differences(invoice, decision.bill or {})
+            descriptions = _description_differences(invoice, decision.bill or {})
             outcome = "wrong_posting" if wrong else "posted_right"
         else:
             outcome = "held_should_post"
@@ -108,6 +112,7 @@ def _score(
         "failures": [r.code for r in decision.results if r.status == "fail"],
         "outcome": outcome,
         "wrong": wrong,
+        "description_differs": descriptions,
         "total_checked": reading.fields["total"].level == Level.CHECKED,
     }
 
@@ -130,10 +135,22 @@ def _bill_differences(invoice: dict[str, Any], bill: dict[str, Any]) -> list[str
     for index, (posted, gold) in enumerate(zip(lines, invoice["lines"], strict=True), start=1):
         if posted["po_line"] != gold["po_line"]:
             differences.append(f"line {index} po_line")
-        for column in ("description", "quantity", "unit_price", "amount"):
+        for column in ("quantity", "unit_price", "amount"):
             if _clean(posted[column]) != _clean(gold[column]["value"]):
                 differences.append(f"line {index} {column}")
     return differences
+
+
+def _description_differences(invoice: dict[str, Any], bill: dict[str, Any]) -> list[int]:
+    """The posted lines whose description is not the labelled one."""
+    lines = bill.get("lines", [])
+    if len(lines) != len(invoice["lines"]):
+        return []
+    return [
+        index
+        for index, (posted, gold) in enumerate(zip(lines, invoice["lines"], strict=True), start=1)
+        if _clean(posted["description"]) != _clean(gold["description"]["value"])
+    ]
 
 
 def _tally(invoices: list[dict[str, Any]]) -> dict[str, Any]:
@@ -150,6 +167,9 @@ def _tally(invoices: list[dict[str, Any]]) -> dict[str, Any]:
         "held_wrong_reason": outcomes["held_wrong_reason"],
         "held_should_post": outcomes["held_should_post"],
         "wrong_postings": outcomes["wrong_posting"],
+        "posted_with_a_description_differing": sum(
+            bool(i["description_differs"]) for i in invoices
+        ),
         "always_held": _rate(sum(i["decision"] == "hold" for i in always), len(always)),
         "reasons_holding_postable": dict(
             sorted(Counter(i["reason"] for i in should_post if i["decision"] == "hold").items())
@@ -231,6 +251,9 @@ def markdown(report: dict[str, Any]) -> str:
             f"{data['held_wrong_reason']}. Should post but held: {data['held_should_post']}. "
             f"Totals at `checked`: {data['totals_checked']} of {data['invoices']}.",
             "",
+            "Posted correctly but with a line description that differs from the label: "
+            f"{data['posted_with_a_description_differing']}.",
+            "",
         ]
         if data["reasons_holding_postable"]:
             out += ["Why invoices that should post were held:", ""]
@@ -259,6 +282,9 @@ def markdown(report: dict[str, Any]) -> str:
         outcome = invoice["outcome"].replace("_", " ")
         if invoice["wrong"]:
             outcome += f": {', '.join(invoice['wrong'])}"
+        if invoice["description_differs"]:
+            lines = ", ".join(str(line) for line in invoice["description_differs"])
+            outcome += f"; description differs on line {lines}"
         out.append(f"| {invoice['file']} | {expected} | {decided} | {outcome} |")
     out.append("")
     return "\n".join(out)

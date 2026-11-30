@@ -49,11 +49,12 @@ each review round found a money form that guard did not recognise.
 ## Measurement
 
 The [outcome reports](../../evals/invoices/) give each figure. Each invoice is judged against
-the shipped ERP state alone:
+the shipped ERP state alone. A wrong posting is a held invoice that posts, or a posted bill with
+a wrong vendor, PO, invoice number, total, PO line, quantity, unit price or amount:
 
 | Set | Posted correctly | Held for the right first reason | Wrong postings |
 | --- | --- | --- | --- |
-| Seed 23, layouts A to E, 140 invoices | 57 of 60 | 80 of 80 | 3 |
+| Seed 23, layouts A to E, 140 invoices | 60 of 60 | 80 of 80 | 0 |
 | Layout F, 20 invoices (dev set) | 0 of 20 | none to hold | 0 |
 | Wild set, 13 invoices (dev set) | 3 of 9 | 1 of 4 | 0 |
 | Blind-1, 24 invoices (dev set) | 2 of 16 | 2 of 8 | 0 |
@@ -83,7 +84,8 @@ reasons anyway (price, quantity, no PO). Eleven money forms the old guard missed
 - **A description cut at a page break.** The reader drops the tail of a description that wraps
   at a page break while the table goes on (`measure.md`, the tip review). Three seed-23 bills
   post with such a description; their vendor, PO, PO lines, quantities, prices and totals are
-  right.
+  right. Descriptions are not part of the wrong-posting count (Cristian's lead, 2026-11-29);
+  the reports count and list bills posted with one that differs.
 - **Inferring the currency from the vendor's record:** not done. It would post 2 more wild
   invoices.
 - **The buyer's addresses are given, not learned.** `config/erp/buyer.json` holds the demo

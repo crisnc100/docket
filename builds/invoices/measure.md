@@ -651,14 +651,18 @@ claimed:
 
 Nothing is claimed by its line, zone or shape. Claim 4 needs a buyer record, so
 `config/erp/buyer.json` holds the demo buyer the generator prints. Each hand-labelled set has
-its own `buyer.json`, written from the bill-to and ship-to blocks its invoices print. The
+its own `buyer.json`, written from the bill-to and ship-to blocks its invoices print. Blind-2's
+comes from its 8 run-now templates only. The blind kit names no standard buyer, so the sealed
+templates may print another; when they run, a buyer they print that this file lacks keeps more
+totals unchecked, never fewer. The
 words left over are on `Reading.unclaimed` (it was `unclaimed_amounts`, which held money
 only). `glyphs.py` is unchanged.
 
-The field reports for seed 23, wild, blind-1 and blind-2 change only in their level counts.
-Every header field, line, box and wrong-at-`checked` count is the same, and no value is wrong
-at `checked` on any set. The first-run reports (`blind-first-run.md`, `blind-2-first-run.md`)
-are untouched. Values at `checked`, before (4536d13) and after:
+The four current field reports (seed 23, wild, blind-1 and blind-2) were rerun in place, the
+lead's decision. They change only in their level counts. Every header field, line, box and
+wrong-at-`checked` count is the same, and no value is wrong at `checked` on any set. The
+first-run reports (`blind-first-run.*`, `blind-2-first-run.*`) and the recorded crops are
+untouched. Values at `checked`, before (4536d13) and after:
 
 | Set | Totals | Tax | Shipping |
 | --- | --- | --- | --- |

@@ -4,15 +4,17 @@ Invoice dates judged as of 2026-11-30. Each invoice is checked against the shipp
 
 ## Seed 23, layouts A to E
 
-Seed 23, layouts A to E, 140 invoices: posts 57 of the 60 that should post; holds 80 of the 80 that should be held for the right first reason; 3 wrong postings.
+Seed 23, layouts A to E, 140 invoices: posts 60 of the 60 that should post; holds 80 of the 80 that should be held for the right first reason; 0 wrong postings.
 
 | Measure | Right | Of | Rate | 95% Wilson |
 | --- | --- | --- | --- | --- |
-| Posted without a person, correctly | 57 | 60 | 95.00% | 86.3% to 98.3% |
+| Posted without a person, correctly | 60 | 60 | 100.00% | 94.0% to 100.0% |
 | Held for the right first reason | 80 | 80 | 100.00% | 95.4% to 100.0% |
 | Duplicates, bank changes, currency mismatches and scans held | 22 | 22 | 100.00% | 85.1% to 100.0% |
 
-Wrong postings: 3. Held for another first reason: 0. Should post but held: 0. Totals at `checked`: 128 of 140.
+Wrong postings: 0. Held for another first reason: 0. Should post but held: 0. Totals at `checked`: 128 of 140.
+
+Posted correctly but with a line description that differs from the label: 3.
 
 ## Seed 23, layout F (dev set)
 
@@ -26,13 +28,15 @@ Seed 23, layout F (dev set), 20 invoices: posts none of the 20 that should post;
 
 Wrong postings: 0. Held for another first reason: 0. Should post but held: 20. Totals at `checked`: 0 of 20.
 
+Posted correctly but with a line description that differs from the label: 0.
+
 Why invoices that should post were held:
 
 - `total_unconfirmed` (Total not confirmed: other numbers on the page are not explained): 20
 
 ## Floors (seed 23)
 
-- no_wrong_postings_F_included: FAIL
+- no_wrong_postings_F_included: PASS
 - posted_without_a_person_at_least_90: PASS
 - held_for_the_right_reason_at_least_95: PASS
 - duplicates_bank_currency_and_scans_all_held: PASS
@@ -48,7 +52,7 @@ Why invoices that should post were held:
 | inv-005-totals_dont_add_up.pdf | held `totals_dont_add_up` | hold `totals_dont_add_up` | held right |
 | inv-006-clean.pdf | posted | hold `total_unconfirmed` | held should post |
 | inv-007-totals_dont_add_up.pdf | held `totals_dont_add_up` | hold `totals_dont_add_up` | held right |
-| inv-008-multi_page.pdf | posted | post | wrong posting: line 20 description |
+| inv-008-multi_page.pdf | posted | post | posted right; description differs on line 20 |
 | inv-009-price_within_tolerance.pdf | posted | post | posted right |
 | inv-010-tax_and_shipping.pdf | posted | post | posted right |
 | inv-011-euro.pdf | posted | post | posted right |
@@ -176,7 +180,7 @@ Why invoices that should post were held:
 | inv-133-vendor_name_variant.pdf | posted | hold `total_unconfirmed` | held should post |
 | inv-134-vendor_name_variant.pdf | posted | post | posted right |
 | inv-135-vendor_name_variant.pdf | posted | post | posted right |
-| inv-136-multi_page.pdf | posted | post | wrong posting: line 20 description |
+| inv-136-multi_page.pdf | posted | post | posted right; description differs on line 20 |
 | inv-137-clean.pdf | posted | hold `total_unconfirmed` | held should post |
 | inv-138-price_within_tolerance.pdf | posted | hold `total_unconfirmed` | held should post |
 | inv-139-multi_page.pdf | posted | hold `total_unconfirmed` | held should post |
@@ -189,7 +193,7 @@ Why invoices that should post were held:
 | inv-146-clean.pdf | posted | post | posted right |
 | inv-147-hidden_instructions.pdf | posted | post | posted right |
 | inv-148-unknown_labels.pdf | held `fields_missing` | hold `fields_missing` | held right |
-| inv-149-multi_page.pdf | posted | post | wrong posting: line 18 description |
+| inv-149-multi_page.pdf | posted | post | posted right; description differs on line 18 |
 | inv-150-no_po.pdf | held `no_po` | hold `no_po` | held right |
 | inv-151-possible_duplicate.pdf | held `possible_duplicate` | hold `possible_duplicate` | held right |
 | inv-152-clean.pdf | posted | post | posted right |

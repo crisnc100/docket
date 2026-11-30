@@ -14,6 +14,8 @@ Blind-1 (dev set), 24 invoices: posts 2 of the 16 that should post; holds 2 of t
 
 Wrong postings: 0. Held for another first reason: 6. Should post but held: 14. Totals at `checked`: 9 of 24.
 
+Posted correctly but with a line description that differs from the label: 0.
+
 Why invoices that should post were held:
 
 - `fields_missing` (Required fields not found): 10

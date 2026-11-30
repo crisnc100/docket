@@ -14,6 +14,8 @@ Blind-2, the 8 templates run now (dev set), 16 invoices: posts none of the 10 th
 
 Wrong postings: 0. Held for another first reason: 4. Should post but held: 10. Totals at `checked`: 2 of 16.
 
+Posted correctly but with a line description that differs from the label: 0.
+
 Why invoices that should post were held:
 
 - `fields_missing` (Required fields not found): 9

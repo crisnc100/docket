@@ -56,3 +56,32 @@ def test_check_command_decides_with_no_services_and_no_model_key(monkeypatch):
     assert (output["decision"], output["reason"]) == ("post", None)
     assert output["bill"]["total"] == clean["fields"]["total"]["value"]
     assert [control["status"] for control in output["controls"]] == ["pass"] * 14
+
+
+def _posted(invoice, **line_changes):
+    gold = invoice["lines"][0]
+    line = {
+        column: gold[column]["value"]
+        for column in ("description", "quantity", "unit_price", "amount")
+    }
+    bill = {
+        "vendor_id": invoice["vendor_id"],
+        "po": invoice["po"],
+        "invoice_number": invoice["fields"]["invoice_number"]["value"],
+        "total": invoice["fields"]["total"]["value"],
+        "lines": [{"po_line": gold["po_line"], **line, **line_changes}],
+    }
+    return bill
+
+
+def test_a_different_description_is_listed_apart_and_a_different_number_is_a_wrong_posting():
+    labels = json.loads((SEED / "labels.json").read_text())
+    invoice = next(
+        i for i in labels["invoices"] if i["expected"] == "posted" and len(i["lines"]) == 1
+    )
+    cut = _posted(invoice, description="Cut at the page break")
+    assert evaluate._bill_differences(invoice, cut) == []
+    assert evaluate._description_differences(invoice, cut) == [1]
+    for column in ("po_line", "quantity", "unit_price", "amount"):
+        changed = _posted(invoice, **{column: "999"})
+        assert evaluate._bill_differences(invoice, changed), column

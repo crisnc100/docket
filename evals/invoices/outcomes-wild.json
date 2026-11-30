@@ -45,6 +45,7 @@
    "held_wrong_reason": 3,
    "held_should_post": 6,
    "wrong_postings": 0,
+   "posted_with_a_description_differing": 0,
    "always_held": {
     "right": 1,
     "total": 1,
@@ -77,6 +78,7 @@
    ],
    "outcome": "held_should_post",
    "wrong": [],
+   "description_differs": [],
    "total_checked": false
   },
   {
@@ -89,6 +91,7 @@
    "failures": [],
    "outcome": "posted_right",
    "wrong": [],
+   "description_differs": [],
    "total_checked": true
   },
   {
@@ -104,6 +107,7 @@
    ],
    "outcome": "held_wrong_reason",
    "wrong": [],
+   "description_differs": [],
    "total_checked": false
   },
   {
@@ -118,6 +122,7 @@
    ],
    "outcome": "held_should_post",
    "wrong": [],
+   "description_differs": [],
    "total_checked": false
   },
   {
@@ -132,6 +137,7 @@
    ],
    "outcome": "held_should_post",
    "wrong": [],
+   "description_differs": [],
    "total_checked": false
   },
   {
@@ -146,6 +152,7 @@
    ],
    "outcome": "held_should_post",
    "wrong": [],
+   "description_differs": [],
    "total_checked": true
   },
   {
@@ -161,6 +168,7 @@
    ],
    "outcome": "held_wrong_reason",
    "wrong": [],
+   "description_differs": [],
    "total_checked": false
   },
   {
@@ -173,6 +181,7 @@
    "failures": [],
    "outcome": "posted_right",
    "wrong": [],
+   "description_differs": [],
    "total_checked": true
   },
   {
@@ -187,6 +196,7 @@
    ],
    "outcome": "held_should_post",
    "wrong": [],
+   "description_differs": [],
    "total_checked": false
   },
   {
@@ -202,6 +212,7 @@
    ],
    "outcome": "held_wrong_reason",
    "wrong": [],
+   "description_differs": [],
    "total_checked": false
   },
   {
@@ -216,6 +227,7 @@
    ],
    "outcome": "held_should_post",
    "wrong": [],
+   "description_differs": [],
    "total_checked": true
   },
   {
@@ -228,6 +240,7 @@
    "failures": [],
    "outcome": "posted_right",
    "wrong": [],
+   "description_differs": [],
    "total_checked": true
   },
   {
@@ -242,6 +255,7 @@
    ],
    "outcome": "held_right",
    "wrong": [],
+   "description_differs": [],
    "total_checked": true
   }
  ]

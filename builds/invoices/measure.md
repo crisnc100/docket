@@ -862,7 +862,8 @@ not, nor does "US$" with USD read; "12 AWG" holds unless it is on one of the ven
 
 ### PR 2: review fixes to the guard and the currency marks
 
-From the PR review (records `reviews/2026-11-30-01-42-16-1f1a6f` and `-fe6f59`):
+From the PR review (records `reviews/2026-11-30-01-42-16-1f1a6f` and `-fe6f59`) and its fix
+checks (`fix-1796004137879-44880a`, `fix-1796003900121-d89b6a`):
 
 - **Claim 1 takes only the parsed words.** A labelled invoice number or PO is the first token
   of the phrase after its label, and a labelled date its start; the whole phrase's words were
@@ -872,20 +873,35 @@ From the PR review (records `reviews/2026-11-30-01-42-16-1f1a6f` and `-fe6f59`):
   keep claim 1: leaning on claim 4 alone for them would cost blind-2's 2 checked totals (vendor
   name) and 5 of seed 23's held-for-the-right-reason (remit-to, on invoices whose vendor is
   not in the ERP).
-- **Claim 2 compares whole amounts.** A word restates the total only when the money run it is
-  part of equals it: "500 500.00" reads 500,500.00 and explains nothing.
-- **Codes not in capitals.** "chf" or "Eur" counts when it touches digits, stands next to an
-  amount or follows "in" or "currency". Elsewhere such a word is English ("all", "try", "top"
-  are codes too). Known cost: "in all orders" or "All 3 boxes" still reads as a currency and
-  holds the invoice; no invoice in these sets prints one. On seed 21, "55 Pen, logo imprint"
-  reads PEN, and the vendor's PO line ("Pen, logo imprint") passes it over.
+- **Claim 2 compares whole amounts.** A word restates the total only when the whole amount
+  it is part of equals it: its money run, or numbers next to each other in one phrase that
+  `parse_amount` reads as one amount, cents or not. "500 500.00" and "500 500" both read
+  500,500.00 and explain nothing; the same numbers in separate cells stay apart.
+- **Currency codes in any case.** An ISO 4217 code standing apart from other letters is a
+  currency mark anywhere on the page, in capitals or not ("Currency code: chf"). Sixteen codes
+  are also common English words or first names (`WORD_CODES` in `controls.py`: ALL, BOB, COP,
+  CUP, GEL, LAK, MAD, MOP, NAD, PEN, RON, RUB, SOS, TND, TOP, TRY). Not in capitals, one of
+  those counts only touching or next to money: an amount with cents, a currency sign or a code
+  ("Total all 550.00", "550.00 try"). "Available in all sizes" and "All 3 boxes" post. Checked
+  against `/usr/share/dict/words` (web2) and `propernames`: their everyday matches are all on
+  the list; web2's rare ones (bam, cad, che, dop, gip, mru, sar, yer, zar) are not, so they
+  count anywhere and a doubtful one holds.
+  Known cost, all on the holding side: an everyday code next to an amount ("Coffee cup 12.00",
+  on no PO line of the vendor) holds; abbreviations that are codes count anywhere ("25 kgs",
+  "svc", "scr", "mnt", "php" in a web address); in capitals every code counts anywhere, "ALL
+  SALES FINAL" included. On seed 21, "55 Pen, logo imprint" is a count beside PEN, not money,
+  and the vendor's PO line passes it over as well.
+- **The vendor record's new columns are optional.** A `vendors.csv` without
+  `customer_number` or `phone` loads, with both empty.
 
-Nothing moved: every report is byte-identical after the rerun.
+Nothing moved: every report is byte-identical after the rerun, and no invoice's total level,
+unclaimed words or decision changed on seed 21, seed 23, wild, blind or blind-2.
 
 | File | SHA-256 |
 | --- | --- |
-| `docket/invoices/reader.py` | `d4ad5c2639a81315562f8018464ed1a0ad57e114839b948e8ede729d3d19abc7` |
-| `docket/invoices/controls.py` | `c5d04ca8be32931c19c3b62438f93c807e5723f9ecbcb51943b0c618c844fa27` |
+| `docket/invoices/reader.py` | `db373100adf8f16c120a26c7d96e90380f8b70a4bd6d29742facb28693a34631` |
+| `docket/invoices/controls.py` | `65c82fd893cca5718907d68b664736ba18a9a199748b4802aa48ec9a7a115b1f` |
+| `docket/invoices/erp_data.py` | `4b73a07393d415e065ee55b321d923d7577eea50f1ca994b741bcc2c45e97f2c` |
 
 ## What the reader holds
 

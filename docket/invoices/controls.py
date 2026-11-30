@@ -417,8 +417,8 @@ def _currency(reading: Reading, text: list[str], vendor: Vendor | None, lookup: 
 def _currency_marks(text: list[str], records: list[list[str]] | None = None) -> list[str]:
     """Every currency sign, every "$" with letters right before it ("C$", "HK$"), which
     names another dollar, and every ISO 4217 code standing apart from other letters ("CHF",
-    "550CHF", "USD550"), in the text, codes in capitals. A code in a word that is part of a
-    run of two or more words adjacent in one of the records is passed over."""
+    "chf", "550CHF", "USD550"), in the text, codes in capitals. A code in a word that is part
+    of a run of two or more words adjacent in one of the records is passed over."""
     marks = []
     for line in text:
         marks += [char for char in line if unicodedata.category(char) == "Sc"]
@@ -426,36 +426,48 @@ def _currency_marks(text: list[str], records: list[list[str]] | None = None) -> 
         words = [word for word in (_bare(token) for token in line.split()) if word]
         tokens = [token for token in line.split() if _bare(token)]
         for at, token in enumerate(tokens):
-            codes = re.findall(r"(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])", token)
-            codes = [code for code in codes if code in ISO_4217]
-            codes += _lowercase_codes(tokens, words, at)
+            codes = [
+                code.upper()
+                for code in re.findall(r"(?<![A-Za-z])[A-Za-z]{3}(?![A-Za-z])", token)
+                if code.upper() in ISO_4217
+                and (
+                    code.isupper() or code.upper() not in WORD_CODES or _by_money(tokens, at, code)
+                )
+            ]
             if codes and not (records and _in_run(words, at, records)):
                 marks += codes
     return marks
 
 
-# Words after which a code names the currency ("All amounts in chf", "Currency: eur").
-CURRENCY_CUES = {"in", "currency"}
-_AMOUNT_TOKEN = re.compile(r"[$€£]?[-(]?\d[\d.,']*\)?")
+# ISO 4217 codes that are also common English words or first names ("all", "try", "top",
+# "Bob"). Written in capitals they count anywhere, like every code; otherwise only touching
+# or next to money, since "Available in all sizes" names no currency.
+WORD_CODES = frozenset("ALL BOB COP CUP GEL LAK MAD MOP NAD PEN RON RUB SOS TND TOP TRY".split())
+_MONEY = re.compile(r"([A-Za-z]{0,3})(\W?)(\d[\d.,']*)?(\W?)([A-Za-z]{0,3})")
 
 
-def _lowercase_codes(tokens: list[str], words: list[str], at: int) -> list[str]:
-    """A code not in capitals ("chf", "Eur"), in capitals, when it touches digits, stands
-    next to an amount, or follows a currency cue. Elsewhere it is an English word: "all",
-    "try" and "top" are codes too."""
-    token = tokens[at]
-    codes = re.findall(r"(?<![A-Za-z])[A-Za-z]{3}(?![A-Za-z])", token)
-    codes = [code.upper() for code in codes if code != code.upper() and code.upper() in ISO_4217]
-    if not codes:
-        return []
-    touching = re.search(r"\d[A-Za-z]{3}(?![A-Za-z])|(?<![A-Za-z])[A-Za-z]{3}\d", token)
-    beside = any(
-        0 <= other < len(tokens)
-        and _AMOUNT_TOKEN.fullmatch(tokens[other].strip(",;:").rstrip(".")) is not None
-        for other in (at - 1, at + 1)
-    )
-    cued = at > 0 and words[at - 1] in CURRENCY_CUES
-    return codes if touching or beside or cued else []
+def _by_money(tokens: list[str], at: int, code: str) -> bool:
+    """Whether the code touches money in its own token ("550.00try") or the token before or
+    after it is money ("Total all 550.00", "550.00 try")."""
+    beside = [tokens[other] for other in (at - 1, at + 1) if 0 <= other < len(tokens)]
+    return any(_is_money(text) for text in [tokens[at].replace(code, "", 1), *beside])
+
+
+def _is_money(token: str) -> bool:
+    """Whether a token is money, punctuation around it aside: an amount with cents, a currency
+    sign or a code ("550.00", "$550", "1.000,00", "USD550"), or a sign printed apart from its
+    amount (the "HK$" of "HK$ 1,000.00"). A count or a year ("3", "2026") is not."""
+    kept = [at for at, char in enumerate(token) if not unicodedata.category(char).startswith("P")]
+    match = _MONEY.fullmatch(token[kept[0] : kept[-1] + 1] if kept else "")
+    if match is None:
+        return False
+    before, lead, number, trail, after = match.groups()
+    if any(mark and unicodedata.category(mark) != "Sc" for mark in (lead, trail)):
+        return False
+    if number is None:
+        return bool(lead or trail)
+    coded = any(letters.upper() in ISO_4217 for letters in (before, after) if letters)
+    return bool(lead or trail) or coded or re.search(r"[.,]\d{2}$", number) is not None
 
 
 def _in_run(words: list[str], at: int, records: list[list[str]]) -> bool:

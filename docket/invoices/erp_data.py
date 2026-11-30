@@ -141,7 +141,7 @@ def load_erp(root: Path = ROOT) -> ErpData:
             Vendor.model_validate(
                 row
                 | {"aliases": row["aliases"].split("|") if row["aliases"] else []}
-                | {key: row[key] or None for key in ("customer_number", "phone")}
+                | {key: row.get(key) or None for key in ("customer_number", "phone")}
             )
             for row in csv.DictReader(handle)
         ]

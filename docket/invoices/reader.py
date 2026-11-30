@@ -1416,6 +1416,25 @@ def _is_number_word(text: str) -> bool:
     return _NUMBER_WORD.match(text.strip(",;:").rstrip(".")) is not None
 
 
+def _grouped_numbers(line: Line) -> dict[int, Decimal]:
+    """Ids of the words in numbers next to each other in one phrase that parse_amount reads
+    as one amount, with or without cents ("500 500" reads 500500.00), each with that amount."""
+    amounts: dict[int, Decimal] = {}
+    for phrase in _phrases(line):
+        start = 0
+        while start < len(phrase):
+            for end in range(min(len(phrase), start + MAX_MONEY_UNITS), start + 1, -1):
+                run = phrase[start:end]
+                amount = _word_amount(_text(run))
+                if amount is not None and all(_is_number_word(word.text) for word in run):
+                    amounts |= {id(word): amount for word in run}
+                    start = end
+                    break
+            else:
+                start += 1
+    return amounts
+
+
 def _totals_block(
     lines_by_page: dict[int, list[Line]], rows: list[_Row], fields: dict[str, Found]
 ) -> list[_AmountRow]:
@@ -1517,8 +1536,8 @@ def _source_line(found: Found, lines_by_page: dict[int, list[Line]]) -> Line | N
 # advisor-out-posting.md):
 #   1. it is one of the words a value the reader read was parsed from: for a labelled ID or
 #      date, only the words its parse took, never the rest of the phrase after its label;
-#   2. the whole amount it is part of equals the total, so "500 500.00" (500,500.00) does
-#      not restate a total of 500.00;
+#   2. the whole amount it is part of equals the total, so neither "500 500.00" nor
+#      "500 500" (both 500,500.00) restates a total of 500.00;
 #   3. a typed parse consumed it whole: a full date, an N% word, or a labelled terms, page,
 #      routing or phone value; a page number no higher than the document's page count;
 #   4. it sits in a run of two or more adjacent words from the matched vendor's record (its
@@ -1619,7 +1638,8 @@ def _unclaimed(
     for page in sorted(lines_by_page):
         for line in lines_by_page[page]:
             in_runs = _record_runs(line, known.records)
-            run_of = {id(word): amount for amount, words in _money_runs(line) for word in words}
+            run_of = _grouped_numbers(line)
+            run_of |= {id(word): amount for amount, words in _money_runs(line) for word in words}
             for word in line.words:
                 if not any(char.isdigit() for char in word.text):
                     continue

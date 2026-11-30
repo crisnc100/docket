@@ -1,3 +1,4 @@
+import csv
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -68,3 +69,20 @@ def test_history_never_bills_more_than_was_received():
     for order in ERP.purchase_orders:
         for line in order.lines:
             assert ERP.open_to_bill(order.number, line.line) >= 0
+
+
+def test_a_vendors_file_without_the_customer_number_or_phone_columns_still_loads(tmp_path):
+    root = Path("config/erp")
+    for name in ("purchase_orders.json", "receipts.csv", "bill_history.json", "buyer.json"):
+        (tmp_path / name).write_bytes((root / name).read_bytes())
+    rows = list(csv.DictReader((root / "vendors.csv").open(newline="")))
+    old = [key for key in rows[0] if key not in ("customer_number", "phone")]
+    with (tmp_path / "vendors.csv").open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, old, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    assert "customer_number" not in (tmp_path / "vendors.csv").read_text().splitlines()[0]
+    vendors = load_erp(tmp_path).vendors
+    assert [vendor.id for vendor in vendors] == [vendor.id for vendor in ERP.vendors]
+    assert all(vendor.customer_number is None and vendor.phone is None for vendor in vendors)
+    assert vendors[0].tax_id == ERP.vendors[0].tax_id

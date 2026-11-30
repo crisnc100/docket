@@ -621,3 +621,64 @@ def test_all_try_and_top_in_ordinary_text_are_not_currencies():
     decision = _decide(_reading(currency=_found(None)), text)
     assert decision.post
     assert (decision.bill or {})["currency_from_record"]
+
+
+@pytest.mark.parametrize(
+    ("printed", "code"),
+    [
+        ("Currency code: chf", "CHF"),
+        ("Prices are chf throughout.", "CHF"),
+        ("Remit in Jpy, please", "JPY"),
+    ],
+)
+def test_a_code_that_is_no_english_word_counts_in_any_case_anywhere(printed, code):
+    decision = _decide(_reading(), [*TEXT, printed])
+    assert decision.reason == "fields_missing"
+    assert code in decision.results[0].detail
+    assert _decide(_reading(currency=_found(None)), [*TEXT, printed]).reason == "fields_missing"
+
+
+def test_the_read_currencys_own_code_not_in_capitals_does_not_hold():
+    assert _decide(_reading(), [*TEXT, "Total usd 1,000.00"]).post
+    decision = _decide(_reading(currency=_found("EUR")), [*TEXT, "Total usd 1,000.00"])
+    assert decision.reason == "fields_missing"
+    assert "USD" in decision.results[0].detail
+
+
+@pytest.mark.parametrize(
+    ("printed", "code"),
+    [
+        ("Total all 550.00", "ALL"),
+        ("550.00 try", "TRY"),
+        ("Balance 550.00try", "TRY"),
+        ("Balance (550.00)/try", "TRY"),
+        ("Balance try $ 550.00", "TRY"),
+        ("Balance try HK$ 550", "TRY"),
+        ("Total Top 1.000,00", "TOP"),
+    ],
+    ids=[
+        "before cents",
+        "after cents",
+        "touching",
+        "touching past punctuation",
+        "sign between",
+        "sign apart",
+        "mixed case",
+    ],
+)
+def test_a_code_that_is_an_english_word_counts_beside_money(printed, code):
+    decision = _decide(_reading(), [*TEXT, printed])
+    assert decision.reason == "fields_missing"
+    assert code in decision.results[0].detail
+    assert _decide(_reading(currency=_found(None)), [*TEXT, printed]).reason == "fields_missing"
+
+
+@pytest.mark.parametrize(
+    "printed",
+    ["Available in all sizes.", "All 3 boxes", "All 1,000 units packed", "Attn: Bob Ruiz"],
+)
+def test_a_code_that_is_an_english_word_beside_no_money_is_not_a_currency(printed):
+    assert _decide(_reading(), [*TEXT, printed]).post
+    decision = _decide(_reading(currency=_found(None)), [*TEXT, printed])
+    assert decision.post
+    assert (decision.bill or {})["currency_from_record"]

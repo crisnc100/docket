@@ -293,5 +293,25 @@ def test_claim_2_a_grouped_amount_that_only_ends_in_the_total_is_not_claimed(cel
     assert _unclaimed(reading) == ["500", "500.00"]
 
 
+@pytest.mark.parametrize(
+    "cells",
+    [
+        [(300, 524, "Balance payable 500 500")],
+        [(360, 524, "Balance payable"), (480, 524, "500 500")],
+        [(300, 524, "Balance payable 500 500 CHF")],
+    ],
+    ids=["with its label", "own cell", "with a code"],
+)
+def test_claim_2_numbers_grouped_without_cents_are_compared_whole(cells):
+    reading = _read(*WRONG_TOTAL, *cells)
+    assert reading.fields["total"].level == Level.READ
+    assert _unclaimed(reading) == ["500", "500"]
+
+
+def test_claim_2_the_same_numbers_in_separate_cells_stay_apart():
+    reading = _read(*TOTALS, (300, 700, "Paid 500"), (480, 700, "500"))
+    assert _checked(reading)
+
+
 def test_claim_2_the_total_restated_on_its_own_is_still_claimed():
     assert _checked(_read(*TOTALS, (300, 700, "Amount due 500.00 by 30 December 2026")))

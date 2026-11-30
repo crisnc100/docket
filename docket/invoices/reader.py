@@ -214,8 +214,8 @@ class Reading:
     vendor_id: str | None
     fields: dict[str, Found]
     lines: list[dict[str, Found]] = dataclass_field(default_factory=list)
-    # Control 4 (PR 2) holds an invoice that talks about payment details while no account
-    # was read, and compares every account read, not only the first.
+    # Control 4 holds an invoice that talks about payment details while no account was read,
+    # and compares every account read, not only the first.
     bank_wording: list[str] = dataclass_field(default_factory=list)
     bank_accounts: list[Found] = dataclass_field(default_factory=list)
     # Words holding a digit, outside the item table, that no claim explains (_unclaimed). While
@@ -1279,8 +1279,8 @@ def read_layer(layer: TextLayer, erp: ErpData | None = None) -> Reading:
         locale,
         _compact(vendor.tax_id) if vendor else None,
     )
-    # A PO number found with no label is one of the vendor's PO numbers, so claim 5 decides
-    # its word, not claim 1.
+    # A PO number found with no label is left out of claim 1: only claim 5 explains its word,
+    # and only when it is one of the vendor's PO numbers.
     values = [
         (name, found)
         for name, found in fields.items()
@@ -1543,8 +1543,7 @@ def _source_line(found: Found, lines_by_page: dict[int, list[Line]]) -> Line | N
 
 
 # The totals guard. Page-wide, outside the item table, every word holding a digit keeps the
-# total from checked unless one of six claims explains it (plan, PR 2; advisor-out-guard.md,
-# advisor-out-posting.md):
+# total from checked unless one of six claims explains it (docs/adr/011-invoice-controls.md):
 #   1. it is one of the words a value the reader read was parsed from: for a labelled ID or
 #      date, only the words its parse took, never the rest of the phrase after its label;
 #   2. the whole amount it is part of equals the total, so neither "500 500.00" nor
@@ -1558,8 +1557,9 @@ def _source_line(found: Found, lines_by_page: dict[int, list[Line]]) -> Line | N
 #      read as an amount, so an all-digit SKU equal to a balance never explains it;
 #   6. it equals the invoice number read at a label, when that number has a letter, "-" or "/"
 #      between its first and last digit, so a bare amount ("550", "USD550") never is one.
-# Nothing is claimed by the line, zone or shape it sits in: each money form the reader did not
-# recognise as money was a way past the earlier guard, and a word with a digit covers them all.
+# Beyond claim 3's typed values, nothing is claimed by the line, zone or shape it sits in:
+# each money form the reader did not recognise as money was a way past the earlier guard, and
+# a word with a digit covers them all.
 # The item table ends at its last priced row: description lines given to that row from below
 # face the guard too, since a total or a note set in the description column joins them.
 

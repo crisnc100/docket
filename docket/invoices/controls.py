@@ -417,8 +417,9 @@ def _currency(reading: Reading, text: list[str], vendor: Vendor | None, lookup: 
 def _currency_marks(text: list[str], records: list[list[str]] | None = None) -> list[str]:
     """Every currency sign, every "$" with letters right before it ("C$", "HK$"), which
     names another dollar, and every ISO 4217 code standing apart from other letters ("CHF",
-    "chf", "550CHF", "USD550"), in the text, codes in capitals. A code in a word that is part
-    of a run of two or more words adjacent in one of the records is passed over."""
+    "chf", "550CHF", "USD550"), in the text, codes returned in capitals. A code not in capitals
+    that is also an English word (WORD_CODES) counts only in context. A code in a word that is
+    part of a run of two or more words adjacent in one of the records is passed over."""
     marks = []
     for line in text:
         marks += [char for char in line if unicodedata.category(char) == "Sc"]

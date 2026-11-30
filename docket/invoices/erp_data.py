@@ -1,7 +1,7 @@
 """The demo ERP's shipped records: vendors, purchase orders, receipts and bill history.
 
-Docket only reads these. The generator builds invoices against them, and the controls (PR 2)
-check invoices against them.
+Docket only reads these. The generator builds invoices against them, and the controls check
+invoices against them.
 """
 
 import csv
@@ -29,7 +29,8 @@ class Vendor(BaseModel):
     terms: str
     bank_account: str
     # The buyer's own number at this vendor, as the vendor prints it, and the vendor's phone.
-    # The totals guard accepts either on the page only by equality with this record.
+    # The totals guard explains the customer number only by equality with this record, and a
+    # phone with no phone label only as words of this record.
     customer_number: str | None = None
     phone: str | None = None
 

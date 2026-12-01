@@ -226,7 +226,7 @@ const FAILED_BECAUSE: Record<string, string> = {
 };
 // Plain-language versions of why the contained parser refused an upload.
 const REJECTED_BECAUSE: Record<string, string> = {
-  parse_limit: 'Docket stopped reading this PDF at its safety limits. It may be damaged, or built to be slow to read.',
+  parse_limit: 'Docket could not read this PDF. The file is damaged, or it would take too much work to read. Try saving it as a new PDF and uploading that one.',
   too_many_pages: 'Docket reads PDFs of up to 20 pages. Upload the pages that matter as a shorter PDF.',
   encrypted: 'This PDF is password-protected. Print it to a new PDF and upload that one.',
 };

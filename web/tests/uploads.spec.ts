@@ -80,7 +80,7 @@ test('a scan gets the no-text hint and a crafted file is refused at the parser l
   await expect(page.locator('.scan-hint')).toHaveText(/may be a scan/);
 
   await upload(page, 'bomb.pdf', readFileSync(join(FILES, 'flate-bomb-chained-2gib.pdf')));
-  const stopped = 'Docket stopped reading this PDF at its safety limits. It may be damaged, or built to be slow to read.';
+  const stopped = 'Docket could not read this PDF. The file is damaged, or it would take too much work to read. Try saving it as a new PDF and uploading that one.';
   await expect(panelState(page)).toHaveText(stopped, { timeout: 60_000 });
   await expect(page.getByText('Not read')).toBeVisible();
   await expect(page.getByText('Reason: parse_limit')).toBeVisible();

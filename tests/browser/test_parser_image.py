@@ -9,18 +9,20 @@ import subprocess
 import textwrap
 from pathlib import Path
 
+import pytest
+
 PUBLIC = Path(__file__).resolve().parent.parent / "public_pdfs"
 IMAGE = "docket-v01-worker"
 DENSE = "irs-p17-dense-text.pdf"
 
 
-def in_image(script: str, *mounts: str) -> list[dict]:
+def in_image(script: str, *mounts: str, args: tuple[str, ...] = ()) -> list[dict]:
     """Run a Python script in the worker image and return the JSON lines it prints."""
     volumes = [arg for mount in mounts for arg in ("-v", mount)]
     result = subprocess.run(
         ["docker", "run", "--rm", "--memory", "768m", "--cpus", "1", "--network", "none"]
         + volumes
-        + [IMAGE, "python", "-c", textwrap.dedent(script)],
+        + [IMAGE, "python", "-c", textwrap.dedent(script), *args],
         capture_output=True,
         text=True,
         timeout=300,
@@ -202,3 +204,37 @@ def test_the_cpu_limit_stops_a_crafted_page_before_the_wall_clock():
     # Unlimited, this page takes about 15 s of CPU.
     assert row["reason"] == "parse_limit"
     assert 1.5 < row["cpu"] < 4, row
+
+
+UNSETTABLE_RUN = """
+import asyncio, json, resource, sys
+from pathlib import Path
+from docket.parser import contained_parse
+
+name, hard = sys.argv[1], int(sys.argv[2])
+which = getattr(resource, "RLIMIT_" + name)
+resource.setrlimit(which, (hard, hard))
+
+async def main():
+    result = await contained_parse(Path("/pdfs/irs-fw9-fillable-form.pdf").read_bytes())
+    print(json.dumps({"reason": getattr(result, "reason", None)}))
+
+asyncio.run(main())
+"""
+
+
+def unsettable_run(name: str, hard: int) -> dict:
+    (row,) = in_image(UNSETTABLE_RUN, f"{PUBLIC}:/pdfs:ro", args=(name, str(hard)))
+    return row
+
+
+# The child inherits the hard limit and cannot raise it, so it asks for one more byte of
+# memory or one more second of CPU than it is allowed. At exactly what it asks for, the
+# same file is read, so the refusal comes from the limit and nothing else.
+@pytest.mark.parametrize(
+    ("name", "asked"),
+    [("AS", 256 * 1024 * 1024), ("CPU", 11)],
+)
+def test_on_linux_a_limit_the_child_cannot_set_refuses_the_parse(name, asked):
+    assert unsettable_run(name, asked - 1) == {"reason": "parse_limit"}
+    assert unsettable_run(name, asked) == {"reason": None}

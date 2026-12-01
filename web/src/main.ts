@@ -111,6 +111,8 @@ let posting = false;
 function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
   return 'locks' in navigator ? navigator.locks.request('docket-sandbox', () => work()) : work();
 }
+// Read by uploadPanel(), which runs while this module is still being evaluated.
+const PRIVACY_NOTE = 'https://privacy.claude.com/en/articles/7996866';
 let syncSample = () => {};
 let recheckSamples = () => {};
 let syncUpload = () => {};
@@ -642,7 +644,6 @@ const UPLOAD_WORDS: Record<string, string> = {
   needs_review: 'Read. You have no units of your own yet, so it is waiting for review in the queue.',
   failed: 'Docket could not finish reading it. Try again in a few minutes.',
 };
-const PRIVACY_NOTE = 'https://privacy.claude.com/en/articles/7996866';
 
 function startsLikePdf(bytes: Uint8Array) {
   return [...'%PDF-'].every((char, index) => bytes[index] === char.charCodeAt(0));
@@ -705,15 +706,15 @@ function uploadPanel() {
     fresh.hidden = !offerFresh;
     syncUpload();
   };
-  let known: UploadState | undefined;
   const loadState = () => request<{ state: UploadState }>('/sandbox/documents').then(({ state: current }) => {
-    known = current;
     panel.hidden = current === 'off';
     if (!inFlight) settle(current === 'ready', SAMPLE_STATES[current] ?? '');
   });
   void loadState().catch(() => { panel.hidden = true; });
+  // Whenever sending is off, a refused send's 503 included: each is temporary, and
+  // nothing else would turn sending back on before a reload.
   recheckUploads = () => {
-    if (known !== 'ready' && !inFlight) void loadState().catch(() => {});
+    if (!ready && !inFlight) void loadState().catch(() => {});
   };
   window.setInterval(recheckUploads, 30_000);
   file.addEventListener('change', () => { state.textContent = ''; fresh.hidden = true; syncUpload(); });

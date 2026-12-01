@@ -13,6 +13,7 @@ from sqlalchemy import (
     Numeric,
     String,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
@@ -39,8 +40,15 @@ class Document(Base):
     __tablename__ = "documents"
     __table_args__ = (
         # An empty sandbox counts as equal, so local mode keeps "same bytes, same document".
+        # An upload never shares a document with a sample of the same bytes: the two take
+        # different paths through the workflow.
         UniqueConstraint(
-            "sandbox_id", "mode", "run_id", "content_hash", postgresql_nulls_not_distinct=True
+            "sandbox_id",
+            "mode",
+            "run_id",
+            "content_hash",
+            "upload",
+            postgresql_nulls_not_distinct=True,
         ),
         CheckConstraint("mode IN ('act', 'observe')"),
         CheckConstraint("mode != 'act' OR run_id = 'live'"),
@@ -52,6 +60,7 @@ class Document(Base):
     mode: Mapped[str] = mapped_column(String, nullable=False)
     run_id: Mapped[str] = mapped_column(String, nullable=False)
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    upload: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=false())
     status: Mapped[str] = mapped_column(String, nullable=False, default="received")
     status_reason: Mapped[str | None] = mapped_column(String)
     category: Mapped[str | None] = mapped_column(String)

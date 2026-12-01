@@ -3,6 +3,7 @@ needs no body comes before a byte of it is read, and a body refused on the way i
 slot back."""
 
 import asyncio
+import threading
 import uuid
 from datetime import timedelta
 
@@ -10,7 +11,7 @@ import pytest
 from sqlalchemy import Date, cast, func, insert, select
 from sqlalchemy.orm import Session
 
-from docket import uploads
+from docket import api, uploads
 from docket.beta import address_hash
 from docket.db import Sandbox, UploadCount, UploadSend
 from docket.sandbox import SANDBOX_COOKIE, SANDBOX_ENDED
@@ -37,8 +38,10 @@ class FakeIngress:
     def __init__(self):
         self.submitted = []
 
-    async def submit(self, content, filename, **kwargs):
+    async def submit(self, content, filename, on_stored=None, **kwargs):
         self.submitted.append((content, filename, kwargs))
+        if on_stored is not None:
+            on_stored()
         return str(uuid.uuid4())
 
 
@@ -370,3 +373,31 @@ def test_the_sweep_drops_upload_slots_after_a_day(postgres_engine):
             )
     postgres_pass(postgres_engine, Deadline(50))
     assert counted(postgres_engine) == (2, 0)
+
+
+async def test_a_request_cancelled_while_its_slot_is_taken_gives_it_back(uploads_on, monkeypatch):
+    in_reserve, release = threading.Event(), threading.Event()
+
+    def held_slot(session, hashed):
+        taken = uploads.take_upload_slot(session, hashed)
+        in_reserve.set()
+        release.wait(10)
+        return taken
+
+    monkeypatch.setattr(api, "take_upload_slot", held_slot)
+    async with beta_client(engine=uploads_on) as (_, _, _, app):
+        app.state.ingress = ingress = FakeIngress()
+        # No cookie, so the reservation also makes a sandbox.
+        sending = asyncio.create_task(send_raw(app, "/sandbox/documents", raw(), body=PDF))
+        assert await asyncio.to_thread(in_reserve.wait, 10)
+        sending.cancel()
+        await asyncio.sleep(0.1)
+        # The reservation commits after the cancel, as a thread cannot be stopped.
+        release.set()
+        with pytest.raises(asyncio.CancelledError):
+            await sending
+    assert ingress.submitted == []
+    assert counted(uploads_on) == (0, 0)
+    with Session(uploads_on) as session:
+        sandboxes = session.scalars(select(Sandbox)).all()
+    assert len(sandboxes) == 1 and sandboxes[0].closed_at is not None

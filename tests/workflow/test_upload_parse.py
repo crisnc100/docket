@@ -5,6 +5,7 @@ import asyncio
 import os
 import subprocess
 import sys
+import threading
 import uuid
 from collections import Counter
 
@@ -136,6 +137,51 @@ async def test_an_upload_naming_a_sample_unit_gets_no_candidates_and_no_model_ca
     assert model.calls == []
 
 
+class UnstartedTemporal:
+    async def start_workflow(self, *args, **kwargs):
+        pass
+
+
+async def test_an_upload_of_a_samples_exact_bytes_gets_its_own_document_and_the_upload_path(
+    queued, monkeypatch
+):
+    model = CountingModel()
+    monkeypatch.setattr(queued, "gateway", lambda request: model)
+    parsed = []
+
+    async def counted(content):
+        parsed.append(content)
+        return await real_parse(content)
+
+    real_parse = activities_module.contained_parse
+    monkeypatch.setattr(activities_module, "contained_parse", counted)
+    unit = next(record for record in load_records() if record.record_id == "UNIT-0042")
+    content = text_pdf([[f"Lease for {unit.record_id}", unit.address]])
+    sandbox_id, _ = make_sandbox(queued.engine)
+    # The sample is stored and its workflow not yet run, as when it is still in progress.
+    sample_id = await Ingress(queued, UnstartedTemporal()).submit(
+        content, "lease.pdf", source="sample", sandbox=sandbox_id
+    )
+    client = await Client.connect(TEMPORAL)
+    async with worker(queued, client):
+        document_id = await Ingress(queued, client).submit(
+            content, "upload.pdf", source="upload", sandbox=sandbox_id
+        )
+        document = await final(queued.engine, document_id, {"needs_review", "failed", "filed"})
+    assert document_id != sample_id
+    with Session(queued.engine) as session:
+        received = session.scalar(
+            select(Event.detail).where(Event.idem_key == f"{document_id}:received")
+        )
+    assert received["workflow_input"]["source"] == "upload"
+    assert parsed == [content]
+    events = steps(queued.engine, document_id)
+    assert "parse_started" in events
+    assert events["shortlist"]["candidates"] == []
+    assert document.status == "needs_review"
+    assert model.calls == []
+
+
 # One attempt per parse
 
 
@@ -246,3 +292,35 @@ async def test_a_worker_killed_mid_parse_leaves_parse_limit_and_never_parses_aga
     assert (document.status, document.status_reason) == ("rejected", "parse_limit")
     assert parses == []
     assert steps(queued.engine, document_id)["extract"]["rejected"] == "parse_limit"
+
+
+async def test_two_overlapping_attempts_parse_an_upload_once(queued, monkeypatch):
+    stage = received(queued.engine)
+    both_read = threading.Barrier(2, timeout=10)
+
+    # The file is read after begin() and before the parse is claimed, so holding both reads
+    # here puts both attempts past begin() before either claims.
+    def read(key):
+        both_read.wait()
+        return b"%PDF-"
+
+    calls = []
+
+    async def counted(content):
+        calls.append(content)
+        return Parsed(pages=1, text="text")
+
+    monkeypatch.setattr(queued, "read", read)
+    monkeypatch.setattr(activities_module, "contained_parse", counted)
+    activities = Activities(queued)
+    results = await asyncio.gather(
+        *(
+            ActivityEnvironment().run(activities.extract, {"request": dict(stage["request"])})
+            for _ in range(2)
+        )
+    )
+    assert len(calls) == 1
+    assert sorted(result.get("rejected") or "parsed" for result in results) == [
+        "parse_limit",
+        "parsed",
+    ]

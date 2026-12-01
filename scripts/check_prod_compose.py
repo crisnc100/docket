@@ -14,6 +14,7 @@ from pathlib import Path
 
 LONG_RUNNING = {"temporal", "postgres", "seaweedfs", "api", "worker", "sweep"}
 DOCKET = {"api", "worker", "sweep"}
+CLEARED = ["CMD", "env", "-i", "/opt/venv/bin/python"]
 # The six long-running services' limits together: 3.3 GB.
 TOTAL_LIMIT = (768 + 512 + 512 + 512 + 768 + 256) * 1024 * 1024
 SECRETS = ("POSTGRES_PASSWORD", "S3_ACCESS_KEY", "S3_SECRET_KEY", "ANTHROPIC_API_KEY")
@@ -94,6 +95,8 @@ def problems(config: dict, secrets: dict[str, str]) -> list[str]:
         or worker.get("read_only") is not True
     ):
         found.append("the worker, which parses uploads, is not hardened")
+    if worker.get("healthcheck", {}).get("test", [])[:5] != [*CLEARED, "-I"]:
+        found.append("the worker's healthcheck does not run with an empty environment")
     total = sum(int(services[name].get("mem_limit", 0)) for name in LONG_RUNNING & set(services))
     if total > TOTAL_LIMIT:
         found.append("the long-running services' memory limits add up to more than 3.3 GB")

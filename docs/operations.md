@@ -402,17 +402,20 @@ measurements behind the parser's limits.
   surrogate goes, and the rest is NFC. Matching refuses a body over 64,000 characters, so
   a longer text is held `input_too_large`.
 - **One attempt.** The extract step writes a `parse_started` event before the child starts.
-  An attempt that finds one, because the worker died mid-parse, refuses the document
-  `parse_limit` and never parses again. Two parses run at once per worker. A third waits in
+  An attempt that finds one, because the worker died mid-parse, or that loses the race to
+  write it, refuses the document `parse_limit` and never parses again. Two parses run at once per worker. A third waits in
   the activity's coroutine, holding no thread, for up to 15 s, then fails with a
   retryable "busy" error; a retry only queues again, and after five attempts the document
   ends `failed / retries_exhausted`.
 - **Matching.** Uploads are matched against an empty list of units, so they get no
-  candidates and no model call, and are held for review. The page says how many pages and
+  candidates and no model call, and are held for review. An upload of a sample's exact
+  bytes is its own document and takes this path; the same bytes uploaded twice are one
+  document. The page says how many pages and
   characters were read, and adds a hint that the file may be a scan when there are fewer
   than 200 characters a page.
 - **The worker** makes itself non-dumpable, so the child cannot read its variables from
-  `/proc`. `compose.prod.yaml` gives it `pids_limit`, `cap_drop: [ALL]`,
+  `/proc`, and its healthcheck runs under `env -i`, so that holds none of them. A
+  `docker compose exec` into the worker does hold them while it runs. `compose.prod.yaml` gives it `pids_limit`, `cap_drop: [ALL]`,
   `no-new-privileges` and a read-only root with a tmpfs `/tmp`. This is hygiene, not a
   sandbox: ADR 012 states what a code-execution bug in pypdf could still reach.
 

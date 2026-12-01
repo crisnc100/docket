@@ -99,6 +99,10 @@ class Activities:
 
             return await asyncio.to_thread(work)
 
+    def claim_parse(self, document_id: uuid.UUID) -> bool:
+        with Session(self.runtime.engine) as session, session.begin():
+            return append_event(session, document_id, "parse_started", {})
+
     async def extract_upload(self, stage: dict) -> dict:
         """A visitor's PDF, read once by the contained parser. The parse_started event is
         written before the child starts, so an attempt that finds it knows an earlier one
@@ -123,8 +127,12 @@ class Activities:
                     content = await asyncio.to_thread(
                         self.runtime.read, stage["request"]["raw_key"]
                     )
-                    await asyncio.to_thread(self.event, stage, "parse_started", {})
-                    result = await contained_parse(content)
+                    # Two overlapping attempts can both pass begin(); only the one whose
+                    # insert lands may parse.
+                    if await asyncio.to_thread(self.claim_parse, document_id):
+                        result = await contained_parse(content)
+                    else:
+                        result = None
             except ParserBusy:
                 # Nothing was parsed, so a retry only queues again.
                 raise ApplicationError("Every parse slot is busy", type="ParserBusy") from None

@@ -70,7 +70,10 @@ at 224 MiB, and never restarted.
 
 The child runs as the worker's user, in the worker's container. The worker makes itself
 non-dumpable, so the child cannot read the worker's variables (the model key, the
-database password) from `/proc`; a test shows it can without that. The worker container
+database password) from `/proc`; a test shows it can without that. The container's
+healthcheck runs Python under `env -i`, so it holds none of them either; only `env` itself
+has them, for the moment before it starts Python. A `docker compose exec` into the worker
+holds them for as long as it runs. The worker container
 has a process limit, no capabilities, `no-new-privileges` and a read-only root. This is
 hygiene against leaks, not a sandbox. A code-execution bug in pypdf, which is pure Python,
 would still reach the internal network: Postgres, the S3 store, and Temporal, which has no

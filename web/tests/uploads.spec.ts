@@ -69,7 +69,22 @@ test('an upload is read and held, shows what was read under its own name, and se
   expect(sent.postDataBuffer()!.equals(bytes)).toBe(true);
   expect(JSON.stringify(await sent.allHeaders())).not.toContain('fw9');
   expect(sent.url()).not.toContain('fw9');
+  await expect(page.getByRole('link', { name: 'how Anthropic handles it' })).toHaveAttribute('href', 'https://privacy.claude.com/en/articles/7996866');
   await page.screenshot({ path: test.info().outputPath('upload-read.png'), fullPage: true });
+});
+
+test('a busy answer turns sending off until the page checks again', async ({ page }) => {
+  await openDocket(page);
+  await page.route('**/sandbox/documents', route => route.request().method() === 'POST'
+    ? route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ detail: 'Busy. Try again in a minute.' }) })
+    : route.fallback());
+  await upload(page, 'irs-fw9-fillable-form.pdf', readFileSync(join(FILES, 'irs-fw9-fillable-form.pdf')));
+  await expect(panelState(page)).toHaveText('Busy. Try again in a minute.');
+  const send = page.getByRole('button', { name: 'Upload and read' });
+  await expect(send).toBeDisabled();
+  await page.unroute('**/sandbox/documents');
+  await page.getByRole('button', { name: 'Refresh queue' }).click();
+  await expect(send).toBeEnabled();
 });
 
 test('a scan gets the no-text hint and a crafted file is refused at the parser limits', async ({ page }) => {
@@ -82,6 +97,6 @@ test('a scan gets the no-text hint and a crafted file is refused at the parser l
   await upload(page, 'bomb.pdf', readFileSync(join(FILES, 'flate-bomb-chained-2gib.pdf')));
   const stopped = 'Docket could not read this PDF. The file is damaged, or it would take too much work to read. Try saving it as a new PDF and uploading that one.';
   await expect(panelState(page)).toHaveText(stopped, { timeout: 60_000 });
-  await expect(page.getByText('Not read')).toBeVisible();
+  await expect(page.getByText('Not read', { exact: true })).toBeVisible();
   await expect(page.getByText('Reason: parse_limit')).toBeVisible();
 });

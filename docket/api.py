@@ -48,6 +48,7 @@ from docket.sandbox import (
     SandboxClosed,
     SandboxEnding,
     TooManySandboxes,
+    WriteTarget,
     close_sandbox,
     cookie_token,
     owned_document,
@@ -66,6 +67,7 @@ from docket.sweep import (
     delete_now,
     sweep_stale,
 )
+from docket.threads import run_to_end
 from docket.uploads import (
     UPLOAD_ENDING,
     UPLOAD_FILENAME,
@@ -497,10 +499,10 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
     @app.post("/sandbox/documents", include_in_schema=False)
     async def upload(request: Request):
         """A visitor's own PDF, sent as the raw body. The server never sees its file name.
-        Every refusal that needs no body comes before any of it is read. A body refused
-        before it is stored gives back its slot; once stored, the slot is spent even if the
-        workflow then fails to start, since reconcile can still parse it. A sandbox this
-        request made is closed on any failure."""
+        Every refusal that needs no body comes before any of it is read. The slot is given
+        back unless the bytes reached storage; once stored, it is spent even if the workflow
+        then fails to start, since reconcile can still parse it. A sandbox this request made
+        is closed on any failure."""
         gate = sample_gate()
         state = await asyncio.to_thread(upload_state, gate)
         if state != "ready":
@@ -508,18 +510,28 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
         hashed = address_hash(gate.settings, client_address(request.scope, gate.settings))
         token = cookie_token(request.scope["headers"])
 
+        committed: list[tuple[WriteTarget, int]] = []
+
         def reserve():
             with Session(gate.engine) as session:
                 target = write_target(session, token, hashed)
                 slot, refused = take_upload_slot(session, hashed)
                 if refused is None:
                     session.commit()
+                    assert slot is not None
+                    committed.append((target, slot))
                 else:
                     session.rollback()
                 return target, slot, refused
 
         try:
-            target, slot, refused = await asyncio.to_thread(reserve)
+            target, slot, refused = await run_to_end(reserve)
+        except asyncio.CancelledError:
+            for made, taken in committed:
+                await asyncio.to_thread(refund, gate.engine, taken)
+                if made.token is not None:
+                    await asyncio.to_thread(close_sandbox, gate.engine, made.sandbox_id)
+            raise
         except TooManySandboxes as exc:
             raise HTTPException(429, TOO_MANY_SANDBOXES) from exc
         except SandboxClosed:
@@ -533,32 +545,34 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
         if refused is not None:
             raise HTTPException(429, refused)
         assert slot is not None
-        kept = False
-        refundable = True
+        kept = stored = False
+
+        def mark_stored():
+            nonlocal stored
+            stored = True
+
         try:
             with app.state.body_slots.take():
                 content = await read_upload(request)
-            refundable = False
             document_id = await app.state.ingress.submit(
                 content,
                 UPLOAD_FILENAME,
                 source="upload",
                 sender=UPLOAD_SENDER,
                 sandbox=target.sandbox_id,
+                on_stored=mark_stored,
             )
             kept = True
         except BodyRefused as exc:
             return JSONResponse({"detail": exc.message}, exc.status)
         except SandboxClosed:
-            # Raised before the write starts, so nothing was stored.
-            refundable = True
             return JSONResponse(
                 {"detail": SANDBOX_ENDED, "code": "sandbox_ended"},
                 409,
                 headers={"Set-Cookie": spent_cookie()},
             )
         finally:
-            if refundable:
+            if not stored:
                 await asyncio.to_thread(refund, gate.engine, slot)
             if not kept and target.token is not None:
                 await asyncio.to_thread(close_sandbox, gate.engine, target.sandbox_id)

@@ -88,3 +88,23 @@ async def test_a_stored_upload_keeps_its_slot_when_the_workflow_fails_to_start(b
     assert key.startswith(raw_key(sandbox_id, ""))
     assert beta_runtime.read(key) == b"%PDF-1.4\n"
     assert counted(engine, ADDRESS) == (1, 1)
+
+
+async def test_an_upload_whose_storage_write_fails_gives_its_slot_back(beta_runtime, monkeypatch):
+    engine = beta_runtime.engine
+    set_uploads(engine, True)
+    sandbox_id, token = make_sandbox(engine)
+    visitor = {"Origin": BASE, "Cookie": sandbox_cookie(token), "X-Forwarded-For": ADDRESS}
+
+    def unreachable(*args, **kwargs):
+        raise ConnectionError("The object store is unreachable")
+
+    monkeypatch.setattr(beta_runtime.storage, "put_if_absent", unreachable)
+    temporal = RecordingTemporal()
+    async with beta_app(beta_runtime, temporal) as (_, http):
+        sent = await http.post("/sandbox/documents", content=b"%PDF-1.4\n", headers=visitor)
+        assert sent.status_code == 500
+    assert temporal.started == []
+    with Session(engine) as session:
+        assert session.scalar(select(Event.id)) is None
+    assert counted(engine, ADDRESS) == (0, 0)

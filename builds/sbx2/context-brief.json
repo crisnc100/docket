@@ -1,0 +1,15 @@
+{
+  "mode": "pr",
+  "purpose": "Let a visitor upload their own PDF into their private Docket sandbox, safely, with the uploads switch off by default until the operator turns it on.",
+  "mechanism": "POST /sandbox/documents (docket/api.py upload) takes a raw PDF body. Before reading any body bytes it checks the beta_flags uploads switch (no row means off, 503), takes an upload slot (docket/uploads.py: 5 an hour and 15 a day per address or IPv6 /64, 100 a day overall) and a body slot (3 at once). It then reads at most 3 MiB within 30 s, requiring %PDF-. The slot is refunded only if the bytes never reached storage (Ingress.submit on_stored hook; docket/threads.py run_to_end lets a cancelled request wait for its thread). A cancelled reservation refunds its slot and closes a sandbox it created. Uploads are their own documents (documents.upload in the identity key, migration b9d4f2a6c8e1), get no candidates and make no model call, and no route returns their bytes. The workflow's extract step (docket/activities.py) claims parse_started atomically inside one of 2 parse slots, then runs docket/parser.py contained_parse, which starts docket/parse_child.py with python -I and an empty environment. The child sets rlimits (256 MiB address space except on macOS, 10 s CPU soft and 11 s hard, no file writes, core 0, 16 files), nice 10 and OOM score 1000. It counts pages first and refuses over 20 before extracting any text, then normalizes the text and cuts it at 64,001 characters. The parent kills the child at 12 s wall clock and caps its output bytes. Only reason codes come out (too_many_pages, encrypted, parse_limit). The worker is non-dumpable, and its healthcheck runs under env -i. Samples keep the in-process path. The web page (web/src/main.ts) shows the upload panel only when the switch is on, with the privacy notice, and rechecks after a busy answer.",
+  "decisions": "Limits come from measurements (builds/sandbox/measure.md): CPU, not memory, is the cheap attack, so the CPU and wall limits matter most, and the 20-page cap limits text size rather than cost. A raw body was chosen over multipart. A failed upload that never reached storage refunds its slot; a stored one never does. The upload identity column was chosen over refusing a sample-copy upload. The child skips RLIMIT_AS on darwin only, keyed on its own platform. ADR 012 records these.",
+  "readers": "README and docs/operations.md: operators running the beta. docs/adr/012-uploads.md: maintainers. Comments: the next maintainer.",
+  "base": "origin/main",
+  "docMap": [
+    {"behavior": "Upload route, limits, refunds and switch", "docs": ["docs/operations.md", "README.md", "docs/adr/012-uploads.md"]},
+    {"behavior": "Contained parser child and its limits", "docs": ["docs/adr/012-uploads.md", "docs/operations.md"]},
+    {"behavior": "Worker hardening and healthcheck", "docs": ["docs/adr/012-uploads.md", "docs/operations.md"]},
+    {"behavior": "Upload panel on the page", "docs": ["README.md"]}
+  ],
+  "untouchable": ["tests/public_pdfs/SOURCES.md", "builds/**"]
+}

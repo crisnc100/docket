@@ -45,6 +45,10 @@ def startup_problems(settings: Settings, environ: Mapping[str, str]) -> list[str
         problems.append(
             f"DOCKET_REVIEW_TIMEOUT_SECONDS must be at most {MAX_REVIEW_TIMEOUT_SECONDS} in beta."
         )
+    # The Anthropic SDK's debug logging prints request bodies, a visitor's text among them,
+    # where no marker test looks.
+    if "ANTHROPIC_LOG" in environ:
+        problems.append("ANTHROPIC_LOG must be unset in beta.")
     if environ.get("UVICORN_ROOT_PATH"):
         problems.append("UVICORN_ROOT_PATH must be unset: the beta is served at the site root.")
     return problems

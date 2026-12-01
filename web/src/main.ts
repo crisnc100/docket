@@ -111,11 +111,16 @@ let posting = false;
 function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
   return 'locks' in navigator ? navigator.locks.request('docket-sandbox', () => work()) : work();
 }
+// Read by uploadPanel(), which runs while this module is still being evaluated.
+const PRIVACY_NOTE = 'https://privacy.claude.com/en/articles/7996866';
 let syncSample = () => {};
 let recheckSamples = () => {};
+let syncUpload = () => {};
+let recheckUploads = () => {};
 function syncControls() {
   deleteNow.disabled = deleting || posting;
   syncSample();
+  syncUpload();
 }
 // A sandbox that is gone leaves nothing on the page. Opening no document moves generation on,
 // so a document still loading never draws over the empty pane.
@@ -172,7 +177,7 @@ async function deleteSandbox() {
 if (cookieAccess) window.setInterval(showSandbox, 15_000);
 
 if (cookieAccess) {
-  const side = block('div', 'side', samplePanel(), queue);
+  const side = block('div', 'side', samplePanel(), uploadPanel(), queue);
   layout.append(side, detail);
 } else {
   layout.append(queue, detail);
@@ -189,6 +194,10 @@ function releasePreview() {
   previewUrl = undefined;
 }
 window.addEventListener('pagehide', releasePreview);
+// A visitor's upload is previewed from this tab's own copy, under the name they chose: the
+// server never serves an upload back and never learns its name.
+const uploads = new Map<string, { name: string; url: string }>();
+window.addEventListener('pagehide', () => uploads.forEach(upload => URL.revokeObjectURL(upload.url)));
 
 function showError(error: unknown) {
   message.textContent = error instanceof Error ? error.message : 'Request failed';
@@ -217,6 +226,15 @@ const TIER_WORDS: Record<string, string> = {
 const FAILED_BECAUSE: Record<string, string> = {
   budget_exceeded: "Live answers stopped before this document finished. Today's budget ran out, or live answers were turned off.",
 };
+// Plain-language versions of why the contained parser refused an upload.
+const REJECTED_BECAUSE: Record<string, string> = {
+  parse_limit: 'Docket could not read this PDF. The file is damaged, or it would take too much work to read. Try saving it as a new PDF and uploading that one.',
+  too_many_pages: 'Docket reads PDFs of up to 20 pages. Upload the pages that matter as a shorter PDF.',
+  encrypted: 'This PDF is password-protected. Print it to a new PDF and upload that one.',
+};
+// Below this many characters a page, the PDF likely has no text layer.
+const SCAN_CHARACTERS_PER_PAGE = 200;
+const SCAN_HINT = 'Little text per page: this may be a scan. Docket has no OCR, so it reads only the text a PDF carries.';
 const short = (value: string | number) => Number(value).toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
 
 // The shortlist step records the conflict even when another hold reason wins (input too large,
@@ -237,13 +255,14 @@ function renderQueue() {
   const count = element('p', `${items.length} awaiting review · oldest first`);
   count.className = 'count';
   queue.append(count);
-  queue.append(button('Refresh queue', () => { recheckSamples(); return refresh(); }, 'quiet small'));
+  queue.append(button('Refresh queue', () => { recheckSamples(); recheckUploads(); return refresh(); }, 'quiet small'));
   for (const item of items) {
     const link = element('a');
     link.href = `#${item.document_id}`;
     link.className = 'queue-item';
     if (item.document_id === documentId()) link.setAttribute('aria-current', 'page');
-    link.append(element('strong', item.filename || 'Untitled document'), element('span', item.sender || 'Unknown sender'));
+    const name = uploads.get(item.document_id)?.name || item.filename;
+    link.append(element('strong', name || 'Untitled document'), element('span', item.sender || 'Unknown sender'));
     queue.append(link);
   }
 }
@@ -292,6 +311,12 @@ function outcome(trace: Trace, conflict: boolean) {
     if (trace.reason) reading.append(block('p', 'code', `Reason: ${trace.reason}`));
     return reading;
   }
+  if (trace.status === 'rejected' && REJECTED_BECAUSE[trace.reason]) {
+    return block('div', 'outcome',
+      element('strong', 'Not read'),
+      element('p', REJECTED_BECAUSE[trace.reason]),
+      block('p', 'code', `Reason: ${trace.reason}`));
+  }
   const plain = trace.status === 'failed' ? FAILED_BECAUSE[trace.reason] : undefined;
   if (plain) {
     return block('div', 'outcome',
@@ -312,9 +337,16 @@ function pickCard(heading: string, note: string, id: string | null, empty: strin
   card.append(approve);
   return card;
 }
-function renderDocument(item: ReviewItem | undefined, trace: Trace, pdfUrl?: string) {
+// What the contained parser read from an upload; samples record no page count.
+function readFromUpload(trace: Trace) {
+  const read = trace.events.filter(event => event.step === 'extract').pop()?.detail as { pages?: unknown; characters?: unknown } | undefined;
+  return read && typeof read.pages === 'number' && typeof read.characters === 'number'
+    ? { pages: read.pages, characters: read.characters }
+    : undefined;
+}
+function renderDocument(item: ReviewItem | undefined, trace: Trace, pdfUrl?: string, name?: string) {
   detail.replaceChildren();
-  const head = block('div', 'doc-head', element('h2', item?.filename || trace.filename || 'Document'));
+  const head = block('div', 'doc-head', element('h2', name || item?.filename || trace.filename || 'Document'));
   const state = element('p', `Status: ${trace.status}`);
   state.dataset.testid = 'document-status';
   state.className = 'status' + (trace.status === 'needs_review' ? ' held' : trace.status === 'filed' ? ' filed' : '');
@@ -322,6 +354,11 @@ function renderDocument(item: ReviewItem | undefined, trace: Trace, pdfUrl?: str
   const facts = block('div', 'facts');
   facts.append(element('p', `Sender: ${item?.sender || trace.sender || 'Unknown sender'}`));
   if (trace.record_id) facts.append(block('p', '', 'Record: ', unit(trace.record_id)));
+  const read = readFromUpload(trace);
+  if (read) {
+    facts.append(element('p', `Read ${read.pages} page${read.pages === 1 ? '' : 's'} and ${read.characters.toLocaleString('en-US')} characters`));
+    if (read.characters < SCAN_CHARACTERS_PER_PAGE * Math.max(read.pages, 1)) facts.append(block('p', 'scan-hint', SCAN_HINT));
+  }
   head.append(facts);
   detail.append(head);
 
@@ -427,6 +464,15 @@ async function openDocument() {
   const item = items.find(item => item.document_id === id) || (selected?.document_id === id ? selected : undefined);
   const trace = await request<Trace>(`/documents/${id}`);
   if (token !== generation) return;
+  const upload = uploads.get(id);
+  if (upload) {
+    releasePreview();
+    selected = item;
+    detail.classList.remove('flat');
+    // A refused upload is not previewed, as the server previews no rejected sample.
+    renderDocument(item, trace, trace.status === 'rejected' ? undefined : upload.url, upload.name);
+    return;
+  }
   const response = await authorizedFetch(`/documents/${id}/file`);
   const blob = response.ok ? await response.blob() : undefined;
   if (token !== generation) return;
@@ -587,6 +633,162 @@ async function sendSample(caseType: string, send: HTMLButtonElement, kinds: HTML
     return { canSend: true, text: 'The sample is still being read. Refresh the queue to check on it.' };
   } catch {
     return { canSend: true, text: 'The sample was sent. Refresh the queue to see it.' };
+  }
+}
+type UploadState = 'ready' | 'off' | 'paused' | 'catching_up';
+// The server refuses past this too; checking here first spares sending a file it would refuse.
+const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
+const TOO_LARGE = 'That file is over 3 MB, the most Docket reads.';
+const NOT_PDF = 'That file is not a PDF.';
+const UPLOAD_WORDS: Record<string, string> = {
+  needs_review: 'Read. You have no units of your own yet, so it is waiting for review in the queue.',
+  failed: 'Docket could not finish reading it. Try again in a few minutes.',
+};
+
+function startsLikePdf(bytes: Uint8Array) {
+  return [...'%PDF-'].every((char, index) => bytes[index] === char.charCodeAt(0));
+}
+function link(text: string, href: string, external = false) {
+  const node = element('a', text);
+  node.href = href;
+  if (external) {
+    node.target = '_blank';
+    node.rel = 'noopener noreferrer';
+  }
+  return node;
+}
+
+// A visitor's own PDF. It goes up as the raw body with no name, and the preview shows this
+// tab's copy re-wrapped as application/pdf, so a file that is really HTML or SVG never renders.
+// The panel is hidden while the uploads switch is off; when sending is paused or the sweep
+// is catching up, it shows the reason and sends nothing.
+function uploadPanel() {
+  const panel = block('section', 'sample upload');
+  panel.setAttribute('aria-labelledby', 'upload-title');
+  panel.hidden = true;
+  const title = element('h2', 'Try your own PDF');
+  title.id = 'upload-title';
+  const note = block('p', 'sample-note',
+    'Docket reads a text PDF of up to 20 pages and 3 MB, then shows what it read and why it was held. It has no OCR.');
+  const label = element('label', 'PDF file');
+  const file = element('input');
+  file.type = 'file';
+  file.accept = 'application/pdf,.pdf';
+  label.append(file);
+  const send = element('button', 'Upload and read');
+  send.type = 'button';
+  send.disabled = true;
+  const privacy = block('p', 'sample-note privacy',
+    "Docket deletes your file within an hour. Its text may be sent to Anthropic's AI model, which doesn't train on it and normally deletes it within 30 days (",
+    link('how Anthropic handles it', PRIVACY_NOTE, true), '). ',
+    link('What Docket keeps', '/#privacy'), '. Please use a non-sensitive or redacted document.');
+  const state = block('p', 'upload-state');
+  state.setAttribute('role', 'status');
+  const fresh = element('button', 'Start fresh');
+  fresh.type = 'button';
+  fresh.className = 'quiet small';
+  fresh.hidden = true;
+  panel.append(title, note, label, send, privacy, state, fresh);
+  // Without the cookie an upload would start a sandbox this browser could never open; the
+  // sample panel already says why.
+  if (!cookiesWork()) return panel;
+
+  let ready = false;
+  let inFlight = false;
+  syncUpload = () => {
+    file.disabled = !ready || inFlight || deleting || posting;
+    send.disabled = file.disabled || !file.files?.length;
+    fresh.disabled = inFlight || deleting || posting;
+  };
+  const settle = (canSend: boolean, text: string, offerFresh = false) => {
+    ready = canSend;
+    send.textContent = 'Upload and read';
+    state.textContent = text;
+    fresh.hidden = !offerFresh;
+    syncUpload();
+  };
+  const loadState = () => request<{ state: UploadState }>('/sandbox/documents').then(({ state: current }) => {
+    panel.hidden = current === 'off';
+    if (!inFlight) settle(current === 'ready', SAMPLE_STATES[current] ?? '');
+  });
+  void loadState().catch(() => { panel.hidden = true; });
+  // Whenever sending is off, a refused send's 503 included: each is temporary, and
+  // nothing else would turn sending back on before a reload.
+  recheckUploads = () => {
+    if (!ready && !inFlight) void loadState().catch(() => {});
+  };
+  window.setInterval(recheckUploads, 30_000);
+  file.addEventListener('change', () => { state.textContent = ''; fresh.hidden = true; syncUpload(); });
+
+  const run = (work: () => Promise<SampleResult>) => {
+    inFlight = true;
+    fresh.hidden = true;
+    syncUpload();
+    void work()
+      .then(result => { inFlight = false; settle(result.canSend, result.text, result.startFresh); })
+      .catch(() => { inFlight = false; settle(true, 'The file could not be sent. Try again.'); });
+  };
+  send.addEventListener('click', () => {
+    const chosen = file.files?.[0];
+    if (!ready || deleting || !chosen) return;
+    run(() => sendUpload(chosen, send, state));
+  });
+  fresh.addEventListener('click', () => {
+    const chosen = file.files?.[0];
+    if (inFlight || deleting || posting || !chosen) return;
+    run(async () => {
+      await deleteSandboxNow();
+      return sendUpload(chosen, send, state);
+    });
+  });
+  return panel;
+}
+async function sendUpload(file: File, send: HTMLButtonElement, state: HTMLElement): Promise<SampleResult> {
+  if (file.size > MAX_UPLOAD_BYTES) return { canSend: true, text: TOO_LARGE };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!startsLikePdf(bytes)) return { canSend: true, text: NOT_PDF };
+  send.textContent = 'Uploading…';
+  state.textContent = '';
+  posting = true;
+  syncControls();
+  let response: Response;
+  try {
+    response = await oneAtATime(() => authorizedFetch('/sandbox/documents', {
+      method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: bytes,
+    }));
+  } finally {
+    posting = false;
+    syncControls();
+  }
+  const body = await response.json().catch(() => ({}));
+  const detail = typeof body.detail === 'string' ? body.detail : '';
+  if (response.status === 503) return { canSend: false, text: detail || SAMPLE_STATES.catching_up };
+  if (response.status === 409 && body.code === 'sandbox_ending') return { canSend: true, text: detail, startFresh: true };
+  if (response.status === 409 && body.code === 'sandbox_ended') {
+    sandboxEnds = undefined;
+    clearSandboxView();
+    showSandbox();
+    void refresh().catch(() => {});
+    return { canSend: true, text: detail };
+  }
+  if (!response.ok) return { canSend: true, text: detail || 'The file could not be sent. Try again.' };
+  const id = String(body.document_id);
+  uploads.set(id, { name: file.name, url: URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })) });
+  state.textContent = 'Uploaded. Docket is reading it…';
+  void loadSandbox().catch(() => {});
+  window.location.hash = id;
+  try {
+    for (let attempt = 0; attempt < 240; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      const trace = await request<Trace>(`/documents/${id}`);
+      if (['received', 'processing'].includes(trace.status)) continue;
+      await refreshAfterSample(id);
+      const rejected = trace.status === 'rejected' ? REJECTED_BECAUSE[trace.reason] : undefined;
+      return { canSend: true, text: rejected || UPLOAD_WORDS[trace.status] || `The upload ended ${trace.status}.` };
+    }
+    return { canSend: true, text: 'The upload is still being read. Refresh the queue to check on it.' };
+  } catch {
+    return { canSend: true, text: 'The file was sent. Refresh the queue to see it.' };
   }
 }
 // The visitor may have moved on to review another document while the sample was read, so only

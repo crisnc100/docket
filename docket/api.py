@@ -43,10 +43,12 @@ from docket.sandbox import (
     SANDBOX_ENDED,
     SANDBOX_ENDING,
     TOO_MANY_SANDBOXES,
+    UNKNOWN_DOCUMENT,
     Owner,
     SandboxClosed,
     SandboxEnding,
     TooManySandboxes,
+    WriteTarget,
     close_sandbox,
     cookie_token,
     owned_document,
@@ -64,6 +66,19 @@ from docket.sweep import (
     ERASE_DELAYED,
     delete_now,
     sweep_stale,
+)
+from docket.threads import run_to_end
+from docket.uploads import (
+    UPLOAD_ENDING,
+    UPLOAD_FILENAME,
+    UPLOAD_SENDER,
+    UPLOADS_OFF,
+    BodyRefused,
+    BodySlots,
+    read_upload,
+    refund,
+    take_upload_slot,
+    upload_state,
 )
 from docket.webhook import BodyLimit, RateLimit, valid_signature
 
@@ -110,6 +125,7 @@ class SampleRequest(BaseModel):
 
 BETA_MAX_REASON = 300
 REFUSALS = {"off": TURNED_OFF, "paused": PAUSED, "catching_up": CATCHING_UP}
+UPLOAD_REFUSALS = {"off": UPLOADS_OFF, "paused": PAUSED, "catching_up": CATCHING_UP}
 
 
 async def read_json[T: BaseModel](request: Request, model: type[T], message: str) -> T:
@@ -146,6 +162,7 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
         settings = app.state.runtime.settings
         beta = settings.docket_env == "beta"
         app.state.sample_gate = SampleGate(app.state.runtime.engine, settings) if beta else None
+        app.state.body_slots = BodySlots()
         yield
         if runtime is None:
             app.state.runtime.close()
@@ -259,6 +276,15 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
         visitor = owner(request)
         with Session(app.state.runtime.engine) as session:
             document = owned_document(session, visitor, document_id)
+            # A visitor's upload is never served back: the page previews its own copy, so
+            # Docket cannot be used to host files. It answers as an unknown id does.
+            uploaded = session.scalar(
+                select(DocumentSource.id).where(
+                    DocumentSource.document_id == document_id, DocumentSource.source == "upload"
+                )
+            )
+            if uploaded is not None:
+                raise HTTPException(404, UNKNOWN_DOCUMENT)
             if document.status == "rejected":
                 raise HTTPException(415, "Rejected documents cannot be previewed")
             key = raw_key(document.sandbox_id, document.content_hash)
@@ -459,6 +485,97 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
             if target.token is not None:
                 await asyncio.to_thread(close_sandbox, gate.engine, target.sandbox_id)
             raise
+        headers = {}
+        if target.token is not None:
+            left = await asyncio.to_thread(seconds_left, gate.engine, target.token)
+            headers["Set-Cookie"] = sandbox_cookie(target.token, left or 0)
+        return JSONResponse({"document_id": document_id}, headers=headers)
+
+    @app.get("/sandbox/documents", include_in_schema=False)
+    async def upload_options():
+        """Whether the page may offer the upload button right now."""
+        return {"state": await asyncio.to_thread(upload_state, sample_gate())}
+
+    @app.post("/sandbox/documents", include_in_schema=False)
+    async def upload(request: Request):
+        """A visitor's own PDF, sent as the raw body. The server never sees its file name.
+        Every refusal that needs no body comes before any of it is read. The slot is given
+        back unless the bytes reached storage; once stored, it is spent even if the workflow
+        then fails to start, since reconcile can still parse it. A sandbox this request made
+        is closed on any failure."""
+        gate = sample_gate()
+        state = await asyncio.to_thread(upload_state, gate)
+        if state != "ready":
+            raise HTTPException(503, UPLOAD_REFUSALS[state])
+        hashed = address_hash(gate.settings, client_address(request.scope, gate.settings))
+        token = cookie_token(request.scope["headers"])
+
+        committed: list[tuple[WriteTarget, int]] = []
+
+        def reserve():
+            with Session(gate.engine) as session:
+                target = write_target(session, token, hashed)
+                slot, refused = take_upload_slot(session, hashed)
+                if refused is None:
+                    session.commit()
+                    assert slot is not None
+                    committed.append((target, slot))
+                else:
+                    session.rollback()
+                return target, slot, refused
+
+        try:
+            target, slot, refused = await run_to_end(reserve)
+        except asyncio.CancelledError:
+            for made, taken in committed:
+                await asyncio.to_thread(refund, gate.engine, taken)
+                if made.token is not None:
+                    await asyncio.to_thread(close_sandbox, gate.engine, made.sandbox_id)
+            raise
+        except TooManySandboxes as exc:
+            raise HTTPException(429, TOO_MANY_SANDBOXES) from exc
+        except SandboxClosed:
+            return JSONResponse(
+                {"detail": SANDBOX_ENDED, "code": "sandbox_ended"},
+                409,
+                headers={"Set-Cookie": spent_cookie()},
+            )
+        except SandboxEnding:
+            return JSONResponse({"detail": UPLOAD_ENDING, "code": "sandbox_ending"}, 409)
+        if refused is not None:
+            raise HTTPException(429, refused)
+        assert slot is not None
+        kept = stored = False
+
+        def mark_stored():
+            nonlocal stored
+            stored = True
+
+        try:
+            with app.state.body_slots.take():
+                content = await read_upload(request)
+            document_id = await app.state.ingress.submit(
+                content,
+                UPLOAD_FILENAME,
+                source="upload",
+                sender=UPLOAD_SENDER,
+                sandbox=target.sandbox_id,
+                on_stored=mark_stored,
+            )
+            kept = True
+        except BodyRefused as exc:
+            return JSONResponse({"detail": exc.message}, exc.status)
+        except SandboxClosed:
+            return JSONResponse(
+                {"detail": SANDBOX_ENDED, "code": "sandbox_ended"},
+                409,
+                headers={"Set-Cookie": spent_cookie()},
+            )
+        finally:
+            if not stored:
+                await asyncio.to_thread(refund, gate.engine, slot)
+            if not kept and target.token is not None:
+                await asyncio.to_thread(close_sandbox, gate.engine, target.sandbox_id)
         headers = {}
         if target.token is not None:
             left = await asyncio.to_thread(seconds_left, gate.engine, target.token)

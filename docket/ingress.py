@@ -2,6 +2,7 @@ import asyncio
 import contextlib
 import hashlib
 import uuid
+from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 
@@ -18,6 +19,7 @@ from docket.db import Document, DocumentSource, Event
 from docket.failpoints import fire
 from docket.runtime import Runtime
 from docket.sandbox import SandboxClosed, raw_key, writing_to
+from docket.threads import run_to_end
 from docket.workflows import DocumentInput, FileDocumentWorkflow
 
 
@@ -52,9 +54,11 @@ class Ingress:
         budget: str | None = None,
         review_timeout_seconds: float | None = None,
         sandbox: uuid.UUID | None = None,
+        on_stored: Callable[[], None] | None = None,
     ) -> str:
         """A write to a sandbox raises SandboxClosed, having written nothing, when the
-        sandbox is closed or expired by the time it starts."""
+        sandbox is closed or expired by the time it starts. on_stored runs once the bytes
+        are in storage, before any row is written."""
         if mode not in {"act", "observe"}:
             raise ValueError("Invalid mode")
         if mode == "act":
@@ -65,11 +69,16 @@ class Ingress:
             raise ValueError("Observe mode requires a fresh run id")
         digest = hashlib.sha256(content).hexdigest()
         key = raw_key(sandbox, digest)
+        upload = source == "upload"
         held = writing_to(self.runtime.engine, sandbox) if sandbox else contextlib.nullcontext()
         async with held as connection:
-            await asyncio.to_thread(
-                self.runtime.storage.put_if_absent, key, content, digest, original_filename=filename
-            )
+
+            def store():
+                self.runtime.storage.put_if_absent(key, content, digest, original_filename=filename)
+                if on_stored is not None:
+                    on_stored()
+
+            await run_to_end(store)
             fire("ingress.after_raw")
 
             def persist():
@@ -84,6 +93,7 @@ class Ingress:
                             mode=mode,
                             run_id=run_id,
                             content_hash=digest,
+                            upload=upload,
                             status="received",
                         )
                         .on_conflict_do_nothing(
@@ -92,6 +102,7 @@ class Ingress:
                                 Document.mode,
                                 Document.run_id,
                                 Document.content_hash,
+                                Document.upload,
                             ]
                         )
                         .returning(Document.id)
@@ -102,6 +113,7 @@ class Ingress:
                             Document.mode == mode,
                             Document.run_id == run_id,
                             Document.content_hash == digest,
+                            Document.upload == upload,
                         )
                     )
                     assert document is not None

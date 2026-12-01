@@ -14,6 +14,7 @@ An architecture decision record (ADR) states a choice, its evidence and its limi
 | [009: hosting the beta](009-hosting.md) | Written after the load run; one host, Temporal's dev server, measured peaks |
 | [010: a private sandbox per browser](010-sandboxes.md) | Written while building; Temporal and SeaweedFS deletion measured, marker test |
 | [011: vendor bills and their 14 controls](011-invoice-controls.md) | Written while building, after the outcome eval; floors set in the plan before any run |
+| [012: visitors' own PDFs, read by a contained parser](012-uploads.md) | Written while building; limits set from measurements made before the parser |
 
 The original plan's D15 asked for predictions committed before measurements.
 The three new measured records are retrospective and say so in Status.

@@ -18,6 +18,11 @@ WEB = Path(__file__).resolve().parent.parent / "web"
 
 FORM = re.compile(r"<!--form-->.*?<!--/form-->", re.DOTALL)
 BETA_MAX_BODY = 16 * 1024
+# The one route whose body may pass 16 KB: a visitor's PDF. The API holds the whole body in
+# memory, copied more than once, and Docket has no OCR, so a large scan would give nothing
+# anyway. The README's Caddy settings allow 4 MB on this path only.
+UPLOAD_ROUTE = ("POST", "/sandbox/documents")
+MAX_UPLOAD_BYTES = 3 * 1024 * 1024
 # Visitors never send their own documents to the beta; these are refused before any body is read.
 BETA_CLOSED_WRITES = {("POST", "/documents"), ("POST", "/inbound")}
 
@@ -46,6 +51,8 @@ BETA_ROUTES: dict[tuple[str, str], Access] = {
     ("POST", "/beta/samples"): Access.SANDBOX,
     ("GET", "/sandbox"): Access.SANDBOX,
     ("DELETE", "/sandbox"): Access.SANDBOX,
+    ("GET", "/sandbox/documents"): Access.SANDBOX,
+    UPLOAD_ROUTE: Access.SANDBOX,
     ("POST", "/documents"): Access.CLOSED,
     ("POST", "/inbound"): Access.CLOSED,
     **{
@@ -267,6 +274,13 @@ class ReviewerAccess:
             return await refuse(400, "Invalid Content-Length.")(scope, receive, send)
         if template is not None and "{document_id}" in template:
             return await self.owner_first(scope, receive, send, declared)
+        if (method, template) == UPLOAD_ROUTE:
+            # Matched by the router's own template, so another spelling of the path never
+            # gets the larger allowance. The handler refuses before reading, and reads
+            # itself, so a refused body gives its slot back.
+            return await no_store(
+                self.app, scope, capped(receive, MAX_UPLOAD_BYTES, declared), send
+            )
         replay = await buffered_body(receive, BETA_MAX_BODY, declared)
         if isinstance(replay, PlainTextResponse):
             return await replay(scope, receive, send)

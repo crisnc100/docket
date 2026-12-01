@@ -159,9 +159,9 @@ Set `DOCKET_ENV=beta` to turn it on. These settings apply:
 | `DOCKET_REVIEW_TIMEOUT_SECONDS` | How long a held document waits for review; at most 3600 in beta, 3000 in the example settings |
 | `SEAWEEDFS_MASTER_URL` | SeaweedFS's master, which removes deleted objects' bytes from its files on request |
 
-**Sandboxes.** A visitor's first write, which in this version is a sample, creates the
-sandbox. The answer sets the cookie `__Host-docket_sandbox`: `HttpOnly`, `Secure`,
-`SameSite=Strict`, `Path=/`, and a `Max-Age` of the sandbox's 50 minutes. Its value is
+**Sandboxes.** A visitor's first write, a sample or an upload, creates the sandbox. The
+answer sets the cookie `__Host-docket_sandbox`: `HttpOnly`, `Secure`, `SameSite=Strict`,
+`Path=/`, and a `Max-Age` of the sandbox's 50 minutes. Its value is
 128 random bits. The database stores only its SHA-256, so the database cannot hand a
 cookie back. Later writes with the cookie go to the same sandbox. Only a request with
 no cookie creates one, so a browser holds one sandbox and Delete now reaches all of it.
@@ -186,11 +186,12 @@ refuses any route that is not:
 - Public: `GET /`, `GET /home/{file}`, `GET /healthz`, `GET /reviewer` and
   `GET /assets/{file}`.
 - Sandbox-scoped: the review queue, a document's status and file, review actions,
-  samples, and `GET` and `DELETE /sandbox`. Each shows only the visitor's own sandbox. A
+  samples, uploads (`GET` and `POST /sandbox/documents`), and `GET` and
+  `DELETE /sandbox`. Each shows only the visitor's own sandbox. A
   document in another sandbox, or any document without a live sandbox cookie, gets the
   same 404, "Unknown document", as an id that does not exist.
-- Closed: `POST /documents` and `POST /inbound` return 403 before any body is read, so
-  visitors cannot send their own documents.
+- Closed: `POST /documents` and `POST /inbound` return 403 before any body is read. A
+  visitor's own PDF comes in only through the upload route, behind its switch.
 - Refused: FastAPI's `/docs`, `/docs/oauth2-redirect`, `/openapi.json` and `/redoc`
   return 404, like any route not in the table.
 
@@ -353,15 +354,100 @@ until the sweep recovers. A held document's workflow ends on its own after
 without the deleted objects. Temporal runs with `--sqlite-pragma secure_delete=on`, so a
 deleted history's bytes are zeroed in its file. Postgres keeps deleted rows in its files
 until it reuses the space; the only free text among them is a dismiss reason, at most 300
-characters, and the counters hold address hashes. `pg_dump` shows none of it. Docket
+characters, and the counters hold address hashes; the upload slots keep theirs for 24
+hours, and the sweep then deletes them. `pg_dump` shows none of it. Docket
 logs no document text, address or dismiss reason. The review page's preview is a blob
 URL, released when the page closes. None of the beta's volumes is backed up, because a
 copy would keep what a sandbox held past its hour.
 
+**Uploads.** A visitor can upload their own PDF into their sandbox and see what Docket
+read and why it was held. [ADR 012](adr/012-uploads.md) records the choice and the
+measurements behind the parser's limits.
+
+- **The switch.** `docket beta-switch uploads on|off` turns uploads on or off. With no row
+  in `beta_flags`, uploads are off, so a fresh deploy takes none until the operator turns
+  them on. `GET /sandbox/documents` returns `{"state": ...}` (`ready`, `off`, `paused` or
+  `catching_up`), and the review page shows the upload panel only while it is not `off`.
+  The live-answers switch does not stop uploads, because in this version an upload never
+  reaches the model.
+- **Before any of the body is read**, `POST /sandbox/documents` answers 503 when uploads
+  are off, the day's budget is paused or the sweep is stale. It then takes the sandbox
+  (or starts one, under the 10-an-hour cap) and a slot. An address may send 5 uploads in
+  the last hour, then gets 429 "... Try again later.", and 15 in the last 24 hours, then
+  gets 429 "... Try again tomorrow." All addresses together may send 100 per UTC day.
+  IPv6 counts by its /64. The messages never name the numbers.
+- **The body** is the raw PDF, with no file name: the server never sees the name, and
+  stores and runs every upload as `upload.pdf`. At most 3 bodies are read at once; a
+  fourth gets 503 "busy". Each must arrive within 30 seconds, be at most 3 MiB and start
+  with `%PDF-` (408, 413 and 415 otherwise). A body refused here, or a request that ends
+  early, gives its slot back and closes a sandbox it started. Once a body is stored, its
+  slot is spent, even if the workflow then fails to start, because reconcile can still
+  parse it. The gate gives this larger allowance to the router's own match for this
+  route only, so `/SANDBOX/DOCUMENTS` or `/sandbox/./documents` get the 16 KB rules.
+- **No file is served back.** `GET /documents/{id}/file` answers an upload's id with the
+  same 404 as an unknown id, so Docket cannot be used to host files. The page previews its
+  own copy of the file, re-wrapped as `application/pdf`, and it first checks the size and
+  `%PDF-`, so an HTML or SVG file named `.pdf` is refused in the browser and never
+  rendered.
+- **The contained parser** (`docket/parser.py`) reads uploads; samples keep the in-process
+  path. Each upload is read in a child process started with an empty environment and
+  `python -I`. Before it reads any input, the child sets its own limits: 256 MiB of
+  address space, 10 s of CPU, no file writes, core size 0, an OOM score of 1000, `nice`
+  10, and death with the worker. The worker kills it after 12 s, reads at most 1 MiB of
+  its answer, and accepts only the text and page count or one reason code:
+  `too_many_pages` (more than 20 pages, refused before any text is extracted), `encrypted`
+  (a file that needs a password, or an AES file, which needs the `cryptography` package
+  Docket does not ship; a file with only an owner password opens), or `parse_limit`
+  (anything else, a damaged file included). No pypdf message leaves the child. The text is normalized before it is cut
+  at 64,001 characters: line breaks become `\n`, every other control character and lone
+  surrogate goes, and the rest is NFC. Matching refuses a body over 64,000 characters, so
+  a longer text is held `input_too_large`.
+- **One attempt.** The extract step writes a `parse_started` event before the child starts.
+  An attempt that finds one, because the worker died mid-parse, or that loses the race to
+  write it, refuses the document `parse_limit` and never parses again. Two parses run at
+  once per worker. A third waits in the activity's coroutine, holding no thread, for up
+  to 15 s, then fails with a retryable "busy" error; a retry only queues again, and after five attempts the document
+  ends `failed / retries_exhausted`.
+- **Matching.** Uploads are matched against an empty list of units, so they get no
+  candidates and no model call, and are held for review. An upload of a sample's exact
+  bytes is its own document and takes this path; the same bytes uploaded twice are one
+  document. The page says how many pages and
+  characters were read, and adds a hint that the file may be a scan when there are fewer
+  than 200 characters a page.
+- **The worker** makes itself non-dumpable, so the child cannot read its variables from
+  `/proc`, and its healthcheck runs under `env -i`, so that holds none of them. A
+  `docker compose exec` into the worker does hold them while it runs. `compose.prod.yaml`
+  gives it `pids_limit`, `cap_drop: [ALL]`, `no-new-privileges` and a read-only root with
+  a tmpfs `/tmp`. This is hygiene, not a
+  sandbox: ADR 012 states what a code-execution bug in pypdf could still reach.
+
+**The upload notice.** Beside the upload button:
+
+> Docket deletes your file within an hour. Its text may be sent to Anthropic's AI model,
+> which doesn't train on it and normally deletes it within 30 days (how Anthropic handles
+> it). What Docket keeps. Please use a non-sensitive or redacted document.
+
+Its sources, read on 2026-11-21; re-read them before any deploy that changes the copy:
+
+- "Deletes your file within an hour": the 55-minute bound above, the vacuum and
+  `secure_delete`, and no backups.
+- "May be sent": only when a document has candidates (`docket/workflows.py:128`), which
+  an upload never has in this version, and then at most 8,000 characters of its text.
+- "Doesn't train on it": privacy.claude.com article 7996868 (dated August 18, 2026), "By
+  default, we will not use your inputs or outputs from our commercial products to train
+  our models." Its exceptions are feedback, which Docket never sends, and opting in, which
+  is an operator check.
+- "Normally deletes it within 30 days": article 7996866 (dated July 1, 2026), "we
+  automatically delete inputs and outputs on our backend within 30 days", except under
+  agreements, usage-policy flags (up to 2 years) and the law.
+
+The front page's "What Docket keeps" section says the same in four lines.
+
 **Status.** `docket beta-status` prints, from Postgres alone: the age of the last
 complete sweep, sandboxes live and waiting for the sweep, documents, new sandboxes and
 samples in the last hour with how many addresses are at each limit, the day's samples,
-the switch and the day's spend. An office behind one address shares its limits, and this
+the switch and the day's spend, and the uploads switch with the last hour's and the day's
+uploads. An office behind one address shares its limits, and this
 is where that shows.
 
 **Startup refusals.** The API, the worker, `docket beta-sweep`, `docket reconcile`,
@@ -377,7 +463,9 @@ refuse when:
 - the model mode is not `live` or `replay`. `docket eval` checks its `--mode`, and
   `docket spike-models` is checked as `live`, because each uses that mode;
 - `DOCKET_REVIEW_TIMEOUT_SECONDS` is above 3600;
-- `UVICORN_ROOT_PATH` is set.
+- `UVICORN_ROOT_PATH` is set;
+- `ANTHROPIC_LOG` is set, because the SDK's debug logging prints request bodies, a
+  visitor's text among them.
 
 **Site root only.** In beta, a request with a non-empty ASGI `root_path` gets 500, "The
 beta must be served at the site root.", on every route, `/healthz` included. Under a root

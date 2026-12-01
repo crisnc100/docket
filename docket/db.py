@@ -13,6 +13,7 @@ from sqlalchemy import (
     Numeric,
     String,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
@@ -39,8 +40,15 @@ class Document(Base):
     __tablename__ = "documents"
     __table_args__ = (
         # An empty sandbox counts as equal, so local mode keeps "same bytes, same document".
+        # An upload never shares a document with a sample of the same bytes: the two take
+        # different paths through the workflow.
         UniqueConstraint(
-            "sandbox_id", "mode", "run_id", "content_hash", postgresql_nulls_not_distinct=True
+            "sandbox_id",
+            "mode",
+            "run_id",
+            "content_hash",
+            "upload",
+            postgresql_nulls_not_distinct=True,
         ),
         CheckConstraint("mode IN ('act', 'observe')"),
         CheckConstraint("mode != 'act' OR run_id = 'live'"),
@@ -52,6 +60,7 @@ class Document(Base):
     mode: Mapped[str] = mapped_column(String, nullable=False)
     run_id: Mapped[str] = mapped_column(String, nullable=False)
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    upload: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=false())
     status: Mapped[str] = mapped_column(String, nullable=False, default="received")
     status_reason: Mapped[str | None] = mapped_column(String)
     category: Mapped[str | None] = mapped_column(String)
@@ -144,6 +153,26 @@ class SandboxCreation(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     address_hash: Mapped[str] = mapped_column(String, index=True)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class UploadSend(Base):
+    """One upload from an address that was let through to its body, stored as the address's
+    keyed hash. The last hour's rows count toward the hourly cap and the last 24 hours'
+    toward the daily one; a body that never reached storage takes its row back."""
+
+    __tablename__ = "upload_sends"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    address_hash: Mapped[str] = mapped_column(String, index=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class UploadCount(Base):
+    """Uploads on one UTC day, from every address together."""
+
+    __tablename__ = "upload_counts"
+    __table_args__ = (CheckConstraint("count >= 0"),)
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    count: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
 class BetaFlag(Base):

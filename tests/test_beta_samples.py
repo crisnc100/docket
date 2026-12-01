@@ -37,6 +37,7 @@ from docket.prompts import classify_request
 from docket.runtime import Runtime
 from tests.test_anthropic_transport import FakeApi, message
 from tests.test_beta_gate import BASE, beta_client, beta_settings, cookie, open_sandbox, route_table
+from tests.test_uploads import send_raw
 
 
 @pytest.fixture(autouse=True)
@@ -596,20 +597,31 @@ async def test_no_beta_route_lets_visitor_bytes_reach_ingress_or_storage(postgre
         writes = {
             (method, path) for method, path in route_table(app) if method not in {"GET", "HEAD"}
         }
-        # Each write route and what it stores: uploads are refused before their body is read
-        # (tests/test_beta_gate.py), review stores a capped dismiss reason or a candidate id,
-        # a sample stores server-made bytes, and Delete now stores nothing.
+        # Each write route and what it stores: /documents and /inbound are refused before
+        # their body is read (tests/test_beta_gate.py), review stores a capped dismiss reason
+        # or a candidate id, a sample stores server-made bytes, and Delete now stores
+        # nothing. The upload route is the one way in for a visitor's bytes, and only behind
+        # its switch, which is off with no row (tests/test_uploads.py).
         assert writes == {
             ("POST", "/documents"),
             ("POST", "/inbound"),
             ("POST", "/review/{document_id}/{action}"),
             ("POST", "/beta/samples"),
             ("DELETE", "/sandbox"),
+            ("POST", "/sandbox/documents"),
         }
+        app.state.ingress = ingress = FakeIngress()
         for path in ["/documents", "/inbound"]:
             response = await http.post(path, headers=visitor(), content=b"%PDF-1.7 visitor")
             assert response.status_code == 403
-        app.state.ingress = ingress = FakeIngress()
+        response = await http.post(
+            "/sandbox/documents", headers=visitor(), content=b"%PDF-1.7 visitor"
+        )
+        assert response.status_code == 503
+        headers = [(key.lower().encode(), value.encode()) for key, value in visitor().items()]
+        status, reads, _ = await send_raw(app, "/sandbox/documents", headers)
+        assert (status, reads) == (503, 0)
+        assert ingress.submitted == []
         response = await http.post(
             "/beta/samples",
             json={"case_type": "injection"},

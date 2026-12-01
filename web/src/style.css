@@ -142,8 +142,11 @@ select:disabled, textarea:disabled { background: var(--soft); color: var(--ink-m
 .sample button { justify-self: start; }
 .sample-note { margin: 0; color: var(--ink-2); font-size: 0.8125rem; }
 .sandbox-line button { min-height: 28px; padding: 0 10px; font-size: 0.8125rem; }
-.sample-state { margin: 0; font-size: 0.875rem; }
-.sample-state:empty { display: none; }
+.sample-state, .upload-state { margin: 0; font-size: 0.875rem; }
+.sample-state:empty, .upload-state:empty { display: none; }
 /* Buttons set their own display, which would otherwise override the hidden attribute. */
 .sample [hidden] { display: none; }
+.sample[hidden] { display: none; }
+.sample input[type="file"] { display: block; margin-top: 6px; font: inherit; font-size: 0.875rem; }
+.scan-hint { color: var(--held-text); }
 @media (max-width: 760px) { .sample { margin: 0; padding-inline: 0; } }

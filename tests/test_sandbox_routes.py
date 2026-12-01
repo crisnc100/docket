@@ -18,6 +18,7 @@ from docket.sandbox import raw_key, spent_cookie
 from docket.sweep import DELETED, record_complete
 from tests.sandboxes import held_in, make_sandbox, sandbox_cookie
 from tests.test_beta_gate import BASE, FakeTemporal, beta_settings, route_table
+from tests.test_uploads import send_raw
 
 PDF = b"%PDF-1.4\n% sandbox route test\n"
 
@@ -164,6 +165,26 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
             for token in (other_token, None, expired_token, owner_token)
         }
         assert len({str(value) for value in options.values()}) == 1
+
+        # Uploads answer every visitor alike: off while the switch has no row, before any
+        # sandbox is looked up or any body byte read. No cookie is set or cleared, and
+        # nothing reaches ingress.
+        visitors = (other_token, None, expired_token, owner_token)
+        for method, status in (("GET", 200), ("POST", 503)):
+            uploads = {
+                token: (await call(method, "/sandbox/documents", token))[0] for token in visitors
+            }
+            assert {response.status_code for response in uploads.values()} == {status}
+            assert len({response.content for response in uploads.values()}) == 1, uploads
+            assert all("set-cookie" not in response.headers for response in uploads.values())
+        assert uploads[owner_token].status_code == 503
+        for token in visitors:
+            headers = [
+                (key.lower().encode(), value.encode()) for key, value in visitor(token).items()
+            ]
+            status, reads, _ = await send_raw(app, "/sandbox/documents", headers)
+            assert (status, reads) == (503, 0), token
+        assert ingress.sandboxes == []
 
         posted = {}
         for token in (other_token, None, expired_token, owner_token):

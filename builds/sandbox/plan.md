@@ -242,18 +242,20 @@ ones, and a document you send opens by itself), re-running the load measurement,
        form, a lease addendum, a dense text document of about 3 MiB, and a scan.
    - Record time and peak memory in `builds/sandbox/measure.md`. The advisor's figures came
      from pypdf 6.14.2 on the host.
-   - **The builder stops here and reports.** The numbers set the limits below.
+   - **The builder stops here and reports.** The numbers set the limits below. Done: see
+     `builds/sandbox/measure.md`. On pypdf 7.0.0, CPU is the threat and memory is not: no
+     crafted file passed 340 MiB, but a 10 KB page costs 15 s of CPU.
 2. **The contained parser, for uploads only.** The `extract` activity
    (`docket/activities.py:68`) runs pypdf for `source == "upload"` in a child process:
-   - **Limits.** Before reading any input, the child sets its own limits: memory (about
-     300 MB), CPU (about 10 s), no file writes, core size 0, a high OOM score, and `nice` 10.
-     The parent kills it after a wall-clock limit (about 12 s).
+   - **Limits.** Before reading any input, the child sets its own limits: memory (256 MiB of
+     address space), CPU (10 s), no file writes, core size 0, a high OOM score, and `nice` 10.
+     The parent kills it after a wall-clock limit (12 s). These are the measured values.
    - **What it can reach.**
      - An empty environment and `python -I`.
      - The worker makes itself non-dumpable, so the child cannot read the worker's
        variables. This is hygiene against leaks, not a sandbox.
      - A code-execution bug in pypdf, which is pure Python, would reach the internal network
-       and Temporal, which has no authentication. That is out of scope and stated in ADR 011
+       and Temporal, which has no authentication. That is out of scope and stated in ADR 012
        (item 17).
      - The worker also gets `pids_limit`, `cap_drop: [ALL]`, `no-new-privileges`, and
        `read_only` with a tmpfs `/tmp`.
@@ -261,7 +263,10 @@ ones, and a document you send opens by itself), re-running the load measurement,
        SDK's debug logging prints request bodies, which the marker test would not see
        (delta note 12).
    - **What it reads.**
-     - It counts pages first and refuses more than 20 without extracting.
+     - It counts pages first and refuses more than 20 without extracting. The cap limits
+       text size, not cost: one crafted page can cost 15 s of CPU, and 20 such pages pass
+       the cap. The CPU limit and the wall clock are the guards. Counting is cheap, under
+       0.45 s for every measured file, hostile ones included.
      - **The text is normalized before any cut** (delta item 1):
        - `\r\n` and `\r` become `\n`;
        - every control character other than `\n` and `\t` is removed, along with lone
@@ -286,7 +291,8 @@ ones, and a document you send opens by itself), re-running the load measurement,
    - **One attempt, for real.** The activity writes a `parse_started` event before starting
      the child. A retry that finds the event rejects the document `parse_limit` and never
      parses again (today extract is retried up to 5 times, `docket/workflows.py:68`).
-   - **Waiting its turn.** Two parses run at once at most (the measurement sets the number).
+   - **Waiting its turn.** Two parses run at once at most, as measured; one if the worker's
+     running size passes about 250 MiB.
      The wait happens in the activity's coroutine and the child runs as an asyncio
      subprocess, so no thread is held (item 12). If the wait would pass the extract step's
      30 s (`docket/workflows.py:35`), the activity raises a retryable "busy" error.
@@ -298,8 +304,9 @@ ones, and a document you send opens by itself), re-running the load measurement,
      hours per address, and 100 per UTC day overall.
    - **The body:** at most 3 uploads are read at once (the rest get "busy, try again"). Each
      read has a 30-second deadline and a 3 MiB limit, and the body must start with `%PDF-`.
-   - **Refunds:** a body refused at that stage gets its slot back. Only bodies that reach the
-     parser count.
+   - **Refunds:** a body refused at that stage gets its slot back. Once a body is stored, its
+     slot is spent, even if the workflow then fails to start, because reconcile can still
+     parse it.
    - **Matching:** uploads match an empty list (item 6), so there are no candidates and no
      model call (`docket/workflows.py:128`).
    - **No preview from the server:** for uploads, `GET /documents/{id}/file` returns the
@@ -312,7 +319,7 @@ ones, and a document you send opens by itself), re-running the load measurement,
    - **What you see:** the hold reason in plain words, how many pages and characters were read,
      and a scan hint when there is little text per page.
    - **The privacy notice** sits beside the button.
-   - **Proof and docs:** the marker test through the real route, the Caddy block, and ADR 011
+   - **Proof and docs:** the marker test through the real route, the Caddy block, and ADR 012
      with the measured numbers.
 
 **Acceptance:**
@@ -320,7 +327,7 @@ ones, and a document you send opens by itself), re-running the load measurement,
 | Check | Proved by |
 | --- | --- |
 | U1: five crafted uploads at once, with a sample sent alongside: each crafted one ends `parse_limit` or `too_many_pages` (or `failed` busy); the sample finishes; the worker does not restart; a normal upload afterwards is read | Compose-stack test; `docker inspect` RestartCount |
-| U2: every public PDF is read, within half of each limit | Must-pass test in the app image |
+| U2: every public PDF of 20 pages or fewer is read within half of each limit; IRS Publication 17 (142 pages) is refused `too_many_pages` in under 2.5 s of wall clock and CPU, half the 5 s that extracting it takes, before any text is extracted | Must-pass test in the app image |
 | U3: the child has an empty environment, cannot read `/proc/<worker>/environ`, and runs with the set limits, core 0 included | Test in the app image (the limits are Linux behaviour) |
 | U4: a text of 64,001 four-byte characters goes through the real workflow and is held `input_too_large`, not `failed` | Workflow test with extract returning maximal text |
 | U4b: normalized text from the child holds no control character other than `\n` and `\t`, and no lone surrogate. It is NFC, so normalizing it again changes nothing | Child tests with U+0001, `\r\n`, U+1D160 and lone surrogates |
@@ -480,7 +487,7 @@ recording the variant's answers.
 | New sandboxes | 10 an hour per address | "Try again later" |
 | Upload size | 3 MiB; Caddy allows 4 MB on that path only | The page checks first |
 | Pages / text | 20 pages / 64,001 characters | `too_many_pages` / held `input_too_large` |
-| Parser | Measured limits; 2 at once | `parse_limit`, or `failed` when busy |
+| Parser | 256 MiB, 10 s of CPU, 12 s of wall clock; 2 at once (1 if the worker's running size passes about 250 MiB) | `parse_limit`, or `failed` when busy |
 | Upload bodies | 3 read at once, 30 s each | "Busy, try again", with the slot refunded |
 | Uploads per address | 5 an hour, 15 in 24 hours (IPv6 by /64) | "Try again later" / "tomorrow" |
 | Uploads overall | 100 per UTC day | "Try again tomorrow" |
@@ -586,7 +593,8 @@ cleanup in step 4 can never delete a new sandbox.
 **PR 2:**
 1. Back up the Caddyfile:
    `sudo cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak-$(date +%Y%m%d-%H%M%S)`. Print the
-   live Docket block and compare it with `README.md:249-254`. If it differs, stop and ask.
+   live Docket block and compare it with the block in the previous release's README (`git show
+   <previous release>:README.md`, "Run the hosted beta", step 5). If it differs, stop and ask.
 2. `compose up -d --build --wait`. Uploads stay off.
 3. Replace the Docket block. Each request matches exactly one `handle`:
 
@@ -682,13 +690,14 @@ cleanup in step 4 can never delete a new sandbox.
   - **`docs/operations.md`:** uploads, the switch, the parser, and the privacy copy with its
     sources.
   - **Front page:** the "What Docket keeps" section.
-  - ADR 011, with the measurements and the compromised-child boundary.
+  - ADR 012 (011 is the invoice controls), with the measurements and the compromised-child
+    boundary.
 - **PR 3:**
   - **`docs/operations.md`:**
     - units, and how uploads are matched;
     - the `units-v1` prompt: what it sends and why `v1` stays frozen;
     - the units notice and its sources.
-  - **ADR 011:** a short addendum on why the injection guarantee rests on code and not on the
+  - **ADR 012:** a short addendum on why the injection guarantee rests on code and not on the
     model.
 
 ## Tests that change
@@ -727,7 +736,7 @@ Per the standing rule, these changes:
 | 7 | The Caddy checks prove nothing | Rewritten. Caddy 2.6.2 answers 502, not 413; checks use real routes, a real cookie, the response headers, and a 2.9 MiB end-to-end upload |
 | 8 | Marker test controls | A positive control per store; whole data folders grepped; no WAL file exists (checked); all container logs, plus Caddy's journal at deploy. S7 |
 | 9 | Core dumps | Core size 0 in the child. U3 |
-| 10 | Daily cap exhaustion; IPv6 | Refunds for bodies that never reach the parser; the risk is stated and accepted by Cristian (decision 2) |
+| 10 | Daily cap exhaustion; IPv6 | Refunds only for bodies refused before they are stored; the risk is stated and accepted by Cristian (decision 2) |
 | 11 | Upload concurrency and deadline | 3 bodies at once, 30 s each, with a refund. U6 |
 | 12 | One parse at a time starves documents | Samples skip the child; the wait happens in the coroutine, not a thread; `nice`; a 5-at-once test. U1 |
 | 13 | A meaningless suggestion | Cristian chose to send unit text. It goes in a separate `units-v1` prompt, so `v1` and its recordings stay frozen (pinned key). Shortlisted units only; the schema allows only shortlisted ids; the rules alone file. The privacy notices cover units. R8 to R11 |

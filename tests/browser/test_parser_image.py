@@ -84,11 +84,13 @@ def test_every_public_pdf_of_twenty_pages_or_fewer_is_read_within_half_of_each_l
     # 18 dense pages hold about 129,000 characters, so the cap cuts them.
     assert results["irs-p4681-dense-18-pages.pdf"]["characters"] == 64_001
     dense = results[DENSE]
-    # Refused by the page count before any text is extracted: extracting all 142 pages takes
-    # about 5 s of CPU.
+    # Refused by the page count before any text is extracted. Extracting all 142 pages takes
+    # about 5 s of CPU on the M5, so 2.5 s fails an extraction on any host near its speed
+    # and still passes a slower one that only counts pages.
     assert dense["reason"] == "too_many_pages", dense
-    assert dense["wall"] < 1, dense
-    assert dense["cpu"] < 1, dense
+    assert dense["pages"] is None, dense
+    assert dense["wall"] < 2.5, dense
+    assert dense["cpu"] < 2.5, dense
 
 
 # U3

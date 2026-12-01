@@ -11,10 +11,10 @@ import unicodedata
 from pathlib import Path
 
 import pytest
-from pypdf import PdfReader
+from pypdf import PageObject, PdfReader
 from pypdf.errors import DependencyError
 
-from docket.parse_child import cut, normalize
+from docket.parse_child import cut, normalize, parse
 from docket.parser import (
     LIMITS,
     MAX_OUTPUT_BYTES,
@@ -226,3 +226,21 @@ async def test_the_queue_holds_two_at_once_and_refuses_after_the_wait():
         assert 0.15 < time.monotonic() - started < 2
     async with queue.slot(0.1):
         pass
+
+
+def test_a_pdf_over_the_page_cap_is_refused_before_any_page_is_extracted(monkeypatch):
+    """Timing cannot prove the order: a refusal after an extraction cut short by the
+    character cap is fast too. This counts the extractions themselves."""
+    extracted = []
+
+    def counting(page, *args, **kwargs):
+        extracted.append(page)
+        return "text"
+
+    monkeypatch.setattr(PageObject, "extract_text", counting)
+    lines = [["Lease page"]]
+    assert parse(text_pdf(lines * 21), 20, LIMITS.max_chars) == {"reason": "too_many_pages"}
+    assert extracted == []
+    # The positive control: at the cap, every page is extracted through the patched method.
+    assert parse(text_pdf(lines * 20), 20, LIMITS.max_chars)["pages"] == 20
+    assert len(extracted) == 20

@@ -268,6 +268,10 @@ def test_the_compose_check_passes_and_prints_no_value(tmp_path):
             ('"$$S3_ACCESS_KEY" "$$S3_SECRET_KEY"', '"${S3_ACCESS_KEY}" "${S3_SECRET_KEY}"'),
             "seaweedfs has S3_SECRET_KEY on its command line",
         ),
+        (
+            ('["CMD", "env", "-i", "/opt/venv/bin/python", "-I", "-c"', '["CMD", "python", "-c"'),
+            "the worker's healthcheck does not run with an empty environment",
+        ),
     ],
 )
 def test_the_compose_check_names_each_broken_rule_without_its_value(tmp_path, change, problem):

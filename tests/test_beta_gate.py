@@ -60,6 +60,8 @@ REFUSED = {
     for method in ("GET", "HEAD")
     for path in ("/docs", "/docs/oauth2-redirect", "/openapi.json", "/redoc")
 }
+# With the uploads switch at its default, each upload route has one answer.
+UPLOADS_OFF = {("GET", "/sandbox/documents"): {200}, ("POST", "/sandbox/documents"): {503}}
 
 
 @pytest.fixture(autouse=True)
@@ -192,8 +194,10 @@ async def test_every_route_answers_as_its_pinned_class_without_a_sandbox(postgre
                 assert response.headers["cache-control"] == "no-store"
             elif route in SANDBOX_SCOPED:
                 # Served, with nothing of anyone's: a document route finds no document, and
-                # the upload route is refused while the uploads switch has no row.
-                served = {503} if route == ("POST", "/sandbox/documents") else {200, 404, 422}
+                # the upload routes say uploads are off while the switch has no row.
+                if route == ("GET", "/sandbox/documents"):
+                    assert response.json() == {"state": "off"}, route
+                served = UPLOADS_OFF.get(route, {200, 404, 422})
                 assert response.status_code in served, (route, response.text)
                 assert response.headers["cache-control"] == "no-store"
                 if "{document_id}" in template:

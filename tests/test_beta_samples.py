@@ -37,6 +37,7 @@ from docket.prompts import classify_request
 from docket.runtime import Runtime
 from tests.test_anthropic_transport import FakeApi, message
 from tests.test_beta_gate import BASE, beta_client, beta_settings, cookie, open_sandbox, route_table
+from tests.test_uploads import send_raw
 
 
 @pytest.fixture(autouse=True)
@@ -617,6 +618,9 @@ async def test_no_beta_route_lets_visitor_bytes_reach_ingress_or_storage(postgre
             "/sandbox/documents", headers=visitor(), content=b"%PDF-1.7 visitor"
         )
         assert response.status_code == 503
+        headers = [(key.lower().encode(), value.encode()) for key, value in visitor().items()]
+        status, reads, _ = await send_raw(app, "/sandbox/documents", headers)
+        assert (status, reads) == (503, 0)
         assert ingress.submitted == []
         response = await http.post(
             "/beta/samples",

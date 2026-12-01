@@ -277,9 +277,9 @@ answers were saved and replayed.
 - Deduplication uses exact bytes. Near-duplicates with different bytes remain separate documents.
 - There is no optical character recognition (OCR), which reads text from page images.
   Scans without a text layer go to review.
-- The hosted beta reads uploaded PDFs of up to 20 pages and 3 MB. AES-encrypted PDFs can't
-  be read, because Docket does not ship the `cryptography` package; a PDF with only an
-  owner password opens. In this version an upload is matched against no units, so it is
+- The hosted beta reads uploaded PDFs of up to 20 pages and 3 MB. A PDF that needs a
+  password can't be read, and neither can an AES-encrypted one, because Docket does not
+  ship the `cryptography` package; a PDF with only an owner password opens. In this version an upload is matched against no units, so it is
   always held for review.
 - Documents are synthetic. The live figures measure Haiku 5.5 on this test set, not on real mail.
 - Haiku's safety filter refuses the synthetic `very_long` documents (category `bio`), so the

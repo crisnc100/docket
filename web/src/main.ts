@@ -660,7 +660,8 @@ function link(text: string, href: string, external = false) {
 
 // A visitor's own PDF. It goes up as the raw body with no name, and the preview shows this
 // tab's copy re-wrapped as application/pdf, so a file that is really HTML or SVG never renders.
-// The panel shows only while the server takes uploads.
+// The panel is hidden while the uploads switch is off; when sending is paused or the sweep
+// is catching up, it shows the reason and sends nothing.
 function uploadPanel() {
   const panel = block('section', 'sample upload');
   panel.setAttribute('aria-labelledby', 'upload-title');

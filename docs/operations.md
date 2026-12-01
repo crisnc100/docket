@@ -159,8 +159,9 @@ Set `DOCKET_ENV=beta` to turn it on. These settings apply:
 | `DOCKET_REVIEW_TIMEOUT_SECONDS` | How long a held document waits for review; at most 3600 in beta, 3000 in the example settings |
 | `SEAWEEDFS_MASTER_URL` | SeaweedFS's master, which removes deleted objects' bytes from its files on request |
 
-**Sandboxes.** A visitor's first write, a sample or an upload, creates the sandbox. The answer sets the cookie `__Host-docket_sandbox`: `HttpOnly`, `Secure`,
-`SameSite=Strict`, `Path=/`, and a `Max-Age` of the sandbox's 50 minutes. Its value is
+**Sandboxes.** A visitor's first write, a sample or an upload, creates the sandbox. The
+answer sets the cookie `__Host-docket_sandbox`: `HttpOnly`, `Secure`, `SameSite=Strict`,
+`Path=/`, and a `Max-Age` of the sandbox's 50 minutes. Its value is
 128 random bits. The database stores only its SHA-256, so the database cannot hand a
 cookie back. Later writes with the cookie go to the same sandbox. Only a request with
 no cookie creates one, so a browser holds one sandbox and Delete now reaches all of it.
@@ -395,17 +396,17 @@ measurements behind the parser's limits.
   10, and death with the worker. The worker kills it after 12 s, reads at most 1 MiB of
   its answer, and accepts only the text and page count or one reason code:
   `too_many_pages` (more than 20 pages, refused before any text is extracted), `encrypted`
-  (an AES file, which needs the `cryptography` package Docket does not ship; a file with
-  only an owner password opens), or `parse_limit` (anything else, a damaged file
-  included). No pypdf message leaves the child. The text is normalized before it is cut
+  (a file that needs a password, or an AES file, which needs the `cryptography` package
+  Docket does not ship; a file with only an owner password opens), or `parse_limit`
+  (anything else, a damaged file included). No pypdf message leaves the child. The text is normalized before it is cut
   at 64,001 characters: line breaks become `\n`, every other control character and lone
   surrogate goes, and the rest is NFC. Matching refuses a body over 64,000 characters, so
   a longer text is held `input_too_large`.
 - **One attempt.** The extract step writes a `parse_started` event before the child starts.
   An attempt that finds one, because the worker died mid-parse, or that loses the race to
-  write it, refuses the document `parse_limit` and never parses again. Two parses run at once per worker. A third waits in
-  the activity's coroutine, holding no thread, for up to 15 s, then fails with a
-  retryable "busy" error; a retry only queues again, and after five attempts the document
+  write it, refuses the document `parse_limit` and never parses again. Two parses run at
+  once per worker. A third waits in the activity's coroutine, holding no thread, for up
+  to 15 s, then fails with a retryable "busy" error; a retry only queues again, and after five attempts the document
   ends `failed / retries_exhausted`.
 - **Matching.** Uploads are matched against an empty list of units, so they get no
   candidates and no model call, and are held for review. An upload of a sample's exact
@@ -415,8 +416,9 @@ measurements behind the parser's limits.
   than 200 characters a page.
 - **The worker** makes itself non-dumpable, so the child cannot read its variables from
   `/proc`, and its healthcheck runs under `env -i`, so that holds none of them. A
-  `docker compose exec` into the worker does hold them while it runs. `compose.prod.yaml` gives it `pids_limit`, `cap_drop: [ALL]`,
-  `no-new-privileges` and a read-only root with a tmpfs `/tmp`. This is hygiene, not a
+  `docker compose exec` into the worker does hold them while it runs. `compose.prod.yaml`
+  gives it `pids_limit`, `cap_drop: [ALL]`, `no-new-privileges` and a read-only root with
+  a tmpfs `/tmp`. This is hygiene, not a
   sandbox: ADR 012 states what a code-execution bug in pypdf could still reach.
 
 **The upload notice.** Beside the upload button:

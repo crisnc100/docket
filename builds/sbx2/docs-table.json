@@ -1,0 +1,216 @@
+{
+ "rows": [
+  {
+   "behavior": "Upload route, limits, refunds and switch",
+   "files": [
+    "docket/api.py",
+    "docket/uploads.py",
+    "docket/ingress.py",
+    "docket/threads.py",
+    "docket/review_access.py",
+    "docket/db.py",
+    "docket/sweep.py",
+    "docket/cli.py",
+    "docket/beta_status.py",
+    "docket/beta.py",
+    "docket/core/ledger.py",
+    "docket/activities.py",
+    "migrations/versions/a4d2e8c1b9f3_upload_counters.py",
+    "migrations/versions/b9d4f2a6c8e1_documents_upload.py"
+   ],
+   "docs": [
+    {
+     "path": "docs/operations.md",
+     "claims": [
+      {
+       "claim": "POST /sandbox/documents answers 503 when uploads are off, paused or the sweep is stale, before reading any body",
+       "at": "docket/api.py:508"
+      },
+      {
+       "claim": "Slot is taken before the body: 5 an hour, 15 a day per address, 100 a day overall",
+       "at": "docket/uploads.py:28"
+      },
+      {
+       "claim": "At most 3 bodies are read at once; a fourth gets 503 busy",
+       "at": "docket/uploads.py:27"
+      },
+      {
+       "claim": "Body must be at most 3 MiB, start with %PDF-, arrive within 30 s (413, 415, 408)",
+       "at": "docket/uploads.py:157"
+      },
+      {
+       "claim": "A body that never reached storage gives its slot back; a stored one keeps it",
+       "at": "docket/api.py:575"
+      },
+      {
+       "claim": "The upload route alone gets the larger allowance, matched by the router template",
+       "at": "docket/review_access.py:277"
+      },
+      {
+       "claim": "GET /documents/{id}/file answers an upload's id with the unknown-id 404",
+       "at": "docket/api.py:287"
+      },
+      {
+       "claim": "beta-switch uploads on|off sets the switch; no row means off",
+       "at": "docket/cli.py:292"
+      },
+      {
+       "claim": "The upload slots are deleted by the sweep after 24 hours",
+       "at": "docket/sweep.py:194"
+      },
+      {
+       "claim": "beta-status prints the uploads switch, last hour's and day's uploads",
+       "at": "docket/beta_status.py:67"
+      },
+      {
+       "claim": "ANTHROPIC_LOG set is a startup refusal in beta",
+       "at": "docket/beta.py:50"
+      },
+      {
+       "claim": "A queued parse waits up to 15 s (30 s extract deadline minus 12 s wall minus 3)",
+       "at": "docket/activities.py:36"
+      },
+      {
+       "claim": "The panel is hidden only when the state is off",
+       "at": "web/src/main.ts:711"
+      }
+     ]
+    },
+    {
+     "path": "README.md",
+     "claims": [
+      {
+       "claim": "Uploads off until beta-switch uploads on; 503 with no row",
+       "at": "docket/cli.py:292"
+      },
+      {
+       "claim": "Caddy gives /sandbox/documents 4 MB and everything else 32 KB",
+       "at": "docket/review_access.py:23"
+      }
+     ]
+    },
+    {
+     "path": "docs/adr/012-uploads.md",
+     "claims": [
+      {
+       "claim": "One attempt: parse_started written before the child starts; a finder refuses unread",
+       "at": "docket/activities.py:104"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "Contained parser child and its limits",
+   "files": [
+    "docket/parser.py",
+    "docket/parse_child.py"
+   ],
+   "docs": [
+    {
+     "path": "docs/operations.md",
+     "claims": [
+      {
+       "claim": "Child: empty environment, python -I, 256 MiB, 10 s CPU, no file writes, core 0, nice 10, OOM score 1000, dies with worker",
+       "at": "docket/parse_child.py:25"
+      },
+      {
+       "claim": "Worker kills it after 12 s and reads at most 1 MiB of answer",
+       "at": "docket/parser.py:24"
+      },
+      {
+       "claim": "encrypted covers a file that needs a password and an AES file; owner-password-only opens",
+       "at": "docket/parse_child.py:78"
+      },
+      {
+       "claim": "Over 20 pages refused before text is extracted",
+       "at": "docket/parse_child.py:81"
+      },
+      {
+       "claim": "Text cut at 64,001 characters, control characters and lone surrogates removed, NFC",
+       "at": "docket/parse_child.py:47"
+      },
+      {
+       "claim": "Matching refuses a body over 64,000 characters",
+       "at": "docket/core/candidates.py:27"
+      }
+     ]
+    },
+    {
+     "path": "README.md",
+     "claims": [
+      {
+       "claim": "Password-needed and AES PDFs can't be read; owner-password-only opens",
+       "at": "docket/parse_child.py:78"
+      }
+     ]
+    },
+    {
+     "path": "docs/adr/012-uploads.md",
+     "claims": [
+      {
+       "claim": "Two parses run at once per worker",
+       "at": "docket/parser.py:26"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "Worker hardening and healthcheck",
+   "files": [
+    "docket/worker.py",
+    "compose.prod.yaml",
+    "scripts/check_prod_compose.py"
+   ],
+   "docs": [
+    {
+     "path": "docs/operations.md",
+     "claims": [
+      {
+       "claim": "Worker makes itself non-dumpable",
+       "at": "docket/worker.py:17"
+      },
+      {
+       "claim": "Healthcheck runs under env -i; compose gives pids_limit, cap_drop ALL, no-new-privileges, read-only root, tmpfs /tmp",
+       "at": "compose.prod.yaml:182"
+      }
+     ]
+    },
+    {
+     "path": "README.md",
+     "claims": [
+      {
+       "claim": "The compose check reports the worker as hardened and fails otherwise",
+       "at": "scripts/check_prod_compose.py:92"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "Upload panel on the page",
+   "files": [
+    "web/src/main.ts",
+    "web/src/style.css",
+    "web/public/home/index.html",
+    "web/playwright.config.ts"
+   ],
+   "docs": [
+    {
+     "path": "docs/operations.md",
+     "claims": [
+      {
+       "claim": "The page shows the upload panel only while the state is not off",
+       "at": "web/src/main.ts:711"
+      },
+      {
+       "claim": "The page previews its own copy as application/pdf after checking size and %PDF-",
+       "at": "web/src/main.ts:776"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

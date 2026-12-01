@@ -18,9 +18,9 @@ WEB = Path(__file__).resolve().parent.parent / "web"
 
 FORM = re.compile(r"<!--form-->.*?<!--/form-->", re.DOTALL)
 BETA_MAX_BODY = 16 * 1024
-# The one route whose body may pass 16 KB: a visitor's PDF. The API keeps several copies of
-# a body in memory, and Docket has no OCR, so a large scan would give nothing anyway
-# (advisor-mythos.md, item 4). Caddy allows 4 MB on this path only.
+# The one route whose body may pass 16 KB: a visitor's PDF. The API holds the whole body in
+# memory, copied more than once, and Docket has no OCR, so a large scan would give nothing
+# anyway. The README's Caddy settings allow 4 MB on this path only.
 UPLOAD_ROUTE = ("POST", "/sandbox/documents")
 MAX_UPLOAD_BYTES = 3 * 1024 * 1024
 # Visitors never send their own documents to the beta; these are refused before any body is read.

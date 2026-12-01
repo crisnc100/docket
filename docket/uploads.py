@@ -1,8 +1,8 @@
 """The hosted beta's uploads: the switch, the per-address and daily caps, and reading a body.
 
 Every check that can refuse an upload runs before its body is read, and a body refused
-before it is stored gives its slot back, so only stored bodies count. Messages never name a
-limit's number.
+before it is stored gives its slot back, so only stored bodies count. Messages never name
+the per-address or daily limits' numbers.
 """
 
 import asyncio
@@ -65,7 +65,7 @@ def set_uploads(engine: Engine, on: bool) -> None:
 
 
 def upload_state(gate: SampleGate) -> UploadState:
-    """The live-answers switch is not checked: in PR 2 an upload never reaches the model."""
+    """The live-answers switch is not checked: an upload never reaches the model."""
     if sweep_stale(gate.engine):
         return "catching_up"
     if not uploads_on(gate.engine):
@@ -119,7 +119,7 @@ def take_upload_slot(session: Session, address_hash: str) -> tuple[int | None, s
 
 
 def refund(engine: Engine, slot: int) -> None:
-    """Give back a slot whose body never reached the parser, on the day it was counted."""
+    """Give back a slot whose body never reached storage, on the day it was counted."""
     with Session(engine) as session, session.begin():
         at = session.scalar(
             delete(UploadSend).where(UploadSend.id == slot).returning(UploadSend.at)

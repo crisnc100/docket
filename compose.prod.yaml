@@ -175,8 +175,9 @@ services:
     read_only: true
     tmpfs: ["/tmp"]
     logging: *logging
-    # The check starts a new process every 10 s, which a parse outlives; with an empty
-    # environment it holds none of the worker's secrets for the child to read in /proc.
+    # A parse can outlast the 10 s between checks, so the check's process may run beside
+    # the child, which could read its environment in /proc. Under env -i the Python it
+    # runs holds none of the worker's secrets.
     healthcheck:
       test: ["CMD", "env", "-i", "/opt/venv/bin/python", "-I", "-c", "from pathlib import Path; assert Path('/tmp/docket-worker-ready').is_file()"]
       interval: 10s

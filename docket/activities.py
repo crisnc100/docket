@@ -150,8 +150,8 @@ class Activities:
         async with heartbeats():
 
             def work():
-                # An upload is matched against the visitor's own units only, and PR 2 has
-                # none yet: the sample units belong to the samples.
+                # An upload is matched against the visitor's own units only, and the code
+                # has none, so its list is empty; the sample units belong to the samples.
                 records = [] if stage["request"].get("source") == "upload" else load_records()
                 result = build_shortlist(
                     records, text=stage["text"], filename=stage["request"]["filename"]

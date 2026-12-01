@@ -158,7 +158,7 @@ class SandboxCreation(Base):
 class UploadSend(Base):
     """One upload from an address that was let through to its body, stored as the address's
     keyed hash. The last hour's rows count toward the hourly cap and the last 24 hours'
-    toward the daily one; a body refused before the parser takes its row back."""
+    toward the daily one; a body that never reached storage takes its row back."""
 
     __tablename__ = "upload_sends"
     id: Mapped[int] = mapped_column(primary_key=True)

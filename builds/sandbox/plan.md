@@ -327,7 +327,7 @@ ones, and a document you send opens by itself), re-running the load measurement,
 | Check | Proved by |
 | --- | --- |
 | U1: five crafted uploads at once, with a sample sent alongside: each crafted one ends `parse_limit` or `too_many_pages` (or `failed` busy); the sample finishes; the worker does not restart; a normal upload afterwards is read | Compose-stack test; `docker inspect` RestartCount |
-| U2: every public PDF of 20 pages or fewer is read within half of each limit; IRS Publication 17 (142 pages) is refused `too_many_pages` in under 1 s, before any text is extracted | Must-pass test in the app image |
+| U2: every public PDF of 20 pages or fewer is read within half of each limit; IRS Publication 17 (142 pages) is refused `too_many_pages` in under 2.5 s of wall clock and CPU, half the 5 s that extracting it takes, before any text is extracted | Must-pass test in the app image |
 | U3: the child has an empty environment, cannot read `/proc/<worker>/environ`, and runs with the set limits, core 0 included | Test in the app image (the limits are Linux behaviour) |
 | U4: a text of 64,001 four-byte characters goes through the real workflow and is held `input_too_large`, not `failed` | Workflow test with extract returning maximal text |
 | U4b: normalized text from the child holds no control character other than `\n` and `\t`, and no lone surrogate. It is NFC, so normalizing it again changes nothing | Child tests with U+0001, `\r\n`, U+1D160 and lone surrogates |

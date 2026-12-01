@@ -3,9 +3,9 @@ only a reason code ever leaves it (plan PR 2: U4b, U13, and the parent's guards)
 limits themselves are Linux behaviour, proved in the app image (tests/browser/
 test_parser_image.py)."""
 
-import asyncio
 import io
 import json
+import os
 import time
 import unicodedata
 from pathlib import Path
@@ -177,23 +177,36 @@ async def test_an_answer_of_any_other_shape_is_parse_limit(tmp_path, body):
     assert await contained_parse(b"%PDF-", child=child) == Refused("parse_limit")
 
 
-async def test_an_answer_past_the_output_cap_is_cut_off_and_refused(tmp_path):
-    child = write_child(
-        tmp_path, f"sys.stdin.buffer.read(); sys.stdout.write('x' * {MAX_OUTPUT_BYTES + 10})"
+def padded_answer(tmp_path, total: int) -> Path:
+    """A valid answer, then spaces up to total bytes: JSON allows trailing whitespace, so
+    only the byte cap can refuse it."""
+    answer = '{"pages": 1, "text": "ok"}'
+    tmp_path.mkdir()
+    return write_child(
+        tmp_path,
+        f"sys.stdin.buffer.read(); sys.stdout.write({answer!r} + ' ' * {total - len(answer)})",
     )
-    assert await contained_parse(b"%PDF-", child=child) == Refused("parse_limit")
 
 
-async def test_a_child_past_the_wall_clock_is_killed(tmp_path):
-    marker = tmp_path / "alive"
+async def test_an_answer_past_the_output_cap_is_cut_off_and_refused(tmp_path):
+    at_cap = padded_answer(tmp_path / "at", MAX_OUTPUT_BYTES)
+    assert await contained_parse(b"%PDF-", child=at_cap) == Parsed("ok", 1)
+    past_cap = padded_answer(tmp_path / "past", MAX_OUTPUT_BYTES + 1)
+    assert await contained_parse(b"%PDF-", child=past_cap) == Refused("parse_limit")
+
+
+async def test_a_child_past_the_wall_clock_is_killed_and_reaped(tmp_path):
+    pid_file = tmp_path / "pid"
     child = write_child(
-        tmp_path, f"time.sleep(30); open({str(marker)!r}, 'w').write('still running')"
+        tmp_path,
+        f"import os; open({str(pid_file)!r}, 'w').write(str(os.getpid())); time.sleep(30)",
     )
     started = time.monotonic()
     assert await contained_parse(b"%PDF-", Limits(wall_seconds=1), child) == Refused("parse_limit")
     assert time.monotonic() - started < 5
-    await asyncio.sleep(0.5)
-    assert not marker.exists()
+    # A child still running, or killed but not yet waited for, still has its pid.
+    with pytest.raises(ProcessLookupError):
+        os.kill(int(pid_file.read_text()), 0)
 
 
 async def test_the_child_gets_an_empty_environment_and_isolated_python(tmp_path, monkeypatch):

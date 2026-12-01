@@ -1,8 +1,8 @@
 """The hosted beta's uploads: the switch, the per-address and daily caps, and reading a body.
 
-Every check that can refuse an upload runs before its body is read, and a body refused on
-the way in gives its slot back, so only bodies that reach the parser count. Messages never
-name a limit's number.
+Every check that can refuse an upload runs before its body is read, and a body refused
+before it is stored gives its slot back, so only stored bodies count. Messages never name a
+limit's number.
 """
 
 import asyncio

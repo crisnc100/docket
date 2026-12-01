@@ -304,8 +304,9 @@ ones, and a document you send opens by itself), re-running the load measurement,
      hours per address, and 100 per UTC day overall.
    - **The body:** at most 3 uploads are read at once (the rest get "busy, try again"). Each
      read has a 30-second deadline and a 3 MiB limit, and the body must start with `%PDF-`.
-   - **Refunds:** a body refused at that stage gets its slot back. Only bodies that reach the
-     parser count.
+   - **Refunds:** a body refused at that stage gets its slot back. Once a body is stored, its
+     slot is spent, even if the workflow then fails to start, because reconcile can still
+     parse it.
    - **Matching:** uploads match an empty list (item 6), so there are no candidates and no
      model call (`docket/workflows.py:128`).
    - **No preview from the server:** for uploads, `GET /documents/{id}/file` returns the
@@ -735,7 +736,7 @@ Per the standing rule, these changes:
 | 7 | The Caddy checks prove nothing | Rewritten. Caddy 2.6.2 answers 502, not 413; checks use real routes, a real cookie, the response headers, and a 2.9 MiB end-to-end upload |
 | 8 | Marker test controls | A positive control per store; whole data folders grepped; no WAL file exists (checked); all container logs, plus Caddy's journal at deploy. S7 |
 | 9 | Core dumps | Core size 0 in the child. U3 |
-| 10 | Daily cap exhaustion; IPv6 | Refunds for bodies that never reach the parser; the risk is stated and accepted by Cristian (decision 2) |
+| 10 | Daily cap exhaustion; IPv6 | Refunds only for bodies refused before they are stored; the risk is stated and accepted by Cristian (decision 2) |
 | 11 | Upload concurrency and deadline | 3 bodies at once, 30 s each, with a refund. U6 |
 | 12 | One parse at a time starves documents | Samples skip the child; the wait happens in the coroutine, not a thread; `nice`; a 5-at-once test. U1 |
 | 13 | A meaningless suggestion | Cristian chose to send unit text. It goes in a separate `units-v1` prompt, so `v1` and its recordings stay frozen (pinned key). Shortlisted units only; the schema allows only shortlisted ids; the rules alone file. The privacy notices cover units. R8 to R11 |

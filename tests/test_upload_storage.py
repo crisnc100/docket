@@ -16,6 +16,7 @@ from tests.test_sandbox_gate import pg_dump
 from tests.test_sandbox_routes import RecordingTemporal, beta_app
 from tests.test_sandbox_routes import beta_runtime as beta_runtime
 from tests.test_sandbox_routes import clean_environment as clean_environment
+from tests.test_uploads import ADDRESS, counted
 
 
 async def test_no_route_returns_an_uploads_bytes_and_its_name_is_never_sent(beta_runtime):
@@ -64,3 +65,26 @@ async def test_no_route_returns_an_uploads_bytes_and_its_name_is_never_sent(beta
         received = session.scalar(select(Event.detail).where(Event.step == "received"))
     assert received["workflow_input"]["filename"] == "upload.pdf"
     assert name not in pg_dump(engine)
+
+
+class FailingTemporal(RecordingTemporal):
+    async def start_workflow(self, workflow, request, **kwargs):
+        raise RuntimeError("Temporal is down")
+
+
+async def test_a_stored_upload_keeps_its_slot_when_the_workflow_fails_to_start(beta_runtime):
+    engine = beta_runtime.engine
+    set_uploads(engine, True)
+    sandbox_id, token = make_sandbox(engine)
+    visitor = {"Origin": BASE, "Cookie": sandbox_cookie(token), "X-Forwarded-For": ADDRESS}
+    async with beta_app(beta_runtime, FailingTemporal()) as (_, http):
+        sent = await http.post("/sandbox/documents", content=b"%PDF-1.4\n", headers=visitor)
+        assert sent.status_code == 500
+    with Session(engine) as session:
+        key = session.scalar(select(Event.detail).where(Event.step == "received"))[
+            "workflow_input"
+        ]["raw_key"]
+    # Stored, so reconcile can still parse it, and the slot stays spent.
+    assert key.startswith(raw_key(sandbox_id, ""))
+    assert beta_runtime.read(key) == b"%PDF-1.4\n"
+    assert counted(engine, ADDRESS) == (1, 1)

@@ -379,8 +379,9 @@ measurements behind the parser's limits.
   stores and runs every upload as `upload.pdf`. At most 3 bodies are read at once; a
   fourth gets 503 "busy". Each must arrive within 30 seconds, be at most 3 MiB and start
   with `%PDF-` (408, 413 and 415 otherwise). A body refused here, or a request that ends
-  early, gives its slot back and closes a sandbox it started, so only bodies that reach the
-  parser count. The gate gives this larger allowance to the router's own match for this
+  early, gives its slot back and closes a sandbox it started. Once a body is stored, its
+  slot is spent, even if the workflow then fails to start, because reconcile can still
+  parse it. The gate gives this larger allowance to the router's own match for this
   route only, so `/SANDBOX/DOCUMENTS` or `/sandbox/./documents` get the 16 KB rules.
 - **No file is served back.** `GET /documents/{id}/file` answers an upload's id with the
   same 404 as an unknown id, so Docket cannot be used to host files. The page previews its

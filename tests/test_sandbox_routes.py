@@ -186,6 +186,21 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
             assert (status, reads) == (503, 0), token
         assert ingress.sandboxes == []
 
+        # Units too: every visitor has saved none, and saving is off with the uploads switch,
+        # before any sandbox is looked up or started. No cookie is set or cleared.
+        for token in visitors:
+            [saved] = await call("GET", "/sandbox/units", token)
+            assert (saved.status_code, saved.json()) == (200, {"revision": 0}), token
+            http.cookies.clear()
+            put = await http.put(
+                "/sandbox/units",
+                json={"units": [{"address": "1 Elm St", "tenants": []}]},
+                headers=visitor(token),
+            )
+            assert put.status_code == 503, token
+            assert "set-cookie" not in put.headers
+        called.add(("PUT", "/sandbox/units"))
+
         posted = {}
         for token in (other_token, None, expired_token, owner_token):
             [posted[token]] = await call("POST", "/beta/samples", token)

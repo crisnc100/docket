@@ -50,6 +50,8 @@ SANDBOX_SCOPED = {
     ("DELETE", "/sandbox"),
     ("GET", "/sandbox/documents"),
     ("POST", "/sandbox/documents"),
+    ("GET", "/sandbox/units"),
+    ("PUT", "/sandbox/units"),
 }
 CLOSED = {("POST", "/documents"), ("POST", "/inbound")}
 BUILT = Path(__file__).parent.parent / "web" / "dist"
@@ -60,8 +62,12 @@ REFUSED = {
     for method in ("GET", "HEAD")
     for path in ("/docs", "/docs/oauth2-redirect", "/openapi.json", "/redoc")
 }
-# With the uploads switch at its default, each upload route has one answer.
-UPLOADS_OFF = {("GET", "/sandbox/documents"): {200}, ("POST", "/sandbox/documents"): {503}}
+# With the uploads switch at its default, each upload route, and saving units, has one answer.
+UPLOADS_OFF = {
+    ("GET", "/sandbox/documents"): {200},
+    ("POST", "/sandbox/documents"): {503},
+    ("PUT", "/sandbox/units"): {503},
+}
 
 
 @pytest.fixture(autouse=True)

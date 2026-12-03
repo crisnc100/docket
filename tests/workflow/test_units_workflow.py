@@ -17,6 +17,7 @@ import httpx
 import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from temporalio.api.history.v1 import History
 from temporalio.client import Client
 from temporalio.worker import Worker
 
@@ -142,7 +143,7 @@ async def history(client: Client, document_id: str) -> bytes:
     """The workflow's whole history as Temporal stores it. Payloads are raw JSON bytes in
     it, so ASCII text in any input, result or failure appears as itself."""
     fetched = await client.get_workflow_handle(f"doc-{document_id}").fetch_history()
-    return fetched.to_proto().SerializeToString()
+    return History(events=fetched.events).SerializeToString()
 
 
 def keys(runtime) -> list[str]:

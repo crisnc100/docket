@@ -5,12 +5,13 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "d6a1f3c8e2b5"  # pragma: allowlist secret
-down_revision = "b9d4f2a6c8e1"  # pragma: allowlist secret
+down_revision = "46a92bf04e71"  # pragma: allowlist secret
 branch_labels = None
 depends_on = None
 
 FILED_KEY = ["sandbox_id", "mode", "run_id", "content_hash"]
-KEY = [*FILED_KEY, "upload"]
+KEY = [*FILED_KEY, "upload", "kind"]
+PREVIOUS = "documents_dedup_kind_key"
 
 
 def upgrade():
@@ -20,9 +21,7 @@ def upgrade():
     )
     op.add_column("documents", sa.Column("units_revision", sa.Integer(), nullable=True))
     op.execute("UPDATE documents SET units_revision = 0 WHERE upload")
-    op.drop_constraint(
-        "documents_sandbox_id_mode_run_id_content_hash_upload_key", "documents", "unique"
-    )
+    op.drop_constraint(PREVIOUS, "documents", "unique")
     op.create_unique_constraint(
         "documents_identity_key",
         "documents",
@@ -58,11 +57,6 @@ def downgrade():
     )
     op.drop_column("filed_documents", "units_revision")
     op.drop_constraint("documents_identity_key", "documents", "unique")
-    op.create_unique_constraint(
-        "documents_sandbox_id_mode_run_id_content_hash_upload_key",
-        "documents",
-        KEY,
-        postgresql_nulls_not_distinct=True,
-    )
+    op.create_unique_constraint(PREVIOUS, "documents", KEY, postgresql_nulls_not_distinct=True)
     op.drop_column("documents", "units_revision")
     op.drop_column("sandboxes", "units_revision")

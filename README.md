@@ -202,6 +202,11 @@ invoice posts only when all 14 pass. Otherwise it waits for a person, with the f
 reason in plain words. A wrong posting is the worst outcome, so anything unsure is held.
 [ADR 011](docs/adr/011-invoice-controls.md) records the choice and its cost.
 
+In the hosted beta, a visitor can send a sample vendor bill from their sandbox. The service runs it
+through the same controls and shows it as approved, with its payload, or held, with its reasons.
+Fixing, approving or rejecting a held bill is not built yet. See
+[operations](docs/operations.md#hosted-beta-mode) for the routes.
+
 ```sh
 uv run docket invoice read corpus/invoices/seed-23/inv-001-clean.pdf
 uv run docket invoice check corpus/invoices/seed-23/inv-001-clean.pdf --as-of 2026-11-30

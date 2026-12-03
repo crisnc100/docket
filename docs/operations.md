@@ -227,16 +227,20 @@ and `non_pdf` always end rejected; `empty_text_layer` is the same file for every
 2,000 possible files, so seeds repeat. The list and the reasons are in `docket/corpus.py`.
 
 **Vendor bill samples.** `GET /beta/payable-samples` lists the labels and current send
-state. `POST /beta/payable-samples` takes a label's `case_type` and returns a document ID
-with the same sandbox and send limits as property samples. `InvoiceWorkflow` generates the
-PDF against the shipped ERP records and the sandbox's issued payloads. It records all 14
-controls and either holds the bill with its reasons or approves it and issues a JSON payload.
+state. `POST /beta/payable-samples` takes a label's `case_type` and returns a document ID,
+under the same sandbox, origin, size and send limits as property samples. The worker then
+runs `InvoiceWorkflow`. Its check step makes the PDF from the shipped ERP records and the
+sandbox's issued payloads, records each of the 14 controls' status, and either holds the bill
+with its reason or approves it and stores a JSON payload. Checks in one sandbox run one at a
+time, so a later bill sees the quantities an earlier approval used. A retry returns the
+decision already made.
 
-`GET /payables` lists held bills in the current sandbox. `GET /payables/{id}` returns a
-bill's status, reading, checks and any issued payload. The existing document and file
-routes expose its trail and PDF to the same sandbox. The PDF is available after the worker
-commits the decision. Delete now and the sweep also remove payables, their workflow
-histories and all payable objects.
+`GET /payables` lists the held bills in the current sandbox. `GET /payables/{id}` returns
+a bill's status, reason, checks and any issued payload. The document and file routes show
+its trail and PDF to the same sandbox; the file route answers 409 while the bill is still
+received or has failed. Correcting, approving or rejecting a held bill is not built yet.
+Delete now and the sweep also remove a bill's workflow history and stored objects, and its
+payable row goes with its document.
 
 **Caps.** A send is refused when any of these holds:
 

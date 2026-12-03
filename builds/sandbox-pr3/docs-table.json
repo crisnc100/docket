@@ -210,6 +210,20 @@
      ]
     }
    ]
+  },
+  {
+   "behavior": "Browser test wiring for the units form",
+   "files": [
+    "web/playwright.config.ts"
+   ],
+   "none": "Test configuration only: adds the units spec's access setting; no user or operator behaviour."
+  },
+  {
+   "behavior": "Front-page copy for your own units",
+   "files": [
+    "web/public/home/index.html"
+   ],
+   "none": "The page is itself the visitor-facing text; its units notice matches web/src/main.ts and docs/operations.md already describes the form."
   }
  ]
 }

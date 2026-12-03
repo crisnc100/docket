@@ -65,12 +65,14 @@ def set_uploads(engine: Engine, on: bool) -> None:
 
 
 def upload_state(gate: SampleGate) -> UploadState:
-    """The live-answers switch is not checked: an upload never reaches the model."""
+    """The live-answers switch is not checked: the model's answer is only a suggestion, and
+    the gateway refuses a call while that switch is off."""
     if sweep_stale(gate.engine):
         return "catching_up"
     if not uploads_on(gate.engine):
         return "off"
-    if headroom(gate.engine, Decimal(str(gate.settings.docket_daily_budget_usd))) < gate.ceiling:
+    limit = Decimal(str(gate.settings.docket_daily_budget_usd))
+    if headroom(gate.engine, limit) < gate.upload_ceiling:
         return "paused"
     return "ready"
 

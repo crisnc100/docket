@@ -15,9 +15,10 @@ from docket.db import BetaFlag, BudgetLedger, SampleCount, SampleSend
 from docket.llm.budget import PriceCeiling, load_prices, money
 from docket.llm.gateway import MAX_OUTPUT_TOKENS, model_request
 from docket.llm.replay import canonical
-from docket.prompts import choose_request, classify_request
+from docket.prompts import choose_request, choose_units_request, classify_request
 from docket.settings import Settings
 from docket.sweep import sweep_stale
+from docket.units import MAX_ADDRESS, MAX_NAME, MAX_TENANTS, UNIT_IDS
 
 ADDRESS_LIMIT = 20
 ADDRESS_WINDOW = 3600
@@ -77,12 +78,36 @@ def set_live_answers(engine: Engine, on: bool) -> None:
     set_flag(engine, LIVE_ANSWERS, on)
 
 
+# The costliest character in the canonical JSON a request is priced on: 4 bytes, wherever
+# it sits. A quote or backslash costs less, and the text and units hold no control character.
+LONGEST = "\U0010ffff"
+
+
 def document_ceiling(prices: PriceCeiling, record_ids: list[str]) -> Decimal:
     """The most one document can reserve at once: the classify and choose calls for the
     longest text the model is given (8,000 characters, at 4 UTF-8 bytes each), with every
     record as a candidate. Retries reserve again only after giving back the last attempt."""
-    text = "\U0010ffff" * 8000
-    calls = [classify_request(text), choose_request(text, record_ids)]
+    text = LONGEST * 8000
+    return calls_ceiling(prices, [classify_request(text), choose_request(text, record_ids)])
+
+
+def units_ceiling(prices: PriceCeiling) -> Decimal:
+    """The same for an upload, whose choose call carries the units' text: every unit the
+    form allows, each field at its longest. Only shortlisted units are sent, 5 at most, so
+    this is above what is ever sent."""
+    text = LONGEST * 8000
+    units = [
+        {
+            "id": unit_id,
+            "address": LONGEST * MAX_ADDRESS,
+            "tenants": [LONGEST * MAX_NAME] * MAX_TENANTS,
+        }
+        for unit_id in UNIT_IDS
+    ]
+    return calls_ceiling(prices, [classify_request(text), choose_units_request(text, units)])
+
+
+def calls_ceiling(prices: PriceCeiling, calls: list[dict]) -> Decimal:
     return sum(
         (
             prices.worst_case(
@@ -115,10 +140,11 @@ class SampleGate:
 
     def __init__(self, engine: Engine, settings: Settings):
         self.engine, self.settings = engine, settings
-        self.ceiling = document_ceiling(
-            load_prices().ceiling(settings.docket_model),
-            [record.record_id for record in load_records()],
-        )
+        prices = load_prices().ceiling(settings.docket_model)
+        self.ceiling = document_ceiling(prices, [record.record_id for record in load_records()])
+        # An upload's choose call carries the visitor's units, so uploads wait for the worse
+        # of the two.
+        self.upload_ceiling = max(self.ceiling, units_ceiling(prices))
 
     def state(self) -> SampleState:
         if sweep_stale(self.engine):

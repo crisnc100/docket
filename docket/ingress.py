@@ -15,7 +15,7 @@ from temporalio.exceptions import WorkflowAlreadyStartedError
 from temporalio.service import RPCError, RPCStatusCode
 
 from docket.core.ledger import TERMINAL_STATUSES, append_event, transition
-from docket.db import Document, DocumentSource, Event
+from docket.db import Document, DocumentSource, Event, Sandbox
 from docket.failpoints import fire
 from docket.runtime import Runtime
 from docket.sandbox import SandboxClosed, raw_key, writing_to
@@ -85,6 +85,13 @@ class Ingress:
                 bind = connection if connection is not None else self.runtime.engine
                 with Session(bind) as session, session.begin():
                     new_id = uuid.uuid4()
+                    # The units an upload is matched against. A save of units commits its
+                    # revision only once their object is stored, so this one has its units.
+                    units_revision = (
+                        session.scalar(select(Sandbox.units_revision).where(Sandbox.id == sandbox))
+                        if upload and sandbox is not None
+                        else None
+                    )
                     created = session.execute(
                         insert(Document)
                         .values(
@@ -94,6 +101,7 @@ class Ingress:
                             run_id=run_id,
                             content_hash=digest,
                             upload=upload,
+                            units_revision=units_revision,
                             status="received",
                         )
                         .on_conflict_do_nothing(
@@ -103,6 +111,7 @@ class Ingress:
                                 Document.run_id,
                                 Document.content_hash,
                                 Document.upload,
+                                Document.units_revision,
                             ]
                         )
                         .returning(Document.id)
@@ -114,6 +123,7 @@ class Ingress:
                             Document.run_id == run_id,
                             Document.content_hash == digest,
                             Document.upload == upload,
+                            Document.units_revision.is_not_distinct_from(units_revision),
                         )
                     )
                     assert document is not None

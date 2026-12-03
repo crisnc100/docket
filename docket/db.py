@@ -34,6 +34,9 @@ class Sandbox(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Goes up with each save of the visitor's units; the units are in the S3 store, never
+    # here (docket/units.py).
+    units_revision: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
 
 
 class Document(Base):
@@ -41,7 +44,8 @@ class Document(Base):
     __table_args__ = (
         # An empty sandbox counts as equal, so local mode keeps "same bytes, same document".
         # An upload never shares a document with a sample of the same bytes: the two take
-        # different paths through the workflow.
+        # different paths through the workflow. An upload is matched against the units saved
+        # when it arrived, so the same bytes after a change of units are a new document.
         UniqueConstraint(
             "sandbox_id",
             "mode",
@@ -49,7 +53,8 @@ class Document(Base):
             "content_hash",
             "upload",
             "kind",
-            name="documents_dedup_kind_key",
+            "units_revision",
+            name="documents_identity_key",
             postgresql_nulls_not_distinct=True,
         ),
         CheckConstraint("kind IN ('property', 'payable')", name="documents_kind_check"),
@@ -65,6 +70,8 @@ class Document(Base):
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     upload: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=false())
     kind: Mapped[str] = mapped_column(String, nullable=False, server_default="property")
+    # The sandbox's units revision when an upload arrived; empty for every other document.
+    units_revision: Mapped[int | None] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String, nullable=False, default="received")
     status_reason: Mapped[str | None] = mapped_column(String)
     category: Mapped[str | None] = mapped_column(String)
@@ -115,8 +122,16 @@ class Event(Base):
 class FiledDocument(Base):
     __tablename__ = "filed_documents"
     __table_args__ = (
+        # The same identity as its document's, less the upload flag: an upload filed against
+        # one revision of the units and again against the next is two filings.
         UniqueConstraint(
-            "sandbox_id", "mode", "run_id", "content_hash", postgresql_nulls_not_distinct=True
+            "sandbox_id",
+            "mode",
+            "run_id",
+            "content_hash",
+            "units_revision",
+            name="filed_documents_identity_key",
+            postgresql_nulls_not_distinct=True,
         ),
     )
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -129,6 +144,7 @@ class FiledDocument(Base):
     mode: Mapped[str] = mapped_column(String)
     run_id: Mapped[str] = mapped_column(String)
     content_hash: Mapped[str] = mapped_column(String(64))
+    units_revision: Mapped[int | None] = mapped_column(Integer)
     record_id: Mapped[str] = mapped_column(String)
     category: Mapped[str] = mapped_column(String)
     storage_key: Mapped[str] = mapped_column(String, unique=True)

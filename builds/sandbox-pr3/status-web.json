@@ -1,0 +1,9 @@
+{
+  "f1": {"status": "fixed", "reason": "Form constants declared before the first render (ead3e13); new Playwright check fails on the old order."},
+  "f2": {"status": "fixed", "reason": "Opaque marker of sandbox id and revision; the tab re-saves when the server marker differs (ead3e13); two-tab Playwright test."},
+  "x1": {"status": "deferred", "reason": "Narrow single-tab race: a save made while an upload's marker check is in flight can be overwritten by the older units. Likelihood 2; the page shows the newer units, the next upload re-checks.", "fix": "Hold the units form disabled (posting) during sendTabUnits, or re-read tabUnits() after the GET returns."},
+  "x2": {"status": "deferred", "reason": "Docs wording: only GET /sandbox/units omits units; PUT echoes the visitor's own units back to them.", "fix": "Say GET never returns units; PUT echoes the saved units to the caller."},
+  "x3": {"status": "deferred", "reason": "Docs wording: an oversized PUT body gets 413 from the gate before the switch's 503.", "fix": "Say the switch refuses before the handler reads units, after the gate's size check."},
+  "x4": {"status": "deferred", "reason": "Docs-table evidence cites gateway.py for the loader's failure; the loader is docket/activities.py:109-112. Build-folder record only.", "fix": "Point that row at docket/activities.py:109-112."},
+  "x5": {"status": "deferred", "reason": "Hardening: after expiry the tab keeps units with no Delete now; closing the tab clears them, as the notice's 'this tab' wording implies.", "fix": "Call forgetUnits on expiry, or keep a Clear units control."}
+}

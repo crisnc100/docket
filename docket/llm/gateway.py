@@ -238,7 +238,9 @@ class Gateway:
                     else:
                         self.actual_cost_usd += cost
                         self.budget.settle(day, worst, cost)
-                raise ParseError("Model output does not match the per-call schema") from exc
+                # Not chained: these errors can quote the model's reply, which can repeat the
+                # prompt's text, and the failure is stored in Temporal and logged.
+                raise ParseError("Model output does not match the per-call schema") from None
             except BudgetExceeded:
                 # Only the kill switch raises this in a transport, and before that request is
                 # sent. A schema refusal earlier in the same attempt is a 400, which is not billed.
@@ -278,8 +280,9 @@ class Gateway:
                 if parsed is None:
                     parsed = schema.model_validate_json(raw.content)
                 output = schema.model_validate(parsed)
-            except (ValidationError, ValueError, TypeError, AttributeError) as exc:
-                raise ParseError("Model output does not match the per-call schema") from exc
+            except (ValidationError, ValueError, TypeError, AttributeError):
+                # Not chained, for the same reason as above.
+                raise ParseError("Model output does not match the per-call schema") from None
             if source == "synthetic_corpus":
                 entry = Recording(
                     key=key,

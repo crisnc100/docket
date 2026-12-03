@@ -25,13 +25,17 @@ def validate_hash(sha256: str) -> None:
 
 
 def build_key(record: Record, category: Category | str, sha256: str) -> str:
+    return filing_key(record.building, record.record_id, category, sha256)
+
+
+def filing_key(building: str, record_id: str, category: Category | str, sha256: str) -> str:
     validate_hash(sha256)
     if not isinstance(category, Category):
         raise InvalidStorageKey("Category must come from the category enum")
-    for component in [record.building, record.record_id, category.value]:
+    for component in [building, record_id, category.value]:
         if re.fullmatch(r"[A-Za-z0-9_-]+", component) is None:
             raise InvalidStorageKey("Unsafe storage key component")
-    return f"{record.building}/{record.record_id}/{category.value}/{sha256[:16]}.pdf"
+    return f"{building}/{record_id}/{category.value}/{sha256[:16]}.pdf"
 
 
 def validate_key(key: str) -> None:

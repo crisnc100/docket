@@ -23,13 +23,14 @@ from docket.core.extraction import (
 )
 from docket.core.ledger import TERMINAL_STATUSES, append_event, transition
 from docket.core.scoring import load_scoring_config, score_choice
-from docket.core.storage import StorageConflict, build_key
+from docket.core.storage import StorageConflict, build_key, filing_key
 from docket.db import Document, Event, FiledDocument
 from docket.failpoints import fire
 from docket.llm.errors import UnreadableAnswer
 from docket.parser import LIMITS, PARSE_LIMIT, Parsed, ParseQueue, ParserBusy, contained_parse
-from docket.prompts import choose_request, classify_request
+from docket.prompts import choose_request, choose_units_request, classify_request
 from docket.runtime import Runtime
+from docket.units import UNITS_UNREADABLE, UnitsUnreadable, building_code, document_units
 from docket.workflows import activity_timeout
 
 # A queued upload must leave room for its own parse inside the extract step's deadline.
@@ -99,6 +100,17 @@ class Activities:
 
             return await asyncio.to_thread(work)
 
+    def units(self, stage: dict) -> list:
+        """The visitor's units for an upload, as matching records. A failure is permanent
+        and says nothing of the units, and its cause is dropped: the failure is stored in
+        Temporal and logged by the worker."""
+        try:
+            return document_units(self.runtime, uuid.UUID(stage["request"]["document_id"]))
+        except UnitsUnreadable:
+            raise ApplicationError(
+                UNITS_UNREADABLE, type="UnitsUnreadable", non_retryable=True
+            ) from None
+
     def claim_parse(self, document_id: uuid.UUID) -> bool:
         with Session(self.runtime.engine) as session, session.begin():
             return append_event(session, document_id, "parse_started", {})
@@ -150,9 +162,14 @@ class Activities:
         async with heartbeats():
 
             def work():
-                # An upload is matched against the visitor's own units only, and the code
-                # has none, so its list is empty; the sample units belong to the samples.
-                records = [] if stage["request"].get("source") == "upload" else load_records()
+                # An upload is matched against the visitor's own units only; the sample
+                # units belong to the samples. The units are read here, inside the activity,
+                # so their text never enters Temporal: the stage carries only ids and scores.
+                records = (
+                    self.units(stage)
+                    if stage["request"].get("source") == "upload"
+                    else load_records()
+                )
                 result = build_shortlist(
                     records, text=stage["text"], filename=stage["request"]["filename"]
                 )
@@ -210,9 +227,15 @@ class Activities:
                 return stage
             fire("choose.during")
             ids = [candidate["record_id"] for candidate in stage["candidates"]]
+            if stage["request"].get("source") == "upload":
+                request = choose_units_request(
+                    stage["llm_text"], await asyncio.to_thread(self.shortlisted_units, stage, ids)
+                )
+            else:
+                request = choose_request(stage["llm_text"], ids)
             try:
                 result = await self.runtime.gateway(stage["request"]).call(
-                    **choose_request(stage["llm_text"], ids),
+                    **request,
                     source=stage["request"]["source"],
                 )
             except UnreadableAnswer as exc:
@@ -224,6 +247,22 @@ class Activities:
             stage["chosen"] = None if choice == "none" else choice
             await asyncio.to_thread(self.event, stage, "choose", {"record_id": stage["chosen"]})
             return stage
+
+    def shortlisted_units(self, stage: dict, ids: list[str]) -> list[dict]:
+        """Only the shortlisted units go to the model, read afresh from the document's own
+        revision. One the shortlist names but the units lack fails closed, so the document
+        gets no suggestion."""
+        units = {record.record_id: record for record in self.units(stage)}
+        if any(record_id not in units for record_id in ids):
+            raise ApplicationError(UNITS_UNREADABLE, type="UnitsUnreadable", non_retryable=True)
+        return [
+            {
+                "id": record_id,
+                "address": units[record_id].address,
+                "tenants": list(units[record_id].current_tenants),
+            }
+            for record_id in ids
+        ]
 
     @activity.defn(name="score")
     async def score(self, stage: dict) -> dict:
@@ -312,14 +351,27 @@ class Activities:
                     raise ApplicationError(
                         "Automatic filing requires strong evidence", non_retryable=True
                     )
-                record = next(
-                    record for record in load_records() if record.record_id == stage["chosen"]
-                )
                 with Session(self.runtime.engine) as session:
                     document = session.get(Document, uuid.UUID(request["document_id"]))
                     assert document is not None
                     content_hash, sandbox_id = document.content_hash, document.sandbox_id
-                key = build_key(record, Category(stage["category"]), content_hash)
+                    upload, units_revision = document.upload, document.units_revision
+                category = Category(stage["category"])
+                if upload and sandbox_id is not None:
+                    # A visitor's unit is not in the shipped list, and its text is not
+                    # needed: the key is built from the sandbox's building code and the id.
+                    # The same file read against new units is a new document filed on its
+                    # own, so the revision goes in front and the two keys never collide.
+                    record_id = stage["chosen"]
+                    key = f"units-{units_revision}/" + filing_key(
+                        building_code(sandbox_id), record_id, category, content_hash
+                    )
+                else:
+                    record = next(
+                        record for record in load_records() if record.record_id == stage["chosen"]
+                    )
+                    record_id = record.record_id
+                    key = build_key(record, category, content_hash)
                 if sandbox_id is not None:
                     # A sandbox's file is never copied: only where it would be filed is
                     # recorded, so deleting the sandbox leaves no second copy behind.
@@ -353,7 +405,8 @@ class Activities:
                             mode=request["mode"],
                             run_id=request["run_id"],
                             content_hash=content_hash,
-                            record_id=record.record_id,
+                            units_revision=units_revision,
+                            record_id=record_id,
                             category=stage["category"],
                             storage_key=key,
                         )
@@ -363,10 +416,11 @@ class Activities:
                                 FiledDocument.mode,
                                 FiledDocument.run_id,
                                 FiledDocument.content_hash,
+                                FiledDocument.units_revision,
                             ]
                         )
                     )
-                    document.record_id, document.category = record.record_id, stage["category"]
+                    document.record_id, document.category = record_id, stage["category"]
                     document.score = Decimal(stage["score"])
                     append_event(session, document.id, "file", {"key": key})
                     transition(

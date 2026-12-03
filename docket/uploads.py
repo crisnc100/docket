@@ -17,7 +17,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 from starlette.requests import Request
 
-from docket.beta_samples import SampleGate, flag, headroom, set_flag
+from docket.beta_samples import SampleGate, flag, headroom, live_answers_on, set_flag
 from docket.db import UploadCount, UploadSend
 from docket.review_access import MAX_UPLOAD_BYTES, BodyTooLarge
 from docket.sweep import UPLOAD_WINDOW, sweep_stale
@@ -46,7 +46,7 @@ UPLOAD_ENDING = (
     "to delete it and upload to a new one."
 )
 
-type UploadState = Literal["ready", "off", "paused", "catching_up"]
+type UploadState = Literal["ready", "off", "answers_off", "paused", "catching_up"]
 
 
 class BodyRefused(Exception):
@@ -65,12 +65,17 @@ def set_uploads(engine: Engine, on: bool) -> None:
 
 
 def upload_state(gate: SampleGate) -> UploadState:
-    """The live-answers switch is not checked: an upload never reaches the model."""
+    """Live answers off refuses uploads too: an upload with candidates calls the model, and
+    accepted then it would fail, spending its slot, and its bytes would name that failed
+    document until the units change."""
     if sweep_stale(gate.engine):
         return "catching_up"
     if not uploads_on(gate.engine):
         return "off"
-    if headroom(gate.engine, Decimal(str(gate.settings.docket_daily_budget_usd))) < gate.ceiling:
+    if not live_answers_on(gate.engine):
+        return "answers_off"
+    limit = Decimal(str(gate.settings.docket_daily_budget_usd))
+    if headroom(gate.engine, limit) < gate.upload_ceiling:
         return "paused"
     return "ready"
 

@@ -70,6 +70,16 @@ from docket.sweep import (
     sweep_stale,
 )
 from docket.threads import run_to_end
+from docket.units import (
+    BAD_UNITS,
+    UNITS_CAPPED,
+    UNITS_ENDING,
+    UnitsCapped,
+    form_units,
+    save_units,
+    saved_marker,
+    units_marker,
+)
 from docket.uploads import (
     UPLOAD_ENDING,
     UPLOAD_FILENAME,
@@ -127,7 +137,12 @@ class SampleRequest(BaseModel):
 
 BETA_MAX_REASON = 300
 REFUSALS = {"off": TURNED_OFF, "paused": PAUSED, "catching_up": CATCHING_UP}
-UPLOAD_REFUSALS = {"off": UPLOADS_OFF, "paused": PAUSED, "catching_up": CATCHING_UP}
+UPLOAD_REFUSALS = {
+    "off": UPLOADS_OFF,
+    "answers_off": TURNED_OFF,
+    "paused": PAUSED,
+    "catching_up": CATCHING_UP,
+}
 
 
 async def read_json[T: BaseModel](request: Request, model: type[T], message: str) -> T:
@@ -611,6 +626,77 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
             left = await asyncio.to_thread(seconds_left, gate.engine, target.token)
             headers["Set-Cookie"] = sandbox_cookie(target.token, left or 0)
         return JSONResponse({"document_id": document_id}, headers=headers)
+
+    @app.get("/sandbox/units", include_in_schema=False)
+    async def units_saved(request: Request):
+        """A marker for the save the visitor's sandbox holds, null for none. A tab compares it
+        with the marker of its own last save, to know whether to send its units again. The
+        units themselves are never sent back."""
+        sample_gate()
+        visitor = await asyncio.to_thread(owner, request)
+        return {
+            "marker": await asyncio.to_thread(saved_marker, app.state.runtime, visitor.sandbox_id)
+        }
+
+    @app.put("/sandbox/units", include_in_schema=False)
+    async def put_units(request: Request):
+        """Replace the visitor's units with 1 to 10 new ones; the server assigns their ids.
+        Units are only for uploads, so they wait on the uploads switch and on a recent sweep,
+        though not on the day's budget, since saving them costs nothing. A bad body gets one
+        fixed 422 that never quotes it. A sandbox this request made is closed on any
+        failure."""
+        gate = sample_gate()
+        state = await asyncio.to_thread(upload_state, gate)
+        if state in {"off", "catching_up"}:
+            raise HTTPException(503, UPLOAD_REFUSALS[state])
+        try:
+            units = form_units(json.loads(await request.body()))
+        except (ValueError, RecursionError):
+            raise HTTPException(422, BAD_UNITS) from None
+        hashed = address_hash(gate.settings, client_address(request.scope, gate.settings))
+        token = cookie_token(request.scope["headers"])
+
+        def reserve() -> WriteTarget:
+            with Session(gate.engine) as session:
+                target = write_target(session, token, hashed)
+                session.commit()
+                return target
+
+        ended = JSONResponse(
+            {"detail": SANDBOX_ENDED, "code": "sandbox_ended"},
+            409,
+            headers={"Set-Cookie": spent_cookie()},
+        )
+        try:
+            target = await asyncio.to_thread(reserve)
+        except TooManySandboxes as exc:
+            raise HTTPException(429, TOO_MANY_SANDBOXES) from exc
+        except SandboxClosed:
+            return ended
+        except SandboxEnding:
+            return JSONResponse({"detail": UNITS_ENDING, "code": "sandbox_ending"}, 409)
+        try:
+            revision = await save_units(app.state.runtime, target.sandbox_id, units)
+        except SandboxClosed:
+            return ended
+        except UnitsCapped:
+            return JSONResponse({"detail": UNITS_CAPPED, "code": "units_capped"}, 429)
+        except BaseException:
+            if target.token is not None:
+                await asyncio.to_thread(close_sandbox, gate.engine, target.sandbox_id)
+            raise
+        headers = {}
+        if target.token is not None:
+            left = await asyncio.to_thread(seconds_left, gate.engine, target.token)
+            headers["Set-Cookie"] = sandbox_cookie(target.token, left or 0)
+        return JSONResponse(
+            {
+                "revision": revision,
+                "marker": units_marker(target.sandbox_id, revision),
+                "units": units,
+            },
+            headers=headers,
+        )
 
     def require_beta() -> None:
         if app.state.runtime.settings.docket_env != "beta":

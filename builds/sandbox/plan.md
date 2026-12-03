@@ -491,9 +491,10 @@ recording the variant's answers.
 | Upload bodies | 3 read at once, 30 s each | "Busy, try again", with the slot refunded |
 | Uploads per address | 5 an hour, 15 in 24 hours (IPv6 by /64) | "Try again later" / "tomorrow" |
 | Uploads overall | 100 per UTC day | "Try again tomorrow" |
+| Units saves | 30 per sandbox | 429 with "Start fresh"; nothing stored |
 | Model budget | $1.00 a day, shared with samples (`docket/beta.py:72`); $0.0164 reserved per document | "Paused for today" |
 | Samples | 20 an hour per address, 300 a day, as today | As today |
-| `docket beta-switch on\|off` | Live model answers, as today | 503 |
+| `docket beta-switch on\|off` | Live model answers, as today; off also refuses uploads | 503 |
 | `docket beta-switch uploads on\|off` | New; no row means off | 503 before any body is read |
 | Stale sweep | Over 10 minutes | 503 "catching up" on every write except "Delete now" |
 

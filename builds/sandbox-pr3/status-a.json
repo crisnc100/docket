@@ -1,0 +1,6 @@
+{
+  "f1": {"status": "fixed", "reason": "filed_documents keys on units_revision and the filing key starts with units-<rev>/ (ead3e13); tests/workflow/test_units_filing.py."},
+  "f2": {"status": "fixed", "reason": "upload_state refuses with 503 answers_off before any slot or body read when live answers are off (ead3e13); tests/test_units_limits.py."},
+  "f3": {"status": "fixed", "reason": "Both live parse boundaries raise ParseError from None (ead3e13); tests/test_units.py."},
+  "s1": {"status": "fixed", "reason": "At most 30 saves per sandbox, checked in save_units' UPDATE, fixed 429 units_capped mapped to Start fresh (ead3e13); tests/test_units_limits.py."}
+}

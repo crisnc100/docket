@@ -606,7 +606,8 @@ async def test_no_beta_route_lets_visitor_bytes_reach_ingress_or_storage(postgre
         # their body is read (tests/test_beta_gate.py), review stores a capped dismiss reason
         # or a candidate id, a sample stores server-made bytes, and Delete now stores
         # nothing. The upload route is the one way in for a visitor's bytes, and only behind
-        # its switch, which is off with no row (tests/test_uploads.py).
+        # its switch, which is off with no row (tests/test_uploads.py). Saving units stores a
+        # visitor's text, and waits on the same switch (tests/test_units_api.py).
         assert writes == {
             ("POST", "/documents"),
             ("POST", "/inbound"),
@@ -615,6 +616,7 @@ async def test_no_beta_route_lets_visitor_bytes_reach_ingress_or_storage(postgre
             ("POST", "/beta/payable-samples"),
             ("DELETE", "/sandbox"),
             ("POST", "/sandbox/documents"),
+            ("PUT", "/sandbox/units"),
         }
         app.state.ingress = ingress = FakeIngress()
         for path in ["/documents", "/inbound"]:
@@ -627,6 +629,12 @@ async def test_no_beta_route_lets_visitor_bytes_reach_ingress_or_storage(postgre
         headers = [(key.lower().encode(), value.encode()) for key, value in visitor().items()]
         status, reads, _ = await send_raw(app, "/sandbox/documents", headers)
         assert (status, reads) == (503, 0)
+        response = await http.put(
+            "/sandbox/units",
+            headers=visitor(),
+            json={"units": [{"address": "1 Elm St", "tenants": []}]},
+        )
+        assert response.status_code == 503
         assert ingress.submitted == []
         response = await http.post(
             "/beta/samples",

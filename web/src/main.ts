@@ -117,10 +117,48 @@ let syncSample = () => {};
 let recheckSamples = () => {};
 let syncUpload = () => {};
 let recheckUploads = () => {};
+let syncUnits = () => {};
+let forgetUnits = () => {};
 function syncControls() {
   deleteNow.disabled = deleting || posting;
   syncSample();
   syncUpload();
+  syncUnits();
+}
+// The visitor's units as typed. They are kept in this tab's sessionStorage, never in
+// localStorage: they outlast a sandbox, so "Start fresh" can send them to the new one, but not
+// the tab, and "Delete now" clears them. The server numbers them UNIT-9001 onwards, in order.
+type UnitInput = { address: string; tenants: string[] };
+const UNITS_KEY = 'docket-units';
+// The server's marker for this tab's own last save, kept only beside saved units.
+const MARKER_KEY = 'docket-units-marker';
+const MAX_UNITS = 10;
+// Read by unitsForm(), which runs while this module is still being evaluated.
+const UNITS_NOTICE = 'Your units stay in this tab until you close it or press "Delete now", so a new sandbox can reuse them. Docket deletes its own copy within an hour. When a document matches them, they are sent with its text to Anthropic\'s AI model, which doesn\'t train on them and normally deletes them within 30 days. Only add names and addresses you\'re comfortable sending.';
+// The server's limits, counted the same way: in characters after NFC, not UTF-16 units.
+const MAX_ADDRESS = 100;
+const MAX_TENANTS = 3;
+const MAX_NAME = 60;
+const characters = (value: string) => [...value.normalize('NFC')].length;
+const unitId = (index: number) => `UNIT-${9001 + index}`;
+function tabUnits(): UnitInput[] {
+  let value: unknown;
+  try {
+    value = JSON.parse(sessionStorage.getItem(UNITS_KEY) || '[]');
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is UnitInput =>
+    typeof item?.address === 'string' && Array.isArray(item.tenants)
+    && item.tenants.every((name: unknown) => typeof name === 'string')).slice(0, MAX_UNITS);
+}
+// Units kept without a save that succeeded get no marker, so the next upload saves them.
+function keepTabUnits(units: UnitInput[], marker?: string) {
+  if (units.length) sessionStorage.setItem(UNITS_KEY, JSON.stringify(units));
+  else sessionStorage.removeItem(UNITS_KEY);
+  if (units.length && marker) sessionStorage.setItem(MARKER_KEY, marker);
+  else sessionStorage.removeItem(MARKER_KEY);
 }
 // A sandbox that is gone leaves nothing on the page. Opening no document moves generation on,
 // so a document still loading never draws over the empty pane.
@@ -143,7 +181,8 @@ function showSandbox() {
     return;
   }
   sandboxLine.replaceChildren(
-    'Private to this browser · ', `deleted in ${minutes} minute${minutes === 1 ? '' : 's'}`, ' · ', deleteNow);
+    'Private to this browser · ', `deleted in ${minutes} minute${minutes === 1 ? '' : 's'}`,
+    ...(tabUnits().length ? [' · your units stay in this tab'] : []), ' · ', deleteNow);
 }
 async function loadSandbox() {
   const { expires_in } = await request<{ expires_in: number | null }>('/sandbox');
@@ -171,8 +210,15 @@ async function deleteSandboxNow() {
   void refresh().catch(() => {});
   return typeof body.detail === 'string' ? body.detail : 'Deleted.';
 }
+// "Delete now" also clears the units from this tab; "Start fresh" deletes the sandbox but keeps
+// them, to send to the new one.
 async function deleteSandbox() {
-  message.textContent = await deleteSandboxNow();
+  try {
+    message.textContent = await deleteSandboxNow();
+  } finally {
+    forgetUnits();
+    showSandbox();
+  }
 }
 if (cookieAccess) window.setInterval(showSandbox, 15_000);
 
@@ -635,7 +681,7 @@ async function sendSample(caseType: string, send: HTMLButtonElement, kinds: HTML
     return { canSend: true, text: 'The sample was sent. Refresh the queue to see it.' };
   }
 }
-type UploadState = 'ready' | 'off' | 'paused' | 'catching_up';
+type UploadState = 'ready' | 'off' | 'answers_off' | 'paused' | 'catching_up';
 // The server refuses past this too; checking here first spares sending a file it would refuse.
 const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
 const TOO_LARGE = 'That file is over 3 MB, the most Docket reads.';
@@ -643,6 +689,10 @@ const NOT_PDF = 'That file is not a PDF.';
 const UPLOAD_WORDS: Record<string, string> = {
   needs_review: 'Read. You have no units of your own yet, so it is waiting for review in the queue.',
   failed: 'Docket could not finish reading it. Try again in a few minutes.',
+};
+const UPLOAD_WORDS_WITH_UNITS: Record<string, string> = {
+  needs_review: 'Read and matched against your units. It is waiting for review in the queue.',
+  filed: 'Read and filed by the rules under one of your units.',
 };
 
 function startsLikePdf(bytes: Uint8Array) {
@@ -679,7 +729,7 @@ function uploadPanel() {
   send.type = 'button';
   send.disabled = true;
   const privacy = block('p', 'sample-note privacy',
-    "Docket deletes your file within an hour. Its text may be sent to Anthropic's AI model, which doesn't train on it and normally deletes it within 30 days (",
+    "Docket deletes your file within an hour. Its text, and the units you add, may be sent to Anthropic's AI model, which doesn't train on them and normally deletes them within 30 days (",
     link('how Anthropic handles it', PRIVACY_NOTE, true), '). ',
     link('What Docket keeps', '/#privacy'), '. Please use a non-sensitive or redacted document.');
   const state = block('p', 'upload-state');
@@ -688,17 +738,24 @@ function uploadPanel() {
   fresh.type = 'button';
   fresh.className = 'quiet small';
   fresh.hidden = true;
-  panel.append(title, note, label, send, privacy, state, fresh);
+  // Offered once units are saved after an upload: the same file, read again against them.
+  const again = element('button', 'Read again with your units');
+  again.type = 'button';
+  again.className = 'quiet small';
+  again.hidden = true;
+  panel.append(title, note, label, send, privacy, state, fresh, again);
   // Without the cookie an upload would start a sandbox this browser could never open; the
   // sample panel already says why.
   if (!cookiesWork()) return panel;
 
   let ready = false;
   let inFlight = false;
+  let lastFile: File | undefined;
   syncUpload = () => {
     file.disabled = !ready || inFlight || deleting || posting;
     send.disabled = file.disabled || !file.files?.length;
     fresh.disabled = inFlight || deleting || posting;
+    again.disabled = !ready || inFlight || deleting || posting;
   };
   const settle = (canSend: boolean, text: string, offerFresh = false) => {
     ready = canSend;
@@ -707,9 +764,11 @@ function uploadPanel() {
     fresh.hidden = !offerFresh;
     syncUpload();
   };
+  panel.append(unitsForm(() => { again.hidden = lastFile === undefined; }));
   const loadState = () => request<{ state: UploadState }>('/sandbox/documents').then(({ state: current }) => {
     panel.hidden = current === 'off';
-    if (!inFlight) settle(current === 'ready', SAMPLE_STATES[current] ?? '');
+    // Live answers off stops uploads too, since one with candidates calls the model.
+    if (!inFlight) settle(current === 'ready', SAMPLE_STATES[current === 'answers_off' ? 'off' : current] ?? '');
   });
   void loadState().catch(() => { panel.hidden = true; });
   // Whenever sending is off, a refused send's 503 included: each is temporary, and
@@ -722,26 +781,207 @@ function uploadPanel() {
 
   const run = (work: () => Promise<SampleResult>) => {
     inFlight = true;
-    fresh.hidden = true;
+    fresh.hidden = again.hidden = true;
     syncUpload();
     void work()
       .then(result => { inFlight = false; settle(result.canSend, result.text, result.startFresh); })
       .catch(() => { inFlight = false; settle(true, 'The file could not be sent. Try again.'); });
   };
+  const upload = (chosen: File) => {
+    lastFile = chosen;
+    return sendUpload(chosen, send, state);
+  };
   send.addEventListener('click', () => {
     const chosen = file.files?.[0];
     if (!ready || deleting || !chosen) return;
-    run(() => sendUpload(chosen, send, state));
+    run(() => upload(chosen));
+  });
+  again.addEventListener('click', () => {
+    if (!ready || deleting || !lastFile) return;
+    const chosen = lastFile;
+    run(() => upload(chosen));
   });
   fresh.addEventListener('click', () => {
-    const chosen = file.files?.[0];
+    const chosen = file.files?.[0] ?? lastFile;
     if (inFlight || deleting || posting || !chosen) return;
     run(async () => {
+      // The units stay in the tab and go to the new sandbox before the file does.
       await deleteSandboxNow();
-      return sendUpload(chosen, send, state);
+      return upload(chosen);
     });
   });
   return panel;
+}
+// Sends the units to the visitor's sandbox, starting one if there is none. Returns nothing once
+// they are saved, or what to tell the visitor.
+async function saveUnits(units: UnitInput[]): Promise<SampleResult | undefined> {
+  posting = true;
+  syncControls();
+  let response: Response;
+  try {
+    response = await oneAtATime(() => authorizedFetch('/sandbox/units', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ units }),
+    }));
+  } finally {
+    posting = false;
+    syncControls();
+  }
+  const body = await response.json().catch(() => ({}));
+  const detail = typeof body.detail === 'string' ? body.detail : '';
+  if (response.ok) {
+    keepTabUnits(units, typeof body.marker === 'string' ? body.marker : undefined);
+    void loadSandbox().catch(() => {});
+    return undefined;
+  }
+  if (response.status === 503) return { canSend: false, text: detail || SAMPLE_STATES.catching_up };
+  // A sandbox that is ending, or has taken all the saves it may, cannot take these units; a
+  // new one can.
+  if ((response.status === 409 && body.code === 'sandbox_ending') || (response.status === 429 && body.code === 'units_capped')) {
+    return { canSend: true, text: detail, startFresh: true };
+  }
+  if (response.status === 409 && body.code === 'sandbox_ended') {
+    sandboxEnds = undefined;
+    clearSandboxView();
+    showSandbox();
+    void refresh().catch(() => {});
+    return { canSend: true, text: detail };
+  }
+  return { canSend: true, text: detail || 'Your units could not be saved. Try again.' };
+}
+// An upload is matched against the units its sandbox holds when it arrives. Unless those are
+// this tab's own last save, the tab's go first: a new sandbox holds none, and another tab of
+// the same browser may have saved its own since.
+async function sendTabUnits(): Promise<SampleResult | undefined> {
+  const units = tabUnits();
+  if (!units.length) return undefined;
+  const { marker } = await request<{ marker: string | null }>('/sandbox/units');
+  return marker !== null && marker === sessionStorage.getItem(MARKER_KEY) ? undefined : saveUnits(units);
+}
+// The units form beside the upload button. Everything typed is shown with textContent, so a
+// unit that looks like markup stays text.
+function unitsForm(onSaved: () => void) {
+  const section = block('section', 'units');
+  section.setAttribute('aria-labelledby', 'units-title');
+  const title = element('h3', 'Your units');
+  title.id = 'units-title';
+  const note = block('p', 'sample-note',
+    'Add up to 10 of your own units, each with an address and up to 3 tenant names. Uploads are matched against them.');
+  const notice = block('p', 'sample-note privacy', UNITS_NOTICE);
+  const rows = element('div');
+  const add = element('button', 'Add a unit');
+  add.type = 'button';
+  add.className = 'quiet small';
+  const save = element('button', 'Save units');
+  save.type = 'button';
+  save.className = 'small';
+  const fresh = element('button', 'Start fresh');
+  fresh.type = 'button';
+  fresh.className = 'quiet small';
+  fresh.hidden = true;
+  const state = block('p', 'units-state');
+  state.setAttribute('role', 'status');
+  const saved = element('ul');
+  saved.className = 'units-saved';
+  saved.setAttribute('aria-label', 'Saved units');
+  section.append(title, note, notice, rows, block('div', 'units-row', add, save, fresh), state, saved);
+
+  let saving = false;
+  const inputs = () => [...rows.querySelectorAll('input')];
+  syncUnits = () => {
+    const busy = saving || deleting || posting;
+    inputs().forEach(input => { input.disabled = busy; });
+    rows.querySelectorAll('button').forEach(node => { node.disabled = busy; });
+    add.disabled = busy || rows.children.length >= MAX_UNITS;
+    save.disabled = fresh.disabled = busy;
+  };
+  const field = (text: string, value: string) => {
+    const label = element('label', text);
+    const input = element('input');
+    input.type = 'text';
+    input.value = value;
+    input.autocomplete = 'off';
+    label.append(input);
+    return label;
+  };
+  const renumber = () => {
+    [...rows.children].forEach((row, index) => { row.querySelector('legend')!.textContent = unitId(index); });
+    syncUnits();
+  };
+  const addRow = (value: UnitInput = { address: '', tenants: [] }) => {
+    const row = element('fieldset');
+    const remove = button('Remove', () => { row.remove(); if (!rows.children.length) addRow(); renumber(); }, 'quiet small');
+    row.append(element('legend'), field('Address', value.address),
+      ...Array.from({ length: MAX_TENANTS }, (_, index) => field(`Tenant ${index + 1}`, value.tenants[index] ?? '')),
+      remove);
+    rows.append(row);
+    renumber();
+  };
+  const showSaved = () => {
+    saved.replaceChildren(...tabUnits().map((item, index) => element('li',
+      [unitId(index), item.address, ...(item.tenants.length ? [item.tenants.join(', ')] : [])].join(' · '))));
+  };
+  const typed = (): UnitInput[] | string => {
+    const units = [...rows.children].map(row => {
+      const [address = '', ...tenants] = [...row.querySelectorAll('input')].map(input => input.value.trim());
+      return { address, tenants: tenants.filter(Boolean) };
+    }).filter(item => item.address || item.tenants.length);
+    if (!units.length) return 'Add at least one unit with an address.';
+    if (units.some(item => !item.address)) return 'Each unit needs an address.';
+    if (units.some(item => characters(item.address) > MAX_ADDRESS)) return `An address can be at most ${MAX_ADDRESS} characters.`;
+    if (units.some(item => item.tenants.some(name => characters(name) > MAX_NAME))) return `A tenant name can be at most ${MAX_NAME} characters.`;
+    return units;
+  };
+  const send = async (units: UnitInput[], fromScratch: boolean) => {
+    saving = true;
+    fresh.hidden = true;
+    syncUnits();
+    try {
+      if (fromScratch) await deleteSandboxNow();
+      const refused = await saveUnits(units);
+      // A sandbox in its last minutes refuses them, but they stay in the tab for the next one.
+      // saveUnits keeps them, with their marker, once saved.
+      if (refused?.startFresh) keepTabUnits(units);
+      showSaved();
+      showSandbox();
+      if (refused) {
+        state.textContent = refused.text;
+        fresh.hidden = !refused.startFresh;
+        return;
+      }
+      state.textContent = `Saved ${units.length} unit${units.length === 1 ? '' : 's'}. Uploads are matched against them.`;
+      onSaved();
+    } catch {
+      state.textContent = 'Your units could not be saved. Try again.';
+    } finally {
+      saving = false;
+      syncUnits();
+    }
+  };
+  add.addEventListener('click', () => { if (rows.children.length < MAX_UNITS) addRow(); });
+  save.addEventListener('click', () => {
+    const units = typed();
+    if (typeof units === 'string') {
+      state.textContent = units;
+      return;
+    }
+    void send(units, false);
+  });
+  fresh.addEventListener('click', () => {
+    const units = typed();
+    if (typeof units !== 'string') void send(units, true);
+  });
+  forgetUnits = () => {
+    keepTabUnits([]);
+    rows.replaceChildren();
+    addRow();
+    showSaved();
+    state.textContent = '';
+    fresh.hidden = true;
+  };
+  const kept = tabUnits();
+  (kept.length ? kept : [undefined]).forEach(item => addRow(item));
+  showSaved();
+  return section;
 }
 async function sendUpload(file: File, send: HTMLButtonElement, state: HTMLElement): Promise<SampleResult> {
   if (file.size > MAX_UPLOAD_BYTES) return { canSend: true, text: TOO_LARGE };
@@ -749,6 +989,8 @@ async function sendUpload(file: File, send: HTMLButtonElement, state: HTMLElemen
   if (!startsLikePdf(bytes)) return { canSend: true, text: NOT_PDF };
   send.textContent = 'Uploading…';
   state.textContent = '';
+  const refused = await sendTabUnits();
+  if (refused) return refused;
   posting = true;
   syncControls();
   let response: Response;
@@ -784,7 +1026,8 @@ async function sendUpload(file: File, send: HTMLButtonElement, state: HTMLElemen
       if (['received', 'processing'].includes(trace.status)) continue;
       await refreshAfterSample(id);
       const rejected = trace.status === 'rejected' ? REJECTED_BECAUSE[trace.reason] : undefined;
-      return { canSend: true, text: rejected || UPLOAD_WORDS[trace.status] || `The upload ended ${trace.status}.` };
+      const words = tabUnits().length ? UPLOAD_WORDS_WITH_UNITS[trace.status] : undefined;
+      return { canSend: true, text: rejected || words || UPLOAD_WORDS[trace.status] || `The upload ended ${trace.status}.` };
     }
     return { canSend: true, text: 'The upload is still being read. Refresh the queue to check on it.' };
   } catch {

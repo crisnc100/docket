@@ -57,6 +57,8 @@ BETA_ROUTES: dict[tuple[str, str], Access] = {
     ("DELETE", "/sandbox"): Access.SANDBOX,
     ("GET", "/sandbox/documents"): Access.SANDBOX,
     UPLOAD_ROUTE: Access.SANDBOX,
+    ("GET", "/sandbox/units"): Access.SANDBOX,
+    ("PUT", "/sandbox/units"): Access.SANDBOX,
     ("POST", "/documents"): Access.CLOSED,
     ("POST", "/inbound"): Access.CLOSED,
     **{

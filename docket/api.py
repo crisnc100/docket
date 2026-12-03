@@ -494,11 +494,12 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
         if not payable:
             sample = await asyncio.to_thread(sample_document, body.case_type, secrets.randbits(63))
         try:
-            if sample is None:
+            if payable:
                 document_id = await app.state.ingress.submit_payable(
                     body.case_type, target.sandbox_id, SAMPLE_SENDER
                 )
             else:
+                assert sample is not None
                 document_id = await app.state.ingress.submit(
                     sample.content,
                     sample.filename,

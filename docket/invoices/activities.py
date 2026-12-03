@@ -59,6 +59,19 @@ def issued_bills(runtime: Runtime, session: Session, sandbox_id: UUID, erp: ErpD
     return ShippedErp(erp, bills)
 
 
+def sample_document(session: Session, request: InvoiceInput) -> Document | None:
+    return session.scalar(
+        select(Document)
+        .where(
+            Document.id == UUID(request.document_id),
+            Document.sandbox_id == UUID(request.sandbox_id),
+            Document.kind == "payable",
+            Document.upload.is_(False),
+        )
+        .with_for_update()
+    )
+
+
 class InvoiceActivities:
     def __init__(self, runtime: Runtime):
         self.runtime = runtime
@@ -79,8 +92,8 @@ class InvoiceActivities:
         with Session(connection) as session, session.begin():
             # Two samples in the same sandbox must not spend the same open quantity.
             session.get(Sandbox, sandbox_id, with_for_update=True)
-            document = session.get_one(Document, document_id, with_for_update=True)
-            if document.sandbox_id != sandbox_id or document.kind != "payable" or document.upload:
+            document = sample_document(session, request)
+            if document is None:
                 return "unknown_sample"
             payable = session.get_one(Payable, document_id, with_for_update=True)
             if payable.status != "received":
@@ -108,7 +121,7 @@ class InvoiceActivities:
             document.content_hash = digest
             self._record(session, document_id, decision)
             if decision.bill is not None:
-                self._issue(payable, prefix, reading, decision.bill, document.created_at)
+                self._issue(payable, prefix, reading, decision.bill, datetime.now(UTC))
             return self._decide(
                 session, document, payable, "approved" if decision.post else "held", decision.reason
             )
@@ -124,12 +137,15 @@ class InvoiceActivities:
         self, payable: Payable, prefix: str, reading: Reading, bill: dict, at: datetime
     ) -> None:
         payable.event_id = payable.document_id
-        fields = reading.to_json()["fields"]
-        evidence = {
-            field: {"page": found["page"], "box": found["box"]}
-            for field, found in fields.items()
-            if found["box"] is not None
-        }
+        data = reading.to_json()
+
+        def boxes(fields: dict) -> dict:
+            return {
+                field: {"page": found["page"], "box": found["box"]}
+                for field, found in fields.items()
+                if found["box"] is not None
+            }
+
         body = {
             "schema": "docket.bill.v1",
             "type": "bill.posted",
@@ -139,7 +155,10 @@ class InvoiceActivities:
             "vendor": {"id": bill["vendor_id"], "name": bill["vendor_name"]},
             "po": {"id": bill["po"], "number": bill["po"]},
             "approvals": [{"by": "rules"}],
-            "evidence": evidence,
+            "evidence": {
+                "fields": boxes(data["fields"]),
+                "lines": [boxes(line) for line in data["lines"]],
+            },
             **{
                 field: bill[field]
                 for field in (
@@ -200,14 +219,16 @@ class InvoiceActivities:
     async def fail(self, request: InvoiceInput) -> str:
         try:
             async with writing_to(self.runtime.engine, UUID(request.sandbox_id)) as connection:
-                return await run_to_end(self._fail, connection, UUID(request.document_id))
+                return await run_to_end(self._fail, connection, request)
         except SandboxClosed:
             return "sandbox_ended"
 
-    def _fail(self, connection: Connection, document_id: UUID) -> str:
+    def _fail(self, connection: Connection, request: InvoiceInput) -> str:
         with Session(connection) as session, session.begin():
-            document = session.get_one(Document, document_id, with_for_update=True)
-            payable = session.get_one(Payable, document_id, with_for_update=True)
+            document = sample_document(session, request)
+            if document is None:
+                return "unknown_sample"
+            payable = session.get_one(Payable, document.id, with_for_update=True)
             if payable.status != "received":
                 return payable.status
             return self._decide(session, document, payable, "failed", "retries_exhausted")

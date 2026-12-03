@@ -186,7 +186,7 @@ refuses any route that is not:
 - Public: `GET /`, `GET /home/{file}`, `GET /healthz`, `GET /reviewer` and
   `GET /assets/{file}`.
 - Sandbox-scoped: the review queue, a document's status and file, review actions,
-  samples, uploads (`GET` and `POST /sandbox/documents`), and `GET` and
+  samples, vendor bills, uploads (`GET` and `POST /sandbox/documents`), and `GET` and
   `DELETE /sandbox`. Each shows only the visitor's own sandbox. A
   document in another sandbox, or any document without a live sandbox cookie, gets the
   same 404, "Unknown document", as an id that does not exist.
@@ -225,6 +225,18 @@ Eleven case types are offered. Seven are left out: `corrupt`, `encrypted`, `zero
 and `non_pdf` always end rejected; `empty_text_layer` is the same file for every seed;
 `exact_duplicate` needs the document it copies; and `graded_evidence` has only about
 2,000 possible files, so seeds repeat. The list and the reasons are in `docket/corpus.py`.
+
+**Vendor bill samples.** `GET /beta/payable-samples` lists the labels and current send
+state. `POST /beta/payable-samples` takes a label's `case_type` and returns a document ID
+with the same sandbox and send limits as property samples. `InvoiceWorkflow` generates the
+PDF against the shipped ERP records and the sandbox's issued payloads. It records all 14
+controls and either holds the bill with its reasons or approves it and issues a JSON payload.
+
+`GET /payables` lists held bills in the current sandbox. `GET /payables/{id}` returns a
+bill's status, reading, checks and any issued payload. The existing document and file
+routes expose its trail and PDF to the same sandbox. The PDF is available after the worker
+commits the decision. Delete now and the sweep also remove payables, their workflow
+histories and all payable objects.
 
 **Caps.** A send is refused when any of these holds:
 

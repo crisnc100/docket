@@ -108,18 +108,13 @@ async def test_every_app_route_is_in_the_table_and_the_table_lists_no_other():
     assert BETA_ROUTES[("GET", "/docs")] == BETA_ROUTES[("GET", "/openapi.json")] == Access.REFUSED
 
 
-async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(beta_runtime):
-    engine = beta_runtime.engine
-    owner, owner_token = make_sandbox(engine, minutes_left=40)
-    other, other_token = make_sandbox(engine)
-    expired, expired_token = make_sandbox(engine, minutes_left=-1)
-    document = held_in(engine, owner)
+def held_payable(engine, sandbox_id: uuid.UUID) -> uuid.UUID:
     payable_id = uuid.uuid4()
     with Session(engine) as session, session.begin():
         session.add(
             Document(
                 id=payable_id,
-                sandbox_id=owner,
+                sandbox_id=sandbox_id,
                 mode="act",
                 run_id="live",
                 kind="payable",
@@ -129,8 +124,19 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
         )
         session.flush()
         session.add(Payable(document_id=payable_id, status="held", reason="duplicate"))
+    return payable_id
+
+
+async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(beta_runtime):
+    engine = beta_runtime.engine
+    owner, owner_token = make_sandbox(engine, minutes_left=40)
+    other, other_token = make_sandbox(engine)
+    expired, expired_token = make_sandbox(engine, minutes_left=-1)
+    document = held_in(engine, owner)
+    payable_id = held_payable(engine, owner)
     # Its own document, so only the expiry check stands between the cookie and it.
     expired_document = held_in(engine, expired)
+    expired_payable = held_payable(engine, expired)
     with engine.begin() as connection:
         connection.exec_driver_sql(
             "UPDATE documents SET content_hash = %s WHERE id = %s",
@@ -166,13 +172,15 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
             unknown = seen(await call(method, template, owner_token, uuid.uuid4()))
             assert {status for status, _ in unknown} == {404}
             assert {body for _, body in unknown} == {b'{"detail":"Unknown document"}'}
-            target = payable_id if template.startswith("/payables/") else document
+            payable_route = template.startswith("/payables/")
+            target = payable_id if payable_route else document
             for token in (other_token, None, expired_token):
                 assert seen(await call(method, template, token, target)) == unknown, (
                     template,
                     token,
                 )
-            expired_own = seen(await call(method, template, expired_token, expired_document))
+            expired_target = expired_payable if payable_route else expired_document
+            expired_own = seen(await call(method, template, expired_token, expired_target))
             assert expired_own == unknown, template
             owned = await call(method, template, owner_token, target)
             assert all(response.status_code == 200 for response in owned), template
@@ -186,7 +194,7 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
         assert queues[other_token] == queues[None] == queues[expired_token] == []
         assert [item["document_id"] for item in queues[owner_token]] == [str(document)]
 
-        for token in (other_token, None, expired_token, owner_token):
+        for token in (other_token, None, owner_token):
             [response] = await call("GET", "/payables", token)
             expected = (
                 [{"document_id": str(payable_id), "reason": "duplicate"}]
@@ -194,6 +202,8 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
                 else []
             )
             assert response.json() == {"items": expected}
+        [expired_queue] = await call("GET", "/payables", expired_token)
+        assert expired_queue.json() == {"items": []}
 
         for route in ("/beta/samples", "/beta/payable-samples"):
             options = {
@@ -249,7 +259,9 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
         for token in (other_token, None, expired_token):
             [response] = await call("DELETE", "/sandbox", token)
             assert response.json() == {"deleted": True, "detail": DELETED}
-        assert temporal.deleted == [f"doc-{expired_document}"]
+        assert sorted(temporal.deleted) == sorted(
+            [f"doc-{expired_document}", f"doc-{expired_payable}"]
+        )
         [payable] = await call("GET", "/payables/{document_id}", owner_token, payable_id)
         assert payable.status_code == 200
         [response] = await call("GET", "/documents/{document_id}", owner_token)

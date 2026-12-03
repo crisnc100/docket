@@ -1,0 +1,129 @@
+import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// Your own units on the beta stack (plan PR 3: R1, R6, R7). The worker answers from a scripted
+// model, and the lease comes from tests/browser/test_units_browser.py, mounted at
+// DOCKET_UPLOAD_FILES. Script-like unit text here is test data for R7.
+const FILES = process.env.DOCKET_UPLOAD_FILES || '/uploads';
+const LEASE = 'elm-street-lease.pdf';
+const NO_UNITS = 'Read. You have no units of your own yet, so it is waiting for review in the queue.';
+const HELD = 'Read and matched against your units. It is waiting for review in the queue.';
+const ENDING = 'This sandbox ends in less than five minutes, so it takes no new documents. Start fresh to delete it and upload to a new one.';
+const DELETED = 'Deleted. The last copies in the workflow store and on disk are erased within a few minutes.';
+
+async function openDocket(page: Page) {
+  const response = await page.goto('/reviewer');
+  expect(response!.status()).toBe(200);
+  await expect(page.getByRole('heading', { name: 'Try your own PDF' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your units' })).toBeVisible();
+}
+
+async function upload(page: Page) {
+  await page.getByLabel('PDF file').setInputFiles({ name: LEASE, mimeType: 'application/pdf', buffer: readFileSync(join(FILES, LEASE)) });
+  await page.getByRole('button', { name: 'Upload and read' }).click();
+}
+
+async function fillUnit(page: Page, index: number, address: string, tenants: string[]) {
+  const unit = page.getByRole('group', { name: `UNIT-${9001 + index}` });
+  await unit.getByLabel('Address').fill(address);
+  for (const [position, name] of tenants.entries()) await unit.getByLabel(`Tenant ${position + 1}`).fill(name);
+}
+
+async function saveUnits(page: Page, count: number) {
+  await page.getByRole('button', { name: 'Save units' }).click();
+  await expect(page.locator('.units-state')).toHaveText(`Saved ${count} unit${count === 1 ? '' : 's'}. Uploads are matched against them.`);
+}
+
+const uploadState = (page: Page) => page.locator('.upload-state');
+const storedUnits = (page: Page) => page.evaluate(() => sessionStorage.getItem('docket-units'));
+
+test('R1: an upload finds no unit, then is read again and held with your unit first', async ({ page }) => {
+  await openDocket(page);
+  await upload(page);
+  await expect(uploadState(page)).toHaveText(NO_UNITS, { timeout: 60_000 });
+  await expect(page.getByText('No unit was found, so a person looks at it.')).toBeVisible();
+  const again = page.getByRole('button', { name: 'Read again with your units' });
+  await expect(again).toBeHidden();
+
+  await fillUnit(page, 0, '12 Elm Street Apt 4', ['Jane Roe']);
+  await page.getByRole('button', { name: 'Add a unit' }).click();
+  await fillUnit(page, 1, '9 Oak Avenue Apt 2', ['Sam Poe']);
+  await saveUnits(page, 2);
+  await again.click();
+  await expect(uploadState(page)).toHaveText(HELD, { timeout: 60_000 });
+  await expect(page.getByTestId('document-status')).toHaveText('Status: needs_review');
+  const first = page.locator('.candidates li').first();
+  await expect(first).toContainText('UNIT-9001');
+  await expect(first).toContainText('strong evidence');
+  await expect(first).toContainText("Rules' top pick");
+  await expect(page.locator('.candidates li')).toHaveCount(1);
+  await expect(page.getByRole('navigation', { name: 'Review queue' }).getByRole('link')).toHaveCount(2);
+  // Nothing asked the visitor to delete anything to get here.
+  await expect(page.locator('.message')).not.toContainText('Delete now');
+  await page.screenshot({ path: test.info().outputPath('units-held.png'), fullPage: true });
+});
+
+test('R6: units stay in this tab alone, come back after Start fresh, and go with Delete now', async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await openDocket(page);
+  await fillUnit(page, 0, '12 Elm Street Apt 4', ['Jane Roe']);
+  await saveUnits(page, 1);
+  expect(await storedUnits(page)).toContain('12 Elm Street Apt 4');
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+  await expect(page.locator('.sandbox-line')).toContainText('your units stay in this tab');
+
+  // Another tab of the same browser shares the cookie but not the tab's units.
+  const other = await context.newPage();
+  await openDocket(other);
+  expect(await storedUnits(other)).toBeNull();
+  await expect(other.locator('.units-saved li')).toHaveCount(0);
+  await expect(other.locator('.sandbox-line')).not.toContainText('your units');
+  await other.close();
+
+  // The sandbox's last minutes, as the server answers them: the upload is refused and Start
+  // fresh is offered. Everything after that answer is the real stack.
+  let refused = false;
+  await page.route('**/sandbox/documents', route => {
+    if (route.request().method() !== 'POST' || refused) return route.fallback();
+    refused = true;
+    return route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ detail: ENDING, code: 'sandbox_ending' }) });
+  });
+  const [before] = await context.cookies();
+  await upload(page);
+  await expect(uploadState(page)).toHaveText(ENDING);
+  await page.getByRole('button', { name: 'Start fresh' }).click();
+  await expect(uploadState(page)).toHaveText(HELD, { timeout: 60_000 });
+  const [after] = await context.cookies();
+  expect(after.value).not.toBe(before.value);
+  // Held with UNIT-9001 first: the new sandbox matched against the units the tab sent it.
+  await expect(page.locator('.candidates li').first()).toContainText('UNIT-9001');
+  expect(await storedUnits(page)).toContain('12 Elm Street Apt 4');
+  await expect(page.locator('.units-saved li')).toHaveText(['UNIT-9001 · 12 Elm Street Apt 4 · Jane Roe']);
+
+  await page.getByRole('button', { name: 'Delete now' }).click();
+  await expect(page.getByRole('status').first()).toHaveText(DELETED, { timeout: 60_000 });
+  expect(await storedUnits(page)).toBeNull();
+  await expect(page.locator('.units-saved li')).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'UNIT-9001' }).getByLabel('Address')).toHaveValue('');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Your units' })).toBeVisible();
+  expect(await storedUnits(page)).toBeNull();
+  await expect(page.locator('.units-saved li')).toHaveCount(0);
+  await context.close();
+});
+
+test('R7: unit text that looks like markup shows as text', async ({ page }) => {
+  await openDocket(page);
+  const address = '<img src=x onerror="window.__ranUnit=1">';
+  const tenant = '<script>window.__ranUnit=1</script>';
+  await fillUnit(page, 0, address, [tenant]);
+  await saveUnits(page, 1);
+  await expect(page.locator('.units-saved li')).toHaveText([`UNIT-9001 · ${address} · ${tenant}`]);
+  await page.reload();
+  await expect(page.getByRole('group', { name: 'UNIT-9001' }).getByLabel('Address')).toHaveValue(address);
+  await expect(page.locator('.units-saved li')).toHaveText([`UNIT-9001 · ${address} · ${tenant}`]);
+  expect(await page.locator('.units img, .units script').count()).toBe(0);
+  expect(await page.evaluate(() => (window as unknown as { __ranUnit?: unknown }).__ranUnit)).toBeUndefined();
+});

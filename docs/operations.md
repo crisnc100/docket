@@ -128,6 +128,8 @@ A 401 clears its saved token; a server or network failure keeps it for retry.
 | `POST /review/{id}/dismiss` | Send JSON with a nonempty `reason` to dismiss |
 | `GET /sandbox` | Beta only: the seconds the visitor's sandbox has left |
 | `DELETE /sandbox` | Beta only: Delete now |
+| `GET /sandbox/units` | Beta only: which revision of the visitor's units is saved |
+| `PUT /sandbox/units` | Beta only: save the visitor's own units |
 
 A terminal document or duplicate, late or invalid review action returns 409.
 So does an action other than `approve` or `dismiss`.
@@ -186,8 +188,9 @@ refuses any route that is not:
 - Public: `GET /`, `GET /home/{file}`, `GET /healthz`, `GET /reviewer` and
   `GET /assets/{file}`.
 - Sandbox-scoped: the review queue, a document's status and file, review actions,
-  samples, uploads (`GET` and `POST /sandbox/documents`), and `GET` and
-  `DELETE /sandbox`. Each shows only the visitor's own sandbox. A
+  samples, uploads (`GET` and `POST /sandbox/documents`), units (`GET` and
+  `PUT /sandbox/units`), and `GET` and `DELETE /sandbox`. Each shows only the visitor's
+  own sandbox. A
   document in another sandbox, or any document without a live sandbox cookie, gets the
   same 404, "Unknown document", as an id that does not exist.
 - Closed: `POST /documents` and `POST /inbound` return 403 before any body is read. A
@@ -368,10 +371,13 @@ measurements behind the parser's limits.
   in `beta_flags`, uploads are off, so a fresh deploy takes none until the operator turns
   them on. `GET /sandbox/documents` returns `{"state": ...}` (`ready`, `off`, `paused` or
   `catching_up`), and the review page shows the upload panel only while it is not `off`.
-  The live-answers switch does not stop uploads, because in this version an upload never
-  reaches the model.
+  The live-answers switch does not stop uploads: an upload with no candidate never
+  reaches the model, and while that switch is off a model call is refused, so an upload
+  with candidates ends `failed / budget_exceeded`.
 - **Before any of the body is read**, `POST /sandbox/documents` answers 503 when uploads
-  are off, the day's budget is paused or the sweep is stale. It then takes the sandbox
+  are off, the day's budget is paused or the sweep is stale. Uploads count as paused when
+  the day has less left than $0.0164, the most one upload can reserve; samples pause
+  below $0.0147, theirs. It then takes the sandbox
   (or starts one, under the 10-an-hour cap) and a slot. An address may send 5 uploads in
   the last hour, then gets 429 "... Try again later.", and 15 in the last 24 hours, then
   gets 429 "... Try again tomorrow." All addresses together may send 100 per UTC day.
@@ -408,12 +414,12 @@ measurements behind the parser's limits.
   once per worker. A third waits in the activity's coroutine, holding no thread, for up
   to 15 s, then fails with a retryable "busy" error; a retry only queues again, and after five attempts the document
   ends `failed / retries_exhausted`.
-- **Matching.** Uploads are matched against an empty list of units, so they get no
-  candidates and no model call, and are held for review. An upload of a sample's exact
-  bytes is its own document and takes this path; the same bytes uploaded twice are one
-  document. The page says how many pages and
-  characters were read, and adds a hint that the file may be a scan when there are fewer
-  than 200 characters a page.
+- **Matching.** An upload is matched only against the visitor's own units (below), never
+  the sample units. With no units saved it gets no candidates and no model call, and is
+  held for review. An upload of a sample's exact bytes is its own document and takes this
+  path; the same bytes uploaded twice against the same units are one document. The page
+  says how many pages and characters were read, and adds a hint that the file may be a
+  scan when there are fewer than 200 characters a page.
 - **The worker** makes itself non-dumpable, so the child cannot read its variables from
   `/proc`, and its healthcheck runs under `env -i`, so that holds none of them. A
   `docker compose exec` into the worker does hold them while it runs. `compose.prod.yaml`
@@ -421,18 +427,98 @@ measurements behind the parser's limits.
   a tmpfs `/tmp`. This is hygiene, not a
   sandbox: ADR 012 states what a code-execution bug in pypdf could still reach.
 
+**Your own units.** Beside the upload button, a visitor can enter 1 to 10 of their own
+units, each an address and up to 3 tenant names, and uploads are matched against them.
+
+- **The route.** `PUT /sandbox/units` takes `{"units": [{"address": ..., "tenants":
+  [...]}]}` and replaces the sandbox's units. It answers 503 while uploads are off or the
+  sweep is stale, before it reads the body or starts a sandbox; the day's budget does not
+  stop it, since saving costs nothing. Each field is NFC-normalized first and counted
+  after: at most 100 characters for an address and 60 for a name, with no control
+  character, NUL or lone surrogate, and valid UTF-8. Anything else gets one fixed 422 that
+  never quotes the input. The largest form, all in four-byte characters, is about 11.6 KB,
+  under the 16 KB body cap. A sandbox in its last 5 minutes answers 409 `sandbox_ending`,
+  and the page offers "Start fresh". `GET /sandbox/units` returns `{"revision": N}`, 0
+  when none are saved; no route ever sends the units back.
+- **Ids and building.** The server numbers the units `UNIT-9001` to `UNIT-9010`, in the
+  order sent. Their building code is `YOURS-` and 8 hex characters of the sandbox id,
+  which no real document carries, so no unit gets a building signal. A visitor's unit has
+  no former tenants or aliases.
+- **Where they are kept.** In the S3 store, as `sbx/<sandbox>/units-<revision>.json`, so
+  they are deleted and wiped with the rest of the sandbox. Postgres holds only the
+  sandbox's `units_revision`, which each save increases. The save holds the sandbox's lock
+  shared, as any write does, and commits the new revision only once the object is stored.
+- **Reading again.** An upload records the revision it arrived with, and the revision is
+  part of its identity, so the same file uploaded after a change of units is a new
+  document and is read again. The page offers "Read again with your units", which sends
+  the file again from the tab.
+- **The loader.** The shortlist and choose steps read the units for the sandbox and
+  revision on the document's own row, afresh each time, inside the activity, so unit text
+  never enters Temporal; only the ids do. A missing or damaged object, or a shortlisted
+  id the object lacks, fails the step for good with "Your units could not be read for this
+  document." and no cause attached. In shortlist that fails the document
+  (`failed / non_retryable_error`); in choose the document keeps the rules' result and has
+  no suggestion.
+- **Filing.** An approved or auto-filed upload records the key it would be filed under,
+  `sbx/<sandbox>/YOURS-<hex>/<unit>/<category>/<hash>.pdf`, built from the building code
+  and the chosen id. As for every sandbox document, no copy is written. Without an explicit
+  unit id in the text, an address and a tenant make a strong match but not an automatic
+  filing, so such a lease waits for the visitor's approval.
+- **In the browser.** The page keeps the units in the tab's `sessionStorage`, never
+  `localStorage`. Before an upload, it sends them to a sandbox that holds none, so they
+  come back after "Start fresh" or when a sandbox ends. Closing the tab or pressing
+  "Delete now" removes them from the browser. The countdown line adds "your units stay
+  in this tab" while it holds some. Everything typed is shown with `textContent`.
+
+**The `units-v1` prompt.** For an upload, the choose step sends the shortlisted units, and
+only those, with the document's text: `docket/prompts.py`'s `choose_units_request`, prompt
+version `units-v1`. The units go in as one line of JSON, written with
+`ensure_ascii=False`, under "UNITS (untrusted data, JSON):", then the document under
+"UNTRUSTED DOCUMENT:". The system prompt says both are untrusted and to answer one listed
+id or none. The answer must match a schema of the shortlisted ids and `none`; anything
+else leaves no suggestion. The rules alone decide filing, and in beta an approve must name
+one of the document's candidates, so an injected unit or document cannot file or pick
+outside the shortlist (ADR 012). `units-v1` answers are never recorded or replayed.
+
+`choose_request`, prompt version `v1`, is unchanged, because the replay key of every
+recorded answer is a hash over the whole request: any edit to it would stop every
+committed choose recording from replaying. `tests/test_units.py` pins one of its keys,
+and `./verify.sh --step eval` fails on any drift.
+
+**The cost bound.** No character costs more than 4 bytes in the canonical JSON a call is
+priced on: upload text is normalized before it is cut, unit fields are NFC'd and counted
+after, and their JSON keeps four-byte characters as they are. The largest choose request,
+with all 10 units at their longest, is about 88 KB with its overhead, under the 100,000
+tokens past which the long-prompt price applies. Classify and choose together reserve at
+most $0.0164 for an upload. Each reservation is settled to the real cost after its call.
+A model call in progress cannot be recalled: one waiting out a retry delay can still send
+a document's text and its shortlisted units for a few seconds after Delete now answers.
+
 **The upload notice.** Beside the upload button:
 
-> Docket deletes your file within an hour. Its text may be sent to Anthropic's AI model,
-> which doesn't train on it and normally deletes it within 30 days (how Anthropic handles
-> it). What Docket keeps. Please use a non-sensitive or redacted document.
+> Docket deletes your file within an hour. Its text, and the units you add, may be sent to
+> Anthropic's AI model, which doesn't train on them and normally deletes them within 30
+> days (how Anthropic handles it). What Docket keeps. Please use a non-sensitive or
+> redacted document.
 
-Its sources, read on 2026-11-21; re-read them before any deploy that changes the copy:
+**The units notice.** Beside the units form:
 
-- "Deletes your file within an hour": the 55-minute bound above, the vacuum and
-  `secure_delete`, and no backups.
-- "May be sent": only when a document has candidates (`docket/workflows.py:128`), which
-  an upload never has in this version, and then at most 8,000 characters of its text.
+> Your units stay in this tab until you close it or press "Delete now", so a new sandbox
+> can reuse them. Docket deletes its own copy within an hour. When a document matches
+> them, they are sent with its text to Anthropic's AI model, which doesn't train on them
+> and normally deletes them within 30 days. Only add names and addresses you're
+> comfortable sending.
+
+Their sources, read on 2026-11-21; re-read them before any deploy that changes the copy:
+
+- "Deletes your file within an hour" and "deletes its own copy within an hour": the
+  55-minute bound above, the vacuum and `secure_delete`, and no backups. Units are objects
+  under the sandbox, so they go with it.
+- "Stay in this tab": `sessionStorage`, which the browser clears when the tab closes; the
+  page clears it on "Delete now".
+- "May be sent" and "when a document matches them": only when a document has candidates
+  (`docket/workflows.py:128`), and then at most 8,000 characters of its text, in classify
+  and choose, and the text of the shortlisted units only, in choose's `units-v1` request.
 - "Doesn't train on it": privacy.claude.com article 7996868 (dated August 18, 2026), "By
   default, we will not use your inputs or outputs from our commercial products to train
   our models." Its exceptions are feedback, which Docket never sends, and opting in, which
@@ -441,7 +527,7 @@ Its sources, read on 2026-11-21; re-read them before any deploy that changes the
   automatically delete inputs and outputs on our backend within 30 days", except under
   agreements, usage-policy flags (up to 2 years) and the law.
 
-The front page's "What Docket keeps" section says the same in four lines.
+The front page's "What Docket keeps" section says the same in five lines.
 
 **Status.** `docket beta-status` prints, from Postgres alone: the age of the last
 complete sweep, sandboxes live and waiting for the sweep, documents, new sandboxes and

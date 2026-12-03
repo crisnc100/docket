@@ -97,5 +97,25 @@ the child as a boundary.
   Docket has no OCR, and the page says so.
 - A damaged PDF reads as `parse_limit`, the same as a crafted one: only three codes leave
   the child, and the page's wording covers both.
-- In this version an upload is matched against an empty list of units, so it is always
-  held for review and never reaches the model.
+- An upload is matched only against the visitor's own units. With none saved it is held
+  for review and never reaches the model.
+
+## Addendum: your own units (sandbox PR 3)
+
+Uploads are now matched against up to 10 units the visitor types, and the choose step
+sends the shortlisted units' text to the model in a separate `units-v1` prompt. Both the
+units and the document are visitor text, so either can carry instructions to the model.
+The guarantee that an injected unit or document cannot file a document, or pick a unit
+outside the shortlist, rests on code, not on the model obeying:
+
+- The answer must validate against a schema of the shortlisted ids and `none`, in both
+  output modes. Anything else, another of the visitor's units or a sample unit included,
+  is unreadable, and the document gets no suggestion.
+- The rules alone decide whether a document files; the model's pick is stored only as a
+  suggestion.
+- In beta, an approve must name one of the document's candidates.
+
+So the most a hostile unit can do is steer the suggestion among the visitor's own
+shortlisted units, which a person then sees beside the rules' pick. The tests for this
+(`tests/test_units.py`, `tests/workflow/test_units_workflow.py`) script the model's
+answers through the real reply reader rather than trusting any model.

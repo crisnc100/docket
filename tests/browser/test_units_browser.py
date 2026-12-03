@@ -69,7 +69,7 @@ async def test_playwright_your_own_units(runtime, tmp_path):
         "DOCKET_MODEL_MODE": "live",
         "DOCKET_MODEL_PROVIDER": "anthropic",
         "DOCKET_MODEL": "claude-haiku-5-5",
-        "ANTHROPIC_API_KEY": "scripted-test-key",
+        "ANTHROPIC_API_KEY": "scripted-test-key",  # pragma: allowlist secret
     }
     names: list[str] = []
     record_complete(runtime.engine)

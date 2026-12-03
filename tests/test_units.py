@@ -178,6 +178,7 @@ def test_the_v1_choose_request_still_has_its_pinned_replay_key():
         system_prompt=call["system_prompt"],
     )
     key = replay_key(call["activity"], call["prompt_version"], "claude-haiku-5-5", request)
+    # pragma: allowlist nextline secret
     assert key == "0cde2e5dee93856f63a9a3a53d8faba538a8550f313073814575411698120648"
 
 

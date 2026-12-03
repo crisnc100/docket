@@ -5,6 +5,7 @@ import uuid
 from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
+from typing import TypedDict
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -15,28 +16,38 @@ from temporalio.exceptions import WorkflowAlreadyStartedError
 from temporalio.service import RPCError, RPCStatusCode
 
 from docket.core.ledger import TERMINAL_STATUSES, append_event, transition
-from docket.db import Document, DocumentSource, Event, Sandbox
+from docket.db import Document, DocumentSource, Event, Payable, Sandbox
 from docket.failpoints import fire
+from docket.invoices.workflow import InvoiceInput, InvoiceWorkflow
 from docket.runtime import Runtime
 from docket.sandbox import SandboxClosed, raw_key, writing_to
 from docket.threads import run_to_end
 from docket.workflows import DocumentInput, FileDocumentWorkflow
 
 
+class StartOptions(TypedDict):
+    id: str
+    task_queue: str
+    id_reuse_policy: WorkflowIDReusePolicy
+    id_conflict_policy: WorkflowIDConflictPolicy
+
+
 class Ingress:
     def __init__(self, runtime: Runtime, temporal: Client):
         self.runtime, self.temporal = runtime, temporal
 
-    async def start(self, request: DocumentInput) -> None:
+    async def start(self, request: DocumentInput | InvoiceInput) -> None:
+        options: StartOptions = {
+            "id": f"doc-{request.document_id}",
+            "task_queue": self.runtime.settings.docket_task_queue,
+            "id_reuse_policy": WorkflowIDReusePolicy.REJECT_DUPLICATE,
+            "id_conflict_policy": WorkflowIDConflictPolicy.USE_EXISTING,
+        }
         try:
-            await self.temporal.start_workflow(
-                FileDocumentWorkflow.run,
-                request,
-                id=f"doc-{request.document_id}",
-                task_queue=self.runtime.settings.docket_task_queue,
-                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
-                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
-            )
+            if isinstance(request, InvoiceInput):
+                await self.temporal.start_workflow(InvoiceWorkflow.run, request, **options)
+            else:
+                await self.temporal.start_workflow(FileDocumentWorkflow.run, request, **options)
         except WorkflowAlreadyStartedError:
             pass
 
@@ -111,6 +122,7 @@ class Ingress:
                                 Document.run_id,
                                 Document.content_hash,
                                 Document.upload,
+                                Document.kind,
                                 Document.units_revision,
                             ]
                         )
@@ -123,6 +135,7 @@ class Ingress:
                             Document.run_id == run_id,
                             Document.content_hash == digest,
                             Document.upload == upload,
+                            Document.kind == "property",
                             Document.units_revision.is_not_distinct_from(units_revision),
                         )
                     )
@@ -186,6 +199,40 @@ class Ingress:
                 await self.start(request)
             return request.document_id
 
+    async def submit_payable(self, case_type: str, sandbox_id: uuid.UUID, sender: str) -> str:
+        document_id = uuid.uuid4()
+        request = InvoiceInput(str(document_id), str(sandbox_id), case_type, f"{case_type}.pdf")
+        async with writing_to(self.runtime.engine, sandbox_id) as connection:
+
+            def persist():
+                with Session(connection) as session, session.begin():
+                    session.add(
+                        Document(
+                            id=document_id,
+                            sandbox_id=sandbox_id,
+                            mode="act",
+                            run_id="live",
+                            # Until the worker makes the file, there are no PDF bytes to hash.
+                            content_hash=hashlib.sha256(document_id.bytes).hexdigest(),
+                            kind="payable",
+                            status="received",
+                        )
+                    )
+                    session.flush()
+                    session.add(Payable(document_id=document_id, status="received"))
+                    session.add(
+                        DocumentSource(
+                            document_id=document_id, source="payable_sample", sender=sender
+                        )
+                    )
+                    append_event(
+                        session, document_id, "received", {"workflow_input": asdict(request)}
+                    )
+
+            await run_to_end(persist)
+            await self.start(request)
+        return request.document_id
+
     async def reconcile(self, older_than_minutes: float = 5) -> dict[str, int]:
         cutoff = datetime.now(UTC) - timedelta(minutes=older_than_minutes)
         with Session(self.runtime.engine) as session:
@@ -193,13 +240,15 @@ class Ingress:
                 select(Document).where(
                     Document.status.not_in([value.value for value in TERMINAL_STATUSES]),
                     Document.updated_at <= cutoff,
+                    (Document.kind == "property") | (Document.status == "received"),
                 )
             ).all()
             pending = [
-                (str(document.id), document.status, document.sandbox_id) for document in rows
+                (str(document.id), document.status, document.sandbox_id, document.kind)
+                for document in rows
             ]
         counts = {"started": 0, "orphaned": 0, "running": 0}
-        for document_id, status, sandbox in pending:
+        for document_id, status, sandbox, kind in pending:
             handle = self.temporal.get_workflow_handle(f"doc-{document_id}")
             try:
                 description = await handle.describe()
@@ -213,7 +262,7 @@ class Ingress:
                 counts["running"] += 1
             elif status == "received" and not exists:
                 try:
-                    if await self._restart(document_id, sandbox):
+                    if await self._restart(document_id, sandbox, kind):
                         counts["started"] += 1
                         continue
                 except SandboxClosed:
@@ -228,12 +277,22 @@ class Ingress:
                         populate_existing=True,
                     )
                     # None when its sandbox was deleted after the list was read.
-                    if document is not None and document.status not in TERMINAL_STATUSES:
+                    if (
+                        document is not None
+                        and document.status not in TERMINAL_STATUSES
+                        and (kind == "property" or document.status == "received")
+                    ):
                         transition(session, document.id, "failed", "orphaned")
+                        if kind == "payable":
+                            payable = session.get_one(Payable, document.id)
+                            payable.status = "failed"
+                            payable.reason = "orphaned"
                         counts["orphaned"] += 1
         return counts
 
-    async def _restart(self, document_id: str, sandbox: uuid.UUID | None) -> bool:
+    async def _restart(
+        self, document_id: str, sandbox: uuid.UUID | None, kind: str = "property"
+    ) -> bool:
         """Start the workflow a received document never got. A sandbox's document is
         started under the sandbox's lock, as a new write is, so it never starts after Delete
         now has taken the sandbox; a closed or expired sandbox raises SandboxClosed."""
@@ -244,8 +303,9 @@ class Ingress:
                 event = session.scalar(
                     select(Event).where(Event.idem_key == f"{document_id}:received")
                 )
-                request = DocumentInput(**event.detail["workflow_input"]) if event else None
-            if request is None:
-                return False
+                if event is None:
+                    return False
+                request_type = InvoiceInput if kind == "payable" else DocumentInput
+                request = request_type(**event.detail["workflow_input"])
             await self.start(request)
             return True

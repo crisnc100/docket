@@ -50,9 +50,14 @@ def clean_environment(monkeypatch):
 class FakeIngress:
     def __init__(self):
         self.submitted = []
+        self.payable_cases = []
 
     async def submit(self, content, filename, **kwargs):
         self.submitted.append((content, filename, kwargs))
+        return str(uuid.uuid4())
+
+    async def submit_payable(self, case_type, sandbox_id, sender):
+        self.payable_cases.append(case_type)
         return str(uuid.uuid4())
 
 
@@ -608,6 +613,7 @@ async def test_no_beta_route_lets_visitor_bytes_reach_ingress_or_storage(postgre
             ("POST", "/inbound"),
             ("POST", "/review/{document_id}/{action}"),
             ("POST", "/beta/samples"),
+            ("POST", "/beta/payable-samples"),
             ("DELETE", "/sandbox"),
             ("POST", "/sandbox/documents"),
             ("PUT", "/sandbox/units"),
@@ -636,6 +642,17 @@ async def test_no_beta_route_lets_visitor_bytes_reach_ingress_or_storage(postgre
             headers=visitor() | {"X-Docket-Filename": "visitor.pdf"},
         )
         assert response.status_code == 200
+        payable_route = "/beta/payable-samples"
+        raw = await http.post(payable_route, headers=visitor(), content=b"%PDF-1.7 visitor")
+        extra = await http.post(
+            payable_route, headers=visitor(), json={"case_type": "clean", "pdf": "visitor"}
+        )
+        assert raw.status_code == extra.status_code == 422
+        assert ingress.payable_cases == []
+        sent = await http.post(payable_route, headers=visitor(), json={"case_type": "clean"})
+        assert sent.status_code == 200
+        assert ingress.payable_cases == ["clean"]
+        assert counts(postgres_engine) == {"address:198.51.100.7": 2, "day": 2}
     [(content, filename, kwargs)] = ingress.submitted
     assert filename == "sample-injection.pdf"
     assert kwargs["sender"] == SAMPLE_SENDER

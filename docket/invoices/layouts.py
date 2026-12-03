@@ -261,6 +261,7 @@ class Draft:
     notes: list[str] = field(default_factory=list)
     scanned: bool = False
     ocr_layer: bool = False
+    reference: str | None = None
 
 
 @dataclass
@@ -335,6 +336,8 @@ def draw(layout: Layout, draft: Draft) -> Drawn:
     if layout.name == "F":
         return _draw_f(layout, draft)
     pen = _Pen(layout, invisible=draft.scanned, ocr=draft.ocr_layer)
+    if draft.reference is not None:
+        pen.canvas.setSubject(draft.reference)
     labels = layout.labels | draft.labels
     margin = layout.margin
     right = WIDTH - margin
@@ -500,6 +503,8 @@ def draw(layout: Layout, draft: Draft) -> Drawn:
 
 def _draw_f(layout: Layout, draft: Draft) -> Drawn:
     pen = _Pen(layout, invisible=draft.scanned, ocr=draft.ocr_layer)
+    if draft.reference is not None:
+        pen.canvas.setSubject(draft.reference)
     labels = layout.labels | draft.labels
     margin = layout.margin
     right = WIDTH - margin

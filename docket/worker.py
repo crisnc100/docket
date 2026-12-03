@@ -8,6 +8,8 @@ from temporalio.worker import Worker
 
 from docket.activities import Activities
 from docket.beta import refuse_unsafe_start
+from docket.invoices.activities import InvoiceActivities
+from docket.invoices.workflow import InvoiceWorkflow
 from docket.runtime import Runtime
 from docket.workflows import FileDocumentWorkflow
 
@@ -35,8 +37,8 @@ async def run_worker(runtime: Runtime | None = None) -> None:
         async with Worker(
             client,
             task_queue=runtime.settings.docket_task_queue,
-            workflows=[FileDocumentWorkflow],
-            activities=activities.registered(),
+            workflows=[FileDocumentWorkflow, InvoiceWorkflow],
+            activities=activities.registered() + InvoiceActivities(runtime).registered(),
         ):
             Path("/tmp/docket-worker-ready").touch()
             print("Docket worker ready", flush=True)

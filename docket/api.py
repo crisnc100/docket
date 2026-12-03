@@ -35,8 +35,10 @@ from docket.beta_samples import (
 )
 from docket.core.ledger import TERMINAL_STATUSES
 from docket.corpus import SAMPLE_CASE_TYPES, sample_document
-from docket.db import Document, DocumentSource, Event
+from docket.db import Document, DocumentSource, Event, Payable
 from docket.ingress import Ingress
+from docket.invoices.activities import payload_key
+from docket.invoices.samples import LABELS as PAYABLE_LABELS
 from docket.review_access import ReviewerAccess, reviewer_page
 from docket.runtime import Runtime
 from docket.sandbox import (
@@ -300,6 +302,8 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
             )
             if uploaded is not None:
                 raise HTTPException(404, UNKNOWN_DOCUMENT)
+            if document.kind == "payable" and document.status in {"received", "failed"}:
+                raise HTTPException(409, "The sample PDF is not ready.")
             if document.status == "rejected":
                 raise HTTPException(415, "Rejected documents cannot be previewed")
             key = raw_key(document.sandbox_id, document.content_hash)
@@ -381,7 +385,9 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
 
         def check_owner():
             with Session(app.state.runtime.engine) as session:
-                owned_document(session, visitor, document_id)
+                document = owned_document(session, visitor, document_id)
+                if document.kind != "property":
+                    raise HTTPException(404, UNKNOWN_DOCUMENT)
 
         await asyncio.to_thread(check_owner)
         beta = app.state.runtime.settings.docket_env == "beta"
@@ -439,11 +445,28 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
             ],
         }
 
+    @app.get("/beta/payable-samples", include_in_schema=False)
+    async def payable_sample_options():
+        gate = sample_gate()
+        return {
+            "state": await asyncio.to_thread(gate.state),
+            "case_types": [
+                {"value": value, "label": label} for value, label in PAYABLE_LABELS.items()
+            ],
+        }
+
     @app.post("/beta/samples", include_in_schema=False)
     async def send_sample(request: Request):
+        return await send_beta_sample(request, payable=False)
+
+    @app.post("/beta/payable-samples", include_in_schema=False)
+    async def send_payable_sample(request: Request):
+        return await send_beta_sample(request, payable=True)
+
+    async def send_beta_sample(request: Request, *, payable: bool):
         gate = sample_gate()
         body = await read_json(request, SampleRequest, "Send one case type from the list.")
-        if body.case_type not in SAMPLE_CASE_TYPES:
+        if body.case_type not in (PAYABLE_LABELS if payable else SAMPLE_CASE_TYPES):
             raise HTTPException(422, "Send one case type from the list.")
         state = await asyncio.to_thread(gate.state)
         if state != "ready":
@@ -482,16 +505,23 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
         if refused is not None:
             text, wait = refused
             raise HTTPException(429, text, headers={"Retry-After": str(wait)})
-        # A fresh seed from the server for every sample: a visitor never sends one.
-        sample = await asyncio.to_thread(sample_document, body.case_type, secrets.randbits(63))
+        sample = None
+        if not payable:
+            sample = await asyncio.to_thread(sample_document, body.case_type, secrets.randbits(63))
         try:
-            document_id = await app.state.ingress.submit(
-                sample.content,
-                sample.filename,
-                source="sample",
-                sender=SAMPLE_SENDER,
-                sandbox=target.sandbox_id,
-            )
+            if payable:
+                document_id = await app.state.ingress.submit_payable(
+                    body.case_type, target.sandbox_id, SAMPLE_SENDER
+                )
+            else:
+                assert sample is not None
+                document_id = await app.state.ingress.submit(
+                    sample.content,
+                    sample.filename,
+                    source="sample",
+                    sender=SAMPLE_SENDER,
+                    sandbox=target.sandbox_id,
+                )
         except SandboxClosed:
             return ended()
         except BaseException:
@@ -671,6 +701,60 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
     def require_beta() -> None:
         if app.state.runtime.settings.docket_env != "beta":
             raise HTTPException(404, "Not found")
+
+    def owned_payable(session: Session, visitor: Owner, document_id: uuid.UUID) -> Payable:
+        document = owned_document(session, visitor, document_id)
+        payable = session.get(Payable, document.id) if document.kind == "payable" else None
+        if payable is None:
+            raise HTTPException(404, UNKNOWN_DOCUMENT)
+        return payable
+
+    @app.get("/payables", include_in_schema=False)
+    def payable_exceptions(request: Request):
+        require_beta()
+        visitor = owner(request)
+        if visitor.sandbox_id is None:
+            return {"items": []}
+        with Session(app.state.runtime.engine) as session:
+            rows = session.scalars(
+                select(Payable)
+                .join(Document)
+                .where(Document.sandbox_id == visitor.sandbox_id, Payable.status == "held")
+                .order_by(Document.created_at, Document.id)
+            )
+            return {
+                "items": [
+                    {"document_id": str(row.document_id), "reason": row.reason} for row in rows
+                ]
+            }
+
+    @app.get("/payables/{document_id}", include_in_schema=False)
+    def payable_detail(document_id: uuid.UUID, request: Request):
+        require_beta()
+        runtime = app.state.runtime
+        visitor = owner(request)
+        with Session(runtime.engine) as session:
+            payable = owned_payable(session, visitor, document_id)
+            assert visitor.sandbox_id is not None
+            reading_key = payable.reading_key
+            issued_key = payload_key(visitor.sandbox_id, payable) if payable.event_id else None
+            detail = {
+                "document_id": str(document_id),
+                "status": payable.status,
+                "reason": payable.reason,
+                "event_id": str(payable.event_id) if payable.event_id else None,
+                "payload_hash": payable.payload_hash,
+            }
+        try:
+            return detail | {
+                "checks": json.loads(runtime.read(reading_key)) if reading_key else None,
+                "payload": json.loads(runtime.read(issued_key)) if issued_key else None,
+            }
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] in {"NoSuchKey", "404"}:
+                with Session(runtime.engine) as session:
+                    owned_payable(session, owner(request), document_id)
+            raise
 
     @app.get("/sandbox", include_in_schema=False)
     def sandbox_status(request: Request):

@@ -24,8 +24,9 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 from temporalio.client import Client
 
-from docket.db import Document
+from docket.db import Document, Payable
 from docket.ingress import Ingress
+from docket.invoices.activities import payload_key
 from docket.sandbox import raw_key
 from docket.sweep import DELETED, SWEEP_INTERVAL, record_complete, sweep_once, temporal_connector
 from tests.sandboxes import make_sandbox, sandbox_cookie
@@ -173,6 +174,23 @@ async def test_deleted_sandboxes_leave_their_marker_in_no_store_and_no_log(runti
                 assert dismissed.status_code == 200, dismissed.text
                 await wait_for(engine, document_id, "dismissed", worker)
 
+            payables = {}
+            for name, (sandbox_id, token) in sandboxes.items():
+                sent = await http.post(
+                    "/beta/payable-samples",
+                    headers={"Origin": BASE, "Cookie": sandbox_cookie(token)},
+                    json={"case_type": "clean"},
+                )
+                assert sent.status_code == 200, sent.text
+                document_id = sent.json()["document_id"]
+                payables[name] = uuid.UUID(document_id)
+                await wait_for(engine, document_id, "approved", worker)
+                with Session(engine) as session:
+                    payable = session.get_one(Payable, payables[name])
+                    assert payable.reading_key is not None
+                    for key in (payable.reading_key, payload_key(sandbox_id, payable)):
+                        assert document_id.encode() in runtime.read(key)
+
             everywhere = set(markers)
             assert found(markers, pg_dump(engine)) == everywhere
             for name, (sandbox_id, _) in sandboxes.items():
@@ -192,6 +210,9 @@ async def test_deleted_sandboxes_leave_their_marker_in_no_store_and_no_log(runti
         now_id, _ = sandboxes["now"]
         assert leftovers(engine, now_id) == 0
         assert objects(runtime, f"sbx/{now_id}/") == []
+        with Session(engine) as session:
+            assert session.get(Payable, payables["now"]) is None
+            assert session.get(Payable, payables["kept"]) is not None
         assert found(markers, pg_dump(engine)) == {"swept", "kept"}
         # Temporal deletes a closed workflow's history from a queue, about 30 seconds after
         # the call, and the vacuum frees the bytes. No sweep runs here, so neither can lean
@@ -207,6 +228,11 @@ async def test_deleted_sandboxes_leave_their_marker_in_no_store_and_no_log(runti
         swept = time.monotonic()
         assert report["complete"] is True, report
         assert found(markers, pg_dump(engine)) == {"kept"}
+        swept_id, _ = sandboxes["swept"]
+        assert objects(runtime, f"sbx/{swept_id}/") == []
+        with Session(engine) as session:
+            assert session.get(Payable, payables["swept"]) is None
+            assert session.get(Payable, payables["kept"]) is not None
         assert await left_on_disk(markers, "swept", swept) == {"kept"}
         kept_id, _ = sandboxes["kept"]
         with Session(engine) as session:

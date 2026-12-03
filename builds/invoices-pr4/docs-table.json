@@ -1,0 +1,131 @@
+{
+  "rows": [
+    {
+      "behavior": "Vendor bill sample routes and payable routes",
+      "files": [
+        "docket/api.py",
+        "docket/review_access.py",
+        "docket/ingress.py"
+      ],
+      "docs": [
+        {
+          "path": "docs/operations.md",
+          "claims": [
+            {
+              "claim": "GET /beta/payable-samples lists labels and send state",
+              "at": "docket/api.py:433"
+            },
+            {
+              "claim": "POST /beta/payable-samples takes case_type and returns a document ID under the same limits as property samples",
+              "at": "docket/api.py:451"
+            },
+            {
+              "claim": "GET /payables lists held bills in the sandbox",
+              "at": "docket/api.py:627"
+            },
+            {
+              "claim": "GET /payables/{id} returns status, reason, checks, payload",
+              "at": "docket/api.py:646"
+            },
+            {
+              "claim": "file route answers 409 while received or failed",
+              "at": "docket/api.py:290"
+            },
+            {
+              "claim": "payable routes are sandbox-scoped",
+              "at": "docket/review_access.py:52"
+            },
+            {
+              "claim": "submit writes document and payable rows and starts the workflow",
+              "at": "docket/ingress.py:192"
+            }
+          ]
+        },
+        {
+          "path": "README.md",
+          "claims": [
+            {
+              "claim": "a visitor can send a sample vendor bill from their sandbox",
+              "at": "docket/api.py:447"
+            },
+            {
+              "claim": "result is approved with payload or held with reason",
+              "at": "docket/invoices/activities.py:126"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "behavior": "InvoiceWorkflow: controls, approved/held, issued payload in object storage, retry returns existing decision",
+      "files": [
+        "docket/invoices/workflow.py",
+        "docket/invoices/activities.py",
+        "docket/invoices/samples.py",
+        "docket/invoices/layouts.py",
+        "docket/worker.py",
+        "docket/core/storage.py"
+      ],
+      "docs": [
+        {
+          "path": "docs/operations.md",
+          "claims": [
+            {
+              "claim": "the check step makes the PDF from shipped ERP records and the sandbox's issued payloads",
+              "at": "docket/invoices/activities.py:103"
+            },
+            {
+              "claim": "records each control's status",
+              "at": "docket/invoices/activities.py:179"
+            },
+            {
+              "claim": "holds with a reason or approves and stores a JSON payload",
+              "at": "docket/invoices/activities.py:123"
+            },
+            {
+              "claim": "checks in one sandbox run one at a time",
+              "at": "docket/invoices/activities.py:94"
+            },
+            {
+              "claim": "a retry returns the decision already made",
+              "at": "docket/invoices/activities.py:99"
+            },
+            {
+              "claim": "worker runs InvoiceWorkflow",
+              "at": "docket/worker.py:40"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "behavior": "Deletion of payables, workflow histories and objects",
+      "files": [
+        "docket/db.py"
+      ],
+      "docs": [
+        {
+          "path": "docs/operations.md",
+          "claims": [
+            {
+              "claim": "Delete now removes the document's workflow history and sandbox-prefixed objects",
+              "at": "docket/sweep.py:494"
+            },
+            {
+              "claim": "payable row goes with its document",
+              "at": "docket/db.py:80"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "behavior": "documents.kind and the payables table",
+      "files": [
+        "docket/db.py",
+        "migrations/versions/46a92bf04e71_create_payables.py"
+      ],
+      "none": "Schema detail; the routes' behavior is documented above and the migration docstring says why it exists."
+    }
+  ]
+}

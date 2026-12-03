@@ -88,7 +88,13 @@ class S3Storage:
         self.bucket = bucket
 
     def put_if_absent(
-        self, key: str, content: bytes, sha256: str, *, original_filename: str | None = None
+        self,
+        key: str,
+        content: bytes,
+        sha256: str,
+        *,
+        original_filename: str | None = None,
+        media_type: str = "application/pdf",
     ) -> bool:
         validate_key(key)
         validate_hash(sha256)
@@ -104,7 +110,7 @@ class S3Storage:
                 Body=content,
                 IfNoneMatch="*",
                 Metadata=metadata,
-                ContentType="application/pdf",
+                ContentType=media_type,
             )
             return True
         except self.client.exceptions.ClientError as exc:

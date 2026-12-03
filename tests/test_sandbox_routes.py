@@ -8,9 +8,11 @@ from contextlib import asynccontextmanager
 
 import httpx
 import pytest
+from sqlalchemy.orm import Session
 
 from docket.api import create_app
 from docket.corpus import sample_document
+from docket.db import Document, Payable
 from docket.ingress import Ingress
 from docket.review_access import BETA_ROUTES, Access
 from docket.runtime import Runtime
@@ -67,9 +69,14 @@ class RecordingTemporal(FakeTemporal):
 class FakeIngress:
     def __init__(self):
         self.sandboxes = []
+        self.payable_sandboxes = []
 
     async def submit(self, content, filename, **kwargs):
         self.sandboxes.append(kwargs.get("sandbox"))
+        return str(uuid.uuid4())
+
+    async def submit_payable(self, case_type, sandbox_id, sender):
+        self.payable_sandboxes.append(sandbox_id)
         return str(uuid.uuid4())
 
 
@@ -101,14 +108,35 @@ async def test_every_app_route_is_in_the_table_and_the_table_lists_no_other():
     assert BETA_ROUTES[("GET", "/docs")] == BETA_ROUTES[("GET", "/openapi.json")] == Access.REFUSED
 
 
+def held_payable(engine, sandbox_id: uuid.UUID) -> uuid.UUID:
+    payable_id = uuid.uuid4()
+    with Session(engine) as session, session.begin():
+        session.add(
+            Document(
+                id=payable_id,
+                sandbox_id=sandbox_id,
+                mode="act",
+                run_id="live",
+                kind="payable",
+                status="held",
+                content_hash=payable_id.hex * 2,
+            )
+        )
+        session.flush()
+        session.add(Payable(document_id=payable_id, status="held", reason="duplicate"))
+    return payable_id
+
+
 async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(beta_runtime):
     engine = beta_runtime.engine
     owner, owner_token = make_sandbox(engine, minutes_left=40)
     other, other_token = make_sandbox(engine)
     expired, expired_token = make_sandbox(engine, minutes_left=-1)
     document = held_in(engine, owner)
+    payable_id = held_payable(engine, owner)
     # Its own document, so only the expiry check stands between the cookie and it.
     expired_document = held_in(engine, expired)
+    expired_payable = held_payable(engine, expired)
     with engine.begin() as connection:
         connection.exec_driver_sql(
             "UPDATE documents SET content_hash = %s WHERE id = %s",
@@ -144,11 +172,17 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
             unknown = seen(await call(method, template, owner_token, uuid.uuid4()))
             assert {status for status, _ in unknown} == {404}
             assert {body for _, body in unknown} == {b'{"detail":"Unknown document"}'}
+            payable_route = template.startswith("/payables/")
+            target = payable_id if payable_route else document
             for token in (other_token, None, expired_token):
-                assert seen(await call(method, template, token)) == unknown, (template, token)
-            expired_own = seen(await call(method, template, expired_token, expired_document))
+                assert seen(await call(method, template, token, target)) == unknown, (
+                    template,
+                    token,
+                )
+            expired_target = expired_payable if payable_route else expired_document
+            expired_own = seen(await call(method, template, expired_token, expired_target))
             assert expired_own == unknown, template
-            owned = await call(method, template, owner_token)
+            owned = await call(method, template, owner_token, target)
             assert all(response.status_code == 200 for response in owned), template
         # Only the owner's two review actions reached Temporal.
         assert [update[0] for update in temporal.updates] == [f"doc-{document}"] * 2
@@ -160,11 +194,23 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
         assert queues[other_token] == queues[None] == queues[expired_token] == []
         assert [item["document_id"] for item in queues[owner_token]] == [str(document)]
 
-        options = {
-            token: (await call("GET", "/beta/samples", token))[0].json()
-            for token in (other_token, None, expired_token, owner_token)
-        }
-        assert len({str(value) for value in options.values()}) == 1
+        for token in (other_token, None, owner_token):
+            [response] = await call("GET", "/payables", token)
+            expected = (
+                [{"document_id": str(payable_id), "reason": "duplicate"}]
+                if token == owner_token
+                else []
+            )
+            assert response.json() == {"items": expected}
+        [expired_queue] = await call("GET", "/payables", expired_token)
+        assert expired_queue.json() == {"items": []}
+
+        for route in ("/beta/samples", "/beta/payable-samples"):
+            options = {
+                token: (await call("GET", route, token))[0].json()
+                for token in (other_token, None, expired_token, owner_token)
+            }
+            assert len({str(value) for value in options.values()}) == 1
 
         # Uploads answer every visitor alike: off while the switch has no row, before any
         # sandbox is looked up or any body byte read. No cookie is set or cleared, and
@@ -201,20 +247,21 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
             assert "set-cookie" not in put.headers
         called.add(("PUT", "/sandbox/units"))
 
-        posted = {}
-        for token in (other_token, None, expired_token, owner_token):
-            [posted[token]] = await call("POST", "/beta/samples", token)
-        for token in (other_token, None, owner_token):
-            assert posted[token].status_code == 200, posted[token].text
-        # An expired cookie starts no sandbox: the browser is told to drop it.
-        assert posted[expired_token].status_code == 409
-        assert posted[expired_token].json()["code"] == "sandbox_ended"
-        assert posted[expired_token].headers["set-cookie"] == spent_cookie()
-        # A sample lands in the sender's own sandbox, or a new one for a browser with no
-        # cookie, never in another's.
-        sent_to = ingress.sandboxes
-        assert sent_to[0] == other and sent_to[2] == owner
-        assert len(set(sent_to)) == 3 and None not in sent_to and expired not in sent_to
+        for route in ("/beta/samples", "/beta/payable-samples"):
+            posted = {}
+            for token in (other_token, None, expired_token, owner_token):
+                [posted[token]] = await call("POST", route, token)
+            for token in (other_token, None, owner_token):
+                assert posted[token].status_code == 200, posted[token].text
+            # An expired cookie starts no sandbox: the browser is told to drop it.
+            assert posted[expired_token].status_code == 409
+            assert posted[expired_token].json()["code"] == "sandbox_ended"
+            assert posted[expired_token].headers["set-cookie"] == spent_cookie()
+            # A sample lands in the sender's own sandbox, or a new one for a browser with no
+            # cookie, never in another's.
+            sent_to = ingress.sandboxes if route == "/beta/samples" else ingress.payable_sandboxes
+            assert sent_to[0] == other and sent_to[2] == owner
+            assert len(set(sent_to)) == 3 and None not in sent_to and expired not in sent_to
 
         # The countdown is each visitor's own; the owner's sandbox lives 40 minutes.
         left = {
@@ -227,7 +274,11 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
         for token in (other_token, None, expired_token):
             [response] = await call("DELETE", "/sandbox", token)
             assert response.json() == {"deleted": True, "detail": DELETED}
-        assert temporal.deleted == [f"doc-{expired_document}"]
+        assert sorted(temporal.deleted) == sorted(
+            [f"doc-{expired_document}", f"doc-{expired_payable}"]
+        )
+        [payable] = await call("GET", "/payables/{document_id}", owner_token, payable_id)
+        assert payable.status_code == 200
         [response] = await call("GET", "/documents/{document_id}", owner_token)
         assert response.status_code == 200
         assert (await call("GET", "/sandbox", owner_token))[0].json()["expires_in"] > 2300

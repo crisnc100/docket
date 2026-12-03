@@ -188,9 +188,10 @@ refuses any route that is not:
 - Public: `GET /`, `GET /home/{file}`, `GET /healthz`, `GET /reviewer` and
   `GET /assets/{file}`.
 - Sandbox-scoped: the review queue, a document's status and file, review actions,
-  samples, uploads (`GET` and `POST /sandbox/documents`), units (`GET` and
+  samples, vendor bills, uploads (`GET` and `POST /sandbox/documents`), units (`GET` and
   `PUT /sandbox/units`), and `GET` and `DELETE /sandbox`. Each shows only the visitor's
-  own sandbox. A document in another sandbox, or any document without a live sandbox cookie, gets the
+  own sandbox. A document in another sandbox, or any document without a live sandbox
+  cookie, gets the
   same 404, "Unknown document", as an id that does not exist.
 - Closed: `POST /documents` and `POST /inbound` return 403 before any body is read. A
   visitor's own PDF comes in only through the upload route, behind its switch.
@@ -227,6 +228,22 @@ Eleven case types are offered. Seven are left out: `corrupt`, `encrypted`, `zero
 and `non_pdf` always end rejected; `empty_text_layer` is the same file for every seed;
 `exact_duplicate` needs the document it copies; and `graded_evidence` has only about
 2,000 possible files, so seeds repeat. The list and the reasons are in `docket/corpus.py`.
+
+**Vendor bill samples.** `GET /beta/payable-samples` lists the labels and current send
+state. `POST /beta/payable-samples` takes a label's `case_type` and returns a document ID,
+under the same sandbox, origin, size and send limits as property samples. The worker then
+runs `InvoiceWorkflow`. Its check step makes the PDF from the shipped ERP records and the
+sandbox's issued payloads, records each of the 14 controls' status, and either holds the bill
+with its reason or approves it and stores a JSON payload. Checks in one sandbox run one at a
+time, so a later bill sees the quantities an earlier approval used. A retry returns the
+decision already made.
+
+`GET /payables` lists the held bills in the current sandbox. `GET /payables/{id}` returns
+a bill's status, reason, checks and any issued payload. The document and file routes show
+its trail and PDF to the same sandbox; the file route answers 409 while the bill is still
+received or has failed. Correcting, approving or rejecting a held bill is not built yet.
+Delete now and the sweep also remove a bill's workflow history and stored objects, and its
+payable row goes with its document.
 
 **Caps.** A send is refused when any of these holds:
 

@@ -371,11 +371,11 @@ measurements behind the parser's limits.
   in `beta_flags`, uploads are off, so a fresh deploy takes none until the operator turns
   them on. `GET /sandbox/documents` returns `{"state": ...}` (`ready`, `off`, `paused` or
   `catching_up`), and the review page shows the upload panel only while it is not `off`.
-  The live-answers switch does not stop uploads: an upload with no candidate never
-  reaches the model, and while that switch is off a model call is refused, so an upload
-  with candidates ends `failed / budget_exceeded`.
+  While live answers are off (`docket beta-switch off`), uploads are refused too, and the
+  state is `answers_off`: an upload with candidates calls the model, so accepted then it
+  would fail, spend its slot, and leave its bytes naming that failed document.
 - **Before any of the body is read**, `POST /sandbox/documents` answers 503 when uploads
-  are off, the day's budget is paused or the sweep is stale. Uploads count as paused when
+  or live answers are off, the day's budget is paused or the sweep is stale. Uploads count as paused when
   the day has less left than $0.0164, the most one upload can reserve; samples pause
   below $0.0147, theirs. It then takes the sandbox
   (or starts one, under the 10-an-hour cap) and a slot. An address may send 5 uploads in
@@ -438,8 +438,13 @@ units, each an address and up to 3 tenant names, and uploads are matched against
   character, NUL or lone surrogate, and valid UTF-8. Anything else gets one fixed 422 that
   never quotes the input. The largest form, all in four-byte characters, is about 11.6 KB,
   under the 16 KB body cap. A sandbox in its last 5 minutes answers 409 `sandbox_ending`,
-  and the page offers "Start fresh". `GET /sandbox/units` returns `{"revision": N}`, 0
-  when none are saved; no route ever sends the units back.
+  and the page offers "Start fresh". A sandbox takes at most 30 saves; the next gets 429
+  `units_capped`, which names no number, stores nothing, and also gets "Start fresh". Each
+  save keeps its own object until the sandbox goes, so the cap bounds what one sandbox can
+  give the sweep's storage pass. `GET /sandbox/units` returns `{"marker": ...}`, an opaque
+  name for the save the sandbox holds (made from the sandbox id and the revision, never
+  the cookie), or null when none is saved; a save returns its marker too. No route ever
+  sends the units back.
 - **Ids and building.** The server numbers the units `UNIT-9001` to `UNIT-9010`, in the
   order sent. Their building code is `YOURS-` and 8 hex characters of the sandbox id,
   which no real document carries, so no unit gets a building signal. A visitor's unit has
@@ -460,13 +465,19 @@ units, each an address and up to 3 tenant names, and uploads are matched against
   (`failed / non_retryable_error`); in choose the document keeps the rules' result and has
   no suggestion.
 - **Filing.** An approved or auto-filed upload records the key it would be filed under,
-  `sbx/<sandbox>/YOURS-<hex>/<unit>/<category>/<hash>.pdf`, built from the building code
-  and the chosen id. As for every sandbox document, no copy is written. Without an explicit
+  `sbx/<sandbox>/units-<revision>/YOURS-<hex>/<unit>/<category>/<hash>.pdf`, built from
+  the units revision, the building code and the chosen id. The revision is part of the
+  filing's identity too, so the same file read again against new units is filed on its
+  own; filing one document twice still records it once. As for every sandbox document, no copy is written. Without an explicit
   unit id in the text, an address and a tenant make a strong match but not an automatic
   filing, so such a lease waits for the visitor's approval.
 - **In the browser.** The page keeps the units in the tab's `sessionStorage`, never
-  `localStorage`. Before an upload, it sends them to a sandbox that holds none, so they
-  come back after "Start fresh" or when a sandbox ends. Closing the tab or pressing
+  `localStorage`, with the marker of the tab's own last save. Before an upload, unless the
+  sandbox's marker is that one, it saves the tab's units again, so they come back after
+  "Start fresh" or when a sandbox ends, and an upload matches the units the tab shows even
+  when another tab of the same browser saved different ones, barring two tabs saving at
+  the same moment. A tab with no units of its own uploads against units another tab saved
+  in the same sandbox. Closing the tab or pressing
   "Delete now" removes them from the browser. The countdown line adds "your units stay
   in this tab" while it holds some. Everything typed is shown with `textContent`.
 

@@ -6,14 +6,15 @@ The hostile strings here are test data: prompt-injection text and characters cho
 break a length count or an escape, so each test can show the guard holds."""
 
 import json
+import traceback
 import unicodedata
 import uuid
 from decimal import Decimal
-from typing import cast
+from typing import Literal, cast
 
 import httpx2
 import pytest
-from pydantic import SecretStr
+from pydantic import BaseModel, ConfigDict, SecretStr
 
 from docket.beta_samples import document_ceiling, units_ceiling
 from docket.config import Category, load_records
@@ -28,7 +29,7 @@ from docket.llm.anthropic import (
     Reply,
 )
 from docket.llm.budget import Budget, load_prices
-from docket.llm.errors import UnreadableAnswer
+from docket.llm.errors import ParseError, UnreadableAnswer
 from docket.llm.gateway import MAX_OUTPUT_TOKENS, Gateway, Mode, model_request
 from docket.llm.replay import ReplayStore, canonical, normalize, replay_key
 from docket.parse_child import normalize as normalize_upload_text
@@ -425,3 +426,48 @@ async def test_the_gateways_reservation_never_passes_the_upload_ceiling(tmp_path
                 # The long-prompt price never applies.
                 assert HAIKU.long_prompt_tokens is not None
                 assert len(canonical(request).encode()) + 4096 <= HAIKU.long_prompt_tokens
+
+
+# The live parsing boundaries keep the model's reply out of the error they raise: a reply
+# can repeat unit text, and the failure is stored in Temporal and logged.
+
+
+class Choice(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    record_id: Literal["UNIT-9001", "none"]
+
+
+class FakeRaw:
+    def __init__(self, content: str):
+        self.content = content
+        self.response_metadata = {"token_usage": {"cost": "0.00001"}}
+
+
+async def test_a_transport_schema_error_is_raised_without_the_reply(tmp_path):
+    reply = "DKTREPLY" + uuid.uuid4().hex
+
+    async def transport(prompt, schema, *, system_prompt=""):
+        Choice.model_validate({"record_id": reply})
+
+    with pytest.raises(ParseError) as raised:
+        await live_gateway(tmp_path, transport).call(
+            **choose_units_request("text", SHORTLIST[:1]), source="upload"
+        )
+    assert raised.value.__cause__ is None and raised.value.__suppress_context__
+    assert reply not in "".join(traceback.format_exception(raised.value))
+    assert reply not in str(raised.value)
+
+
+async def test_an_unreadable_parsed_answer_is_raised_without_the_reply(tmp_path):
+    reply = "DKTREPLY" + uuid.uuid4().hex
+
+    async def transport(prompt, schema, *, system_prompt=""):
+        return {"raw": FakeRaw(json.dumps({"record_id": reply})), "parsed": None}
+
+    with pytest.raises(ParseError) as raised:
+        await live_gateway(tmp_path, transport).call(
+            **choose_units_request("text", SHORTLIST[:1]), source="upload"
+        )
+    assert raised.value.__cause__ is None and raised.value.__suppress_context__
+    assert reply not in "".join(traceback.format_exception(raised.value))
+    assert reply not in str(raised.value)

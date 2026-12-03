@@ -130,7 +130,16 @@ function syncControls() {
 // the tab, and "Delete now" clears them. The server numbers them UNIT-9001 onwards, in order.
 type UnitInput = { address: string; tenants: string[] };
 const UNITS_KEY = 'docket-units';
+// The server's marker for this tab's own last save, kept only beside saved units.
+const MARKER_KEY = 'docket-units-marker';
 const MAX_UNITS = 10;
+// Read by unitsForm(), which runs while this module is still being evaluated.
+const UNITS_NOTICE = 'Your units stay in this tab until you close it or press "Delete now", so a new sandbox can reuse them. Docket deletes its own copy within an hour. When a document matches them, they are sent with its text to Anthropic\'s AI model, which doesn\'t train on them and normally deletes them within 30 days. Only add names and addresses you\'re comfortable sending.';
+// The server's limits, counted the same way: in characters after NFC, not UTF-16 units.
+const MAX_ADDRESS = 100;
+const MAX_TENANTS = 3;
+const MAX_NAME = 60;
+const characters = (value: string) => [...value.normalize('NFC')].length;
 const unitId = (index: number) => `UNIT-${9001 + index}`;
 function tabUnits(): UnitInput[] {
   let value: unknown;
@@ -144,9 +153,12 @@ function tabUnits(): UnitInput[] {
     typeof item?.address === 'string' && Array.isArray(item.tenants)
     && item.tenants.every((name: unknown) => typeof name === 'string')).slice(0, MAX_UNITS);
 }
-function keepTabUnits(units: UnitInput[]) {
+// Units kept without a save that succeeded get no marker, so the next upload saves them.
+function keepTabUnits(units: UnitInput[], marker?: string) {
   if (units.length) sessionStorage.setItem(UNITS_KEY, JSON.stringify(units));
   else sessionStorage.removeItem(UNITS_KEY);
+  if (units.length && marker) sessionStorage.setItem(MARKER_KEY, marker);
+  else sessionStorage.removeItem(MARKER_KEY);
 }
 // A sandbox that is gone leaves nothing on the page. Opening no document moves generation on,
 // so a document still loading never draws over the empty pane.
@@ -669,7 +681,7 @@ async function sendSample(caseType: string, send: HTMLButtonElement, kinds: HTML
     return { canSend: true, text: 'The sample was sent. Refresh the queue to see it.' };
   }
 }
-type UploadState = 'ready' | 'off' | 'paused' | 'catching_up';
+type UploadState = 'ready' | 'off' | 'answers_off' | 'paused' | 'catching_up';
 // The server refuses past this too; checking here first spares sending a file it would refuse.
 const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
 const TOO_LARGE = 'That file is over 3 MB, the most Docket reads.';
@@ -682,12 +694,6 @@ const UPLOAD_WORDS_WITH_UNITS: Record<string, string> = {
   needs_review: 'Read and matched against your units. It is waiting for review in the queue.',
   filed: 'Read and filed by the rules under one of your units.',
 };
-const UNITS_NOTICE = 'Your units stay in this tab until you close it or press "Delete now", so a new sandbox can reuse them. Docket deletes its own copy within an hour. When a document matches them, they are sent with its text to Anthropic\'s AI model, which doesn\'t train on them and normally deletes them within 30 days. Only add names and addresses you\'re comfortable sending.';
-// The server's limits, counted the same way: in characters after NFC, not UTF-16 units.
-const MAX_ADDRESS = 100;
-const MAX_TENANTS = 3;
-const MAX_NAME = 60;
-const characters = (value: string) => [...value.normalize('NFC')].length;
 
 function startsLikePdf(bytes: Uint8Array) {
   return [...'%PDF-'].every((char, index) => bytes[index] === char.charCodeAt(0));
@@ -761,7 +767,8 @@ function uploadPanel() {
   panel.append(unitsForm(() => { again.hidden = lastFile === undefined; }));
   const loadState = () => request<{ state: UploadState }>('/sandbox/documents').then(({ state: current }) => {
     panel.hidden = current === 'off';
-    if (!inFlight) settle(current === 'ready', SAMPLE_STATES[current] ?? '');
+    // Live answers off stops uploads too, since one with candidates calls the model.
+    if (!inFlight) settle(current === 'ready', SAMPLE_STATES[current === 'answers_off' ? 'off' : current] ?? '');
   });
   void loadState().catch(() => { panel.hidden = true; });
   // Whenever sending is off, a refused send's 503 included: each is temporary, and
@@ -822,11 +829,16 @@ async function saveUnits(units: UnitInput[]): Promise<SampleResult | undefined> 
   const body = await response.json().catch(() => ({}));
   const detail = typeof body.detail === 'string' ? body.detail : '';
   if (response.ok) {
+    keepTabUnits(units, typeof body.marker === 'string' ? body.marker : undefined);
     void loadSandbox().catch(() => {});
     return undefined;
   }
   if (response.status === 503) return { canSend: false, text: detail || SAMPLE_STATES.catching_up };
-  if (response.status === 409 && body.code === 'sandbox_ending') return { canSend: true, text: detail, startFresh: true };
+  // A sandbox that is ending, or has taken all the saves it may, cannot take these units; a
+  // new one can.
+  if ((response.status === 409 && body.code === 'sandbox_ending') || (response.status === 429 && body.code === 'units_capped')) {
+    return { canSend: true, text: detail, startFresh: true };
+  }
   if (response.status === 409 && body.code === 'sandbox_ended') {
     sandboxEnds = undefined;
     clearSandboxView();
@@ -836,13 +848,14 @@ async function saveUnits(units: UnitInput[]): Promise<SampleResult | undefined> 
   }
   return { canSend: true, text: detail || 'Your units could not be saved. Try again.' };
 }
-// An upload is matched against the units its sandbox holds when it arrives. A new sandbox,
-// after "Start fresh" or when the last one ended, holds none, so the tab's go first.
+// An upload is matched against the units its sandbox holds when it arrives. Unless those are
+// this tab's own last save, the tab's go first: a new sandbox holds none, and another tab of
+// the same browser may have saved its own since.
 async function sendTabUnits(): Promise<SampleResult | undefined> {
   const units = tabUnits();
   if (!units.length) return undefined;
-  const { revision } = await request<{ revision: number }>('/sandbox/units');
-  return revision > 0 ? undefined : saveUnits(units);
+  const { marker } = await request<{ marker: string | null }>('/sandbox/units');
+  return marker !== null && marker === sessionStorage.getItem(MARKER_KEY) ? undefined : saveUnits(units);
 }
 // The units form beside the upload button. Everything typed is shown with textContent, so a
 // unit that looks like markup stays text.
@@ -926,7 +939,8 @@ function unitsForm(onSaved: () => void) {
       if (fromScratch) await deleteSandboxNow();
       const refused = await saveUnits(units);
       // A sandbox in its last minutes refuses them, but they stay in the tab for the next one.
-      if (!refused || refused.startFresh) keepTabUnits(units);
+      // saveUnits keeps them, with their marker, once saved.
+      if (refused?.startFresh) keepTabUnits(units);
       showSaved();
       showSandbox();
       if (refused) {

@@ -107,8 +107,16 @@ class Event(Base):
 class FiledDocument(Base):
     __tablename__ = "filed_documents"
     __table_args__ = (
+        # The same identity as its document's, less the upload flag: an upload filed against
+        # one revision of the units and again against the next is two filings.
         UniqueConstraint(
-            "sandbox_id", "mode", "run_id", "content_hash", postgresql_nulls_not_distinct=True
+            "sandbox_id",
+            "mode",
+            "run_id",
+            "content_hash",
+            "units_revision",
+            name="filed_documents_identity_key",
+            postgresql_nulls_not_distinct=True,
         ),
     )
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -121,6 +129,7 @@ class FiledDocument(Base):
     mode: Mapped[str] = mapped_column(String)
     run_id: Mapped[str] = mapped_column(String)
     content_hash: Mapped[str] = mapped_column(String(64))
+    units_revision: Mapped[int | None] = mapped_column(Integer)
     record_id: Mapped[str] = mapped_column(String)
     category: Mapped[str] = mapped_column(String)
     storage_key: Mapped[str] = mapped_column(String, unique=True)

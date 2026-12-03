@@ -355,13 +355,17 @@ class Activities:
                     document = session.get(Document, uuid.UUID(request["document_id"]))
                     assert document is not None
                     content_hash, sandbox_id = document.content_hash, document.sandbox_id
-                    upload = document.upload
+                    upload, units_revision = document.upload, document.units_revision
                 category = Category(stage["category"])
                 if upload and sandbox_id is not None:
                     # A visitor's unit is not in the shipped list, and its text is not
                     # needed: the key is built from the sandbox's building code and the id.
+                    # The same file read against new units is a new document filed on its
+                    # own, so the revision goes in front and the two keys never collide.
                     record_id = stage["chosen"]
-                    key = filing_key(building_code(sandbox_id), record_id, category, content_hash)
+                    key = f"units-{units_revision}/" + filing_key(
+                        building_code(sandbox_id), record_id, category, content_hash
+                    )
                 else:
                     record = next(
                         record for record in load_records() if record.record_id == stage["chosen"]
@@ -401,6 +405,7 @@ class Activities:
                             mode=request["mode"],
                             run_id=request["run_id"],
                             content_hash=content_hash,
+                            units_revision=units_revision,
                             record_id=record_id,
                             category=stage["category"],
                             storage_key=key,
@@ -411,6 +416,7 @@ class Activities:
                                 FiledDocument.mode,
                                 FiledDocument.run_id,
                                 FiledDocument.content_hash,
+                                FiledDocument.units_revision,
                             ]
                         )
                     )

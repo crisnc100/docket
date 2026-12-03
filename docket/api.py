@@ -68,7 +68,16 @@ from docket.sweep import (
     sweep_stale,
 )
 from docket.threads import run_to_end
-from docket.units import BAD_UNITS, UNITS_ENDING, form_units, save_units, saved_revision
+from docket.units import (
+    BAD_UNITS,
+    UNITS_CAPPED,
+    UNITS_ENDING,
+    UnitsCapped,
+    form_units,
+    save_units,
+    saved_marker,
+    units_marker,
+)
 from docket.uploads import (
     UPLOAD_ENDING,
     UPLOAD_FILENAME,
@@ -126,7 +135,12 @@ class SampleRequest(BaseModel):
 
 BETA_MAX_REASON = 300
 REFUSALS = {"off": TURNED_OFF, "paused": PAUSED, "catching_up": CATCHING_UP}
-UPLOAD_REFUSALS = {"off": UPLOADS_OFF, "paused": PAUSED, "catching_up": CATCHING_UP}
+UPLOAD_REFUSALS = {
+    "off": UPLOADS_OFF,
+    "answers_off": TURNED_OFF,
+    "paused": PAUSED,
+    "catching_up": CATCHING_UP,
+}
 
 
 async def read_json[T: BaseModel](request: Request, model: type[T], message: str) -> T:
@@ -585,14 +599,13 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
 
     @app.get("/sandbox/units", include_in_schema=False)
     async def units_saved(request: Request):
-        """Which revision of units the visitor's sandbox holds, 0 for none, so the page knows
-        whether to send its own copy again. The units themselves are never sent back."""
+        """A marker for the save the visitor's sandbox holds, null for none. A tab compares it
+        with the marker of its own last save, to know whether to send its units again. The
+        units themselves are never sent back."""
         sample_gate()
         visitor = await asyncio.to_thread(owner, request)
         return {
-            "revision": await asyncio.to_thread(
-                saved_revision, app.state.runtime, visitor.sandbox_id
-            )
+            "marker": await asyncio.to_thread(saved_marker, app.state.runtime, visitor.sandbox_id)
         }
 
     @app.put("/sandbox/units", include_in_schema=False)
@@ -636,6 +649,8 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
             revision = await save_units(app.state.runtime, target.sandbox_id, units)
         except SandboxClosed:
             return ended
+        except UnitsCapped:
+            return JSONResponse({"detail": UNITS_CAPPED, "code": "units_capped"}, 429)
         except BaseException:
             if target.token is not None:
                 await asyncio.to_thread(close_sandbox, gate.engine, target.sandbox_id)
@@ -644,7 +659,14 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
         if target.token is not None:
             left = await asyncio.to_thread(seconds_left, gate.engine, target.token)
             headers["Set-Cookie"] = sandbox_cookie(target.token, left or 0)
-        return JSONResponse({"revision": revision, "units": units}, headers=headers)
+        return JSONResponse(
+            {
+                "revision": revision,
+                "marker": units_marker(target.sandbox_id, revision),
+                "units": units,
+            },
+            headers=headers,
+        )
 
     def require_beta() -> None:
         if app.state.runtime.settings.docket_env != "beta":

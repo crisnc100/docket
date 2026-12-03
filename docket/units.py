@@ -6,6 +6,7 @@ else. The loader runs inside an activity, so the text never enters Temporal; onl
 server-assigned ids do. Every message here is fixed and never quotes the input.
 """
 
+import hashlib
 import json
 import unicodedata
 import uuid
@@ -24,6 +25,9 @@ if TYPE_CHECKING:
     from docket.runtime import Runtime
 
 MAX_UNITS = 10
+# Saves per sandbox. Each keeps its own object until the sandbox goes, so this bounds what one
+# sandbox can make the sweep's storage pass delete.
+MAX_SAVES = 30
 MAX_ADDRESS = 100
 MAX_TENANTS = 3
 MAX_NAME = 60
@@ -33,10 +37,18 @@ BAD_UNITS = (
     "names of up to 60 characters, as plain text."
 )
 UNITS_UNREADABLE = "Your units could not be read for this document."
+UNITS_CAPPED = (
+    "This sandbox has taken all the changes to units it can. Start fresh to use your units "
+    "in a new one."
+)
 UNITS_ENDING = (
     "This sandbox ends in less than five minutes, so it takes no new units. Start fresh to "
     "delete it and use your units in a new one."
 )
+
+
+class UnitsCapped(Exception):
+    """The sandbox has saved units as many times as it may."""
 
 
 class UnitsUnreadable(Exception):
@@ -52,6 +64,15 @@ def building_code(sandbox_id: uuid.UUID) -> str:
 
 def units_key(sandbox_id: uuid.UUID, revision: int) -> str:
     return f"sbx/{sandbox_id}/units-{revision}.json"
+
+
+def units_marker(sandbox_id: uuid.UUID, revision: int) -> str | None:
+    """Names one save in one sandbox, so a tab can tell whether the units saved there are the
+    ones it saved: the revision alone repeats in every new sandbox. Made from the sandbox id,
+    never the cookie, and opaque to the page."""
+    if revision == 0:
+        return None
+    return hashlib.sha256(f"units:{sandbox_id}:{revision}".encode()).hexdigest()[:16]
 
 
 def _field(value: Any, limit: int) -> str:
@@ -129,7 +150,8 @@ def unit_record(sandbox_id: uuid.UUID, unit: dict[str, Any]) -> Record:
 async def save_units(runtime: "Runtime", sandbox_id: uuid.UUID, units: list[dict[str, Any]]) -> int:
     """Store the units under the next revision and return it. The sandbox's lock is held
     shared throughout, as for any write, so Delete now waits for it or refuses it; raises
-    SandboxClosed when the sandbox closed first.
+    SandboxClosed when the sandbox closed first, and UnitsCapped, storing nothing, after
+    MAX_SAVES saves.
 
     The revision goes up before the object is written and is committed after, so an upload
     never sees a revision whose object is not there yet, and two saves take turns on the
@@ -141,10 +163,12 @@ async def save_units(runtime: "Runtime", sandbox_id: uuid.UUID, units: list[dict
             with Session(connection) as session, session.begin():
                 revision = session.execute(
                     update(Sandbox)
-                    .where(Sandbox.id == sandbox_id)
+                    .where(Sandbox.id == sandbox_id, Sandbox.units_revision < MAX_SAVES)
                     .values(units_revision=Sandbox.units_revision + 1)
                     .returning(Sandbox.units_revision)
-                ).scalar_one()
+                ).scalar_one_or_none()
+                if revision is None:
+                    raise UnitsCapped
                 runtime.s3.put_object(
                     Bucket=runtime.settings.s3_bucket,
                     Key=units_key(sandbox_id, revision),
@@ -156,11 +180,12 @@ async def save_units(runtime: "Runtime", sandbox_id: uuid.UUID, units: list[dict
         return await run_to_end(work)
 
 
-def saved_revision(runtime: "Runtime", sandbox_id: uuid.UUID | None) -> int:
+def saved_marker(runtime: "Runtime", sandbox_id: uuid.UUID | None) -> str | None:
     if sandbox_id is None:
-        return 0
+        return None
     with Session(runtime.engine) as session:
-        return session.scalar(select(Sandbox.units_revision).where(Sandbox.id == sandbox_id)) or 0
+        revision = session.scalar(select(Sandbox.units_revision).where(Sandbox.id == sandbox_id))
+    return units_marker(sandbox_id, revision or 0)
 
 
 def document_units(runtime: "Runtime", document_id: uuid.UUID) -> list[Record]:

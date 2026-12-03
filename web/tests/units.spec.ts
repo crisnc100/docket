@@ -38,6 +38,46 @@ async function saveUnits(page: Page, count: number) {
 const uploadState = (page: Page) => page.locator('.upload-state');
 const storedUnits = (page: Page) => page.evaluate(() => sessionStorage.getItem('docket-units'));
 
+test('the units form renders whole on first load and after a reload with saved units', async ({ page }) => {
+  await openDocket(page);
+  await expect(page.locator('.units .privacy')).toHaveText(/^Your units stay in this tab until you close it/);
+  const unit = page.getByRole('group', { name: 'UNIT-9001' });
+  for (const name of ['Address', 'Tenant 1', 'Tenant 2', 'Tenant 3']) await expect(unit.getByLabel(name)).toBeVisible();
+  await fillUnit(page, 0, '12 Elm Street Apt 4', ['Jane Roe', 'Sam Roe']);
+  await saveUnits(page, 1);
+  await page.reload();
+  await expect(unit.getByLabel('Tenant 1')).toHaveValue('Jane Roe');
+  await expect(unit.getByLabel('Tenant 2')).toHaveValue('Sam Roe');
+  await expect(unit.getByLabel('Tenant 3')).toHaveValue('');
+  await saveUnits(page, 1);
+  await expect(page.locator('.units-saved li')).toHaveText(['UNIT-9001 · 12 Elm Street Apt 4 · Jane Roe, Sam Roe']);
+});
+
+test('two tabs with different units: each upload matches the units of the tab that sent it', async ({ browser }) => {
+  const context = await browser.newContext();
+  const [first, second] = [await context.newPage(), await context.newPage()];
+  await openDocket(first);
+  await fillUnit(first, 0, '12 Elm Street Apt 4', ['Jane Roe']);
+  await saveUnits(first, 1);
+  // The second tab shares the sandbox, and saves units the lease does not name.
+  await openDocket(second);
+  await fillUnit(second, 0, '9 Oak Avenue Apt 2', ['Sam Poe']);
+  await saveUnits(second, 1);
+  await upload(first);
+  await expect(uploadState(first)).toHaveText(HELD, { timeout: 60_000 });
+  await expect(first.locator('.candidates li').first()).toContainText('UNIT-9001');
+
+  // A new sandbox, whose first save is revision 1 again: the first tab still sends its own.
+  await second.getByRole('button', { name: 'Delete now' }).click();
+  await expect(second.getByRole('status').first()).toHaveText(DELETED, { timeout: 60_000 });
+  await fillUnit(second, 0, '9 Oak Avenue Apt 2', ['Sam Poe']);
+  await saveUnits(second, 1);
+  await upload(first);
+  await expect(uploadState(first)).toHaveText(HELD, { timeout: 60_000 });
+  await expect(first.locator('.candidates li').first()).toContainText('UNIT-9001');
+  await context.close();
+});
+
 test('R1: an upload finds no unit, then is read again and held with your unit first', async ({ page }) => {
   await openDocket(page);
   await upload(page);

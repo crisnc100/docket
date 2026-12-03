@@ -1,0 +1,215 @@
+{
+ "rows": [
+  {
+   "behavior": "Units route, limits, refusals, marker, storage and revision",
+   "files": [
+    "docket/api.py",
+    "docket/units.py",
+    "docket/review_access.py",
+    "docket/db.py",
+    "migrations/versions/d6a1f3c8e2b5_units_revision.py"
+   ],
+   "docs": [
+    {
+     "path": "docs/operations.md",
+     "claims": [
+      {
+       "claim": "PUT /sandbox/units answers 503 while uploads are off or the sweep is stale, before reading the body",
+       "at": "docket/api.py:616"
+      },
+      {
+       "claim": "Bad body gets one fixed 422 that never quotes the input",
+       "at": "docket/api.py:620"
+      },
+      {
+       "claim": "Last-5-minutes sandbox answers 409 sandbox_ending",
+       "at": "docket/api.py:647"
+      },
+      {
+       "claim": "At most 30 saves, then 429 units_capped",
+       "at": "docket/units.py:30"
+      },
+      {
+       "claim": "Fields are NFC-normalized first, then counted; control, NUL and lone surrogates refused",
+       "at": "docket/units.py:76"
+      },
+      {
+       "claim": "Marker is made from sandbox id and revision, null when none saved",
+       "at": "docket/units.py:69"
+      },
+      {
+       "claim": "Units get ids UNIT-9001 to UNIT-9010 and building code YOURS-<8 hex>",
+       "at": "docket/units.py:35"
+      },
+      {
+       "claim": "Units stored as sbx/<sandbox>/units-<revision>.json; Postgres holds only units_revision",
+       "at": "docket/units.py:62"
+      },
+      {
+       "claim": "Revision committed only after the object is stored, under the sandbox lock",
+       "at": "docket/units.py:150"
+      },
+      {
+       "claim": "Beta route table lists GET and PUT /sandbox/units as sandbox-scoped",
+       "at": "docket/review_access.py:56"
+      }
+     ]
+    },
+    {
+     "path": "README.md",
+     "claims": [
+      {
+       "claim": "An upload is matched only against the visitor's own units, 1 to 10",
+       "at": "docket/units.py:28"
+      }
+     ]
+    },
+    {
+     "path": "docs/adr/012-uploads.md",
+     "claims": [
+      {
+       "claim": "Up to 10 visitor units, matched only against those",
+       "at": "docket/units.py:28"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "Matching and filing uploads against visitor units; units-v1 prompt; unit identity in documents and filings",
+   "files": [
+    "docket/activities.py",
+    "docket/prompts.py",
+    "docket/core/storage.py",
+    "docket/ingress.py",
+    "docket/db.py",
+    "docket/beta_samples.py"
+   ],
+   "docs": [
+    {
+     "path": "docs/operations.md",
+     "claims": [
+      {
+       "claim": "Shortlist and choose read units afresh inside the activity, failing with a fixed message",
+       "at": "docket/activities.py:103"
+      },
+      {
+       "claim": "Choose for an upload sends only shortlisted units",
+       "at": "docket/activities.py:251"
+      },
+      {
+       "claim": "Filing key is units-<rev>/ plus YOURS-<hex>/<unit>/<category>/<hash>.pdf",
+       "at": "docket/activities.py:366"
+      },
+      {
+       "claim": "Upload records the units revision at ingress and it is part of document identity",
+       "at": "docket/ingress.py:88"
+      },
+      {
+       "claim": "Filed documents key on the revision too",
+       "at": "docket/db.py:110"
+      },
+      {
+       "claim": "choose_units_request, prompt version units-v1, units as one line of JSON with ensure_ascii=False",
+       "at": "docket/prompts.py:37"
+      },
+      {
+       "claim": "Uploads reserve against the larger upload ceiling",
+       "at": "docket/beta_samples.py:147"
+      }
+     ]
+    },
+    {
+     "path": "docs/adr/012-uploads.md",
+     "claims": [
+      {
+       "claim": "Model answer must match a schema of shortlisted ids and none",
+       "at": "docket/prompts.py:59"
+      }
+     ]
+    },
+    {
+     "path": "docs/adr/002-review-workflow-patching.md",
+     "claims": [
+      {
+       "claim": "Checked: choose_request v1 untouched; units-v1 is a separate request, so no patch marker is needed",
+       "at": "docket/prompts.py:20"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "Uploads refused while live answers are off",
+   "files": [
+    "docket/uploads.py"
+   ],
+   "docs": [
+    {
+     "path": "docs/operations.md",
+     "claims": [
+      {
+       "claim": "Live answers off gives state answers_off and refuses uploads",
+       "at": "docket/uploads.py:75"
+      },
+      {
+       "claim": "Uploads pause below the upload ceiling ($0.0164), samples below $0.0147",
+       "at": "docket/uploads.py:78"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "Units form in the page and tab storage",
+   "files": [
+    "web/src/main.ts",
+    "web/src/style.css"
+   ],
+   "docs": [
+    {
+     "path": "docs/operations.md",
+     "claims": [
+      {
+       "claim": "Units kept in sessionStorage, not localStorage",
+       "at": "web/src/main.ts:158"
+      },
+      {
+       "claim": "Countdown line adds 'your units stay in this tab'",
+       "at": "web/src/main.ts:185"
+      },
+      {
+       "claim": "Read again with your units button",
+       "at": "web/src/main.ts:742"
+      },
+      {
+       "claim": "Typed text rendered with textContent",
+       "at": "web/src/main.ts:860"
+      },
+      {
+       "claim": "Units notice text",
+       "at": "web/src/main.ts:137"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "behavior": "Unchained OpenRouter parse errors",
+   "files": [
+    "docket/llm/gateway.py"
+   ],
+   "docs": [
+    {
+     "path": "docs/operations.md",
+     "claims": [
+      {
+       "claim": "Unit loader failure carries no cause (the parse-error change itself is a code comment only)",
+       "at": "docket/llm/gateway.py:243"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

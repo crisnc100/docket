@@ -190,8 +190,7 @@ refuses any route that is not:
 - Sandbox-scoped: the review queue, a document's status and file, review actions,
   samples, uploads (`GET` and `POST /sandbox/documents`), units (`GET` and
   `PUT /sandbox/units`), and `GET` and `DELETE /sandbox`. Each shows only the visitor's
-  own sandbox. A
-  document in another sandbox, or any document without a live sandbox cookie, gets the
+  own sandbox. A document in another sandbox, or any document without a live sandbox cookie, gets the
   same 404, "Unknown document", as an id that does not exist.
 - Closed: `POST /documents` and `POST /inbound` return 403 before any body is read. A
   visitor's own PDF comes in only through the upload route, behind its switch.
@@ -375,10 +374,10 @@ measurements behind the parser's limits.
   state is `answers_off`: an upload with candidates calls the model, so accepted then it
   would fail, spend its slot, and leave its bytes naming that failed document.
 - **Before any of the body is read**, `POST /sandbox/documents` answers 503 when uploads
-  or live answers are off, the day's budget is paused or the sweep is stale. Uploads count as paused when
-  the day has less left than $0.0164, the most one upload can reserve; samples pause
-  below $0.0147, theirs. It then takes the sandbox
-  (or starts one, under the 10-an-hour cap) and a slot. An address may send 5 uploads in
+  or live answers are off, the day's budget is paused or the sweep is stale. Uploads count
+  as paused when the day has less left than $0.0164, the most one upload can reserve;
+  samples pause below $0.0147, theirs. It then takes the sandbox (or starts one, under the
+  10-an-hour cap) and a slot. An address may send 5 uploads in
   the last hour, then gets 429 "... Try again later.", and 15 in the last 24 hours, then
   gets 429 "... Try again tomorrow." All addresses together may send 100 per UTC day.
   IPv6 counts by its /64. The messages never name the numbers.
@@ -468,9 +467,10 @@ units, each an address and up to 3 tenant names, and uploads are matched against
   `sbx/<sandbox>/units-<revision>/YOURS-<hex>/<unit>/<category>/<hash>.pdf`, built from
   the units revision, the building code and the chosen id. The revision is part of the
   filing's identity too, so the same file read again against new units is filed on its
-  own; filing one document twice still records it once. As for every sandbox document, no copy is written. Without an explicit
-  unit id in the text, an address and a tenant make a strong match but not an automatic
-  filing, so such a lease waits for the visitor's approval.
+  own; filing one document twice still records it once. As for every sandbox document, no
+  copy is written.
+  Without an explicit unit id in the text, an address and a tenant make a strong match but
+  not an automatic filing, so such a lease waits for the visitor's approval.
 - **In the browser.** The page keeps the units in the tab's `sessionStorage`, never
   `localStorage`, with the marker of the tab's own last save. Before an upload, unless the
   sandbox's marker is that one, it saves the tab's units again, so they come back after

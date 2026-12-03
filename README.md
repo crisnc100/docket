@@ -279,8 +279,9 @@ answers were saved and replayed.
   Scans without a text layer go to review.
 - The hosted beta reads uploaded PDFs of up to 20 pages and 3 MB. A PDF that needs a
   password can't be read, and neither can an AES-encrypted one, because Docket does not
-  ship the `cryptography` package; a PDF with only an owner password opens. In this version an upload is matched against no units, so it is
-  always held for review.
+  ship the `cryptography` package; a PDF with only an owner password opens.
+  An upload is matched only against units the visitor enters (1 to 10); with none saved it is
+  held for review.
 - Documents are synthetic. The live figures measure Haiku 5.5 on this test set, not on real mail.
 - Haiku's safety filter refuses the synthetic `very_long` documents (category `bio`), so the
   live pass missed its unreadable-answer and recall gates. Those documents go to review.

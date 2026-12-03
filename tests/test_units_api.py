@@ -26,6 +26,7 @@ from docket.units import (
     save_units,
     stored_units,
     units_key,
+    units_marker,
 )
 from docket.uploads import UPLOADS_OFF, set_uploads
 from tests.sandboxes import make_sandbox
@@ -180,9 +181,9 @@ async def test_each_visitor_sees_only_their_own_units_and_delete_now_takes_them(
             http.cookies.clear()
             return (await http.get("/sandbox/units", headers=visitor(token))).json()
 
-        assert await revision(first_token) == {"revision": 2}
-        assert await revision(second_token) == {"revision": 1}
-        assert await revision(None) == {"revision": 0}
+        assert await revision(first_token) == {"marker": units_marker(first, 2)}
+        assert await revision(second_token) == {"marker": units_marker(second, 1)}
+        assert await revision(None) == {"marker": None}
         # The route never hands units back, to their owner or anyone else.
         for token in (first_token, second_token, None):
             http.cookies.clear()

@@ -198,7 +198,7 @@ async def test_approving_a_visitor_unit_files_it_under_sbx_and_its_text_stays_ou
         document = session.get(Document, uuid.UUID(document_id))
         assert document is not None
     expected = (
-        f"sbx/{sandbox_id}/{building_code(sandbox_id)}/UNIT-9001/lease/"
+        f"sbx/{sandbox_id}/units-1/{building_code(sandbox_id)}/UNIT-9001/lease/"
         f"{document.content_hash[:16]}.pdf"
     )
     assert (filing.storage_key, filing.record_id, document.record_id) == (

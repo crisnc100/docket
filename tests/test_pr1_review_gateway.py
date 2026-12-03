@@ -71,7 +71,7 @@ async def test_sdk_output_failure_is_non_retryable_and_settles_known_usage(
                 schema=Choice,
                 source="synthetic_corpus",
             )
-    assert error.value.non_retryable and error.value.__cause__ is not None
+    assert error.value.non_retryable and error.value.__cause__ is None
     assert gateway.call_count == len(calls) == 1
     assert not store.path.exists()
     with postgres_engine.connect() as connection:
@@ -112,6 +112,6 @@ async def test_response_schema_failures_are_parse_errors(postgres_engine, tmp_pa
             schema=Choice,
             source="synthetic_corpus",
         )
-    assert error.value.non_retryable and error.value.__cause__ is cause
+    assert error.value.non_retryable and error.value.__cause__ is None
     assert gateway.call_count == 1
     assert cap.run.spent > 0

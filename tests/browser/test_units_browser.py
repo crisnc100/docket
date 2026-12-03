@@ -112,7 +112,7 @@ async def test_playwright_your_own_units(runtime, tmp_path):
         except AssertionError:
             pass
         assert result.returncode == 0, result.stdout + result.stderr + docker("logs", names[0])
-        assert "3 passed" in result.stdout and "skipped" not in result.stdout, result.stdout
+        assert "5 passed" in result.stdout and "skipped" not in result.stdout, result.stdout
         print(result.stdout)
     finally:
         for name in names:

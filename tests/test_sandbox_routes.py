@@ -190,7 +190,7 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
         # before any sandbox is looked up or started. No cookie is set or cleared.
         for token in visitors:
             [saved] = await call("GET", "/sandbox/units", token)
-            assert (saved.status_code, saved.json()) == (200, {"revision": 0}), token
+            assert (saved.status_code, saved.json()) == (200, {"marker": None}), token
             http.cookies.clear()
             put = await http.put(
                 "/sandbox/units",

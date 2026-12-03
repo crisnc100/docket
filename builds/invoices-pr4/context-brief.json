@@ -1,0 +1,15 @@
+{
+  "mode": "pr",
+  "purpose": "Invoice PR 4 (service slice): a vendor-bill sample sent from a visitor's private sandbox runs through a real InvoiceWorkflow and ends approved (payload issued) or held with its reasons, scoped to the sandbox and wiped with it. Correct, approve and reject actions move to a follow-up PR; delivery is PR 6.",
+  "mechanism": "A migration adds documents.kind and a payables table (migrations/versions/46a92bf04e71_create_payables.py). GET/POST /beta/payable-samples (docket/api.py) list labels and send one, under the same sandbox, origin, size and send limits as property samples; Ingress.submit_payable (docket/ingress.py) writes the document and payable rows under the sandbox lock and starts InvoiceWorkflow with the doc-<id> identity. docket/invoices/samples.py generates the PDF against shipped ERP records and the sandbox's already-issued payloads. docket/invoices/activities.py reads the PDF, runs the 14 controls, records each control's status and reason as events, stores the reading and any issued payload in object storage under the sandbox prefix with content-addressed keys, and settles the payable to approved (with event id and SHA-256) or held; a retry returns the existing decision. docket/invoices/workflow.py orchestrates; docket/worker.py registers it. GET /payables and GET /payables/{id} (sandbox-scoped in docket/review_access.py) list held bills and show one bill's status, reading, checks and payload. Delete now and the sweep remove payables, their workflow histories and objects. docs/operations.md describes the routes.",
+  "decisions": "The plan allowed exception actions to split off when PR 4 outgrew one review slice; the service alone reached about 65 KB, so correct/approve/reject and the 422 for an approval with no reason move to their own PR. Checks in one sandbox serialize on the sandbox row so PO quantities and duplicate checks see earlier approvals (a filed LOW notes this lock also blocks other sends into that sandbox while a check runs). The property workflow, its prompts and recordings are untouched so its eval replay is unchanged.",
+  "readers": "docs/operations.md: people running the hosted beta. README: users and self-hosters. Code comments in docket/invoices, docket/api.py, docket/ingress.py: the next maintainer.",
+  "base": "605ff5e",
+  "docMap": [
+    {"behavior": "Vendor bill sample routes and payable routes", "docs": ["docs/operations.md", "README.md"]},
+    {"behavior": "InvoiceWorkflow: controls, approved/held, issued payload in object storage", "docs": ["docs/operations.md", "builds/invoices/plan.md"]},
+    {"behavior": "Deletion of payables, workflow histories and objects", "docs": ["docs/operations.md", "docs/adr/010-sandboxes.md"]},
+    {"behavior": "documents.kind and the payables table", "docs": []}
+  ],
+  "untouchable": ["builds/invoices/plan.md", "builds/sandbox/**", "corpus/**", "evals/**", "builds/invoices-pr4/brief.md", "builds/invoices-pr4/report.md"]
+}

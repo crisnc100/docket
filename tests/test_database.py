@@ -21,6 +21,7 @@ def test_migration_matches_metadata_and_downgrades(postgres_engine):
     assert set(inspect(postgres_engine).get_table_names()) == {
         "alembic_version",
         "documents",
+        "payables",
         "document_sources",
         "events",
         "filed_documents",

@@ -386,3 +386,37 @@ test('S12: picking a kind shows its PDF, Show another changes it, and Send this 
   }
   await context.close();
 });
+
+// A preview writes nothing, so it works while sending is paused; only the send waits.
+test('S12: while samples are paused, a preview still loads and Show another changes it, but Send stays off', async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route('**/beta/samples', async route => {
+    if (route.request().method() !== 'GET') return route.continue();
+    const options = await (await route.fetch()).json();
+    return route.fulfill({ json: { ...options, state: 'paused' } });
+  });
+  const previews: string[] = [];
+  page.on('response', response => {
+    if (new URL(response.url()).pathname === '/beta/samples/preview' && response.status() === 200) previews.push(response.url());
+  });
+  await page.goto('/reviewer');
+  const preview = page.getByTitle('Sample preview');
+  const send = page.getByRole('button', { name: 'Send this one' });
+  const another = page.getByRole('button', { name: 'Show another' });
+  await expect(page.locator('.sample-state')).toHaveText('Live answers are paused for today. Try again tomorrow.');
+  await expect(preview).toHaveAttribute('src', /^blob:/);
+  await expect(page.getByLabel('Kind of document')).toBeEnabled();
+  await expect(another).toBeEnabled();
+  await expect(send).toBeDisabled();
+  const first = await preview.getAttribute('src');
+  await page.getByLabel('Kind of document').selectOption({ label: KIND });
+  await expect(preview).not.toHaveAttribute('src', first!);
+  const picked = await preview.getAttribute('src');
+  await another.click();
+  await expect(preview).not.toHaveAttribute('src', picked!);
+  await expect.poll(() => previews.length).toBe(3);
+  await expect(send).toBeDisabled();
+  expect(await context.cookies()).toEqual([]);
+  await context.close();
+});

@@ -581,13 +581,17 @@ function samplePanel() {
   panel.append(title, note, label, paper, buttons, state, fresh, sandboxLine);
 
   let ready = false;
+  let listed = false;
   let inFlight = false;
   let token: string | undefined;
   let shownUrl: string | undefined;
   let showing = 0;
+  // A preview writes nothing, so picking and "Show another" stay open while sending is off,
+  // paused or catching up. They wait only while a send is out, so the file shown stays the
+  // one being read.
   syncSample = () => {
-    kinds.disabled = another.disabled = !ready || deleting || posting;
-    send.disabled = kinds.disabled || !token;
+    kinds.disabled = another.disabled = !listed || inFlight || deleting || posting;
+    send.disabled = !ready || kinds.disabled || !token;
     fresh.disabled = inFlight || deleting || posting;
   };
   const settle = (canSend: boolean, text: string, offerFresh = false) => {
@@ -628,10 +632,9 @@ function samplePanel() {
   const show = () => { void showSample().catch(() => { state.textContent = 'The sample could not be shown. Try again.'; }); };
   window.addEventListener('pagehide', () => { if (shownUrl) URL.revokeObjectURL(shownUrl); });
   kinds.addEventListener('change', () => { state.textContent = ''; show(); });
-  another.addEventListener('click', () => { if (ready && !deleting) { state.textContent = ''; show(); } });
+  another.addEventListener('click', () => { if (!another.disabled) { state.textContent = ''; show(); } });
 
   void loadSandbox().catch(() => {});
-  let listed = false;
   const loadOptions = () => request<SampleOptions>('/beta/samples').then(options => {
     if (!listed) {
       kinds.replaceChildren(...options.case_types.map(item => new Option(item.label, item.value)));

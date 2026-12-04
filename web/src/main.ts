@@ -77,7 +77,9 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const header = element('header');
 header.className = 'top';
-header.append(element('h1', 'Docket'), element('span', 'Document review'));
+const title = element('h1');
+title.append(link('Docket', '/'));
+header.append(title, element('span', 'Document review'));
 const message = element('p');
 message.className = 'message';
 message.setAttribute('role', 'status');

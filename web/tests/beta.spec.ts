@@ -503,7 +503,12 @@ test('S12: the sample shows in the Document region, is read there after Send thi
 
 // A queue that fails to load says so and offers a retry; the sample stays on show and sendable.
 test('S12: when the queue cannot load, the sample and Send stay reachable and Refresh queue retries', async ({ page }) => {
-  await page.route('**/review', route => route.fulfill({ status: 500, json: { detail: 'Request failed' } }));
+  // The page's loader asks for /review before the review app runs, so only the app's own
+  // queue requests fail.
+  let asked = 0;
+  await page.route('**/review', route => asked++ === 0
+    ? route.continue()
+    : route.fulfill({ status: 500, json: { detail: 'Request failed' } }));
   await page.goto('/reviewer');
   const region = page.getByRole('region', { name: 'Document', exact: true });
   const nav = page.getByRole('navigation', { name: 'Review queue' });

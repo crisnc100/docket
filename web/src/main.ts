@@ -108,6 +108,10 @@ let sandboxEnds: number | undefined;
 // longer reach. Without the Web Locks API only this tab is covered.
 let deleting = false;
 let posting = false;
+// While an upload asks whether the tab's units are saved, the units it will send are already
+// read: a save in that window would be overwritten by them, and a Delete now would see them
+// sent on to a new sandbox.
+let checkingUnits = false;
 function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
   return 'locks' in navigator ? navigator.locks.request('docket-sandbox', () => work()) : work();
 }
@@ -120,7 +124,7 @@ let recheckUploads = () => {};
 let syncUnits = () => {};
 let forgetUnits = () => {};
 function syncControls() {
-  deleteNow.disabled = deleting || posting;
+  deleteNow.disabled = deleting || posting || checkingUnits;
   syncSample();
   syncUpload();
   syncUnits();
@@ -909,7 +913,15 @@ async function saveUnits(units: UnitInput[]): Promise<SampleResult | undefined> 
 async function sendTabUnits(): Promise<SampleResult | undefined> {
   const units = tabUnits();
   if (!units.length) return undefined;
-  const { marker } = await request<{ marker: string | null }>('/sandbox/units');
+  checkingUnits = true;
+  syncControls();
+  let marker: string | null;
+  try {
+    ({ marker } = await request<{ marker: string | null }>('/sandbox/units'));
+  } finally {
+    checkingUnits = false;
+    syncControls();
+  }
   return marker !== null && marker === sessionStorage.getItem(MARKER_KEY) ? undefined : saveUnits(units);
 }
 // The units form beside the upload button. Everything typed is shown with textContent, so a
@@ -943,7 +955,7 @@ function unitsForm(onSaved: () => void) {
   let saving = false;
   const inputs = () => [...rows.querySelectorAll('input')];
   syncUnits = () => {
-    const busy = saving || deleting || posting;
+    const busy = saving || deleting || posting || checkingUnits;
     inputs().forEach(input => { input.disabled = busy; });
     rows.querySelectorAll('button').forEach(node => { node.disabled = busy; });
     add.disabled = busy || rows.children.length >= MAX_UNITS;

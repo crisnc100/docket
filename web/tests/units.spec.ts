@@ -154,6 +154,47 @@ test('R6: units stay in this tab alone, come back after Start fresh, and go with
   await context.close();
 });
 
+test('while an upload checks the saved units, neither a save nor Delete now can run', async ({ page }) => {
+  await openDocket(page);
+  await fillUnit(page, 0, '12 Elm Street Apt 4', ['Jane Roe']);
+  await saveUnits(page, 1);
+  // A marker that is not this sandbox's, so the upload sends the tab's units again after the check.
+  await page.evaluate(() => sessionStorage.setItem('docket-units-marker', 'not-the-last-save'));
+  const saves: string[] = [];
+  page.on('request', request => {
+    if (request.method() === 'PUT' && request.url().endsWith('/sandbox/units')) saves.push(request.postData() ?? '');
+  });
+  let release = () => {};
+  const held = new Promise<void>(resolve => { release = resolve; });
+  let checking = () => {};
+  const checked = new Promise<void>(resolve => { checking = resolve; });
+  await page.route('**/sandbox/units', async route => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    checking();
+    await held;
+    return route.fallback();
+  });
+  await upload(page);
+  await checked;
+  const unit = page.getByRole('group', { name: 'UNIT-9001' });
+  await expect(page.getByRole('button', { name: 'Save units' })).toBeDisabled();
+  await expect(unit.getByLabel('Address')).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Add a unit' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Delete now' })).toBeDisabled();
+  release();
+  await expect(uploadState(page)).toHaveText(HELD, { timeout: 60_000 });
+  await expect(page.getByRole('button', { name: 'Delete now' })).toBeEnabled();
+
+  // The newer units, saved after the check, are the last ones the sandbox took.
+  await unit.getByLabel('Address').fill('9 Oak Avenue Apt 2');
+  await unit.getByLabel('Tenant 1').fill('Sam Poe');
+  await saveUnits(page, 1);
+  expect(saves).toHaveLength(2);
+  expect(saves[0]).toContain('12 Elm Street Apt 4');
+  expect(saves[1]).toContain('9 Oak Avenue Apt 2');
+  expect(await storedUnits(page)).toContain('9 Oak Avenue Apt 2');
+});
+
 test('R7: unit text that looks like markup shows as text', async ({ page }) => {
   await openDocket(page);
   const address = '<img src=x onerror="window.__ranUnit=1">';

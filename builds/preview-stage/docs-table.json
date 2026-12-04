@@ -1,0 +1,29 @@
+{"rows":[
+{"behavior":"Sample stage in the Document region with reading animation","files":["web/src/main.ts","web/src/style.css"],"docs":[{"path":"DESIGN.md","claims":[
+{"claim":"Stage shows heading 'Sample · <kind>' and the hint 'Look it over, then send it.' or 'Docket is reading it.'","at":"web/src/main.ts:680"},
+{"claim":"Heading is 17px 650 and the hint 14px Second Ink","at":"web/src/style.css:160"},
+{"claim":"Stage heading names the picked kind","at":"web/src/main.ts:709"},
+{"claim":"Send this one and Show another sit above the sample PDF with Open PDF under it","at":"web/src/main.ts:626"},
+{"claim":"Fresh sample loads after a send settles, behind the result","at":"web/src/main.ts:751"},
+{"claim":"While reading, the PDF fades to 55% and blurs 3px over 400ms","at":"web/src/style.css:166"},
+{"claim":"A 2px ink line at 35% sweeps down every 2.4s","at":"web/src/style.css:168"},
+{"claim":"Reading label in Geist Mono 13px near the top","at":"web/src/style.css:173"},
+{"claim":"The animation lasts until the real read settles","at":"web/src/main.ts:817"},
+{"claim":"The document sharpens from a 4px blur over 360ms when it arrives","at":"web/src/style.css:179"},
+{"claim":"Under reduced motion there is no blur, sweep or sharpening","at":"web/src/main.ts:679"},
+{"claim":"Under reduced motion the arrival animation is skipped","at":"web/src/main.ts:532"},
+{"claim":"At 390px the stage comes right after the sample panel, before upload and queue","at":"web/src/style.css:207"},
+{"claim":"Show the sample button returns the stage while a document is open","at":"web/src/main.ts:631"},
+{"claim":"Picking a kind brings the stage back","at":"web/src/main.ts:716"},
+{"claim":"Without cookies the select, stage and sandbox line are hidden","at":"web/src/main.ts:666"},
+{"claim":"Region keeps its border and lift when the stage shows","at":"web/src/main.ts:676"},
+{"claim":"Empty state 'No document open' only without a stage","at":"web/src/main.ts:541"}
+]},
+{"path":"README.md","claims":[{"claim":"Visitors see each sample before they send it (unchanged, still true)","at":"web/src/main.ts:608"}]},
+{"path":"docs/operations.md","claims":[{"claim":"The page asks for a new preview after each send (unchanged, still true)","at":"web/src/main.ts:751"}]}
+]},
+{"behavior":"Queue failure shown in the queue, not hiding the stage","files":["web/src/main.ts"],"docs":[{"path":"DESIGN.md","claims":[
+{"claim":"A queue that never loaded says 'The queue could not be loaded.' and Refresh queue retries","at":"web/src/main.ts:325"},
+{"claim":"In the beta an empty queue shows 'Nothing waiting' since the stage fills the Document panel","at":"web/src/main.ts:332"}
+]}]}
+]}

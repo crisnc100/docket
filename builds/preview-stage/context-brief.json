@@ -1,0 +1,13 @@
+{
+  "mode": "pr",
+  "purpose": "Docket UI: a visitor sees the sample on the big document stage on the right and watches it being read, instead of a small preview under the picker.",
+  "mechanism": "web/src/main.ts: with no document open, the Document region shows the stage: a header 'Sample · <kind>' with the hint 'Look it over, then send it.', then Send this one and Show another, then the sample PDF at full height. The left Try a sample panel keeps the picker, status line, Start fresh, the sandbox line, and a 'Show the sample' button shown while a document is open. After a send is accepted, the stage fades, blurs and a scan line sweeps while the real read is polled ('Docket is reading it.'); when the result arrives the document view replaces the stage in the same region. prefers-reduced-motion shows a plain fade and 'Reading…' with no animation class. The region is drawn whatever GET /review answers; a queue that never loaded says 'The queue could not be loaded.' and Refresh queue retries. In the beta, 'Nothing waiting' sits inside the queue; the region's own empty state reads 'No document open' only when there is no stage. #22's token, Show another, exact send, limits and late-response handling are unchanged.",
+  "decisions": "The animation lasts as long as the real processing, not a fixed timer. Show the sample was added so a visitor can return to the next sample while a result is open. A queue failure never hides the sample. Page-only change; server untouched.",
+  "readers": "DESIGN.md: designers. docs/operations.md and README.md: people running the beta and visitors. Code comments: the next maintainer.",
+  "base": "origin/main",
+  "docMap": [
+    {"behavior": "Sample stage in the Document region with reading animation", "docs": ["DESIGN.md", "docs/operations.md", "README.md"]},
+    {"behavior": "Queue failure shown in the queue, not hiding the stage", "docs": ["DESIGN.md"]}
+  ],
+  "untouchable": ["builds/preview-stage/brief.md", "builds/sample-preview/**", "builds/upload-consent/**", "builds/sandbox/**", "corpus/**", "blind-author/**", "blind-author-2/**"]
+}

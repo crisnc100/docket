@@ -161,10 +161,17 @@ test('from an upload\'s click until its units check answers, neither a save nor 
   await saveUnits(page, 1);
   // A marker that is not this sandbox's, so the upload sends the tab's units again after the check.
   await page.evaluate(() => sessionStorage.setItem('docket-units-marker', 'not-the-last-save'));
-  const saves: string[] = [];
+  const sent: string[] = [];
   page.on('request', request => {
-    if (request.method() === 'PUT' && request.url().endsWith('/sandbox/units')) saves.push(request.postData() ?? '');
+    if (request.method() === 'PUT' && request.url().endsWith('/sandbox/units')) sent.push(`units ${request.postData()}`);
+    if (request.method() === 'POST' && request.url().endsWith('/sandbox/documents')) sent.push('upload');
   });
+  // The specs before this one spend the stack's 5 uploads an hour from this address, and every
+  // context shares it. The race is in the page, before the upload's answer, so the stack is
+  // answered for it the way R6 is: the units check and both saves still go to the real stack.
+  await page.route('**/sandbox/documents', route => route.request().method() === 'POST'
+    ? route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ detail: ENDING, code: 'sandbox_ending' }) })
+    : route.fallback());
   let release = () => {};
   const held = new Promise<void>(resolve => { release = resolve; });
   let checking = () => {};
@@ -198,16 +205,17 @@ test('from an upload\'s click until its units check answers, neither a save nor 
   await checked;
   await formAndDeleteAreDisabled();
   release();
-  await expect(uploadState(page)).toHaveText(HELD, { timeout: 60_000 });
+  await expect(uploadState(page)).toHaveText(ENDING, { timeout: 60_000 });
   await expect(page.getByRole('button', { name: 'Delete now' })).toBeEnabled();
 
   // The newer units, saved after the check, are the last ones the sandbox took.
   await unit.getByLabel('Address').fill('9 Oak Avenue Apt 2');
   await unit.getByLabel('Tenant 1').fill('Sam Poe');
   await saveUnits(page, 1);
-  expect(saves).toHaveLength(2);
-  expect(saves[0]).toContain('12 Elm Street Apt 4');
-  expect(saves[1]).toContain('9 Oak Avenue Apt 2');
+  expect(sent).toHaveLength(3);
+  expect(sent[0]).toContain('12 Elm Street Apt 4');
+  expect(sent[1]).toBe('upload');
+  expect(sent[2]).toContain('9 Oak Avenue Apt 2');
   expect(await storedUnits(page)).toContain('9 Oak Avenue Apt 2');
 });
 

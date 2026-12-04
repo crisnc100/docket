@@ -22,6 +22,9 @@ nav h2 { font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; }
 nav .count { grid-column: 1; margin: 2px 0 12px; color: var(--ink-2); font-size: 0.8125rem; }
 nav button { grid-column: 2; grid-row: 1 / span 2; }
 nav .queue-item { grid-column: 1 / -1; }
+nav .queue-empty { grid-column: 1 / -1; padding: 10px 0; border-top: 1px solid var(--line); }
+.queue-empty h3 { font-size: 0.875rem; font-weight: 600; letter-spacing: -0.01em; }
+.queue-empty p { margin: 2px 0 0; color: var(--ink-2); font-size: 0.8125rem; }
 .queue-item { display: block; padding: 10px 12px; margin: 0 -12px; border-top: 1px solid var(--line); text-decoration: none; transition: background-color 120ms ease-out; }
 .queue-item:last-child { border-bottom: 1px solid var(--line); }
 .queue-item:hover { background: var(--soft); }
@@ -154,9 +157,8 @@ select:disabled, textarea:disabled { background: var(--soft); color: var(--ink-m
 .stage { display: grid; gap: 12px; padding: 16px 20px 20px; }
 .stage[hidden], .stage [hidden] { display: none; }
 .sample-preview { padding: 0; border: 0; }
-.staged .pending { padding: 16px 20px; border-bottom: 1px solid var(--line); }
-.staged .pending h2 { font-size: 1.0625rem; }
-.staged .pending p { margin-top: 4px; font-size: 0.875rem; }
+.stage-head h2 { font-size: 1.0625rem; font-weight: 650; }
+.stage-hint { margin: 2px 0 0; color: var(--ink-2); font-size: 0.875rem; }
 /* While the sample is read it softens and a line sweeps down it; reduced motion keeps only the
    fade and the label. */
 .scan { position: relative; overflow: hidden; }

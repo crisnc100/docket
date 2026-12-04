@@ -183,6 +183,7 @@ function keepTabUnits(units: UnitInput[], marker?: string) {
 // so a document still loading never draws over the empty pane.
 function clearSandboxView() {
   items = [];
+  queueState = 'known';
   selected = undefined;
   history.replaceState(null, '', window.location.pathname);
   void openDocument();
@@ -249,6 +250,9 @@ if (cookieAccess) {
 }
 app.append(header, message, layout);
 let items: ReviewItem[] = [];
+// Until the queue has answered once, an empty list would wrongly say nothing is waiting. A later
+// failed refresh keeps the last answer on show.
+let queueState: 'unknown' | 'known' | 'failed' = 'unknown';
 let selected: ReviewItem | undefined;
 let generation = 0;
 let busy = false;
@@ -317,10 +321,17 @@ function documentId() {
 }
 function renderQueue() {
   queue.replaceChildren(element('h2', 'Review queue'));
-  const count = element('p', `${items.length} awaiting review · oldest first`);
+  const count = element('p', queueState === 'failed'
+    ? 'The queue could not be loaded.'
+    : `${items.length} awaiting review · oldest first`);
   count.className = 'count';
   queue.append(count);
   queue.append(button('Refresh queue', () => { recheckSamples(); recheckUploads(); return refresh(); }, 'quiet small'));
+  // In the beta the sample stage fills the Document region, so the queue says when it is empty.
+  if (cookieAccess && queueState === 'known' && !items.length) {
+    queue.append(block('div', 'queue-empty', element('h3', 'Nothing waiting'),
+      element('p', 'Documents held for review appear here.')));
+  }
   for (const item of items) {
     const link = element('a');
     link.href = `#${item.document_id}`;
@@ -525,11 +536,15 @@ async function openDocument() {
     releasePreview();
     detail.classList.toggle('flat', !items.length);
     view.classList.remove('arrived');
+    // Seen in the beta only when there is no sample stage; the queue says whether it is empty.
+    const empty = cookieAccess
+      ? ['No document open', 'Documents you send appear in the queue.']
+      : ['Nothing waiting', 'Every held document has been settled. New ones appear in the queue; refresh to check.'];
     view.replaceChildren(block('div', 'pending',
-      element('h2', items.length ? 'Select a document' : 'Nothing waiting'),
+      element('h2', items.length ? 'Select a document' : empty[0]!),
       element('p', items.length
         ? 'Open the oldest document in the queue, check the evidence, and choose where it belongs.'
-        : 'Every held document has been settled. New ones appear in the queue; refresh to check.')));
+        : empty[1]!)));
     showStage(true);
     return;
   }
@@ -556,9 +571,17 @@ async function openDocument() {
   renderDocument(item, trace, previewUrl);
   view.classList.toggle('arrived', arrive);
 }
+// The region is drawn whatever the queue answers, so a failed queue never hides the sample.
 async function refresh() {
-  items = (await request<{ items: ReviewItem[] }>('/review')).items;
-  await openDocument();
+  try {
+    items = (await request<{ items: ReviewItem[] }>('/review')).items;
+    queueState = 'known';
+  } catch (error) {
+    if (queueState !== 'known') queueState = 'failed';
+    throw error;
+  } finally {
+    await openDocument();
+  }
 }
 type SampleOptions = { state: 'ready' | 'off' | 'paused' | 'catching_up'; case_types: { value: string; label: string }[] };
 const SAMPLE_STATES: Record<string, string> = {
@@ -598,7 +621,9 @@ function samplePanel() {
   another.disabled = true;
   const buttons = block('div', 'sample-buttons', send, another);
   const reading = block('p', 'reading-note', 'Reading…');
-  const stage = block('div', 'stage', buttons, paper);
+  const stageTitle = element('h2', 'Sample');
+  const hint = block('p', 'stage-hint');
+  const stage = block('div', 'stage', block('div', 'stage-head', stageTitle, hint), buttons, paper);
   stage.hidden = true;
   const state = block('p', 'sample-state');
   state.setAttribute('role', 'status');
@@ -647,17 +672,18 @@ function samplePanel() {
   const syncStage = () => {
     const visible = staged && listed;
     stage.hidden = !visible;
-    detail.classList.toggle('staged', visible);
+    view.hidden = visible;
     if (visible) detail.classList.remove('flat');
     back.hidden = staged || !listed;
     stage.classList.toggle('reading', readingSample !== undefined);
     stage.classList.toggle('scanning', readingSample !== undefined && moving());
+    hint.textContent = readingSample === undefined ? 'Look it over, then send it.' : 'Docket is reading it.';
   };
   showStage = shown => { staged = shown; syncStage(); };
   syncReading = syncStage;
+  // Draws the region even when no document is open, since nothing else may have drawn it yet.
   const openStage = () => {
-    if (!documentId()) return;
-    history.pushState(null, '', window.location.pathname + window.location.search);
+    if (documentId()) history.pushState(null, '', window.location.pathname + window.location.search);
     void openDocument().catch(showError);
   };
   back.addEventListener('click', openStage);
@@ -665,6 +691,7 @@ function samplePanel() {
   // token kept, and both match the kind selected.
   const showSample = async () => {
     const mine = ++showing;
+    const kind = kinds.selectedOptions[0]?.label ?? '';
     token = undefined;
     syncSample();
     const response = await authorizedFetch(`/beta/samples/preview?case_type=${encodeURIComponent(kinds.value)}`);
@@ -679,6 +706,7 @@ function samplePanel() {
     shownUrl = URL.createObjectURL(blob);
     const [frame, open] = pdfFrame(shownUrl, 'Sample preview');
     paper.replaceChildren(block('div', 'scan', frame, reading), open);
+    stageTitle.textContent = kind ? `Sample · ${kind}` : 'Sample';
     paper.hidden = false;
     token = response.headers.get('X-Sample-Token') || undefined;
     syncSample();

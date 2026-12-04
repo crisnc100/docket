@@ -79,8 +79,8 @@ With `DOCKET_ENV=beta` there is no sign-up: each browser gets a private sandbox 
 else can see, and everything in it is deleted within 55 minutes. "Delete now" removes its rows
 and stored files before it answers, and the last copies, in the workflow store and on disk,
 within a few minutes.
-Visitors cannot upload. They send server-made sample documents instead, within per-address
-and daily caps and behind a kill switch.
+Visitors cannot upload. They send server-made sample documents instead, each shown to them
+before they send it, within per-address and daily caps and behind a kill switch.
 [Run the hosted beta](#run-the-hosted-beta) is the runbook.
 The webhook uses a shared-secret signature and a timestamp within five minutes.
 See [operations](docs/operations.md) for headers, routes, settings, services and

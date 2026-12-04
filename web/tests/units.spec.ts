@@ -211,12 +211,16 @@ test('from an upload\'s click until its units check answers, neither a save nor 
   // The newer units, saved after the check, are the last ones the sandbox took.
   await unit.getByLabel('Address').fill('9 Oak Avenue Apt 2');
   await unit.getByLabel('Tenant 1').fill('Sam Poe');
+  // The status line still holds the first save's text, so it cannot say this save is done.
+  const secondSave = page.waitForResponse(response =>
+    response.request().method() === 'PUT' && response.url().endsWith('/sandbox/units'));
   await saveUnits(page, 1);
+  expect((await secondSave).ok()).toBe(true);
+  await expect.poll(() => storedUnits(page)).toContain('9 Oak Avenue Apt 2');
   expect(sent).toHaveLength(3);
   expect(sent[0]).toContain('12 Elm Street Apt 4');
   expect(sent[1]).toBe('upload');
   expect(sent[2]).toContain('9 Oak Avenue Apt 2');
-  expect(await storedUnits(page)).toContain('9 Oak Avenue Apt 2');
 });
 
 test('R7: unit text that looks like markup shows as text', async ({ page }) => {

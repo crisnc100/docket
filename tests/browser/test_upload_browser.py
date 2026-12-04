@@ -1,6 +1,8 @@
 """Uploads on the beta stack in a real browser (web/tests/uploads.spec.ts): with the switch at
 its default the page offers no upload (U7); an HTML or SVG file named .pdf is refused in the
-browser and never rendered (U10); a real upload is read, shows what was read under the name
+browser and never rendered (U10); "Upload and read" stays disabled until the visitor ticks
+that the document is fine to share, and the warning and box stay shown while sending is off;
+a real upload is read, shows what was read under the name
 the visitor chose, and the request carries no name; a busy answer turns sending off only
 until the page checks again; a scan gets the no-text hint and a crafted file is refused at
 the parser's limits.
@@ -139,7 +141,7 @@ async def test_playwright_uploads_switch_refusal_and_reading(runtime, tmp_path):
         assert "1 passed" in off and "skipped" not in off, off
         set_uploads(runtime.engine, True)
         on = await run_specs(api, files, names, ["--grep-invert", "U7"])
-        assert "4 passed" in on and "skipped" not in on, on
+        assert "6 passed" in on and "skipped" not in on, on
         print(off, on)
     finally:
         for name in names:

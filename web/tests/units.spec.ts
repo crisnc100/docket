@@ -21,6 +21,7 @@ async function openDocket(page: Page) {
 
 async function upload(page: Page) {
   await page.getByLabel('PDF file').setInputFiles({ name: LEASE, mimeType: 'application/pdf', buffer: readFileSync(join(FILES, LEASE)) });
+  await page.getByRole('checkbox', { name: "This is a document I'm okay sharing" }).check();
   await page.getByRole('button', { name: 'Upload and read' }).click();
 }
 

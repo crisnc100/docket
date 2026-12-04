@@ -1,4 +1,4 @@
-import { test, expect, type Page, type Request } from '@playwright/test';
+import { test, expect, type Frame, type Page, type Request } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -25,6 +25,19 @@ async function upload(page: Page, name: string, buffer: Buffer, mimeType = 'appl
 
 const panelState = (page: Page) => page.locator('.upload-state');
 
+// Every frame but the page itself and the sample panel's preview, with the PDF viewer's own
+// frames inside it. The preview is a server-made sample, never a visitor's file.
+async function framesOutsideSamplePreview(page: Page) {
+  const outside: string[] = [];
+  for (const frame of page.frames()) {
+    if (frame === page.mainFrame()) continue;
+    let top: Frame = frame;
+    while (top.parentFrame() !== page.mainFrame()) top = top.parentFrame()!;
+    if (await (await top.frameElement()).getAttribute('title') !== 'Sample preview') outside.push(frame.url());
+  }
+  return outside;
+}
+
 test('U7: with the uploads switch off, the page offers no upload', async ({ page }) => {
   const uploads = await openDocket(page);
   await expect(page.getByRole('button', { name: 'Send this one' })).toBeEnabled();
@@ -35,6 +48,8 @@ test('U7: with the uploads switch off, the page offers no upload', async ({ page
 
 test('U10: an HTML or SVG file, even named .pdf, is refused in the browser and never rendered', async ({ page }) => {
   const uploads = await openDocket(page);
+  // The sample preview loads on its own, so it is in place before the uploads are tried.
+  await expect(page.getByTitle('Sample preview')).toHaveAttribute('src', /^blob:/);
   await page.evaluate(() => {
     window.addEventListener('message', event => { (window as unknown as { rendered: unknown }).rendered = event.data; });
   });
@@ -47,7 +62,8 @@ test('U10: an HTML or SVG file, even named .pdf, is refused in the browser and n
   await expect(panelState(page)).toHaveText(NOT_PDF);
   await page.waitForTimeout(500);
   expect(uploads).toEqual([]);
-  expect(page.frames()).toHaveLength(1);
+  expect(await framesOutsideSamplePreview(page)).toEqual([]);
+  await expect(page.locator('iframe:not([title="Sample preview"]), object, embed')).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { rendered?: unknown }).rendered)).toBeUndefined();
 });
 

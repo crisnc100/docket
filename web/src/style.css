@@ -149,9 +149,33 @@ select:disabled, textarea:disabled { background: var(--soft); color: var(--ink-m
 /* Buttons set their own display, which would otherwise override the hidden attribute. */
 .sample [hidden] { display: none; }
 .sample[hidden] { display: none; }
-.sample-preview { padding: 0; border: 0; }
-.sample-preview iframe { height: 26rem; }
 .sample-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+/* The sample's stage in the Document region: its buttons right above the PDF. */
+.stage { display: grid; gap: 12px; padding: 16px 20px 20px; }
+.stage[hidden], .stage [hidden] { display: none; }
+.sample-preview { padding: 0; border: 0; }
+.staged .pending { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.staged .pending h2 { font-size: 1.0625rem; }
+.staged .pending p { margin-top: 4px; font-size: 0.875rem; }
+/* While the sample is read it softens and a line sweeps down it; reduced motion keeps only the
+   fade and the label. */
+.scan { position: relative; overflow: hidden; }
+.scan iframe { transition: filter 400ms ease-out, opacity 400ms ease-out; }
+.reading .scan iframe { opacity: 0.55; }
+.scanning .scan iframe { filter: blur(3px); }
+.scanning .scan::after {
+  content: ""; position: absolute; inset: 0; border-top: 2px solid var(--ink); opacity: 0.35;
+  pointer-events: none; animation: scan 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes scan { from { transform: translateY(0); } to { transform: translateY(100%); } }
+.reading-note {
+  display: none; position: absolute; top: 20px; left: 50%; transform: translateX(-50%); margin: 0;
+  padding: 4px 10px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink-2);
+  font: 500 0.8125rem/1.5 var(--mono);
+}
+.reading .reading-note { display: block; }
+.arrived { animation: arrive 360ms ease-out; }
+@keyframes arrive { from { filter: blur(4px); opacity: 0.5; } }
 .sample input[type="file"] { display: block; margin-top: 6px; font: inherit; font-size: 0.875rem; }
 .upload-consent { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line-strong); background: var(--soft); }
 .consent-lead { margin: 0; font-size: 0.875rem; font-weight: 600; }
@@ -172,4 +196,13 @@ select:disabled, textarea:disabled { background: var(--soft); color: var(--ink-m
 .units-saved li { padding: 4px 0; overflow-wrap: anywhere; }
 .units-state { margin: 0; font-size: 0.875rem; }
 .units-state:empty { display: none; }
-@media (max-width: 760px) { .sample { margin: 0; padding-inline: 0; } }
+@media (max-width: 760px) {
+  .sample { margin: 0; padding-inline: 0; }
+  .stage { padding: 12px 16px 16px; }
+  /* The stage comes right after the sample picker, ahead of the upload panel and the queue. */
+  .side { display: contents; }
+  .side > * { min-width: 0; }
+  .desk > section { order: 1; }
+  .side > .upload { order: 2; }
+  .side > nav { order: 3; }
+}

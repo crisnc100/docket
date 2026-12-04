@@ -89,6 +89,10 @@ const queue = element('nav');
 queue.setAttribute('aria-label', 'Review queue');
 const detail = element('section');
 detail.setAttribute('aria-label', 'Document');
+// Everything the region shows but the sample stage. The stage sits beside it and is only
+// hidden while a document is open, so the sample shown and its token outlive that document.
+const view = element('div');
+detail.append(view);
 const NO_COOKIES = 'Your sandbox needs a cookie to stay private to this browser, and this browser blocks cookies here. Allow cookies for this site and reload to send a sample.';
 
 function cookiesWork() {
@@ -121,6 +125,14 @@ function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
 // Read by uploadPanel(), which runs while this module is still being evaluated.
 const PRIVACY_NOTE = 'https://privacy.claude.com/en/articles/7996866';
 let syncSample = () => {};
+// The sample being read after a send. The region keeps showing it, with the reading state,
+// instead of opening its document, until the result is in.
+let readingSample: string | undefined;
+// A sample whose result just came in: its document sharpens into place.
+let arriving: string | undefined;
+let showStage: (shown: boolean) => void = () => {};
+let syncReading = () => {};
+const moving = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let recheckSamples = () => {};
 let syncUpload = () => {};
 let recheckUploads = () => {};
@@ -171,6 +183,7 @@ function keepTabUnits(units: UnitInput[], marker?: string) {
 // so a document still loading never draws over the empty pane.
 function clearSandboxView() {
   items = [];
+  queueState = 'known';
   selected = undefined;
   history.replaceState(null, '', window.location.pathname);
   void openDocument();
@@ -237,6 +250,9 @@ if (cookieAccess) {
 }
 app.append(header, message, layout);
 let items: ReviewItem[] = [];
+// Until the queue has answered once, an empty list would wrongly say nothing is waiting. A later
+// failed refresh keeps the last answer on show.
+let queueState: 'unknown' | 'known' | 'failed' = 'unknown';
 let selected: ReviewItem | undefined;
 let generation = 0;
 let busy = false;
@@ -305,10 +321,17 @@ function documentId() {
 }
 function renderQueue() {
   queue.replaceChildren(element('h2', 'Review queue'));
-  const count = element('p', `${items.length} awaiting review · oldest first`);
+  const count = element('p', queueState === 'failed'
+    ? 'The queue could not be loaded.'
+    : `${items.length} awaiting review · oldest first`);
   count.className = 'count';
   queue.append(count);
   queue.append(button('Refresh queue', () => { recheckSamples(); recheckUploads(); return refresh(); }, 'quiet small'));
+  // In the beta the sample stage fills the Document region, so the queue says when it is empty.
+  if (cookieAccess && queueState === 'known' && !items.length) {
+    queue.append(block('div', 'queue-empty', element('h3', 'Nothing waiting'),
+      element('p', 'Documents held for review appear here.')));
+  }
   for (const item of items) {
     const link = element('a');
     link.href = `#${item.document_id}`;
@@ -323,7 +346,7 @@ async function act(action: 'approve' | 'dismiss', value: string) {
   if (!selected || busy) return;
   const item = selected;
   busy = true;
-  detail.querySelectorAll('button, select, textarea').forEach(node => (node as HTMLButtonElement).disabled = true);
+  view.querySelectorAll('button, select, textarea').forEach(node => (node as HTMLButtonElement).disabled = true);
   message.textContent = 'Saving decision…';
   try {
     await request(`/review/${item.document_id}/${action}`, {
@@ -405,10 +428,11 @@ function pdfFrame(url: string, title: string) {
   fileLink.href = url;
   fileLink.target = '_blank';
   fileLink.rel = 'noopener';
-  return [preview, fileLink];
+  return [preview, fileLink] as const;
 }
 function renderDocument(item: ReviewItem | undefined, trace: Trace, pdfUrl?: string, name?: string) {
-  detail.replaceChildren();
+  showStage(false);
+  view.replaceChildren();
   const head = block('div', 'doc-head', element('h2', name || item?.filename || trace.filename || 'Document'));
   const state = element('p', `Status: ${trace.status}`);
   state.dataset.testid = 'document-status';
@@ -423,7 +447,7 @@ function renderDocument(item: ReviewItem | undefined, trace: Trace, pdfUrl?: str
     if (read.characters < SCAN_CHARACTERS_PER_PAGE * Math.max(read.pages, 1)) facts.append(block('p', 'scan-hint', SCAN_HINT));
   }
   head.append(facts);
-  detail.append(head);
+  view.append(head);
 
   const paper = block('div', 'paper');
   if (pdfUrl) {
@@ -433,7 +457,7 @@ function renderDocument(item: ReviewItem | undefined, trace: Trace, pdfUrl?: str
   }
   const conflict = trace.status === 'needs_review' && hasConflict(trace, item?.reason ?? trace.reason);
   const evidence = block('div', 'evidence', outcome(trace, conflict));
-  detail.append(block('div', 'sheet', paper, evidence));
+  view.append(block('div', 'sheet', paper, evidence));
 
   if (item && trace.status === 'needs_review') {
     evidence.append(element('h3', 'Candidates'));
@@ -500,20 +524,28 @@ function renderDocument(item: ReviewItem | undefined, trace: Trace, pdfUrl?: str
   const tracePanel = element('details');
   tracePanel.className = 'trace';
   tracePanel.append(element('summary', 'Document trace'), element('pre', JSON.stringify(trace, null, 2)));
-  detail.append(tracePanel);
+  view.append(tracePanel);
 }
 async function openDocument() {
   const token = ++generation;
   const id = documentId();
+  const arrive = id !== undefined && id === arriving && moving();
+  arriving = undefined;
   renderQueue();
-  if (!id) {
+  if (!id || id === readingSample) {
     releasePreview();
     detail.classList.toggle('flat', !items.length);
-    detail.replaceChildren(block('div', 'pending',
-      element('h2', items.length ? 'Select a document' : 'Nothing waiting'),
+    view.classList.remove('arrived');
+    // Seen in the beta only when there is no sample stage; the queue says whether it is empty.
+    const empty = cookieAccess
+      ? ['No document open', 'Documents you send appear in the queue.']
+      : ['Nothing waiting', 'Every held document has been settled. New ones appear in the queue; refresh to check.'];
+    view.replaceChildren(block('div', 'pending',
+      element('h2', items.length ? 'Select a document' : empty[0]!),
       element('p', items.length
         ? 'Open the oldest document in the queue, check the evidence, and choose where it belongs.'
-        : 'Every held document has been settled. New ones appear in the queue; refresh to check.')));
+        : empty[1]!)));
+    showStage(true);
     return;
   }
   const item = items.find(item => item.document_id === id) || (selected?.document_id === id ? selected : undefined);
@@ -526,6 +558,7 @@ async function openDocument() {
     detail.classList.remove('flat');
     // A refused upload is not previewed, as the server previews no rejected sample.
     renderDocument(item, trace, trace.status === 'rejected' ? undefined : upload.url, upload.name);
+    view.classList.toggle('arrived', arrive);
     return;
   }
   const response = await authorizedFetch(`/documents/${id}/file`);
@@ -536,10 +569,19 @@ async function openDocument() {
   selected = item;
   detail.classList.remove('flat');
   renderDocument(item, trace, previewUrl);
+  view.classList.toggle('arrived', arrive);
 }
+// The region is drawn whatever the queue answers, so a failed queue never hides the sample.
 async function refresh() {
-  items = (await request<{ items: ReviewItem[] }>('/review')).items;
-  await openDocument();
+  try {
+    items = (await request<{ items: ReviewItem[] }>('/review')).items;
+    queueState = 'known';
+  } catch (error) {
+    if (queueState !== 'known') queueState = 'failed';
+    throw error;
+  } finally {
+    await openDocument();
+  }
 }
 type SampleOptions = { state: 'ready' | 'off' | 'paused' | 'catching_up'; case_types: { value: string; label: string }[] };
 const SAMPLE_STATES: Record<string, string> = {
@@ -555,8 +597,8 @@ const OUTCOME_WORDS: Record<string, string> = {
 
 
 // The beta's only way in for a document: the server makes a synthetic PDF of the chosen case
-// type and shows it here first. Sending hands back the preview's token, so what is filed is
-// the file shown; the visitor never names a seed or a file.
+// type and shows it first, on a stage in the Document region. Sending hands back the preview's
+// token, so what is filed is the file shown; the visitor never names a seed or a file.
 function samplePanel() {
   const panel = block('section', 'sample');
   panel.setAttribute('aria-labelledby', 'sample-title');
@@ -578,14 +620,24 @@ function samplePanel() {
   another.className = 'quiet';
   another.disabled = true;
   const buttons = block('div', 'sample-buttons', send, another);
+  const reading = block('p', 'reading-note', 'Reading…');
+  const stageTitle = element('h2', 'Sample');
+  const hint = block('p', 'stage-hint');
+  const stage = block('div', 'stage', block('div', 'stage-head', stageTitle, hint), buttons, paper);
+  stage.hidden = true;
   const state = block('p', 'sample-state');
   state.setAttribute('role', 'status');
+  // While a document is open the stage is hidden; this brings it back.
+  const back = element('button', 'Show the sample');
+  back.type = 'button';
+  back.className = 'quiet small';
+  back.hidden = true;
   // Offered only when the sandbox is in its last minutes and refuses new samples.
   const fresh = element('button', 'Start fresh');
   fresh.type = 'button';
   fresh.className = 'quiet small';
   fresh.hidden = true;
-  panel.append(title, note, label, paper, buttons, state, fresh, sandboxLine);
+  panel.append(title, note, label, state, back, fresh, sandboxLine);
 
   let ready = false;
   let listed = false;
@@ -615,10 +667,31 @@ function samplePanel() {
     settle(false, NO_COOKIES);
     return panel;
   }
+  detail.append(stage);
+  let staged = false;
+  const syncStage = () => {
+    const visible = staged && listed;
+    stage.hidden = !visible;
+    view.hidden = visible;
+    if (visible) detail.classList.remove('flat');
+    back.hidden = staged || !listed;
+    stage.classList.toggle('reading', readingSample !== undefined);
+    stage.classList.toggle('scanning', readingSample !== undefined && moving());
+    hint.textContent = readingSample === undefined ? 'Look it over, then send it.' : 'Docket is reading it.';
+  };
+  showStage = shown => { staged = shown; syncStage(); };
+  syncReading = syncStage;
+  // Draws the region even when no document is open, since nothing else may have drawn it yet.
+  const openStage = () => {
+    if (documentId()) history.pushState(null, '', window.location.pathname + window.location.search);
+    void openDocument().catch(showError);
+  };
+  back.addEventListener('click', openStage);
   // A later pick wins over a preview still loading, so the file shown always matches the
   // token kept, and both match the kind selected.
   const showSample = async () => {
     const mine = ++showing;
+    const kind = kinds.selectedOptions[0]?.label ?? '';
     token = undefined;
     syncSample();
     const response = await authorizedFetch(`/beta/samples/preview?case_type=${encodeURIComponent(kinds.value)}`);
@@ -631,14 +704,16 @@ function samplePanel() {
     }
     if (shownUrl) URL.revokeObjectURL(shownUrl);
     shownUrl = URL.createObjectURL(blob);
-    paper.replaceChildren(...pdfFrame(shownUrl, 'Sample preview'));
+    const [frame, open] = pdfFrame(shownUrl, 'Sample preview');
+    paper.replaceChildren(block('div', 'scan', frame, reading), open);
+    stageTitle.textContent = kind ? `Sample · ${kind}` : 'Sample';
     paper.hidden = false;
     token = response.headers.get('X-Sample-Token') || undefined;
     syncSample();
   };
   const show = () => { void showSample().catch(() => { state.textContent = 'The sample could not be shown. Try again.'; }); };
   window.addEventListener('pagehide', () => { if (shownUrl) URL.revokeObjectURL(shownUrl); });
-  kinds.addEventListener('change', () => { state.textContent = ''; show(); });
+  kinds.addEventListener('change', () => { state.textContent = ''; openStage(); show(); });
   another.addEventListener('click', () => { if (!another.disabled) { state.textContent = ''; show(); } });
 
   void loadSandbox().catch(() => {});
@@ -646,6 +721,7 @@ function samplePanel() {
     if (!listed) {
       kinds.replaceChildren(...options.case_types.map(item => new Option(item.label, item.value)));
       listed = true;
+      syncStage();
       show();
     }
     settle(options.state === 'ready', SAMPLE_STATES[options.state] || '');
@@ -725,22 +801,35 @@ async function sendSample(token: string, send: HTMLButtonElement, kinds: HTMLSel
   if (!response.ok) return { canSend: true, text: detail || 'The sample could not be sent. Try again.' };
   const id = String(body.document_id);
   state.textContent = 'Sample sent. Docket is reading it…';
+  readingSample = id;
+  syncReading();
   // The first sample starts the sandbox.
   void loadSandbox().catch(() => {});
   window.location.hash = id;
+  let settled = false;
   // From here the sample exists, so no error below may suggest sending it again.
   try {
     for (let attempt = 0; attempt < 240; attempt++) {
       await new Promise(resolve => setTimeout(resolve, 500));
       const trace = await request<Trace>(`/documents/${id}`);
       if (['received', 'processing'].includes(trace.status)) continue;
+      // Cleared so the document opens; the stage keeps its reading look until it is replaced.
+      readingSample = undefined;
+      arriving = id;
       await refreshAfterSample(id);
+      settled = true;
       const failed = trace.status === 'failed' ? FAILED_BECAUSE[trace.reason] : undefined;
       return { canSend: true, text: OUTCOME_WORDS[trace.status] || failed || `The sample ended ${trace.status}.`, spent: true };
     }
     return { canSend: true, text: 'The sample is still being read. Refresh the queue to check on it.', spent: true };
   } catch {
     return { canSend: true, text: 'The sample was sent. Refresh the queue to see it.', spent: true };
+  } finally {
+    readingSample = undefined;
+    syncReading();
+    // With no result the region would go on showing the sample as being read, so it shows the
+    // document as the server has it, or keeps the stage if the server has none.
+    if (!settled && documentId() === id) void openDocument().catch(() => {});
   }
 }
 type UploadState = 'ready' | 'off' | 'answers_off' | 'paused' | 'catching_up';

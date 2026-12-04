@@ -26,7 +26,7 @@ async function upload(page: Page, name: string, buffer: Buffer, mimeType = 'appl
 
 const panelState = (page: Page) => page.locator('.upload-state');
 
-// Every frame but the page itself and the sample panel's preview, with the PDF viewer's own
+// Every frame but the page itself and the sample stage's preview, with the PDF viewer's own
 // frames inside it. The preview is a server-made sample, never a visitor's file.
 async function framesOutsideSamplePreview(page: Page) {
   const outside: string[] = [];

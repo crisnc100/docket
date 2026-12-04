@@ -188,8 +188,8 @@ refuses any route that is not:
 - Public: `GET /`, `GET /home/{file}`, `GET /healthz`, `GET /reviewer` and
   `GET /assets/{file}`.
 - Sandbox-scoped: the review queue, a document's status and file, review actions,
-  samples and their previews, vendor bills, uploads (`GET` and `POST /sandbox/documents`), units (`GET` and
-  `PUT /sandbox/units`), and `GET` and `DELETE /sandbox`. Each shows only the visitor's
+  samples and their previews, vendor bills, uploads (`GET` and `POST /sandbox/documents`),
+  units (`GET` and `PUT /sandbox/units`), and `GET` and `DELETE /sandbox`. Each shows only the visitor's
   own sandbox. A document in another sandbox, or any document without a live sandbox
   cookie, gets the
   same 404, "Unknown document", as an id that does not exist.

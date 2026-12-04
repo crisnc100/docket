@@ -1,6 +1,7 @@
 """Your own units on the beta stack in a real browser (web/tests/units.spec.ts): an upload
 finds no unit, then is read again against the units you add (R1); the units stay in the tab,
-survive "Start fresh" and go with "Delete now" (R6); and unit text that looks like markup
+survive "Start fresh" and go with "Delete now" (R6); while an upload checks the saved units,
+neither a save nor "Delete now" can run; and unit text that looks like markup
 shows as text (R7).
 
 An upload's model answers are never recorded, so the worker runs with a scripted Messages
@@ -112,7 +113,7 @@ async def test_playwright_your_own_units(runtime, tmp_path):
         except AssertionError:
             pass
         assert result.returncode == 0, result.stdout + result.stderr + docker("logs", names[0])
-        assert "5 passed" in result.stdout and "skipped" not in result.stdout, result.stdout
+        assert "6 passed" in result.stdout and "skipped" not in result.stdout, result.stdout
         print(result.stdout)
     finally:
         for name in names:

@@ -1,0 +1,13 @@
+{
+  "mode": "pr",
+  "purpose": "Docket PR B: visitors must knowingly agree before uploading their own PDF, and the units form can't race an upload's units check.",
+  "mechanism": "web/src/main.ts uploadPanel(): 'Try your own PDF' opens with a bordered note ('This is your data. Only upload a document you're okay sharing.') holding the existing privacy paragraph and a checkbox 'This is a document I'm okay sharing'. Upload and read, Read again and the panel's Start fresh stay disabled, and their handlers refuse, until it is ticked; the tick is never stored. The panel is still hidden while the uploads switch is off; when shown but refused, the note and box stay and the status line says why. run() raises checkingUnits before any await; while it is up the units form and Delete now are disabled; sendTabUnits and run() lower it. The server is unchanged.",
+  "decisions": "Consent is a page-side step, not a server check: a direct API call skips it, which is acceptable because the server already enforces the switch, size, parser and sandbox limits. The panel stays hidden while uploads are off rather than showing a disabled panel. The tick is not remembered so each visit asks again.",
+  "readers": "docs/operations.md: people running the beta. DESIGN.md: designers. Code comments: the next maintainer.",
+  "base": "origin/main",
+  "docMap": [
+    {"behavior": "Upload consent note and checkbox", "docs": ["docs/operations.md", "DESIGN.md", "README.md"]},
+    {"behavior": "Units form held during an upload's units check", "docs": ["docs/operations.md"]}
+  ],
+  "untouchable": ["builds/upload-consent/brief.md", "builds/sample-preview/**", "builds/sandbox/**", "builds/sandbox-pr3/**", "corpus/**", "blind-author/**", "blind-author-2/**"]
+}

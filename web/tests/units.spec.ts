@@ -21,6 +21,7 @@ async function openDocket(page: Page) {
 
 async function upload(page: Page) {
   await page.getByLabel('PDF file').setInputFiles({ name: LEASE, mimeType: 'application/pdf', buffer: readFileSync(join(FILES, LEASE)) });
+  await page.getByRole('checkbox', { name: "This is a document I'm okay sharing" }).check();
   await page.getByRole('button', { name: 'Upload and read' }).click();
 }
 
@@ -152,6 +153,74 @@ test('R6: units stay in this tab alone, come back after Start fresh, and go with
   expect(await storedUnits(page)).toBeNull();
   await expect(page.locator('.units-saved li')).toHaveCount(0);
   await context.close();
+});
+
+test('from an upload\'s click until its units check answers, neither a save nor Delete now can run', async ({ page }) => {
+  await openDocket(page);
+  await fillUnit(page, 0, '12 Elm Street Apt 4', ['Jane Roe']);
+  await saveUnits(page, 1);
+  // A marker that is not this sandbox's, so the upload sends the tab's units again after the check.
+  await page.evaluate(() => sessionStorage.setItem('docket-units-marker', 'not-the-last-save'));
+  const sent: string[] = [];
+  page.on('request', request => {
+    if (request.method() === 'PUT' && request.url().endsWith('/sandbox/units')) sent.push(`units ${request.postData()}`);
+    if (request.method() === 'POST' && request.url().endsWith('/sandbox/documents')) sent.push('upload');
+  });
+  // The specs before this one spend the stack's 5 uploads an hour from this address, and every
+  // context shares it. The race is in the page, before the upload's answer, so the stack is
+  // answered for it the way R6 is: the units check and both saves still go to the real stack.
+  await page.route('**/sandbox/documents', route => route.request().method() === 'POST'
+    ? route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ detail: ENDING, code: 'sandbox_ending' }) })
+    : route.fallback());
+  let release = () => {};
+  const held = new Promise<void>(resolve => { release = resolve; });
+  let checking = () => {};
+  const checked = new Promise<void>(resolve => { checking = resolve; });
+  await page.route('**/sandbox/units', async route => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    checking();
+    await held;
+    return route.fallback();
+  });
+  // The page reads the file before it reads the units, so the file read is held open first.
+  await page.evaluate(() => {
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = function (this: Blob) {
+      return new Promise<ArrayBuffer>(resolve => {
+        (window as unknown as { releaseRead: () => void }).releaseRead = () => resolve(read.call(this));
+      });
+    };
+  });
+  const unit = page.getByRole('group', { name: 'UNIT-9001' });
+  const formAndDeleteAreDisabled = async () => {
+    await expect(page.getByRole('button', { name: 'Save units' })).toBeDisabled();
+    await expect(unit.getByLabel('Address')).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Add a unit' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Delete now' })).toBeDisabled();
+  };
+  await upload(page);
+  await page.waitForFunction(() => 'releaseRead' in window);
+  await formAndDeleteAreDisabled();
+  await page.evaluate(() => (window as unknown as { releaseRead: () => void }).releaseRead());
+  await checked;
+  await formAndDeleteAreDisabled();
+  release();
+  await expect(uploadState(page)).toHaveText(ENDING, { timeout: 60_000 });
+  await expect(page.getByRole('button', { name: 'Delete now' })).toBeEnabled();
+
+  // The newer units, saved after the check, are the last ones the sandbox took.
+  await unit.getByLabel('Address').fill('9 Oak Avenue Apt 2');
+  await unit.getByLabel('Tenant 1').fill('Sam Poe');
+  // The status line still holds the first save's text, so it cannot say this save is done.
+  const secondSave = page.waitForResponse(response =>
+    response.request().method() === 'PUT' && response.url().endsWith('/sandbox/units'));
+  await saveUnits(page, 1);
+  expect((await secondSave).ok()).toBe(true);
+  await expect.poll(() => storedUnits(page)).toContain('9 Oak Avenue Apt 2');
+  expect(sent).toHaveLength(3);
+  expect(sent[0]).toContain('12 Elm Street Apt 4');
+  expect(sent[1]).toBe('upload');
+  expect(sent[2]).toContain('9 Oak Avenue Apt 2');
 });
 
 test('R7: unit text that looks like markup shows as text', async ({ page }) => {

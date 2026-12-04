@@ -35,7 +35,6 @@ from docket.llm.budget import load_prices
 from docket.llm.errors import BudgetExceeded
 from docket.prompts import classify_request
 from docket.runtime import Runtime
-from docket.sample_preview import BAD_TOKEN
 from tests.test_anthropic_transport import FakeApi, message
 from tests.test_beta_gate import (
     BASE,
@@ -188,7 +187,7 @@ async def test_anything_but_a_preview_token_is_a_422_that_counts_nothing(postgre
         app.state.ingress = ingress = FakeIngress()
         response = await http.post("/beta/samples", json=body, headers=visitor())
         assert response.status_code == 422, response.text
-        assert response.json() == {"detail": BAD_TOKEN}
+        assert response.json() == {"detail": "Send a sample you were shown."}
     assert ingress.submitted == []
     assert counts(postgres_engine) == {}
 

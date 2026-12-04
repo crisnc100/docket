@@ -170,7 +170,9 @@ test('S12: Send waits for Delete now, a sandbox that is gone leaves nothing, and
   await expect(queueLinks).toHaveCount(0);
   await expect(page.locator('.sandbox-line')).toHaveText('Private to this browser · starts with your first sample');
   expect(new URL(page.url()).hash).toBe('');
-  await expect(page.getByRole('region', { name: 'Document', exact: true }).locator('iframe, object, embed')).toHaveCount(0);
+  // The sample panel's own preview is the only embed allowed; no document's may linger anywhere.
+  await expect(page.locator('iframe:not([title="Sample preview"]), object, embed')).toHaveCount(0);
+  await expect(page.getByTitle('Sample preview')).toHaveCount(1);
   await context.close();
 });
 

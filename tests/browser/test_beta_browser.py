@@ -5,7 +5,8 @@ gone leaves nothing on the page, and a refusal clears by itself; an ended sandbo
 page, an ending one offers Start fresh, and a send in one tab holds back Delete now in
 another; a held document with a model suggestion opens, previews and is approved; and,
 at desktop and phone width, picking a kind previews its PDF, Show another changes it, and
-Send this one files those same bytes (web/tests/beta.spec.ts).
+Send this one files those same bytes; while samples are paused, previews still load and
+Show another works, but Send stays off (web/tests/beta.spec.ts).
 
 The sandbox cookie is Secure, and Chromium drops Secure cookies from a plain-http host other
 than localhost. The browser therefore shares the beta API container's network and opens
@@ -160,7 +161,7 @@ async def test_playwright_beta_sandboxes_review_and_delete_now(runtime):
             copy_error = str(exc)
         assert result.returncode == 0, result.stdout + result.stderr + copy_error
         assert not copy_error, copy_error
-        assert "6 passed" in result.stdout and "skipped" not in result.stdout, result.stdout
+        assert "7 passed" in result.stdout and "skipped" not in result.stdout, result.stdout
         print(result.stdout)
     finally:
         for name in names:

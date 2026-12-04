@@ -1,0 +1,21 @@
+{"rows":[
+{"behavior":"Upload consent note and checkbox gate the upload buttons","files":["web/src/main.ts","web/src/style.css"],"docs":[
+{"path":"docs/operations.md","claims":[
+{"claim":"Upload panel opens with a bordered note holding the privacy text and the checkbox","at":"web/src/main.ts:800"},
+{"claim":"Upload and read, Read again and Start fresh stay disabled until ticked; unticking disables them again","at":"web/src/main.ts:823"},
+{"claim":"The tick is never stored; the panel is built fresh each load","at":"web/src/main.ts:795"},
+{"claim":"Panel is hidden while uploads are off","at":"web/src/main.ts:836"},
+{"claim":"The upload notice sits inside the consent note above the file picker","at":"web/src/main.ts:813"}]},
+{"path":"DESIGN.md","claims":[
+{"claim":"Consent note: bordered, Soft Grey, 12px padding, 14px 600 lead line, privacy text, labelled checkbox","at":"web/src/style.css:154"},
+{"claim":"Checkbox label reads \"This is a document I'm okay sharing\"","at":"web/src/main.ts:799"},
+{"claim":"Read again and Start fresh also wait for the tick","at":"web/src/main.ts:824"}]},
+{"path":"README.md","claims":[
+{"claim":"With the uploads switch on, visitors can upload after ticking a box","at":"web/src/main.ts:867"}]}]},
+{"behavior":"Units form and Delete now held during an upload's units check","files":["web/src/main.ts"],"docs":[
+{"path":"docs/operations.md","claims":[
+{"claim":"Delete now is off from an upload's click until its units check answers","at":"web/src/main.ts:128"},
+{"claim":"The units form is off for the same stretch","at":"web/src/main.ts:968"},
+{"claim":"checkingUnits is raised at the click, before any await","at":"web/src/main.ts:853"}]}]},
+{"behavior":"Browser tests for consent and units hold","files":["tests/browser/test_units_browser.py","tests/browser/test_upload_browser.py","web/tests/units.spec.ts","web/tests/uploads.spec.ts"],"none":"tests only; no doc describes them"}
+]}

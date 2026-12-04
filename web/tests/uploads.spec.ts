@@ -1,4 +1,4 @@
-import { test, expect, type Page, type Request } from '@playwright/test';
+import { test, expect, type Frame, type Page, type Request } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -25,9 +25,22 @@ async function upload(page: Page, name: string, buffer: Buffer, mimeType = 'appl
 
 const panelState = (page: Page) => page.locator('.upload-state');
 
+// Every frame but the page itself and the sample panel's preview, with the PDF viewer's own
+// frames inside it. The preview is a server-made sample, never a visitor's file.
+async function framesOutsideSamplePreview(page: Page) {
+  const outside: string[] = [];
+  for (const frame of page.frames()) {
+    if (frame === page.mainFrame()) continue;
+    let top: Frame = frame;
+    while (top.parentFrame() !== page.mainFrame()) top = top.parentFrame()!;
+    if (await (await top.frameElement()).getAttribute('title') !== 'Sample preview') outside.push(frame.url());
+  }
+  return outside;
+}
+
 test('U7: with the uploads switch off, the page offers no upload', async ({ page }) => {
   const uploads = await openDocket(page);
-  await expect(page.getByRole('button', { name: 'Send a sample document' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Send this one' })).toBeEnabled();
   await expect(page.getByRole('heading', { name: 'Try your own PDF' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Upload and read' })).toBeHidden();
   expect(uploads).toEqual([]);
@@ -35,6 +48,10 @@ test('U7: with the uploads switch off, the page offers no upload', async ({ page
 
 test('U10: an HTML or SVG file, even named .pdf, is refused in the browser and never rendered', async ({ page }) => {
   const uploads = await openDocket(page);
+  // The sample preview loads on its own, so it is in place before the uploads are tried.
+  const samplePreview = page.locator('iframe[title="Sample preview"]');
+  await expect(samplePreview).toHaveAttribute('src', /^blob:/);
+  const shownBefore = await samplePreview.getAttribute('src');
   await page.evaluate(() => {
     window.addEventListener('message', event => { (window as unknown as { rendered: unknown }).rendered = event.data; });
   });
@@ -47,7 +64,11 @@ test('U10: an HTML or SVG file, even named .pdf, is refused in the browser and n
   await expect(panelState(page)).toHaveText(NOT_PDF);
   await page.waitForTimeout(500);
   expect(uploads).toEqual([]);
-  expect(page.frames()).toHaveLength(1);
+  // The exemption below covers only the one sample preview, still showing the same sample.
+  await expect(samplePreview).toHaveCount(1);
+  await expect(samplePreview).toHaveAttribute('src', shownBefore!);
+  expect(await framesOutsideSamplePreview(page)).toEqual([]);
+  await expect(page.locator('iframe:not([title="Sample preview"]), object, embed')).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { rendered?: unknown }).rendered)).toBeUndefined();
 });
 

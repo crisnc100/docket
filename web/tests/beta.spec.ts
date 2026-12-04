@@ -20,9 +20,9 @@ async function openDocket(browser: Browser) {
 }
 
 async function sendSample(page: Page) {
-  await expect(page.getByRole('button', { name: 'Send a sample document' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Send this one' })).toBeEnabled();
   await page.getByLabel('Kind of document').selectOption({ label: KIND });
-  await page.getByRole('button', { name: 'Send a sample document' }).click();
+  await page.getByRole('button', { name: 'Send this one' }).click();
   await expect(page.locator('.sample-state')).toHaveText('The sample is waiting for review in the queue.', { timeout: 60_000 });
   return decodeURIComponent(new URL(page.url()).hash.slice(1));
 }
@@ -86,7 +86,7 @@ test('S12: with cookies blocked the page explains and sends nothing', async ({ b
   await page.goto('/reviewer');
   await expect(page.locator('.sample-state')).toHaveText(
     'Your sandbox needs a cookie to stay private to this browser, and this browser blocks cookies here. Allow cookies for this site and reload to send a sample.');
-  await expect(page.getByRole('button', { name: 'Send a sample document' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Send this one' })).toBeHidden();
   await expect(page.locator('.sandbox-line')).toBeHidden();
   await page.screenshot({ path: test.info().outputPath('beta-cookies-blocked.png'), fullPage: true });
   expect(sent).toEqual([]);
@@ -98,7 +98,7 @@ test('S12: Send waits for Delete now, a sandbox that is gone leaves nothing, and
   const page = await context.newPage();
   await page.clock.install();
   await page.goto('/reviewer');
-  const send = page.getByRole('button', { name: 'Send a sample document' });
+  const send = page.getByRole('button', { name: 'Send this one' });
   const queueLinks = page.getByRole('navigation', { name: 'Review queue' }).getByRole('link');
   // The page's first readiness request can still be in flight when goto returns, and the route
   // below would answer it, so the real first answer must be in before the route goes on.
@@ -170,7 +170,9 @@ test('S12: Send waits for Delete now, a sandbox that is gone leaves nothing, and
   await expect(queueLinks).toHaveCount(0);
   await expect(page.locator('.sandbox-line')).toHaveText('Private to this browser · starts with your first sample');
   expect(new URL(page.url()).hash).toBe('');
-  await expect(page.locator('iframe, object, embed')).toHaveCount(0);
+  // The sample panel's own preview is the only embed allowed; no document's may linger anywhere.
+  await expect(page.locator('iframe:not([title="Sample preview"]), object, embed')).toHaveCount(0);
+  await expect(page.getByTitle('Sample preview')).toHaveCount(1);
   await context.close();
 });
 
@@ -184,7 +186,7 @@ test('S12: an ended or ending sandbox is handled, and one tab sends or deletes a
     if (request.method() === 'DELETE' && new URL(request.url()).pathname === '/sandbox') deletes.push(request.url());
   });
   await first.goto('/reviewer');
-  const send = first.getByRole('button', { name: 'Send a sample document' });
+  const send = first.getByRole('button', { name: 'Send this one' });
   const fresh = first.getByRole('button', { name: 'Start fresh' });
   const links = first.getByRole('navigation', { name: 'Review queue' }).getByRole('link');
   const old = await sendSample(first);
@@ -284,7 +286,7 @@ test('S12: an ended or ending sandbox is handled, and one tab sends or deletes a
   await expect.poll(() => deleteDone, { timeout: 60_000 }).toBe(true);
   expect(deletes).toHaveLength(3);
   await second.getByLabel('Kind of document').selectOption({ label: KIND });
-  await second.getByRole('button', { name: 'Send a sample document' }).click();
+  await second.getByRole('button', { name: 'Send this one' }).click();
   await second.waitForTimeout(1_000);
   release();
   await expect(first.getByRole('status').first()).toHaveText(DELETED, { timeout: 60_000 });
@@ -324,5 +326,99 @@ test('S12: a held document opens, previews after a reload, and its suggestion is
   await page.screenshot({ path: test.info().outputPath('beta-review-filed.png'), fullPage: true });
   expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual([]);
   expect(authorized).toEqual([]);
+  await context.close();
+});
+
+// The visitor sees the file before sending it, and what is filed is that same file. Both widths
+// send into one sandbox, since the stack's address may start only 10 sandboxes an hour.
+test('S12: picking a kind shows its PDF, Show another changes it, and Send this one files it, at desktop and phone width', async ({ browser }) => {
+  test.setTimeout(150_000);
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto('/reviewer');
+  const kinds = page.getByLabel('Kind of document');
+  const preview = page.getByTitle('Sample preview');
+  const send = page.getByRole('button', { name: 'Send this one' });
+  const another = page.getByRole('button', { name: 'Show another' });
+  await expect(send).toBeEnabled();
+  expect(await context.cookies()).toEqual([]);
+  const kind = await kinds.locator('option', { hasText: KIND }).getAttribute('value');
+  const other = await kinds.locator('option').first().getAttribute('value');
+  expect(other).not.toBe(kind);
+
+  // Only the preview of the kind asked for counts, so a replaced one still loading is ignored.
+  const shown = (work: () => Promise<unknown>) => Promise.all([
+    page.waitForResponse(response => {
+      const url = new URL(response.url());
+      return url.pathname === '/beta/samples/preview' && url.searchParams.get('case_type') === kind;
+    }),
+    work(),
+  ]).then(async ([response]) => {
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toBe('application/pdf');
+    await expect(send).toBeEnabled();
+    return { body: await response.body(), src: await preview.getAttribute('src') };
+  });
+
+  for (const [index, viewport] of [{ width: 1280, height: 900 }, { width: 390, height: 844 }].entries()) {
+    await page.setViewportSize(viewport);
+    await kinds.selectOption(other!);
+    const picked = await shown(() => kinds.selectOption(kind!));
+    await expect(preview).toBeVisible();
+    expect(picked.src).toMatch(/^blob:/);
+    // Previewing starts no sandbox.
+    if (index === 0) expect(await context.cookies()).toEqual([]);
+
+    const next = await shown(() => another.click());
+    expect(next.src).not.toBe(picked.src);
+    expect(next.body.equals(picked.body)).toBe(false);
+    await expect(preview).toBeInViewport({ ratio: 0.1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: test.info().outputPath(`beta-sample-preview-${viewport.width}.png`), fullPage: true });
+
+    await send.click();
+    await expect(page.locator('.sample-state')).toHaveText('The sample is waiting for review in the queue.', { timeout: 60_000 });
+    const id = decodeURIComponent(new URL(page.url()).hash.slice(1));
+    const filed = await page.request.get(`/documents/${id}/file`);
+    expect(filed.status()).toBe(200);
+    expect((await filed.body()).equals(next.body)).toBe(true);
+    // A sent sample is replaced, so the next send is a different file.
+    await expect.poll(async () => await preview.getAttribute('src')).not.toBe(next.src);
+    await expect(send).toBeEnabled();
+  }
+  await context.close();
+});
+
+// A preview writes nothing, so it works while sending is paused; only the send waits.
+test('S12: while samples are paused, a preview still loads and Show another changes it, but Send stays off', async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route('**/beta/samples', async route => {
+    if (route.request().method() !== 'GET') return route.continue();
+    const options = await (await route.fetch()).json();
+    return route.fulfill({ json: { ...options, state: 'paused' } });
+  });
+  const previews: string[] = [];
+  page.on('response', response => {
+    if (new URL(response.url()).pathname === '/beta/samples/preview' && response.status() === 200) previews.push(response.url());
+  });
+  await page.goto('/reviewer');
+  const preview = page.getByTitle('Sample preview');
+  const send = page.getByRole('button', { name: 'Send this one' });
+  const another = page.getByRole('button', { name: 'Show another' });
+  await expect(page.locator('.sample-state')).toHaveText('Live answers are paused for today. Try again tomorrow.');
+  await expect(preview).toHaveAttribute('src', /^blob:/);
+  await expect(page.getByLabel('Kind of document')).toBeEnabled();
+  await expect(another).toBeEnabled();
+  await expect(send).toBeDisabled();
+  const first = await preview.getAttribute('src');
+  await page.getByLabel('Kind of document').selectOption({ label: KIND });
+  await expect(preview).not.toHaveAttribute('src', first!);
+  const picked = await preview.getAttribute('src');
+  await another.click();
+  await expect(preview).not.toHaveAttribute('src', picked!);
+  await expect.poll(() => previews.length).toBe(3);
+  await expect(send).toBeDisabled();
+  expect(await context.cookies()).toEqual([]);
   await context.close();
 });

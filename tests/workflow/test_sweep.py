@@ -36,7 +36,7 @@ from docket.sweep import (
     temporal_connector,
 )
 from tests.sandboxes import held_in, make_sandbox, sandbox_cookie
-from tests.test_beta_gate import BASE, KEY
+from tests.test_beta_gate import BASE, KEY, sample_body
 
 TEMPORAL = "localhost:7233"
 CAPS = (Decimal("0.37"), 42)
@@ -279,7 +279,7 @@ async def test_a_stale_sweep_stops_new_sandboxes_samples_and_reviews_but_not_del
     sandbox_id, token = make_sandbox(engine)
     [document_id] = await send(beta, temporal, sandbox_id, count=1)
     visitor = {"Origin": BASE, "X-Forwarded-For": "192.0.2.40"}
-    sample = {"case_type": "clean"}
+    sample = sample_body()
     async with api(beta, temporal) as http:
         # No sweep has ever completed.
         assert (await http.get("/healthz")).json() == {"status": "stale"}

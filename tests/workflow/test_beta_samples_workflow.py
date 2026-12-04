@@ -31,7 +31,7 @@ from docket.sandbox import raw_key
 from docket.sweep import record_complete
 from docket.workflows import FileDocumentWorkflow
 from tests.test_anthropic_transport import FakeApi
-from tests.test_beta_gate import BASE, beta_settings, cookie, open_sandbox
+from tests.test_beta_gate import BASE, beta_settings, cookie, open_sandbox, sample_body
 
 SETTLED = {"filed", "needs_review"}
 
@@ -155,7 +155,7 @@ async def test_every_sample_type_runs_the_normal_workflow_and_ends_filed_or_held
                     for attempt in range(2):
                         response = await http.post(
                             "/beta/samples",
-                            json={"case_type": case_type},
+                            json=sample_body(case_type),
                             headers=visitor(2 * index + attempt),
                         )
                         assert response.status_code == 200, response.text
@@ -212,9 +212,7 @@ async def test_a_budget_refusal_mid_way_ends_failed_with_the_budget_reason(
         ):
             app, http = await beta_stack(beta_runtime, env)
             async with app.router.lifespan_context(app), http:
-                response = await http.post(
-                    "/beta/samples", json={"case_type": "clean"}, headers=visitor(1)
-                )
+                response = await http.post("/beta/samples", json=sample_body(), headers=visitor(1))
                 document_id = response.json()["document_id"]
                 result = await env.client.get_workflow_handle("doc-" + document_id).result()
                 assert (result["status"], result["reason"]) == ("failed", "budget_exceeded")
@@ -247,9 +245,7 @@ async def test_switching_off_mid_workflow_refuses_the_next_live_call_at_the_tran
     async with await WorkflowEnvironment.start_time_skipping() as env:
         app, http = await beta_stack(beta_runtime, env)
         async with app.router.lifespan_context(app), http:
-            response = await http.post(
-                "/beta/samples", json={"case_type": "clean"}, headers=visitor(1)
-            )
+            response = await http.post("/beta/samples", json=sample_body(), headers=visitor(1))
             assert response.status_code == 200
             document_id = response.json()["document_id"]
             # The workflow has started but no worker has run it yet, so the switch flips
@@ -280,7 +276,7 @@ async def test_a_held_document_stays_reviewable_with_the_switch_off(beta_runtime
             app, http = await beta_stack(beta_runtime, env)
             async with app.router.lifespan_context(app), http:
                 response = await http.post(
-                    "/beta/samples", json={"case_type": "address_only"}, headers=visitor(1)
+                    "/beta/samples", json=sample_body("address_only"), headers=visitor(1)
                 )
                 document_id = response.json()["document_id"]
                 assert await settled(beta_runtime.engine, document_id) == "needs_review"

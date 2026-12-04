@@ -29,6 +29,7 @@ from pathlib import Path
 import httpx
 
 from docket.corpus import SAMPLE_CASE_TYPES
+from docket.sample_preview import PREVIEW_HEADER
 from docket.sandbox import SANDBOX_COOKIE
 
 ADDRESSES = [f"198.51.100.{index}" for index in (11, 12, 13, 14)]
@@ -189,8 +190,14 @@ async def run(env_file: Path, minutes: float, samples: int) -> dict:
             if address in cookies:
                 headers["Cookie"] = cookies[address]
             case_type = SAMPLE_CASE_TYPES[index % len(SAMPLE_CASE_TYPES)]
+            # A send takes the token of a preview, as the page's does.
+            preview = await http.get(
+                "/beta/samples/preview", params={"case_type": case_type}, headers=headers
+            )
             response = await http.post(
-                "/beta/samples", json={"case_type": case_type}, headers=headers
+                "/beta/samples",
+                json={"token": preview.headers.get(PREVIEW_HEADER, "")},
+                headers=headers,
             )
             # The cookie is Secure, so the client would not send it back over plain http.
             created = response.headers.get("set-cookie", "")

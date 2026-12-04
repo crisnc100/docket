@@ -1,0 +1,14 @@
+{
+  "mode": "pr",
+  "purpose": "Docket: a first-time visitor sees a real sample document before sending it: pick a kind, see the PDF, Show another, Send this one.",
+  "mechanism": "GET /beta/samples/preview?case_type= (docket/api.py) builds a sample PDF with a server-chosen seed and returns it with an X-Sample-Token header; docket/sample_preview.py signs the token (kind, case_type, seed, 15-minute expiry) with a key derived from DOCKET_ADDRESS_KEY. The route is sandbox-scoped in docket/review_access.py, 404s outside beta, creates nothing, calls no model, works in every send state, and is limited in memory to 60 per address per 10 minutes. POST /beta/samples takes only {token}, verifies it before any cap, and rebuilds the same bytes from the seed. web/src/main.ts shows the preview in the sample panel; picking and Show another work whatever the send state; Send this one needs send readiness and a token; late preview responses are dropped. scripts/load/beta_load.py previews then sends the token. Vendor bills are unchanged.",
+  "decisions": "Replays of a token are not blocked: ingress dedupes by hash, and blocking would need a used-token table. The preview limit is in memory because the beta runs one api process. Vendor bills get no preview: their PDF depends on the document id, the send date and already-approved bills, which exist only after the send; a preview would need the worker to store bytes and a stale check (possible follow-up).",
+  "readers": "README.md and DESIGN.md: visitors and designers. docs/operations.md: people running the beta. Code comments: the next maintainer.",
+  "base": "origin/main",
+  "docMap": [
+    {"behavior": "Sample preview, token, send", "docs": ["docs/operations.md", "README.md", "DESIGN.md"]},
+    {"behavior": "Preview route in the beta route table", "docs": ["docs/operations.md"]},
+    {"behavior": "Load script previews then sends", "docs": ["docs/operations.md"]}
+  ],
+  "untouchable": ["builds/sample-preview/brief.md", "builds/sandbox/**", "builds/sandbox-pr3/**", "builds/invoices/**", "builds/invoices-pr4/**", "corpus/**", "blind-author/**", "blind-author-2/**"]
+}

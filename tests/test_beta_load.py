@@ -1,10 +1,12 @@
 """The load run's own safety checks (PR C review f1 and f2). No Docker is started here."""
 
+import json
 import subprocess
 
 import httpx
 import pytest
 
+from docket.corpus import SAMPLE_CASE_TYPES
 from scripts.load import beta_load
 
 
@@ -151,11 +153,19 @@ class FirstSample(Exception):
 async def test_run_sends_no_sample_before_a_first_complete_sweep(monkeypatch, tmp_path):
     healths: list[dict] = []
     asked: list[str] = []
+    previewed: list[str | None] = []
+    posted: list[dict] = []
 
     def api(request: httpx.Request) -> httpx.Response:
         asked.append(request.method + " " + request.url.path)
         if request.url.path == "/healthz":
             return httpx.Response(200, json=healths.pop(0) if healths else {"status": "stale"})
+        if request.method == "GET" and request.url.path == "/beta/samples/preview":
+            previewed.append(request.url.params.get("case_type"))
+            return httpx.Response(
+                200, content=b"%PDF-1.4", headers={"X-Sample-Token": "token-from-the-preview"}
+            )
+        posted.append(json.loads(request.content))
         raise FirstSample
 
     async def no_stats(peaks, failures, stop):
@@ -191,4 +201,12 @@ async def test_run_sends_no_sample_before_a_first_complete_sweep(monkeypatch, tm
     monkeypatch.setattr(beta_load, "first_sweep", lambda http: wait(http, timeout=30))
     with pytest.raises(FirstSample):
         await beta_load.run(tmp_path / ".env", minutes=1, samples=3)
-    assert asked == ["GET /healthz", "GET /healthz", "POST /beta/samples"]
+    assert asked == [
+        "GET /healthz",
+        "GET /healthz",
+        "GET /beta/samples/preview",
+        "POST /beta/samples",
+    ]
+    # The send carries exactly the token the preview gave, for the case type previewed.
+    assert previewed == [SAMPLE_CASE_TYPES[0]]
+    assert posted == [{"token": "token-from-the-preview"}]

@@ -49,7 +49,9 @@ test('U7: with the uploads switch off, the page offers no upload', async ({ page
 test('U10: an HTML or SVG file, even named .pdf, is refused in the browser and never rendered', async ({ page }) => {
   const uploads = await openDocket(page);
   // The sample preview loads on its own, so it is in place before the uploads are tried.
-  await expect(page.getByTitle('Sample preview')).toHaveAttribute('src', /^blob:/);
+  const samplePreview = page.locator('iframe[title="Sample preview"]');
+  await expect(samplePreview).toHaveAttribute('src', /^blob:/);
+  const shownBefore = await samplePreview.getAttribute('src');
   await page.evaluate(() => {
     window.addEventListener('message', event => { (window as unknown as { rendered: unknown }).rendered = event.data; });
   });
@@ -62,6 +64,9 @@ test('U10: an HTML or SVG file, even named .pdf, is refused in the browser and n
   await expect(panelState(page)).toHaveText(NOT_PDF);
   await page.waitForTimeout(500);
   expect(uploads).toEqual([]);
+  // The exemption below covers only the one sample preview, still showing the same sample.
+  await expect(samplePreview).toHaveCount(1);
+  await expect(samplePreview).toHaveAttribute('src', shownBefore!);
   expect(await framesOutsideSamplePreview(page)).toEqual([]);
   await expect(page.locator('iframe:not([title="Sample preview"]), object, embed')).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { rendered?: unknown }).rendered)).toBeUndefined();

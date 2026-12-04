@@ -326,3 +326,63 @@ test('S12: a held document opens, previews after a reload, and its suggestion is
   expect(authorized).toEqual([]);
   await context.close();
 });
+
+// The visitor sees the file before sending it, and what is filed is that same file. Both widths
+// send into one sandbox, since the stack's address may start only 10 sandboxes an hour.
+test('S12: picking a kind shows its PDF, Show another changes it, and Send this one files it, at desktop and phone width', async ({ browser }) => {
+  test.setTimeout(150_000);
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto('/reviewer');
+  const kinds = page.getByLabel('Kind of document');
+  const preview = page.getByTitle('Sample preview');
+  const send = page.getByRole('button', { name: 'Send this one' });
+  const another = page.getByRole('button', { name: 'Show another' });
+  await expect(send).toBeEnabled();
+  expect(await context.cookies()).toEqual([]);
+  const kind = await kinds.locator('option', { hasText: KIND }).getAttribute('value');
+  const other = await kinds.locator('option').first().getAttribute('value');
+  expect(other).not.toBe(kind);
+
+  // Only the preview of the kind asked for counts, so a replaced one still loading is ignored.
+  const shown = (work: () => Promise<unknown>) => Promise.all([
+    page.waitForResponse(response => {
+      const url = new URL(response.url());
+      return url.pathname === '/beta/samples/preview' && url.searchParams.get('case_type') === kind;
+    }),
+    work(),
+  ]).then(async ([response]) => {
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toBe('application/pdf');
+    await expect(send).toBeEnabled();
+    return { body: await response.body(), src: await preview.getAttribute('src') };
+  });
+
+  for (const [index, viewport] of [{ width: 1280, height: 900 }, { width: 390, height: 844 }].entries()) {
+    await page.setViewportSize(viewport);
+    await kinds.selectOption(other!);
+    const picked = await shown(() => kinds.selectOption(kind!));
+    await expect(preview).toBeVisible();
+    expect(picked.src).toMatch(/^blob:/);
+    // Previewing starts no sandbox.
+    if (index === 0) expect(await context.cookies()).toEqual([]);
+
+    const next = await shown(() => another.click());
+    expect(next.src).not.toBe(picked.src);
+    expect(next.body.equals(picked.body)).toBe(false);
+    await expect(preview).toBeInViewport({ ratio: 0.1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: test.info().outputPath(`beta-sample-preview-${viewport.width}.png`), fullPage: true });
+
+    await send.click();
+    await expect(page.locator('.sample-state')).toHaveText('The sample is waiting for review in the queue.', { timeout: 60_000 });
+    const id = decodeURIComponent(new URL(page.url()).hash.slice(1));
+    const filed = await page.request.get(`/documents/${id}/file`);
+    expect(filed.status()).toBe(200);
+    expect((await filed.body()).equals(next.body)).toBe(true);
+    // A sent sample is replaced, so the next send is a different file.
+    await expect.poll(async () => await preview.getAttribute('src')).not.toBe(next.src);
+    await expect(send).toBeEnabled();
+  }
+  await context.close();
+});

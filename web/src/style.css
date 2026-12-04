@@ -147,6 +147,9 @@ select:disabled, textarea:disabled { background: var(--soft); color: var(--ink-m
 /* Buttons set their own display, which would otherwise override the hidden attribute. */
 .sample [hidden] { display: none; }
 .sample[hidden] { display: none; }
+.sample-preview { padding: 0; border: 0; }
+.sample-preview iframe { height: 26rem; }
+.sample-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .sample input[type="file"] { display: block; margin-top: 6px; font: inherit; font-size: 0.875rem; }
 .scan-hint { color: var(--held-text); }
 .units { display: grid; gap: 10px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--line); }

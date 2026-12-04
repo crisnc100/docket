@@ -49,6 +49,7 @@ BETA_ROUTES: dict[tuple[str, str], Access] = {
     ("GET", "/documents/{document_id}/file"): Access.SANDBOX,
     ("GET", "/beta/samples"): Access.SANDBOX,
     ("POST", "/beta/samples"): Access.SANDBOX,
+    ("GET", "/beta/samples/preview"): Access.SANDBOX,
     ("GET", "/beta/payable-samples"): Access.SANDBOX,
     ("POST", "/beta/payable-samples"): Access.SANDBOX,
     ("GET", "/payables"): Access.SANDBOX,

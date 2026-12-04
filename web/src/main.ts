@@ -390,6 +390,16 @@ function readFromUpload(trace: Trace) {
     ? { pages: read.pages, characters: read.characters }
     : undefined;
 }
+function pdfFrame(url: string, title: string) {
+  const preview = element('iframe');
+  preview.title = title;
+  preview.src = url;
+  const fileLink = element('a', 'Open PDF');
+  fileLink.href = url;
+  fileLink.target = '_blank';
+  fileLink.rel = 'noopener';
+  return [preview, fileLink];
+}
 function renderDocument(item: ReviewItem | undefined, trace: Trace, pdfUrl?: string, name?: string) {
   detail.replaceChildren();
   const head = block('div', 'doc-head', element('h2', name || item?.filename || trace.filename || 'Document'));
@@ -410,15 +420,7 @@ function renderDocument(item: ReviewItem | undefined, trace: Trace, pdfUrl?: str
 
   const paper = block('div', 'paper');
   if (pdfUrl) {
-    const preview = element('iframe');
-    preview.title = 'PDF preview';
-    preview.src = pdfUrl;
-    paper.append(preview);
-    const fileLink = element('a', 'Open PDF');
-    fileLink.href = pdfUrl;
-    fileLink.target = '_blank';
-    fileLink.rel = 'noopener';
-    paper.append(fileLink);
+    paper.append(...pdfFrame(pdfUrl, 'PDF preview'));
   } else {
     paper.append(block('p', 'no-preview', 'PDF preview unavailable.'));
   }
@@ -546,21 +548,29 @@ const OUTCOME_WORDS: Record<string, string> = {
 
 
 // The beta's only way in for a document: the server makes a synthetic PDF of the chosen case
-// type and runs it with live model answers. The visitor sends nothing but the case type.
+// type and shows it here first. Sending hands back the preview's token, so what is filed is
+// the file shown; the visitor never names a seed or a file.
 function samplePanel() {
   const panel = block('section', 'sample');
   panel.setAttribute('aria-labelledby', 'sample-title');
   const title = element('h2', 'Try a sample');
   title.id = 'sample-title';
   const note = block('p', 'sample-note',
-    'Docket makes a synthetic PDF of the kind you pick and runs it with live model answers.');
+    'Docket makes a synthetic PDF of the kind you pick. Look it over, then send it to run it with live model answers.');
   const label = element('label', 'Kind of document');
   const kinds = element('select');
   kinds.disabled = true;
   label.append(kinds);
-  const send = element('button', 'Send a sample document');
+  const paper = block('div', 'paper sample-preview');
+  paper.hidden = true;
+  const send = element('button', 'Send this one');
   send.type = 'button';
   send.disabled = true;
+  const another = element('button', 'Show another');
+  another.type = 'button';
+  another.className = 'quiet';
+  another.disabled = true;
+  const buttons = block('div', 'sample-buttons', send, another);
   const state = block('p', 'sample-state');
   state.setAttribute('role', 'status');
   // Offered only when the sandbox is in its last minutes and refuses new samples.
@@ -568,17 +578,21 @@ function samplePanel() {
   fresh.type = 'button';
   fresh.className = 'quiet small';
   fresh.hidden = true;
-  panel.append(title, note, label, send, state, fresh, sandboxLine);
+  panel.append(title, note, label, paper, buttons, state, fresh, sandboxLine);
 
   let ready = false;
   let inFlight = false;
+  let token: string | undefined;
+  let shownUrl: string | undefined;
+  let showing = 0;
   syncSample = () => {
-    send.disabled = kinds.disabled = !ready || deleting || posting;
+    kinds.disabled = another.disabled = !ready || deleting || posting;
+    send.disabled = kinds.disabled || !token;
     fresh.disabled = inFlight || deleting || posting;
   };
   const settle = (canSend: boolean, text: string, offerFresh = false) => {
     ready = canSend;
-    send.textContent = 'Send a sample document';
+    send.textContent = 'Send this one';
     state.textContent = text;
     fresh.hidden = !offerFresh;
     syncSample();
@@ -586,20 +600,49 @@ function samplePanel() {
   // Without the cookie, every sample would start a sandbox this browser could never open
   // again, so nothing is sent.
   if (!cookiesWork()) {
-    label.hidden = send.hidden = sandboxLine.hidden = true;
+    label.hidden = buttons.hidden = sandboxLine.hidden = true;
     settle(false, NO_COOKIES);
     return panel;
   }
+  // A later pick wins over a preview still loading, so the file shown always matches the
+  // token kept, and both match the kind selected.
+  const showSample = async () => {
+    const mine = ++showing;
+    token = undefined;
+    syncSample();
+    const response = await authorizedFetch(`/beta/samples/preview?case_type=${encodeURIComponent(kinds.value)}`);
+    const blob = response.ok ? await response.blob() : undefined;
+    if (mine !== showing) return;
+    if (!blob) {
+      const body = await response.json().catch(() => ({}));
+      state.textContent = typeof body.detail === 'string' ? body.detail : 'The sample could not be shown. Try again.';
+      return;
+    }
+    if (shownUrl) URL.revokeObjectURL(shownUrl);
+    shownUrl = URL.createObjectURL(blob);
+    paper.replaceChildren(...pdfFrame(shownUrl, 'Sample preview'));
+    paper.hidden = false;
+    token = response.headers.get('X-Sample-Token') || undefined;
+    syncSample();
+  };
+  const show = () => { void showSample().catch(() => { state.textContent = 'The sample could not be shown. Try again.'; }); };
+  window.addEventListener('pagehide', () => { if (shownUrl) URL.revokeObjectURL(shownUrl); });
+  kinds.addEventListener('change', () => { state.textContent = ''; show(); });
+  another.addEventListener('click', () => { if (ready && !deleting) { state.textContent = ''; show(); } });
+
   void loadSandbox().catch(() => {});
   let listed = false;
   const loadOptions = () => request<SampleOptions>('/beta/samples').then(options => {
-    if (!listed) kinds.replaceChildren(...options.case_types.map(item => new Option(item.label, item.value)));
-    listed = true;
+    if (!listed) {
+      kinds.replaceChildren(...options.case_types.map(item => new Option(item.label, item.value)));
+      listed = true;
+      show();
+    }
     settle(options.state === 'ready', SAMPLE_STATES[options.state] || '');
   });
   void loadOptions().catch(() => {
     // With no list there is nothing to pick or send, so only the status line remains.
-    label.hidden = send.hidden = true;
+    label.hidden = buttons.hidden = true;
     settle(false, 'Samples could not be loaded. Reload the page to try again.');
   });
   // A refusal says to try again in a few minutes, so the page asks again by itself, and on
@@ -609,30 +652,37 @@ function samplePanel() {
   };
   window.setInterval(recheckSamples, 30_000);
 
+  // A sent preview is spent: sending it again would only return the same document. A refused
+  // token is replaced too. Any other refusal keeps the preview, to send once allowed.
   const run = (work: () => Promise<SampleResult>) => {
     ready = false;
     inFlight = true;
     fresh.hidden = true;
     void work()
-      .then(result => { inFlight = false; settle(result.canSend, result.text, result.startFresh); })
+      .then(result => {
+        inFlight = false;
+        settle(result.canSend, result.text, result.startFresh);
+        if (result.spent) show();
+      })
       .catch(() => { inFlight = false; settle(true, 'The sample could not be sent. Try again.'); });
   };
   send.addEventListener('click', () => {
-    if (!ready || deleting) return;
-    run(() => sendSample(kinds.value, send, kinds, state));
+    if (!ready || deleting || !token) return;
+    const sent = token;
+    run(() => sendSample(sent, send, kinds, state));
   });
   fresh.addEventListener('click', () => {
-    if (inFlight || deleting || posting) return;
-    const caseType = kinds.value;
+    if (inFlight || deleting || posting || !token) return;
+    const sent = token;
     run(async () => {
       await deleteSandboxNow();
-      return sendSample(caseType, send, kinds, state);
+      return sendSample(sent, send, kinds, state);
     });
   });
   return panel;
 }
-type SampleResult = { canSend: boolean; text: string; startFresh?: boolean };
-async function sendSample(caseType: string, send: HTMLButtonElement, kinds: HTMLSelectElement, state: HTMLElement): Promise<SampleResult> {
+type SampleResult = { canSend: boolean; text: string; startFresh?: boolean; spent?: boolean };
+async function sendSample(token: string, send: HTMLButtonElement, kinds: HTMLSelectElement, state: HTMLElement): Promise<SampleResult> {
   send.disabled = kinds.disabled = true;
   send.textContent = 'Sending…';
   state.textContent = '';
@@ -642,7 +692,7 @@ async function sendSample(caseType: string, send: HTMLButtonElement, kinds: HTML
   try {
     response = await oneAtATime(() => authorizedFetch('/beta/samples', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ case_type: caseType }),
+      body: JSON.stringify({ token }),
     }));
   } finally {
     posting = false;
@@ -660,6 +710,8 @@ async function sendSample(caseType: string, send: HTMLButtonElement, kinds: HTML
     void refresh().catch(() => {});
     return { canSend: true, text: detail };
   }
+  // The page sends only tokens it was given, so a refused one has most likely expired.
+  if (response.status === 422) return { canSend: true, text: 'That sample expired. Here is a new one to look over.', spent: true };
   if (!response.ok) return { canSend: true, text: detail || 'The sample could not be sent. Try again.' };
   const id = String(body.document_id);
   state.textContent = 'Sample sent. Docket is reading it…';
@@ -674,11 +726,11 @@ async function sendSample(caseType: string, send: HTMLButtonElement, kinds: HTML
       if (['received', 'processing'].includes(trace.status)) continue;
       await refreshAfterSample(id);
       const failed = trace.status === 'failed' ? FAILED_BECAUSE[trace.reason] : undefined;
-      return { canSend: true, text: OUTCOME_WORDS[trace.status] || failed || `The sample ended ${trace.status}.` };
+      return { canSend: true, text: OUTCOME_WORDS[trace.status] || failed || `The sample ended ${trace.status}.`, spent: true };
     }
-    return { canSend: true, text: 'The sample is still being read. Refresh the queue to check on it.' };
+    return { canSend: true, text: 'The sample is still being read. Refresh the queue to check on it.', spent: true };
   } catch {
-    return { canSend: true, text: 'The sample was sent. Refresh the queue to see it.' };
+    return { canSend: true, text: 'The sample was sent. Refresh the queue to see it.', spent: true };
   }
 }
 type UploadState = 'ready' | 'off' | 'answers_off' | 'paused' | 'catching_up';

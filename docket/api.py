@@ -41,6 +41,17 @@ from docket.invoices.activities import payload_key
 from docket.invoices.samples import LABELS as PAYABLE_LABELS
 from docket.review_access import ReviewerAccess, reviewer_page
 from docket.runtime import Runtime
+from docket.sample_preview import (
+    BAD_TOKEN,
+    PREVIEW_HEADER,
+    PREVIEW_LIMIT,
+    PREVIEW_WINDOW_SECONDS,
+    SEED_BITS,
+    TOO_MANY_PREVIEWS,
+    TokenRefused,
+    sign,
+    verify,
+)
 from docket.sandbox import (
     SANDBOX_ENDED,
     SANDBOX_ENDING,
@@ -135,6 +146,11 @@ class SampleRequest(BaseModel):
     case_type: str
 
 
+class PreviewedSample(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(max_length=1000)
+
+
 BETA_MAX_REASON = 300
 REFUSALS = {"off": TURNED_OFF, "paused": PAUSED, "catching_up": CATCHING_UP}
 UPLOAD_REFUSALS = {
@@ -180,6 +196,7 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
         beta = settings.docket_env == "beta"
         app.state.sample_gate = SampleGate(app.state.runtime.engine, settings) if beta else None
         app.state.body_slots = BodySlots()
+        app.state.preview_limit = RateLimit(PREVIEW_LIMIT, PREVIEW_WINDOW_SECONDS)
         yield
         if runtime is None:
             app.state.runtime.close()
@@ -455,6 +472,25 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
             ],
         }
 
+    @app.get("/beta/samples/preview", include_in_schema=False)
+    async def preview_sample(request: Request, case_type: str = ""):
+        """A sample PDF, and in a header the token that sends exactly that file. It writes
+        nothing and calls no model, so it is open whatever the send state; its own limit,
+        kept in memory, keeps it cheap."""
+        gate = sample_gate()
+        hashed = address_hash(gate.settings, client_address(request.scope, gate.settings))
+        if not app.state.preview_limit.allow(hashed):
+            raise HTTPException(429, TOO_MANY_PREVIEWS)
+        if case_type not in SAMPLE_CASE_TYPES:
+            raise HTTPException(422, "Send one case type from the list.")
+        seed = secrets.randbits(SEED_BITS)
+        sample = await asyncio.to_thread(sample_document, case_type, seed)
+        return Response(
+            sample.content,
+            media_type="application/pdf",
+            headers={PREVIEW_HEADER: sign(gate.settings, case_type, seed)},
+        )
+
     @app.post("/beta/samples", include_in_schema=False)
     async def send_sample(request: Request):
         return await send_beta_sample(request, payable=False)
@@ -465,9 +501,19 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
 
     async def send_beta_sample(request: Request, *, payable: bool):
         gate = sample_gate()
-        body = await read_json(request, SampleRequest, "Send one case type from the list.")
-        if body.case_type not in (PAYABLE_LABELS if payable else SAMPLE_CASE_TYPES):
-            raise HTTPException(422, "Send one case type from the list.")
+        previewed: tuple[str, int] | None = None
+        case_type = ""
+        if payable:
+            body = await read_json(request, SampleRequest, "Send one case type from the list.")
+            if body.case_type not in PAYABLE_LABELS:
+                raise HTTPException(422, "Send one case type from the list.")
+            case_type = body.case_type
+        else:
+            token = (await read_json(request, PreviewedSample, BAD_TOKEN)).token
+            try:
+                previewed = verify(gate.settings, token)
+            except TokenRefused as exc:
+                raise HTTPException(422, str(exc)) from exc
         state = await asyncio.to_thread(gate.state)
         if state != "ready":
             raise HTTPException(503, REFUSALS[state])
@@ -506,12 +552,12 @@ def create_app(runtime: Runtime | None = None, temporal: Client | None = None) -
             text, wait = refused
             raise HTTPException(429, text, headers={"Retry-After": str(wait)})
         sample = None
-        if not payable:
-            sample = await asyncio.to_thread(sample_document, body.case_type, secrets.randbits(63))
+        if previewed is not None:
+            sample = await asyncio.to_thread(sample_document, *previewed)
         try:
             if payable:
                 document_id = await app.state.ingress.submit_payable(
-                    body.case_type, target.sandbox_id, SAMPLE_SENDER
+                    case_type, target.sandbox_id, SAMPLE_SENDER
                 )
             else:
                 assert sample is not None

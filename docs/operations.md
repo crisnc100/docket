@@ -188,7 +188,7 @@ refuses any route that is not:
 - Public: `GET /`, `GET /home/{file}`, `GET /healthz`, `GET /reviewer` and
   `GET /assets/{file}`.
 - Sandbox-scoped: the review queue, a document's status and file, review actions,
-  samples, vendor bills, uploads (`GET` and `POST /sandbox/documents`), units (`GET` and
+  samples and their previews, vendor bills, uploads (`GET` and `POST /sandbox/documents`), units (`GET` and
   `PUT /sandbox/units`), and `GET` and `DELETE /sandbox`. Each shows only the visitor's
   own sandbox. A document in another sandbox, or any document without a live sandbox
   cookie, gets the
@@ -221,8 +221,28 @@ routes serve this, and both return 404 outside beta:
 
 - `GET /beta/samples` lists the case types with plain labels, and a `state` of `ready`,
   `off`, `paused` or `catching_up`.
-- `POST /beta/samples` takes `{"case_type": "<value from the list>"}` and returns the
-  new `document_id`. The server picks the random seed, so a visitor never chooses a file.
+- `GET /beta/samples/preview?case_type=<value from the list>` returns one sample PDF and,
+  in the `X-Sample-Token` header, a token for it. The server picks a fresh random seed for
+  each preview, so asking again shows another file. A preview writes nothing: no document,
+  no sandbox, no cookie and no model call. It answers whatever the send state is.
+- `POST /beta/samples` takes `{"token": "<token from a preview>"}`, rebuilds the file from
+  the token's seed and returns the new `document_id`. Building a sample from a seed always
+  gives the same bytes, so the filed PDF is exactly the one previewed.
+
+The token is the case type, the seed and an expiry 15 minutes ahead, signed with an HMAC
+under a key derived from `DOCKET_ADDRESS_KEY`. A visitor can only send a file the server
+chose and showed them, never a seed or a file of their own. A token that is altered,
+signed for anything else, names a case type not on the list, or is sent as anything but
+`{"token"}` gets 422, "Send a sample you were shown."; an expired one gets 422, "That
+preview expired. Show another." Both come before any cap is checked, so they take
+nothing. A token can be sent more than once. In the same sandbox ingress returns the
+earlier document for the same bytes, and the send still takes a slot, as any repeated
+file does. The page asks for a new preview after each send.
+
+Previews are limited to 60 per address in a rolling 10 minutes. The 61st gets 429, "Too
+many previews from your network. Try again in a few minutes." The count is kept in the
+API process's memory, so a restart clears it. Nothing tells a visitor about the limit
+before they reach it.
 
 Eleven case types are offered. Seven are left out: `corrupt`, `encrypted`, `zero_byte`
 and `non_pdf` always end rejected; `empty_text_layer` is the same file for every seed;
@@ -231,7 +251,9 @@ and `non_pdf` always end rejected; `empty_text_layer` is the same file for every
 
 **Vendor bill samples.** `GET /beta/payable-samples` lists the labels and current send
 state. `POST /beta/payable-samples` takes a label's `case_type` and returns a document ID,
-under the same sandbox, origin, size and send limits as property samples. The worker then
+under the same sandbox, origin, size and send limits as property samples. A bill has no
+preview: the worker makes its PDF only after the send, from the sandbox's approved bills,
+so a file shown earlier could differ from the one checked. The worker then
 runs `InvoiceWorkflow`. Its check step makes the PDF from the shipped ERP records and the
 sandbox's issued payloads, records each of the 14 controls' status, and either holds the bill
 with its reason or approves it and stores a JSON payload. Checks in one sandbox run one at a

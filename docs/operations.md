@@ -352,7 +352,9 @@ cookie to stay private, and sends nothing. Sends and Delete now from all of a br
 tabs take turns under one Web Lock, so two first sends cannot start two sandboxes and
 Delete now's answer cannot clear the cookie of a sandbox a send just started; a browser
 without the Web Locks API gets this only within one tab. Delete now is off while a send
-waits for its answer. Delete now names no sandbox: from any tab it deletes the browser's
+waits for its answer, and from an upload's click until its units check answers; the units
+form is off for the same stretch, so a save cannot be overwritten by the older units the
+upload sends. Delete now names no sandbox: from any tab it deletes the browser's
 current one.
 
 **The sweep.** `docket beta-sweep --service` is the `sweep` service in
@@ -550,7 +552,7 @@ most $0.0164 for an upload. Each reservation is settled to the real cost after i
 A model call in progress cannot be recalled: one waiting out a retry delay can still send
 a document's text and its shortlisted units for a few seconds after Delete now answers.
 
-**The upload notice.** Beside the upload button:
+**The upload notice.** Inside the consent note, above the file picker:
 
 > Docket deletes your file within an hour. Its text, and the units you add, may be sent to
 > Anthropic's AI model, which doesn't train on them and normally deletes them within 30

@@ -422,3 +422,9 @@ test('S12: while samples are paused, a preview still loads and Show another chan
   expect(await context.cookies()).toEqual([]);
   await context.close();
 });
+
+test('the Docket title goes back to the homepage', async ({ page }) => {
+  await page.goto('/reviewer');
+  await page.getByRole('link', { name: 'Docket', exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+});

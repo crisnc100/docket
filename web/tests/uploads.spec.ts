@@ -61,6 +61,11 @@ test('Upload and read stays off until the visitor ticks that the document is fin
   await expect(send).toBeEnabled();
   await consent.uncheck();
   await expect(send).toBeDisabled();
+  // The click handler refuses too, even if the button is enabled by hand.
+  await send.evaluate(node => { (node as HTMLButtonElement).disabled = false; });
+  await send.click();
+  await page.waitForTimeout(500);
+  expect(uploads).toEqual([]);
   await consent.check();
   await page.reload();
   await expect(page.getByRole('checkbox', { name: "This is a document I'm okay sharing" })).not.toBeChecked();

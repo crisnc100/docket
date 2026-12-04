@@ -155,7 +155,7 @@ test('R6: units stay in this tab alone, come back after Start fresh, and go with
   await context.close();
 });
 
-test('while an upload checks the saved units, neither a save nor Delete now can run', async ({ page }) => {
+test('from an upload\'s click until its units check answers, neither a save nor Delete now can run', async ({ page }) => {
   await openDocket(page);
   await fillUnit(page, 0, '12 Elm Street Apt 4', ['Jane Roe']);
   await saveUnits(page, 1);
@@ -175,13 +175,28 @@ test('while an upload checks the saved units, neither a save nor Delete now can 
     await held;
     return route.fallback();
   });
-  await upload(page);
-  await checked;
+  // The page reads the file before it reads the units, so the file read is held open first.
+  await page.evaluate(() => {
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = function (this: Blob) {
+      return new Promise<ArrayBuffer>(resolve => {
+        (window as unknown as { releaseRead: () => void }).releaseRead = () => resolve(read.call(this));
+      });
+    };
+  });
   const unit = page.getByRole('group', { name: 'UNIT-9001' });
-  await expect(page.getByRole('button', { name: 'Save units' })).toBeDisabled();
-  await expect(unit.getByLabel('Address')).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Add a unit' })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Delete now' })).toBeDisabled();
+  const formAndDeleteAreDisabled = async () => {
+    await expect(page.getByRole('button', { name: 'Save units' })).toBeDisabled();
+    await expect(unit.getByLabel('Address')).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Add a unit' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Delete now' })).toBeDisabled();
+  };
+  await upload(page);
+  await page.waitForFunction(() => 'releaseRead' in window);
+  await formAndDeleteAreDisabled();
+  await page.evaluate(() => (window as unknown as { releaseRead: () => void }).releaseRead());
+  await checked;
+  await formAndDeleteAreDisabled();
   release();
   await expect(uploadState(page)).toHaveText(HELD, { timeout: 60_000 });
   await expect(page.getByRole('button', { name: 'Delete now' })).toBeEnabled();

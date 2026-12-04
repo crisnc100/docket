@@ -108,9 +108,10 @@ let sandboxEnds: number | undefined;
 // longer reach. Without the Web Locks API only this tab is covered.
 let deleting = false;
 let posting = false;
-// While an upload asks whether the tab's units are saved, the units it will send are already
-// read: a save in that window would be overwritten by them, and a Delete now would see them
-// sent on to a new sandbox.
+// From an upload's click until its units check answers. A save in that window would be
+// overwritten by the older units the upload sends, and a Delete now would see the units it
+// just deleted sent on to a new sandbox. Raised before the file is read, since the units are
+// read only after that.
 let checkingUnits = false;
 function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
   return 'locks' in navigator ? navigator.locks.request('docket-sandbox', () => work()) : work();
@@ -846,13 +847,16 @@ function uploadPanel() {
   file.addEventListener('change', () => { state.textContent = ''; fresh.hidden = true; syncUpload(); });
   consent.addEventListener('change', syncUpload);
 
+  // sendTabUnits lowers checkingUnits once its check answers; an upload that ends before then
+  // lowers it here.
   const run = (work: () => Promise<SampleResult>) => {
-    inFlight = true;
+    inFlight = checkingUnits = true;
     fresh.hidden = again.hidden = true;
-    syncUpload();
+    syncControls();
+    const done = () => { inFlight = checkingUnits = false; syncControls(); };
     void work()
-      .then(result => { inFlight = false; settle(result.canSend, result.text, result.startFresh); })
-      .catch(() => { inFlight = false; settle(true, 'The file could not be sent. Try again.'); });
+      .then(result => { done(); settle(result.canSend, result.text, result.startFresh); })
+      .catch(() => { done(); settle(true, 'The file could not be sent. Try again.'); });
   };
   const upload = (chosen: File) => {
     lastFile = chosen;
@@ -920,11 +924,9 @@ async function saveUnits(units: UnitInput[]): Promise<SampleResult | undefined> 
 // the same browser may have saved its own since.
 async function sendTabUnits(): Promise<SampleResult | undefined> {
   const units = tabUnits();
-  if (!units.length) return undefined;
-  checkingUnits = true;
-  syncControls();
   let marker: string | null;
   try {
+    if (!units.length) return undefined;
     ({ marker } = await request<{ marker: string | null }>('/sandbox/units'));
   } finally {
     checkingUnits = false;

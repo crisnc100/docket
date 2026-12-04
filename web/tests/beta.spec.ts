@@ -19,8 +19,10 @@ async function openDocket(browser: Browser) {
   return { context, page, sent, authorized };
 }
 
-// Picking a kind first brings the sample stage back, which an open document hides.
+// Send must be ready before a kind is picked. An open document hides the stage, so that first
+// check reads the hidden button; picking a kind brings the stage back.
 async function sendSample(page: Page) {
+  await expect(page.getByRole('button', { name: 'Send this one', includeHidden: true })).toBeEnabled();
   await page.getByLabel('Kind of document').selectOption({ label: KIND });
   await expect(page.getByRole('button', { name: 'Send this one' })).toBeEnabled();
   await page.getByRole('button', { name: 'Send this one' }).click();
@@ -196,17 +198,25 @@ test('S12: an ended or ending sandbox is handled, and one tab sends or deletes a
 
   // An answer that the sandbox ended takes its documents off the page. The answer spends the
   // cookie as the server's does, and the queue refresh after it fails, so only the page's own
-  // clearing can empty the view.
-  await first.route('**/beta/samples', route => route.request().method() === 'POST'
-    ? route.fulfill({
+  // clearing can empty the view. The answer is held while the old document is opened from the
+  // queue, so the hash names it when the answer arrives.
+  let endAnswer: () => void = () => {};
+  const endHeld = new Promise<void>(resolve => { endAnswer = resolve; });
+  await first.route('**/beta/samples', async route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    await endHeld;
+    await route.fulfill({
       status: 409,
       json: { detail: 'That sandbox ended. Send again.', code: 'sandbox_ended' },
       headers: { 'Set-Cookie': '__Host-docket_sandbox=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0' },
-    })
-    : route.continue());
+    });
+  });
   await first.route('**/review', route => route.fulfill({ status: 500, json: { detail: 'Request failed' } }));
   await first.getByRole('button', { name: 'Show the sample' }).click();
   await send.click();
+  await links.first().click();
+  await expect.poll(() => decodeURIComponent(new URL(first.url()).hash.slice(1))).toBe(old);
+  endAnswer();
   await expect(first.locator('.sample-state')).toHaveText('That sandbox ended. Send again.');
   await expect(links).toHaveCount(0);
   await expect(first.getByRole('heading', { name: 'Nothing waiting' })).toBeVisible();
@@ -418,6 +428,9 @@ test('S12: the sample shows in the Document region, is read there after Send thi
   await expect(preview).toBeVisible();
   await expect(page.getByTitle('Sample preview')).toHaveCount(1);
   await expect(page.locator('.sample').getByTitle('Sample preview')).toHaveCount(0);
+  await expect(region.getByRole('heading', { name: `Sample · ${KIND}` })).toBeVisible();
+  await expect(region.getByText('Look it over, then send it.')).toBeVisible();
+  await expect(region.getByRole('heading', { name: 'Nothing waiting' })).toHaveCount(0);
   const bar = (await region.locator('.sample-buttons').boundingBox())!;
   expect(bar.y + bar.height).toBeLessThanOrEqual((await preview.boundingBox())!.y);
   // The read's answers are held, so the reading state is seen for as long as the read lasts.
@@ -429,6 +442,7 @@ test('S12: the sample shows in the Document region, is read there after Send thi
   await expect(stage).toHaveClass(/\breading\b/);
   await expect(stage).toHaveClass(/\bscanning\b/);
   await expect(region.getByText('Reading…', { exact: true })).toBeVisible();
+  await expect(region.getByText('Docket is reading it.')).toBeVisible();
   await expect(preview).toBeVisible();
   const id = decodeURIComponent(new URL(page.url()).hash.slice(1));
   expect(id).toMatch(/^[0-9a-f-]{36}$/i);
@@ -485,6 +499,25 @@ test('S12: the sample shows in the Document region, is read there after Send thi
   await expect(region.getByText('Reading…', { exact: true })).toBeHidden();
   await expect(region.locator('.arrived')).toHaveCount(0);
   await context.close();
+});
+
+// A queue that fails to load says so and offers a retry; the sample stays on show and sendable.
+test('S12: when the queue cannot load, the sample and Send stay reachable and Refresh queue retries', async ({ page }) => {
+  await page.route('**/review', route => route.fulfill({ status: 500, json: { detail: 'Request failed' } }));
+  await page.goto('/reviewer');
+  const region = page.getByRole('region', { name: 'Document', exact: true });
+  const nav = page.getByRole('navigation', { name: 'Review queue' });
+  await expect(page.getByRole('status').first()).toHaveText('Request failed');
+  await expect(region.getByTitle('Sample preview')).toBeVisible();
+  await expect(region.getByRole('button', { name: 'Send this one' })).toBeEnabled();
+  await expect(nav.locator('.count')).toHaveText('The queue could not be loaded.');
+  await expect(nav.getByRole('heading', { name: 'Nothing waiting' })).toHaveCount(0);
+  await page.unroute('**/review');
+  await nav.getByRole('button', { name: 'Refresh queue' }).click();
+  await expect(nav.locator('.count')).toHaveText('0 awaiting review · oldest first');
+  await expect(nav.getByRole('heading', { name: 'Nothing waiting' })).toBeVisible();
+  await expect(region.getByTitle('Sample preview')).toBeVisible();
+  expect(await page.context().cookies()).toEqual([]);
 });
 
 // A preview writes nothing, so it works while sending is paused; only the send waits.

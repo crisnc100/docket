@@ -19,9 +19,10 @@ async function openDocket(browser: Browser) {
   return { context, page, sent, authorized };
 }
 
+// Picking a kind first brings the sample stage back, which an open document hides.
 async function sendSample(page: Page) {
-  await expect(page.getByRole('button', { name: 'Send this one' })).toBeEnabled();
   await page.getByLabel('Kind of document').selectOption({ label: KIND });
+  await expect(page.getByRole('button', { name: 'Send this one' })).toBeEnabled();
   await page.getByRole('button', { name: 'Send this one' }).click();
   await expect(page.locator('.sample-state')).toHaveText('The sample is waiting for review in the queue.', { timeout: 60_000 });
   return decodeURIComponent(new URL(page.url()).hash.slice(1));
@@ -147,7 +148,8 @@ test('S12: Send waits for Delete now, a sandbox that is gone leaves nothing, and
     await route.continue();
   });
   await page.getByRole('button', { name: 'Delete now' }).click();
-  await expect(send).toBeDisabled();
+  // The sample's document is still open, so the stage and its Send are hidden, not gone.
+  await expect(page.getByRole('button', { name: 'Send this one', includeHidden: true })).toBeDisabled();
   await page.route('**/review', route => route.fulfill({ status: 500, json: { detail: 'Request failed' } }));
   answer();
   await expect(page.getByRole('status').first()).toHaveText(DELETED, { timeout: 60_000 });
@@ -170,7 +172,7 @@ test('S12: Send waits for Delete now, a sandbox that is gone leaves nothing, and
   await expect(queueLinks).toHaveCount(0);
   await expect(page.locator('.sandbox-line')).toHaveText('Private to this browser · starts with your first sample');
   expect(new URL(page.url()).hash).toBe('');
-  // The sample panel's own preview is the only embed allowed; no document's may linger anywhere.
+  // The sample stage's own preview is the only embed allowed; no document's may linger anywhere.
   await expect(page.locator('iframe:not([title="Sample preview"]), object, embed')).toHaveCount(0);
   await expect(page.getByTitle('Sample preview')).toHaveCount(1);
   await context.close();
@@ -203,6 +205,7 @@ test('S12: an ended or ending sandbox is handled, and one tab sends or deletes a
     })
     : route.continue());
   await first.route('**/review', route => route.fulfill({ status: 500, json: { detail: 'Request failed' } }));
+  await first.getByRole('button', { name: 'Show the sample' }).click();
   await send.click();
   await expect(first.locator('.sample-state')).toHaveText('That sandbox ended. Send again.');
   await expect(links).toHaveCount(0);
@@ -251,6 +254,7 @@ test('S12: an ended or ending sandbox is handled, and one tab sends or deletes a
     sendAnswered = true;
     await route.fulfill({ response });
   });
+  await first.getByRole('button', { name: 'Show the sample' }).click();
   await send.click();
   await expect(first.getByRole('button', { name: 'Delete now' })).toBeDisabled();
   await second.getByRole('button', { name: 'Delete now' }).click();
@@ -384,6 +388,8 @@ test('S12: picking a kind shows its PDF, Show another changes it, and Send this 
     expect((await filed.body()).equals(next.body)).toBe(true);
     // A sent sample is replaced, so the next send is a different file.
     await expect.poll(async () => await preview.getAttribute('src')).not.toBe(next.src);
+    await page.getByRole('button', { name: 'Show the sample' }).click();
+    await expect(preview).toBeVisible();
     await expect(send).toBeEnabled();
   }
   await context.close();

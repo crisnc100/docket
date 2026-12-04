@@ -46,6 +46,40 @@ test('U7: with the uploads switch off, the page offers no upload', async ({ page
   expect(uploads).toEqual([]);
 });
 
+test('Upload and read stays off until the visitor ticks that the document is fine to share', async ({ page }) => {
+  const uploads = await openDocket(page);
+  await expect(page.locator('.upload-consent')).toContainText("This is your data. Only upload a document you're okay sharing.");
+  await expect(page.locator('.upload-consent')).toContainText('Docket deletes your file within an hour');
+  await expect(page.locator('.upload-consent')).toContainText("may be sent to Anthropic's AI model");
+  const consent = page.getByRole('checkbox', { name: "This is a document I'm okay sharing" });
+  const send = page.getByRole('button', { name: 'Upload and read' });
+  await expect(consent).not.toBeChecked();
+  await page.getByLabel('PDF file').setInputFiles({ name: 'w9.pdf', mimeType: 'application/pdf', buffer: readFileSync(join(FILES, 'irs-fw9-fillable-form.pdf')) });
+  await expect(send).toBeDisabled();
+  await consent.check();
+  await expect(send).toBeEnabled();
+  await consent.uncheck();
+  await expect(send).toBeDisabled();
+  await consent.check();
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: "This is a document I'm okay sharing" })).not.toBeChecked();
+  await page.waitForTimeout(500);
+  expect(uploads).toEqual([]);
+});
+
+test('with sending turned off, the panel still shows the warning, the box and why nothing can be sent', async ({ page }) => {
+  await page.route('**/sandbox/documents', route => route.request().method() === 'GET'
+    ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ state: 'answers_off' }) })
+    : route.fallback());
+  const uploads = await openDocket(page);
+  await expect(panelState(page)).toHaveText('Live answers are turned off right now.');
+  await expect(page.locator('.upload-consent')).toContainText("Only upload a document you're okay sharing.");
+  const consent = page.getByRole('checkbox', { name: "This is a document I'm okay sharing" });
+  await consent.check();
+  await expect(page.getByRole('button', { name: 'Upload and read' })).toBeDisabled();
+  expect(uploads).toEqual([]);
+});
+
 test('U10: an HTML or SVG file, even named .pdf, is refused in the browser and never rendered', async ({ page }) => {
   const uploads = await openDocket(page);
   // The sample preview loads on its own, so it is in place before the uploads are tried.

@@ -791,6 +791,13 @@ function uploadPanel() {
     "Docket deletes your file within an hour. Its text, and the units you add, may be sent to Anthropic's AI model, which doesn't train on them and normally deletes them within 30 days (",
     link('how Anthropic handles it', PRIVACY_NOTE, true), '). ',
     link('What Docket keeps', '/#privacy'), '. Please use a non-sensitive or redacted document.');
+  // Built fresh on every load and never stored, so a reload asks again.
+  const consent = element('input');
+  consent.type = 'checkbox';
+  consent.autocomplete = 'off';
+  const agree = block('label', 'consent-check', consent, "This is a document I'm okay sharing");
+  const warning = block('div', 'upload-consent',
+    block('p', 'consent-lead', "This is your data. Only upload a document you're okay sharing."), privacy, agree);
   const state = block('p', 'upload-state');
   state.setAttribute('role', 'status');
   const fresh = element('button', 'Start fresh');
@@ -802,7 +809,7 @@ function uploadPanel() {
   again.type = 'button';
   again.className = 'quiet small';
   again.hidden = true;
-  panel.append(title, note, label, send, privacy, state, fresh, again);
+  panel.append(title, warning, note, label, send, state, fresh, again);
   // Without the cookie an upload would start a sandbox this browser could never open; the
   // sample panel already says why.
   if (!cookiesWork()) return panel;
@@ -812,9 +819,9 @@ function uploadPanel() {
   let lastFile: File | undefined;
   syncUpload = () => {
     file.disabled = !ready || inFlight || deleting || posting;
-    send.disabled = file.disabled || !file.files?.length;
-    fresh.disabled = inFlight || deleting || posting;
-    again.disabled = !ready || inFlight || deleting || posting;
+    send.disabled = file.disabled || !file.files?.length || !consent.checked;
+    fresh.disabled = inFlight || deleting || posting || !consent.checked;
+    again.disabled = !ready || inFlight || deleting || posting || !consent.checked;
   };
   const settle = (canSend: boolean, text: string, offerFresh = false) => {
     ready = canSend;
@@ -837,6 +844,7 @@ function uploadPanel() {
   };
   window.setInterval(recheckUploads, 30_000);
   file.addEventListener('change', () => { state.textContent = ''; fresh.hidden = true; syncUpload(); });
+  consent.addEventListener('change', syncUpload);
 
   const run = (work: () => Promise<SampleResult>) => {
     inFlight = true;
@@ -852,17 +860,17 @@ function uploadPanel() {
   };
   send.addEventListener('click', () => {
     const chosen = file.files?.[0];
-    if (!ready || deleting || !chosen) return;
+    if (!ready || deleting || !consent.checked || !chosen) return;
     run(() => upload(chosen));
   });
   again.addEventListener('click', () => {
-    if (!ready || deleting || !lastFile) return;
+    if (!ready || deleting || !consent.checked || !lastFile) return;
     const chosen = lastFile;
     run(() => upload(chosen));
   });
   fresh.addEventListener('click', () => {
     const chosen = file.files?.[0] ?? lastFile;
-    if (inFlight || deleting || posting || !chosen) return;
+    if (inFlight || deleting || posting || !consent.checked || !chosen) return;
     run(async () => {
       // The units stay in the tab and go to the new sandbox before the file does.
       await deleteSandboxNow();

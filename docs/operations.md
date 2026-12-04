@@ -412,6 +412,12 @@ measurements behind the parser's limits.
   While live answers are off (`docket beta-switch off`), uploads are refused too, and the
   state is `answers_off`: an upload with candidates calls the model, so accepted then it
   would fail, spend its slot, and leave its bytes naming that failed document.
+- **Consent on the page.** The upload panel opens with a bordered note: this is the
+  visitor's data, so only upload a document they are okay sharing; its text may be sent to
+  Anthropic's AI model; Docket deletes the file within an hour. "Upload and read", "Read
+  again with your units" and the panel's "Start fresh" stay disabled until the visitor ticks
+  "This is a document I'm okay sharing", and unticking disables them again. The tick is
+  never stored, so a reload asks again. The server does not check it.
 - **Before any of the body is read**, `POST /sandbox/documents` answers 503 when uploads
   or live answers are off, the day's budget is paused or the sweep is stale. Uploads count
   as paused when the day has less left than $0.0164, the most one upload can reserve;

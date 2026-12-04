@@ -22,6 +22,7 @@ from starlette.routing import Mount
 from docket.api import create_app
 from docket.beta import UnsafeConfig, client_address, refuse_unsafe_start, startup_problems
 from docket.db import Document, Event, Sandbox
+from docket.sample_preview import SEED_BITS, sign
 from docket.sandbox import SANDBOX_COOKIE, token_hash
 from docket.settings import Settings
 from docket.sweep import record_complete
@@ -46,6 +47,7 @@ SANDBOX_SCOPED = {
     ("GET", "/documents/{document_id}/file"),
     ("GET", "/beta/samples"),
     ("POST", "/beta/samples"),
+    ("GET", "/beta/samples/preview"),
     ("GET", "/beta/payable-samples"),
     ("POST", "/beta/payable-samples"),
     ("GET", "/payables"),
@@ -138,6 +140,11 @@ async def beta_client(settings: Settings | None = None, engine=None):
         transport = httpx.ASGITransport(app, raise_app_exceptions=False)
         async with httpx.AsyncClient(transport=transport, base_url=BASE) as http:
             yield http, runtime, temporal, app
+
+
+def sample_body(case_type: str = "clean", settings: Settings | None = None) -> dict:
+    """What the page sends after a preview: the token for a fresh server-chosen seed."""
+    return {"token": sign(settings or beta_settings(), case_type, secrets.randbits(SEED_BITS))}
 
 
 def cookie():

@@ -20,9 +20,9 @@ async function openDocket(browser: Browser) {
 }
 
 async function sendSample(page: Page) {
-  await expect(page.getByRole('button', { name: 'Send a sample document' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Send this one' })).toBeEnabled();
   await page.getByLabel('Kind of document').selectOption({ label: KIND });
-  await page.getByRole('button', { name: 'Send a sample document' }).click();
+  await page.getByRole('button', { name: 'Send this one' }).click();
   await expect(page.locator('.sample-state')).toHaveText('The sample is waiting for review in the queue.', { timeout: 60_000 });
   return decodeURIComponent(new URL(page.url()).hash.slice(1));
 }
@@ -86,7 +86,7 @@ test('S12: with cookies blocked the page explains and sends nothing', async ({ b
   await page.goto('/reviewer');
   await expect(page.locator('.sample-state')).toHaveText(
     'Your sandbox needs a cookie to stay private to this browser, and this browser blocks cookies here. Allow cookies for this site and reload to send a sample.');
-  await expect(page.getByRole('button', { name: 'Send a sample document' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Send this one' })).toBeHidden();
   await expect(page.locator('.sandbox-line')).toBeHidden();
   await page.screenshot({ path: test.info().outputPath('beta-cookies-blocked.png'), fullPage: true });
   expect(sent).toEqual([]);
@@ -98,7 +98,7 @@ test('S12: Send waits for Delete now, a sandbox that is gone leaves nothing, and
   const page = await context.newPage();
   await page.clock.install();
   await page.goto('/reviewer');
-  const send = page.getByRole('button', { name: 'Send a sample document' });
+  const send = page.getByRole('button', { name: 'Send this one' });
   const queueLinks = page.getByRole('navigation', { name: 'Review queue' }).getByRole('link');
   // The page's first readiness request can still be in flight when goto returns, and the route
   // below would answer it, so the real first answer must be in before the route goes on.
@@ -170,7 +170,7 @@ test('S12: Send waits for Delete now, a sandbox that is gone leaves nothing, and
   await expect(queueLinks).toHaveCount(0);
   await expect(page.locator('.sandbox-line')).toHaveText('Private to this browser · starts with your first sample');
   expect(new URL(page.url()).hash).toBe('');
-  await expect(page.locator('iframe, object, embed')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Document', exact: true }).locator('iframe, object, embed')).toHaveCount(0);
   await context.close();
 });
 
@@ -184,7 +184,7 @@ test('S12: an ended or ending sandbox is handled, and one tab sends or deletes a
     if (request.method() === 'DELETE' && new URL(request.url()).pathname === '/sandbox') deletes.push(request.url());
   });
   await first.goto('/reviewer');
-  const send = first.getByRole('button', { name: 'Send a sample document' });
+  const send = first.getByRole('button', { name: 'Send this one' });
   const fresh = first.getByRole('button', { name: 'Start fresh' });
   const links = first.getByRole('navigation', { name: 'Review queue' }).getByRole('link');
   const old = await sendSample(first);
@@ -284,7 +284,7 @@ test('S12: an ended or ending sandbox is handled, and one tab sends or deletes a
   await expect.poll(() => deleteDone, { timeout: 60_000 }).toBe(true);
   expect(deletes).toHaveLength(3);
   await second.getByLabel('Kind of document').selectOption({ label: KIND });
-  await second.getByRole('button', { name: 'Send a sample document' }).click();
+  await second.getByRole('button', { name: 'Send this one' }).click();
   await second.waitForTimeout(1_000);
   release();
   await expect(first.getByRole('status').first()).toHaveText(DELETED, { timeout: 60_000 });

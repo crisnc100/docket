@@ -191,4 +191,4 @@ async def test_run_sends_no_sample_before_a_first_complete_sweep(monkeypatch, tm
     monkeypatch.setattr(beta_load, "first_sweep", lambda http: wait(http, timeout=30))
     with pytest.raises(FirstSample):
         await beta_load.run(tmp_path / ".env", minutes=1, samples=3)
-    assert asked == ["GET /healthz", "GET /healthz", "POST /beta/samples"]
+    assert asked == ["GET /healthz", "GET /healthz", "GET /beta/samples/preview"]

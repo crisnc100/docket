@@ -35,8 +35,17 @@ from docket.llm.budget import load_prices
 from docket.llm.errors import BudgetExceeded
 from docket.prompts import classify_request
 from docket.runtime import Runtime
+from docket.sample_preview import BAD_TOKEN
 from tests.test_anthropic_transport import FakeApi, message
-from tests.test_beta_gate import BASE, beta_client, beta_settings, cookie, open_sandbox, route_table
+from tests.test_beta_gate import (
+    BASE,
+    beta_client,
+    beta_settings,
+    cookie,
+    open_sandbox,
+    route_table,
+    sample_body,
+)
 from tests.test_uploads import send_raw
 
 
@@ -119,7 +128,7 @@ async def test_a_sample_goes_to_ingress_with_server_made_bytes_and_counts_once(p
     async with beta_client(engine=postgres_engine) as (http, _, _, app):
         app.state.ingress = ingress = FakeIngress()
         response = await http.post(
-            "/beta/samples", json={"case_type": "clean"}, headers=visitor("198.51.100.8")
+            "/beta/samples", json=sample_body(), headers=visitor("198.51.100.8")
         )
         assert response.status_code == 200, response.text
         assert uuid.UUID(response.json()["document_id"])
@@ -174,14 +183,12 @@ def local_client(app):
         ["clean"],
     ],
 )
-async def test_anything_but_one_listed_case_type_is_a_422_that_counts_nothing(
-    postgres_engine, body
-):
+async def test_anything_but_a_preview_token_is_a_422_that_counts_nothing(postgres_engine, body):
     async with beta_client(engine=postgres_engine) as (http, _, _, app):
         app.state.ingress = ingress = FakeIngress()
         response = await http.post("/beta/samples", json=body, headers=visitor())
         assert response.status_code == 422, response.text
-        assert response.json() == {"detail": "Send one case type from the list."}
+        assert response.json() == {"detail": BAD_TOKEN}
     assert ingress.submitted == []
     assert counts(postgres_engine) == {}
 
@@ -223,10 +230,7 @@ async def test_fifty_parallel_samples_from_one_address_let_exactly_twenty_throug
     async with beta_client(engine=postgres_engine) as (http, _, _, app):
         app.state.ingress = FakeIngress()
         responses = await asyncio.gather(
-            *(
-                http.post("/beta/samples", json={"case_type": "clean"}, headers=visitor())
-                for _ in range(50)
-            )
+            *(http.post("/beta/samples", json=sample_body(), headers=visitor()) for _ in range(50))
         )
         statuses = [response.status_code for response in responses]
         assert statuses.count(200) == 20 and statuses.count(429) == 30
@@ -235,7 +239,7 @@ async def test_fifty_parallel_samples_from_one_address_let_exactly_twenty_throug
         assert 1 <= wait <= 3600
         assert refused.json() == {"detail": address_capped(wait)}
         other = await http.post(
-            "/beta/samples", json={"case_type": "clean"}, headers=visitor("198.51.100.99")
+            "/beta/samples", json=sample_body(), headers=visitor("198.51.100.99")
         )
         assert other.status_code == 200
     assert counts(postgres_engine) == {
@@ -246,7 +250,7 @@ async def test_fifty_parallel_samples_from_one_address_let_exactly_twenty_throug
     # A new process reads the same counts.
     async with beta_client(engine=postgres_engine) as (http, _, _, app):
         app.state.ingress = FakeIngress()
-        again = await http.post("/beta/samples", json={"case_type": "clean"}, headers=visitor())
+        again = await http.post("/beta/samples", json=sample_body(), headers=visitor())
         assert again.status_code == 429
 
 
@@ -256,18 +260,18 @@ async def test_the_days_301st_sample_is_refused_and_takes_no_address_slot(postgr
     async with beta_client(engine=postgres_engine) as (http, _, _, app):
         app.state.ingress = FakeIngress()
         assert (
-            await http.post("/beta/samples", json={"case_type": "clean"}, headers=visitor())
+            await http.post("/beta/samples", json=sample_body(), headers=visitor())
         ).status_code == 200
     with Session(postgres_engine) as session, session.begin():
         session.execute(text("UPDATE sample_counts SET count = 299"))
     async with beta_client(engine=postgres_engine) as (http, _, _, app):
         app.state.ingress = ingress = FakeIngress()
         last = await http.post(
-            "/beta/samples", json={"case_type": "clean"}, headers=visitor("198.51.100.20")
+            "/beta/samples", json=sample_body(), headers=visitor("198.51.100.20")
         )
         assert last.status_code == 200
         over = await http.post(
-            "/beta/samples", json={"case_type": "clean"}, headers=visitor("198.51.100.21")
+            "/beta/samples", json=sample_body(), headers=visitor("198.51.100.21")
         )
         assert over.status_code == 429
         assert over.json() == {"detail": DAY_CAPPED}
@@ -295,9 +299,7 @@ async def test_the_address_cap_rolls_across_the_clock_hour(postgres_engine):
     sent_earlier(postgres_engine, address, "date_trunc('hour', now()) - interval '1 millisecond'")
     async with beta_client(engine=postgres_engine) as (http, _, _, app):
         app.state.ingress = ingress = FakeIngress()
-        response = await http.post(
-            "/beta/samples", json={"case_type": "clean"}, headers=visitor(address)
-        )
+        response = await http.post("/beta/samples", json=sample_body(), headers=visitor(address))
         assert response.status_code == 429
         wait = int(response.headers["retry-after"])
         assert 1 <= wait <= 3600
@@ -314,7 +316,7 @@ async def test_samples_older_than_sixty_minutes_stop_counting(postgres_engine):
     sent_earlier(postgres_engine, address, "now() - interval '59 minutes'", times=19)
     async with beta_client(engine=postgres_engine) as (http, _, _, app):
         app.state.ingress = FakeIngress()
-        body = {"case_type": "clean"}
+        body = sample_body()
         assert (
             await http.post("/beta/samples", json=body, headers=visitor(address))
         ).status_code == 200
@@ -336,7 +338,7 @@ async def test_with_less_than_one_document_left_the_button_gets_paused_for_today
     async with beta_client(engine=postgres_engine) as (http, _, _, app):
         app.state.ingress = ingress = FakeIngress()
         assert (await http.get("/beta/samples", headers=visitor())).json()["state"] == "paused"
-        response = await http.post("/beta/samples", json={"case_type": "clean"}, headers=visitor())
+        response = await http.post("/beta/samples", json=sample_body(), headers=visitor())
         assert response.status_code == 503
         assert response.json() == {"detail": PAUSED}
     assert ingress.submitted == [] and counts(postgres_engine) == {}
@@ -348,7 +350,7 @@ async def test_exactly_one_document_left_still_sends(postgres_engine):
     spend(postgres_engine, Decimal("1.00") - ceiling())
     async with beta_client(engine=postgres_engine) as (http, _, _, app):
         app.state.ingress = FakeIngress()
-        response = await http.post("/beta/samples", json={"case_type": "clean"}, headers=visitor())
+        response = await http.post("/beta/samples", json=sample_body(), headers=visitor())
         assert response.status_code == 200
 
 
@@ -405,7 +407,7 @@ async def test_switching_off_refuses_samples_with_no_restart_and_on_restores_the
     open_sandbox(postgres_engine)
     async with beta_client(engine=postgres_engine) as (http, _, _, app):
         app.state.ingress = ingress = FakeIngress()
-        body = {"case_type": "clean"}
+        body = sample_body()
         set_live_answers(postgres_engine, False)
         assert (await http.get("/beta/samples", headers=visitor())).json()["state"] == "off"
         off = await http.post("/beta/samples", json=body, headers=visitor())
@@ -638,7 +640,7 @@ async def test_no_beta_route_lets_visitor_bytes_reach_ingress_or_storage(postgre
         assert ingress.submitted == []
         response = await http.post(
             "/beta/samples",
-            json={"case_type": "injection"},
+            json=sample_body("injection"),
             headers=visitor() | {"X-Docket-Filename": "visitor.pdf"},
         )
         assert response.status_code == 200

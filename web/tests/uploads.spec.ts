@@ -27,7 +27,7 @@ const panelState = (page: Page) => page.locator('.upload-state');
 
 test('U7: with the uploads switch off, the page offers no upload', async ({ page }) => {
   const uploads = await openDocket(page);
-  await expect(page.getByRole('button', { name: 'Send a sample document' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Send this one' })).toBeEnabled();
   await expect(page.getByRole('heading', { name: 'Try your own PDF' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Upload and read' })).toBeHidden();
   expect(uploads).toEqual([]);

@@ -19,7 +19,7 @@ from docket.runtime import Runtime
 from docket.sandbox import raw_key, spent_cookie
 from docket.sweep import DELETED, record_complete
 from tests.sandboxes import held_in, make_sandbox, sandbox_cookie
-from tests.test_beta_gate import BASE, FakeTemporal, beta_settings, route_table
+from tests.test_beta_gate import BASE, FakeTemporal, beta_settings, route_table, sample_body
 from tests.test_uploads import send_raw
 
 PDF = b"%PDF-1.4\n% sandbox route test\n"
@@ -160,7 +160,11 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
                     )
                     for action, body in bodies
                 ]
-            body = {"case_type": "clean"} if method == "POST" else None
+            body = (
+                (sample_body() if template == "/beta/samples" else {"case_type": "clean"})
+                if method == "POST"
+                else None
+            )
             return [await http.request(method, path, json=body, headers=visitor(token))]
 
         def seen(responses):
@@ -211,6 +215,17 @@ async def test_no_sandbox_scoped_route_answers_for_another_visitors_document(bet
                 for token in (other_token, None, expired_token, owner_token)
             }
             assert len({str(value) for value in options.values()}) == 1
+
+        # A preview is the same for every visitor, whatever their cookie: a PDF, with no
+        # cookie set or dropped, since a preview touches no sandbox.
+        for token in (other_token, None, expired_token, owner_token):
+            http.cookies.clear()
+            shown = await http.get(
+                "/beta/samples/preview", params={"case_type": "clean"}, headers=visitor(token)
+            )
+            assert shown.status_code == 200 and shown.content.startswith(b"%PDF-"), token
+            assert "set-cookie" not in shown.headers, token
+        called.add(("GET", "/beta/samples/preview"))
 
         # Uploads answer every visitor alike: off while the switch has no row, before any
         # sandbox is looked up or any body byte read. No cookie is set or cleared, and

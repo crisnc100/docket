@@ -16,7 +16,7 @@ from docket.ingress import Ingress
 from docket.sandbox import SANDBOX_ENDED, lock_key, writing_to
 from docket.sweep import DELETED, DELETING, sweep_once
 from tests.sandboxes import make_sandbox, sandbox_cookie
-from tests.test_beta_gate import BASE
+from tests.test_beta_gate import BASE, sample_body
 from tests.workflow.test_sweep import CAPS, api, caps, histories, objects, reachable, send, set_caps
 from tests.workflow.test_sweep import beta as beta
 from tests.workflow.test_sweep import no_settle as no_settle
@@ -144,7 +144,7 @@ async def test_a_sample_already_writing_is_deleted_with_the_sandbox(beta, tempor
     try:
         async with api(beta, temporal) as http:
             sample = asyncio.create_task(
-                http.post("/beta/samples", json={"case_type": "clean"}, headers=visitor(token))
+                http.post("/beta/samples", json=sample_body(), headers=visitor(token))
             )
             assert await asyncio.to_thread(reached.wait, 10)
             delete = asyncio.create_task(http.delete("/sandbox", headers=visitor(token)))
@@ -176,7 +176,7 @@ async def test_a_sample_that_reaches_the_lock_after_delete_now_writes_nothing(
     try:
         async with api(beta, temporal) as http:
             sample = asyncio.create_task(
-                http.post("/beta/samples", json={"case_type": "clean"}, headers=visitor(token))
+                http.post("/beta/samples", json=sample_body(), headers=visitor(token))
             )
             assert await asyncio.to_thread(reached.wait, 10)
             deleted = await http.delete("/sandbox", headers=visitor(token), timeout=60)

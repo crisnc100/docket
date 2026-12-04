@@ -27,7 +27,14 @@ from docket.sandbox import (
     spent_cookie,
 )
 from tests.sandboxes import held_in, make_sandbox, sandbox_cookie
-from tests.test_beta_gate import BASE, beta_client, beta_settings, concrete, route_table
+from tests.test_beta_gate import (
+    BASE,
+    beta_client,
+    beta_settings,
+    concrete,
+    route_table,
+    sample_body,
+)
 
 LIFE_SECONDS = 50 * 60
 
@@ -86,10 +93,10 @@ def pg_dump(engine) -> str:
     return result.stdout
 
 
-async def sample(http, headers):
+async def sample(http, headers, settings=None):
     # Each call is its own browser: only the cookie a test passes is sent.
     http.cookies.clear()
-    return await http.post("/beta/samples", json={"case_type": "clean"}, headers=headers)
+    return await http.post("/beta/samples", json=sample_body(settings=settings), headers=headers)
 
 
 # S1
@@ -332,7 +339,7 @@ async def test_the_counters_store_the_keyed_digest_and_never_the_address(postgre
     async with beta_client(settings, engine=postgres_engine) as (http, _, _, app):
         app.state.ingress = FakeIngress()
         for address in ("203.0.113.77", "2001:db8:77:1::5"):
-            assert (await sample(http, sender(address))).status_code == 200
+            assert (await sample(http, sender(address), settings)).status_code == 200
     # An IPv6 address counts by its /64.
     expected = sorted([keyed("203.0.113.77"), keyed("2001:db8:77:1::/64")])
     with Session(postgres_engine) as session:

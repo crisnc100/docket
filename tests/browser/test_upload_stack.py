@@ -25,6 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from docket.db import Document, Event
+from docket.sample_preview import PREVIEW_HEADER
 from docket.sandbox import raw_key
 from docket.sweep import DELETED, record_complete
 from docket.uploads import set_uploads
@@ -147,9 +148,15 @@ async def test_crafted_uploads_at_once_never_restart_the_worker(runtime):
                     for index, build in enumerate(CRAFTED.values())
                 )
             )
+            preview = await http.get(
+                "/beta/samples/preview",
+                params={"case_type": "no_record"},
+                headers=visitor(token, "192.0.2.9"),
+            )
+            assert preview.status_code == 200, preview.text
             sample = await http.post(
                 "/beta/samples",
-                json={"case_type": "no_record"},
+                json={"token": preview.headers[PREVIEW_HEADER]},
                 headers=visitor(token, "192.0.2.9"),
             )
             assert sample.status_code == 200, sample.text

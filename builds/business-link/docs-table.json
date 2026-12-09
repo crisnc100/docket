@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "behavior": "the footer links to Ortega Solutions",
+      "files": [
+        "web/public/home/index.html"
+      ],
+      "none": "a visible footer link; no doc describes the footer"
+    }
+  ]
+}
